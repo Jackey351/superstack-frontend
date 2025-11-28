@@ -11,7 +11,7 @@ import { OpenOrderItem } from '../../tables/perps/useOpenOrders';
 import { useLighter } from '@/services/lighter/useLighter';
 import { getLighterCoinInfo } from '@/services/OrderService/utils/getLighterCoinInfo';
 
-export function usePerpsOpenOrders({
+export function useOpenOrdersDataSource({
   walletAddress,
 }: {
   walletAddress: string | undefined;
@@ -71,8 +71,10 @@ export function usePerpsOpenOrders({
       });
     }
     if (walletAddress === wallet?.ethereumAddress) {
-      for (const order of lighterState.accounts?.[lighterState.accountIndex]
-        ?.activeOrders?.[0] ?? []) {
+      const activeOrders =
+        lighterState.accounts?.[lighterState.accountIndex]?.activeOrders?.[0] ??
+        [];
+      for (const order of activeOrders) {
         const tokenInfo = getLighterCoinInfo({
           marketId: order.market_index,
           chain: TokenChain.LighterPerps,
@@ -83,12 +85,28 @@ export function usePerpsOpenOrders({
         if (!tokenInfo) {
           continue;
         }
+        const isTPSL = [
+          'stop-loss-limit',
+          'take-profit-limit',
+          'stop-loss',
+          'take-profit',
+        ].includes(order.type);
         const orderTypeMap: Record<string, string> = {
           limit: 'Limit',
           market: 'Market',
-          take_profit: 'Take Profit',
-          stop_loss: 'Stop Loss',
+          'take-profit': 'Take Profit',
+          'stop-loss': 'Stop Loss',
+          'take-profit-limit': 'Take Profit Limit',
+          'stop-loss-limit': 'Stop Loss Limit',
+          twap: 'TWAP',
         };
+        const tpTriggerPrice = activeOrders.find(
+          (i) =>
+            i.type === 'take-profit' && i.parent_order_id === order.order_id,
+        )?.trigger_price;
+        const slTriggerPrice = activeOrders.find(
+          (i) => i.type === 'stop-loss' && i.parent_order_id === order.order_id,
+        )?.trigger_price;
         openOrders.push({
           orderId: order.order_id,
           chain: TokenChain.LighterPerps,
@@ -100,18 +118,18 @@ export function usePerpsOpenOrders({
           onClick: () => {
             router.push(`/perps/${tokenInfo.symbol}?provider=lighter`);
           },
-          amountInNative: order.initial_base_amount,
+          amountInNative: isTPSL ? null : order.initial_base_amount,
           limitPriceInUSD: order.price,
           reduceOnly: order.reduce_only,
           triggerCondition: (() => {
             if (
-              ['StopLossLimit', 'TakeProfitLimit'].includes(order.type) &&
+              ['stop-loss-limit', 'take-profit-limit'].includes(order.type) &&
               order.status === 'open'
             )
               return t('triggered');
             switch (order.type) {
-              case 'StopLossLimit':
-              case 'StopLoss':
+              case 'stop-loss-limit':
+              case 'stop-loss':
                 return t(
                   order.is_ask
                     ? 'price_below_trigger_price'
@@ -120,8 +138,8 @@ export function usePerpsOpenOrders({
                     triggerPrice: order.trigger_price,
                   },
                 );
-              case 'TakeProfitLimit':
-              case 'TakeProfit':
+              case 'take-profit-limit':
+              case 'take-profit':
                 return t(
                   order.is_ask
                     ? 'price_above_trigger_price'
@@ -136,13 +154,23 @@ export function usePerpsOpenOrders({
           })(),
           tpsl: {
             symbol: tokenInfo.symbol,
-            tpPriceInUSD: String(order.trigger_price),
-            slPriceInUSD: String(order.trigger_price),
-            amountInUSD: String(
-              Number(order.initial_base_amount) * Number(order.price),
-            ),
-            entryPriceInUSD: order.price,
-            positionSide: !order.is_ask ? TradeSide.Long : TradeSide.Short,
+            tpPriceInUSD:
+              isTPSL || tpTriggerPrice === undefined
+                ? undefined
+                : String(tpTriggerPrice),
+            slPriceInUSD:
+              isTPSL || slTriggerPrice === undefined
+                ? undefined
+                : String(slTriggerPrice),
+            amountInUSD: isTPSL
+              ? undefined
+              : String(Number(order.initial_base_amount) * Number(order.price)),
+            entryPriceInUSD: isTPSL ? undefined : order.price,
+            positionSide: isTPSL
+              ? undefined
+              : !order.is_ask
+                ? TradeSide.Long
+                : TradeSide.Short,
             isPositionTPSL: false,
           },
         });

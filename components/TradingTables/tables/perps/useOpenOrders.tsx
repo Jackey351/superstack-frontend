@@ -13,7 +13,7 @@ import { TPSLCell, TPSLHeader } from '../../cells/TPSL';
 import { useTranslations } from 'next-intl';
 import { TradingTablesColumn } from '../../context/types';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { usePerpsOpenOrders } from '../../datasource/perps/useOpenOrders';
+import { useOpenOrdersDataSource } from '../../datasource/perps/useOpenOrdersDataSource';
 
 export interface OpenOrderItem {
   orderId: string;
@@ -49,7 +49,7 @@ export function usePerpsOpenOrdersTable({
   const t = useTranslations();
   const [cancelLoading, setCancelLoading] = useState<string[]>([]);
   const cancelOrder = useCancelOrder();
-  const openOrdersDataSource = usePerpsOpenOrders({ walletAddress });
+  const openOrdersDataSource = useOpenOrdersDataSource({ walletAddress });
 
   const isMobile = useIsMobile();
 

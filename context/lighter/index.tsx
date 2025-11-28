@@ -64,7 +64,7 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
       () =>
         Promise.resolve({
           token:
-"1764336384:269:0:834e19e74e4fa57fa6b78cae4692241bf3f6305db323ba6fef296d43bf36db93341a351c43fb6c7f1b65b9467fbbdca96e4b1c3e594855419270590225b3e8a673bb1ff3119033e06e0fefbb1499ca5a"
+"1764347473:269:0:e88efb5038ca5cfd22d3d01445632166ab9a85e0e086f4dcad1b2227124ac85fc98daf941fe12109a7f7682158bc797b77ea59ecd7c2b8f21811ed957b7af8431cf43496b4e26c77989d3584b9822a62"
 
         }),
     );
