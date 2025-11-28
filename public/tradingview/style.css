@@ -1,0 +1,49 @@
+.theme-dark:root {
+  --tv-color-platform-background: #12141C !important;
+  --tv-color-pane-background: #12141C !important;
+  --tv-color-pane-background-secondary: #12141C !important;
+  --tv-color-toolbar-toggle-button-background-active: #0092FF !important;
+  --tv-color-toolbar-toggle-button-background-active-hover: #0092FF !important;
+  --tv-color-toolbar-button-text-active: #0092FF !important;
+  --tv-color-toolbar-button-background-hover: rgba(255, 255, 255, 0.05) !important;
+  --tv-color-toolbar-button-text-hover: rgba(255, 255, 255, 0.8) !important;
+}
+
+.isActive-GwQQdU8S,
+.button-GwQQdU8S.isActive-GwQQdU8S,
+[class*="button-"].isActive-GwQQdU8S,
+.isActive-GwQQdU8S.isInteractive-GwQQdU8S {
+  color: #0092FF !important;
+}
+
+[class*="drawingToolbar-"] [class*="isActive"],
+[class*="drawingToolbar-"] [class*="isActive"] svg,
+[class*="drawingToolbar-"] [class*="selected"],
+[class*="drawingToolbar-"] [class*="selected"] svg,
+[class*="button-"][class*="isActive"],
+[class*="button-"][class*="isActive"] svg {
+  color: #0092FF !important;
+  fill: #0092FF !important;
+}
+
+[class*="toolbar-"] {
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+/* Tooltip popup styling (not buttons) */
+div[class*="tooltip-"]:not([class*="button-"]),
+[role="tooltip"] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: blur(50px) !important;
+  -webkit-backdrop-filter: blur(50px) !important;
+  border-radius: 8px !important;
+  transform: translateX(12px) !important;
+}
+
+div[class*="tooltip-"]:not([class*="button-"])::before,
+div[class*="tooltip-"]:not([class*="button-"])::after,
+[role="tooltip"]::before,
+[role="tooltip"]::after {
+  display: none !important;
+}

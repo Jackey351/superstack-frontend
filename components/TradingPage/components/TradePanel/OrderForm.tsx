@@ -1,0 +1,188 @@
+import React, { FC, ReactNode } from 'react';
+import { UseFormReturn } from 'react-hook-form';
+import { z } from 'zod';
+import {
+  TokenChain,
+  OrderType,
+  PricingMethod,
+} from '@/services/OrderService/types';
+import { orderSchema } from '@/services/OrderService/formSchema';
+import SpotPayAmountInput from './components/PayAmountInput/SpotPayAmountInput';
+import PriceInput from './components/PriceInput';
+import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
+import { useSendPriceChangeEventToTV } from '@/components/TradingView/hooks/useSendPriceChangeEventToTV';
+import { useReceivePriceChangeEventFromTV } from '@/components/TradingView/hooks/useReceivePriceChangeEventFromTV';
+import TPSL from './components/TPSL';
+import StopLossTriggerPriceInput from './components/PriceInput/StopLossTriggerPriceInput';
+import StopLossPriceInput from './components/PriceInput/StopLossPriceInput';
+import ReduceOnly from './components/ReduceOnly';
+import HyperScale from './components/HyperScale';
+import HyperTWAP from './components/HyperTWAP';
+import TIFSelect from './components/TIFSelect';
+import PerpsPayAmountInput from './components/PayAmountInput/PerpsPayAmountInput';
+import BasePayTokenSelect from './components/BasePayTokenSelect';
+
+const OrderForm: FC<{
+  form: UseFormReturn<z.infer<typeof orderSchema>>;
+}> = ({ form }) => {
+  const { calculator, formHandlers, tradingToken, orderType, isOpenPosition } =
+    useOrderService();
+
+  useSendPriceChangeEventToTV(form);
+  useReceivePriceChangeEventFromTV();
+
+  let payAmountInput: ReactNode;
+  switch (tradingToken.chain) {
+    case TokenChain.Solana:
+    case TokenChain.HyperCore:
+    case TokenChain.HyperEVM: {
+      payAmountInput = <SpotPayAmountInput />;
+      break;
+    }
+    case TokenChain.HyperPerps: {
+      payAmountInput = <PerpsPayAmountInput />;
+      break;
+    }
+    default:
+      payAmountInput = null;
+      break;
+  }
+  const limitPriceInput = (
+    <PriceInput
+      showSlider={false}
+      supportMarketCap={tradingToken.availablePricingMethods.includes(
+        PricingMethod.MarketCap,
+      )}
+      form={form}
+      validator={tradingToken.validators.price}
+    />
+  );
+  const stopLossTriggerPriceInput = (
+    <StopLossTriggerPriceInput
+      form={form}
+      onClickMid={formHandlers.handleResetToMidStopLossTriggerPrice}
+      validator={tradingToken.validators.price}
+      onStopLossTriggerPriceChange={calculator.handleStopLossTriggerPriceChange}
+    />
+  );
+  const stopLossPriceInput = (
+    <StopLossPriceInput
+      form={form}
+      onClickMid={formHandlers.handleResetToMidStopLossPrice}
+      validator={tradingToken.validators.price}
+      onStopLossPriceChange={calculator.handleStopLossPriceChange}
+    />
+  );
+  const tpsl = (
+    <TPSL
+      form={form}
+      handleTakeProfitTriggerPriceChange={
+        calculator.handleTakeProfitTriggerPriceChange
+      }
+      handleStopLossTriggerPriceChange={
+        calculator.handleStopLossTriggerPriceChange
+      }
+      handleGainPriceChange={calculator.handleGainPriceChange}
+      handleGainPricePercentChange={calculator.handleGainPricePercentChange}
+      handleLossPriceChange={calculator.handleLossPriceChange}
+      handleLossPricePercentChange={calculator.handleLossPricePercentChange}
+      priceValidator={tradingToken.validators.price}
+    />
+  );
+  const tif = <TIFSelect form={form} />;
+  const reduceOnly = <ReduceOnly form={form} />;
+  const hyperScale = <HyperScale form={form} />;
+  const hyperTWAP = <HyperTWAP form={form} />;
+  const basePayTokenSelect = <BasePayTokenSelect />;
+
+  return (
+    <div className="flex flex-col gap-3 px-3 pt-3 pb-[41px]">
+      {(() => {
+        switch (orderType) {
+          case OrderType.MARKET: {
+            return (
+              <>
+                {basePayTokenSelect}
+                {payAmountInput}
+                {tradingToken.reduceOnlyAvailable &&
+                  isOpenPosition &&
+                  reduceOnly}
+                {tradingToken.tpslAvailable && isOpenPosition && tpsl}
+              </>
+            );
+          }
+          case OrderType.LIMIT: {
+            return (
+              <>
+                <div className="flex flex-col gap-2">
+                  {basePayTokenSelect}
+                  {limitPriceInput}
+                  {payAmountInput}
+                </div>
+                <div className="flex h-5 items-center justify-between gap-2">
+                  {tradingToken.reduceOnlyAvailable &&
+                    isOpenPosition &&
+                    reduceOnly}
+                  {tradingToken.tifAvailable && tif}
+                </div>
+                {tradingToken.tpslAvailable && isOpenPosition && tpsl}
+              </>
+            );
+          }
+          case OrderType.STOP_MARKET: {
+            return (
+              <>
+                <div className="flex flex-col gap-2">
+                  {stopLossTriggerPriceInput}
+                  {payAmountInput}
+                </div>
+                {/* {token.maxLeverage > 0 && leverage} */}
+                {tradingToken.reduceOnlyAvailable && reduceOnly}
+              </>
+            );
+          }
+          case OrderType.STOP_LIMIT: {
+            return (
+              <>
+                <div className="flex flex-col gap-2">
+                  {stopLossTriggerPriceInput}
+                  {stopLossPriceInput}
+                  {payAmountInput}
+                </div>
+                {/* {token.maxLeverage > 0 && leverage} */}
+                {tradingToken.reduceOnlyAvailable && reduceOnly}
+              </>
+            );
+          }
+          case OrderType.SCALE: {
+            return (
+              <>
+                {basePayTokenSelect}
+                {payAmountInput}
+                {hyperScale}
+                {/* {token.maxLeverage > 0 && leverage} */}
+                <div className="flex items-center justify-between gap-2">
+                  {tradingToken.reduceOnlyAvailable && reduceOnly}
+                  {tif}
+                </div>
+              </>
+            );
+          }
+          case OrderType.TWAP: {
+            return (
+              <>
+                {basePayTokenSelect}
+                {payAmountInput}
+                {hyperTWAP}
+                {/* {token.maxLeverage > 0 && leverage} */}
+                {tradingToken.reduceOnlyAvailable && reduceOnly}
+              </>
+            );
+          }
+        }
+      })()}
+    </div>
+  );
+};
+
+export default OrderForm;

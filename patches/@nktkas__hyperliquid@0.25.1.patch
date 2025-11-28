@@ -1,0 +1,26 @@
+diff --git a/esm/src/api/exchange/usdClassTransfer.js b/esm/src/api/exchange/usdClassTransfer.js
+index d07a402e866340ea72ef8f51665a155c4b9c2cbf..dc38b0053bb952366f1405b54db0c30a344cc7fe 100644
+--- a/esm/src/api/exchange/usdClassTransfer.js
++++ b/esm/src/api/exchange/usdClassTransfer.js
+@@ -17,7 +17,7 @@ export const UsdClassTransferRequest = /* @__PURE__ */ (() => {
+             /** HyperLiquid network. */
+             hyperliquidChain: v.pipe(v.union([v.literal("Mainnet"), v.literal("Testnet")]), v.description("HyperLiquid network.")),
+             /** Amount to transfer (1 = 1$). */
+-            amount: v.pipe(UnsignedDecimal, v.description("Amount to transfer (1 = 1$).")),
++            amount: v.pipe(v.string(), v.description("Amount to transfer (1 = 1$).")),
+             /** `true` for Spot to Perp, `false` for Perp to Spot. */
+             toPerp: v.pipe(v.boolean(), v.description("`true` for Spot to Perp, `false` for Perp to Spot.")),
+             /** Unique request identifier (current timestamp in ms). */
+diff --git a/src/src/api/exchange/usdClassTransfer.ts b/src/src/api/exchange/usdClassTransfer.ts
+index 245b1b51b50185f4ef035160ad6c05c241ac2c5b..a10269410d36c07ed37de3f54fd3285bf076a0a3 100644
+--- a/src/src/api/exchange/usdClassTransfer.ts
++++ b/src/src/api/exchange/usdClassTransfer.ts
+@@ -40,7 +40,7 @@ export const UsdClassTransferRequest = /* @__PURE__ */ (() => {
+           ),
+           /** Amount to transfer (1 = 1$). */
+           amount: v.pipe(
+-            UnsignedDecimal,
++            v.string(),
+             v.description("Amount to transfer (1 = 1$)."),
+           ),
+           /** `true` for Spot to Perp, `false` for Perp to Spot. */

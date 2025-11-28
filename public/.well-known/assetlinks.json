@@ -1,0 +1,9 @@
+[{
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.clique.superstack.debug",
+      "sha256_cert_fingerprints":
+      ["B2:00:BF:12:1D:FA:F2:A0:BD:73:85:EA:3C:3E:FD:C0:46:EE:A7:49:57:FA:19:2B:1A:37:BC:F8:CE:75:62:8D"]
+    }
+  }]

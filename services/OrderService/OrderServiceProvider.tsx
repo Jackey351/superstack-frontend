@@ -1,0 +1,201 @@
+import React, {
+  FC,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { OrderServiceContext } from './context';
+import { useToken } from './hooks/useToken';
+import { useFormAndCalculator } from './hooks/useFormAndCalculator';
+import { usePlaceMarketOrder } from './hooks/order/usePlaceMarketOrder';
+import { useCancelOrder } from './hooks/order/useCancelOrder';
+import { useClosePosition } from './hooks/order/useClosePosition';
+import { usePlaceLimitOrder } from './hooks/order/usePlaceLimitOrder';
+import { TradeSide, TradeIntent, OrderType, TradeAction } from './types';
+import { useFormHandlers } from './hooks/useFormHandlers';
+import { usePlaceStopLossOrder } from './hooks/order/usePlaceStopLossOrder';
+import { useMonitorPerpsLevarageChange } from './hooks/setup/useMonitorPerpsLevarageChange';
+import { usePlaceScaleOrder } from './hooks/order/usePlaceScaleOrder';
+import { usePlaceTwapOrder } from './hooks/order/usePlaceTwapOrder';
+import { useCancelTwapOrder } from './hooks/order/useCancelTwapOrder';
+import { usePlacePositionTPSLOrder } from './hooks/order/usePlacePositionTPSLOrder';
+import { useMonitorBalanceChange } from './hooks/setup/useMonitorBalanceChange';
+import { TokenParams } from './hooks/useToken/types';
+// import { useMonitorJupiterOrderTypeChange } from './hooks/setup/useMonitorJupiterOrderTypeChange';
+
+const OrderServiceProvider: FC<{
+  active: boolean;
+  children: React.ReactNode;
+  payToken: TokenParams;
+  receiveToken: TokenParams;
+  defaultOrderType?: OrderType;
+  tradeAction: TradeAction;
+  tpsl?: {
+    entryPriceInUSD?: string;
+    positionAmountInUSD?: string;
+  };
+}> = ({
+  active,
+  children,
+  payToken: payTokenParams,
+  receiveToken: receiveTokenParams,
+  defaultOrderType = OrderType.MARKET,
+  tradeAction,
+  tpsl,
+}) => {
+  const [orderType, setOrderType] = useState(defaultOrderType);
+  const { payToken, receiveToken, baseTokenList } = useToken({
+    payToken: payTokenParams,
+    receiveToken: receiveTokenParams,
+    tradeSide: tradeAction.side,
+  });
+  const isOpenPosition = tradeAction.intent === TradeIntent.Open;
+  const tradingToken = useMemo(
+    () => (isOpenPosition ? receiveToken : payToken),
+    [isOpenPosition, payToken, receiveToken],
+  );
+  const { form, calculator } = useFormAndCalculator({
+    tradeAction,
+    payToken,
+    receiveToken,
+    orderType,
+    tpsl,
+  });
+  const calculatorRef = useRef(calculator);
+  // const bridgeExchangeInfo = useBridgeExchangeInfo(
+  //   currentPayToken,
+  //   currentBaseToken,
+  //   expectedBaseToken,
+  //   form,
+  // );
+  const placeMarketOrder = usePlaceMarketOrder({
+    payToken,
+    receiveToken,
+    tradeAction,
+    orderType,
+    form,
+  });
+
+  const placeLimitOrder = usePlaceLimitOrder({
+    payToken,
+    receiveToken,
+    tradeAction,
+    orderType,
+    form,
+  });
+
+  const placeStopLossOrder = usePlaceStopLossOrder({
+    token: tradingToken,
+    tradeAction,
+    orderType,
+    form,
+  });
+
+  const placeScaleOrder = usePlaceScaleOrder({
+    payToken,
+    receiveToken,
+    tradeAction,
+    form,
+  });
+
+  const placeTwapOrder = usePlaceTwapOrder({
+    payToken,
+    receiveToken,
+    tradeAction,
+    form,
+  });
+
+  const placePositionTPSLOrder = usePlacePositionTPSLOrder({
+    receiveToken,
+    tradeAction,
+    form,
+  });
+
+  const cancelOrder = useCancelOrder();
+  const cancelTwapOrder = useCancelTwapOrder();
+
+  const closePosition = useClosePosition();
+
+  const formHandlers = useFormHandlers({
+    calculator,
+    payToken,
+    receiveToken,
+    tradeAction,
+    closePosition,
+  });
+
+  useMonitorPerpsLevarageChange(
+    payToken,
+    receiveToken,
+    tradeAction,
+    calculator,
+    form,
+  );
+  useMonitorBalanceChange({ calculator, payToken, form, tradeAction });
+  useEffect(() => {
+    calculatorRef.current = calculator;
+  }, [calculator]);
+
+  const values = useMemo(() => {
+    return {
+      active,
+      orderType,
+      setOrderType,
+      tradeAction,
+      payToken,
+      receiveToken,
+      baseTokenList,
+      tradingToken,
+      isOpenPosition,
+      isLongOrder: tradeAction.side === TradeSide.Long,
+      bridgeExchangeInfo: null,
+      form,
+      calculator,
+      placeMarketOrder,
+      placeLimitOrder,
+      placeStopLossOrder,
+      placeScaleOrder,
+      placeTwapOrder,
+      placePositionTPSLOrder,
+      cancelOrder,
+      cancelTwapOrder,
+      closePosition,
+      formHandlers,
+    };
+  }, [
+    active,
+    calculator,
+    cancelOrder,
+    cancelTwapOrder,
+    closePosition,
+    form,
+    formHandlers,
+    isOpenPosition,
+    orderType,
+    payToken,
+    baseTokenList,
+    placeLimitOrder,
+    placeMarketOrder,
+    placePositionTPSLOrder,
+    placeScaleOrder,
+    placeStopLossOrder,
+    placeTwapOrder,
+    receiveToken,
+    tradeAction,
+    tradingToken,
+  ]);
+
+  return (
+    <OrderServiceContext.Provider value={values}>
+      {children}
+    </OrderServiceContext.Provider>
+  );
+};
+
+export default OrderServiceProvider;
+
+export const useOrderService = () => {
+  return useContext(OrderServiceContext);
+};

@@ -1,0 +1,195 @@
+import { useCallback } from 'react';
+import {
+  IOrderServiceContext,
+  TokenChain,
+  TradeAction,
+  TokenView,
+  TradeIntent,
+  OrderType,
+} from '../../types';
+import { makeHyperCoreOrder } from './makeHyperCoreOrder';
+import { useActiveWallet as useActiveWalletClique } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
+import { makeHyperPerpsOrder } from './makeHyperPerpsOrder';
+import { makeJupiterLimitOrder } from './makeJupiterLimitOrder';
+import { useBridge } from '../bridge/useBridge';
+import { useSettings } from '@/hooks/use-settings';
+import { useTranslations } from 'next-intl';
+import { useIsExported } from '@/context/exported';
+import BigNumber from 'bignumber.js';
+import {
+  SOL_BALANCE_THRESHOLD_FOR_BRIDGE_WHEN_BUY_SPOT_USING_USDC,
+  USDC_AMOUNT_FOR_BRIDGE_WHEN_BUY_SPOT_USING_USDC,
+} from '@/constants';
+import { useBalance } from '@/hooks/use-balance';
+import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
+import { OrderStep, processOrder } from './processOrder';
+import { useCheckBridge } from './useCheckBridge';
+
+export function usePlaceLimitOrder({
+  orderType,
+  payToken,
+  receiveToken,
+  tradeAction,
+  form,
+}: {
+  orderType: OrderType;
+  payToken: TokenView;
+  receiveToken: TokenView;
+  tradeAction: TradeAction;
+  form: IOrderServiceContext['form'];
+}) {
+  const t = useTranslations();
+  const { perpsFee, spotFee } = useHyperliquidAccountInfo();
+  const { solBalance } = useBalance();
+  const [isExported] = useIsExported();
+  const { wallet } = useActiveWallet();
+  const { wallet: cliqueWallet } = useActiveWalletClique();
+  const { spotSettings } = useSettings();
+  const handleBridge = useBridge();
+  const handleCheckBridge = useCheckBridge({ payToken, receiveToken, form });
+  const buyType = tradeAction.intent === TradeIntent.Open ? 'Buy' : 'Sell';
+  const currentPreset =
+    spotSettings?.[spotSettings.currentPreset]?.fields?.[buyType];
+
+  const placeLimitOrder = useCallback(
+    async (shouldShowToast = true) => {
+      if (isExported) {
+        throw new Error(t('restricted_from_export'));
+      }
+      if (!wallet?.ethereumAddress || !wallet?.solanaAddress || !cliqueWallet) {
+        throw new Error('Wallet not connected');
+      }
+
+      const steps: Array<OrderStep> = [handleCheckBridge()];
+      switch (receiveToken.chain) {
+        case TokenChain.HyperPerps: {
+          steps.push({
+            disabled: false,
+            step: () => {
+              return makeHyperPerpsOrder({
+                orderType,
+                payToken,
+                receiveToken,
+                values: form.getValues(),
+                tradeAction,
+                walletAddress: wallet.ethereumAddress!,
+                vaultAddress: !wallet.isHyperliquidMainEthereumAddress
+                  ? wallet.ethereumAddress
+                  : undefined,
+                slippagePercent: Number(currentPreset.perpsSlippage),
+                t,
+                fee: {
+                  maker: perpsFee.maker,
+                  taker: perpsFee.taker,
+                },
+                userId: wallet.userId ?? '',
+              });
+            },
+            toastMessage: t('Placing_order_message'),
+          });
+          break;
+        }
+        case TokenChain.HyperCore: {
+          steps.push({
+            disabled: false,
+            step: () => {
+              return makeHyperCoreOrder({
+                orderType,
+                payToken,
+                receiveToken,
+                values: form.getValues(),
+                tradeAction,
+                slippagePercent: 0,
+                walletAddress: wallet.ethereumAddress!,
+                vaultAddress: wallet.isHyperliquidSubAccountEthereumAddress
+                  ? wallet.ethereumAddress
+                  : undefined,
+                t,
+                fee: {
+                  maker: spotFee.maker,
+                  taker: spotFee.taker,
+                },
+                userId: wallet.userId ?? '',
+              });
+            },
+            toastMessage: t('Placing_order_message'),
+          });
+          break;
+        }
+        case TokenChain.Solana: {
+          const isOpenPosition = tradeAction.intent === TradeIntent.Open;
+          if (
+            isOpenPosition &&
+            payToken.isSolanaUSDC &&
+            BigNumber(solBalance).isLessThan(
+              SOL_BALANCE_THRESHOLD_FOR_BRIDGE_WHEN_BUY_SPOT_USING_USDC,
+            )
+          ) {
+            steps.push({
+              disabled: false,
+              step: () => {
+                return handleBridge({
+                  sourceNetwork: 'solana_usdc',
+                  sourceAddress: wallet.solanaAddress!,
+                  targetAddress: wallet.solanaAddress!,
+                  targetNetwork: 'solana',
+                  uiAmount: USDC_AMOUNT_FOR_BRIDGE_WHEN_BUY_SPOT_USING_USDC,
+                });
+              },
+              toastMessage: t('Bridge_USDC_to_SOL'),
+            });
+          }
+          steps.push({
+            disabled: false,
+            step: () => {
+              const values = form.getValues();
+              return makeJupiterLimitOrder({
+                payToken,
+                receiveToken,
+                values: {
+                  payAmountInNativeDecimals:
+                    values.core.pay.amountInNativeDecimals,
+                  receiveAmountInNativeDecimals:
+                    values.core.receive.amountInNativeDecimals,
+                },
+                wallet: cliqueWallet,
+              });
+            },
+            toastMessage: t('Placing_order_message'),
+          });
+          break;
+        }
+        default:
+          throw new Error(`Unsupported chain: ${payToken.chain}`);
+      }
+
+      const result = await processOrder({ steps, shouldShowToast, t });
+
+      dispatchEvent(new Event('trade-success'));
+
+      return result;
+    },
+    [
+      currentPreset.perpsSlippage,
+      form,
+      handleBridge,
+      isExported,
+      orderType,
+      payToken,
+      perpsFee.maker,
+      perpsFee.taker,
+      receiveToken,
+      solBalance,
+      spotFee.maker,
+      spotFee.taker,
+      t,
+      tradeAction,
+      wallet,
+      cliqueWallet,
+      handleCheckBridge,
+    ],
+  );
+
+  return placeLimitOrder;
+}

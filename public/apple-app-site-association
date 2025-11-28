@@ -1,0 +1,14 @@
+{
+    "applinks": {
+        "apps": [],
+        "details": [
+            {
+                "appID": "G2KV3L34B9.xyz.superstack.app",
+                "paths": [
+                    "/rewards*",
+                    "/ref/*"
+                ]
+            }
+        ]
+    }
+}

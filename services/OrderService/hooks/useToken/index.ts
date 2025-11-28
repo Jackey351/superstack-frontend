@@ -1,0 +1,141 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  TokenChain,
+  TokenView,
+  TradeSide,
+} from '@/services/OrderService/types';
+import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
+import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
+import { isEqual } from 'lodash-es';
+import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import { initialOrderServiceContext } from '@/services/OrderService/context';
+import { createSolanaToken } from './createSolanaToken';
+import { createHyperEVMToken } from './createHyperEVMToken';
+import { HyperPerpsTokenParams, TokenParams } from './types';
+import { useMonitorActiveAssetData } from '../setup/useMonitorActiveAssetData';
+import { useBaseTokenList } from './useBaseTokenList';
+
+export function useToken(params: {
+  payToken: TokenParams;
+  receiveToken: TokenParams;
+  tradeSide: TradeSide;
+}) {
+  const [payToken, setPayToken] = useState<TokenView>(
+    initialOrderServiceContext.payToken,
+  );
+  const [receiveToken, setReceiveToken] = useState<TokenView>(
+    initialOrderServiceContext.receiveToken,
+  );
+  const baseTokenList = useBaseTokenList(
+    !('baseToken' in params.payToken) &&
+      params.payToken.chain === TokenChain.HyperPerps
+      ? params.payToken
+      : !('baseToken' in params.receiveToken) &&
+          params.receiveToken.chain === TokenChain.HyperPerps
+        ? params.receiveToken
+        : {
+            symbol: '',
+            chain: TokenChain.Solana,
+          },
+
+    params.tradeSide,
+  );
+
+  const { hyperliquidUserData } = useHyperliquidAccountInfo();
+  const { hyperCoreMarketData, perpsMarketData: perpsMarketDataList } =
+    useHyperliquidMarketData();
+  const payTokenActiveAssetData = useMonitorActiveAssetData({
+    chain:
+      'baseToken' in params.payToken
+        ? TokenChain.Solana
+        : params.payToken.chain,
+    symbol: (params.payToken as HyperPerpsTokenParams).symbol,
+  });
+  const receiveTokenActiveAssetData = useMonitorActiveAssetData({
+    chain:
+      'baseToken' in params.receiveToken
+        ? TokenChain.Solana
+        : params.receiveToken.chain,
+    symbol: (params.receiveToken as HyperPerpsTokenParams).symbol,
+  });
+
+  const getToken = useCallback(
+    (tokenParams: TokenParams, isPayToken: boolean) => {
+      if ('baseToken' in tokenParams) {
+        const baseToken = baseTokenList.find(
+          (t) => t.displaySymbol === tokenParams.baseToken,
+        );
+        if (!baseToken) {
+          throw new Error(`Base token ${tokenParams.baseToken} not found`);
+        }
+        return baseToken;
+      }
+      switch (tokenParams.chain) {
+        case TokenChain.Solana: {
+          return createSolanaToken(tokenParams);
+        }
+        case TokenChain.HyperEVM: {
+          return createHyperEVMToken(tokenParams);
+        }
+        case TokenChain.HyperCore: {
+          return getHyperliquidCoinInfo({
+            pairName: tokenParams.pairName,
+            universeName: tokenParams.universeName,
+            chain: TokenChain.HyperCore,
+            hyperCoreMarketData,
+            spotBalances: hyperliquidUserData?.spotBalances ?? [],
+          });
+        }
+        case TokenChain.HyperPerps: {
+          return getHyperliquidCoinInfo({
+            symbol: tokenParams.symbol,
+            chain: TokenChain.HyperPerps,
+            perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
+            perpsMarketDataList,
+            activeAssetData: isPayToken
+              ? payTokenActiveAssetData
+              : receiveTokenActiveAssetData,
+          });
+        }
+        default: {
+          return undefined;
+        }
+      }
+    },
+    [
+      hyperCoreMarketData,
+      hyperliquidUserData,
+      payTokenActiveAssetData,
+      perpsMarketDataList,
+      receiveTokenActiveAssetData,
+      baseTokenList,
+    ],
+  );
+
+  useEffect(() => {
+    setPayToken((prev) => {
+      const newToken = getToken(params.payToken, true);
+      if (!newToken || isEqual(prev, newToken)) {
+        return prev;
+      }
+      return newToken;
+    });
+  }, [getToken, params.payToken]);
+  useEffect(() => {
+    setReceiveToken((prev) => {
+      const newToken = getToken(params.receiveToken, false);
+      if (!newToken || isEqual(prev, newToken)) {
+        return prev;
+      }
+      return newToken;
+    });
+  }, [getToken, params.receiveToken]);
+
+  return useMemo(() => {
+    return {
+      payToken,
+      receiveToken,
+      baseTokenList,
+    };
+  }, [baseTokenList, payToken, receiveToken]);
+}

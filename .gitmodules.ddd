@@ -1,0 +1,3 @@
+[submodule "public/charting_library"]
+	path = public/charting_library
+	url = git@github.com:CliqueOfficial/charting_library.git

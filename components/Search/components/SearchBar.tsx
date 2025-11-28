@@ -1,0 +1,76 @@
+// import { Button } from '@/components/ui/button';
+// import { cn } from '@/lib/utils';
+import { Search } from 'lucide-react';
+import React, { FC } from 'react';
+import { useSearchContext } from '../context/useSearchContext';
+import { useTranslations } from 'next-intl';
+import SearchHistory from '../routes/Home/SearchHistory';
+import { SearchMode } from '../context/useSearch';
+import { motion } from 'framer-motion';
+import { useActiveWallet } from '@/context/wallet';
+import { truthy } from '@/lib/utils';
+
+const SearchBar: FC = () => {
+  const { wallet } = useActiveWallet();
+  const { query, setQuery, mode, setMode } = useSearchContext();
+  const t = useTranslations();
+
+  return (
+    <div className="flex flex-1 flex-col items-center gap-0">
+      <div className="flex w-full items-center gap-2 px-4 py-3">
+        <Search className="size-4 text-slate-500" />
+        <input
+          type="text"
+          placeholder={t('Search token or address')}
+          className="w-full flex-1 bg-transparent text-base outline-none"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+          }}
+          autoFocus={false}
+        />
+      </div>
+      <div className="w-full">
+        <SearchHistory />
+        <div className="relative flex pt-2 pl-4">
+          {[
+            SearchMode.Spots,
+            SearchMode.Perps,
+            (!wallet || !!wallet?.isHyperliquidMainEthereumAddress) &&
+              SearchMode.Vaults,
+          ]
+            .filter(truthy)
+            .map((item, index) => (
+              <div
+                key={index}
+                className={`relative w-18 cursor-pointer px-[10px] pb-[10px] text-center transition-colors duration-200 hover:text-slate-50 ${
+                  mode === item ? 'text-slate-50' : 'text-slate-500'
+                }`}
+                onClick={() => setMode(item)}
+              >
+                {/* Crypto translate to Spot in zh */}
+                {item === SearchMode.Spots ? t('spot_crypto') : t(item)}
+                {mode === item && (
+                  <motion.div
+                    className="absolute right-0 bottom-0 left-0 h-px bg-white"
+                    layoutId="activeSearchBarTabLine"
+                    style={{
+                      originY: '0px',
+                    }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 400,
+                      damping: 30,
+                      mass: 0.5,
+                    }}
+                  />
+                )}
+              </div>
+            ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SearchBar;

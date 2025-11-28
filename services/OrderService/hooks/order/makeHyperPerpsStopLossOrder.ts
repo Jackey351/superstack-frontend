@@ -1,0 +1,165 @@
+import { formatPerpsPrice } from '@/lib/perpsPriceFormatter';
+import { OrderType, TokenView, TradeAction, TradeSide } from '../../types';
+import BigNumber from 'bignumber.js';
+import { hyperliquidService } from '@/services/hyperliquid';
+import { OrderParameters } from '@nktkas/hyperliquid';
+import { orderSchema } from '../../formSchema';
+import z from 'zod';
+import { processHyperliquidError } from '@/lib/processHyperliquidError';
+import { Hex } from 'viem';
+import { HYPERLIQUID_NO_FEE_USER_ID_LIST } from '@/constants';
+
+export async function makeHyperPerpsStopLossOrder({
+  orderType,
+  token,
+  values,
+  tradeAction,
+  slippagePercent,
+  // walletAddress,
+  vaultAddress,
+  fee,
+  userId,
+}: {
+  orderType: OrderType;
+  token: TokenView;
+  values: z.infer<typeof orderSchema>;
+  tradeAction: TradeAction;
+  slippagePercent: number;
+  walletAddress: string;
+  vaultAddress: Hex | undefined;
+  fee: {
+    maker: number;
+    taker: number;
+  };
+  userId: string;
+}) {
+  try {
+    const searchParams = new URLSearchParams(window.location.search);
+    const isDryRun = !!searchParams.get('dryRun');
+    const isDev = process.env.NODE_ENV === 'development';
+    const isLongOrder = tradeAction.side === TradeSide.Long;
+
+    if (
+      Number.isNaN(token.hyperliquidCoinIndex) ||
+      token.hyperliquidCoinIndex < 0
+    ) {
+      throw new Error('Cannot find coin index');
+    }
+
+    if (isDryRun || isDev) {
+      console.log('values: ', values);
+    }
+
+    const triggerPrice = values.tpsl.sl.triggerPriceInUSD;
+
+    let price: string;
+    if (orderType === OrderType.STOP_MARKET) {
+      price = formatPerpsPrice(
+        new BigNumber(triggerPrice).times(
+          1 + (isLongOrder ? -slippagePercent / 100 : +slippagePercent / 100),
+        ),
+        token.sizeDecimals,
+        true,
+      );
+    } else {
+      price = values.tpsl.sl.priceInUSD;
+    }
+
+    if (orderType === OrderType.STOP_LIMIT) {
+      if (
+        isLongOrder &&
+        BigNumber(triggerPrice).isLessThanOrEqualTo(token.currentPriceInUSD)
+      ) {
+        throw new Error('Stop order price must be higher than mid');
+      }
+      if (
+        !isLongOrder &&
+        BigNumber(triggerPrice).isGreaterThanOrEqualTo(token.currentPriceInUSD)
+      ) {
+        throw new Error('Stop order price must be lower than mid');
+      }
+    }
+
+    const size = values.core.receive.amountInNative;
+
+    // if (Number(price) * Number(size) < 10) {
+    //   throw new Error(
+    //     `Order size must be greater than 10 USD, current is ${price} * ${size} = ${Number(price) * Number(size)}`,
+    //   );
+    // }
+
+    const placeOrderParams: OrderParameters = {
+      orders: [
+        {
+          a: token.hyperliquidCoinIndex,
+          b: !isLongOrder,
+          p: price,
+          s: size,
+          r: values.hyperliquid.reduceOnly,
+          t: {
+            trigger: {
+              isMarket: orderType === OrderType.STOP_MARKET,
+              tpsl: 'sl',
+              triggerPx: triggerPrice,
+            },
+          },
+        },
+      ],
+      grouping: 'na',
+    };
+    if (
+      process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS &&
+      !vaultAddress &&
+      !HYPERLIQUID_NO_FEE_USER_ID_LIST.includes(userId)
+    ) {
+      placeOrderParams.builder = {
+        b: process.env
+          .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
+        f: fee.maker,
+      };
+    }
+
+    if (isDryRun || isDev) {
+      console.log('[Place Order Params] ', placeOrderParams);
+      if (isDryRun) {
+        return '';
+      }
+    }
+
+    const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
+      vaultAddress,
+    });
+    if (isDryRun || isDev) {
+      console.log('[PlaceOrder Res] ', res);
+    }
+    processHyperliquidError(res);
+
+    // recordActivity({
+    //   wallet_address: walletAddress,
+    //   activities: {
+    //     perpsOrder: {
+    //       order: placeOrderParams,
+    //       orderResponse: res.response.data.statuses,
+    //       symbol: token.symbol,
+    //       tokenImage: token.imageUrl,
+    //       leverage: Number(token.leverage),
+    //       leverageType: token.leverageType,
+    //     },
+    //   },
+    // });
+    return '';
+  } catch (error) {
+    let errorMessage = '';
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    } else {
+      errorMessage = String(error);
+    }
+    errorMessage =
+      errorMessage.length > 300
+        ? errorMessage.slice(0, 300) + '...'
+        : errorMessage;
+    console.error(errorMessage);
+    throw new Error(errorMessage);
+  }
+}

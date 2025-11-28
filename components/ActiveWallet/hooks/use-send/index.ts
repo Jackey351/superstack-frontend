@@ -1,0 +1,664 @@
+import { PublicKey } from '@solana/web3.js';
+import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAccountTokenList } from '../use-account-token-list';
+// import { useLocation, useSearchParams } from 'react-router';
+import {
+  HYPE_MINT,
+  HYPERLIQUID_SPOT_USDC_MINT,
+  HYPERLIQUID_USDC_MINT,
+  SOLANA_MINT,
+  isHyperliquidUSDC,
+  isSolanaUSDC,
+  isPerpsUSDC,
+} from '@/constants';
+import { isAddress } from 'viem';
+import { sendSol } from './sendSol';
+import { sendSolToken } from './sendSolToken';
+import { useBridge } from '@/services/OrderService/hooks/bridge/useBridge';
+import type { BridgeNetwork } from '@/services/OrderService/hooks/bridge/useBridge';
+import { sendHyperUSDCToEth } from './sendHyperUSDCToEth';
+import { OrderType } from '@/services/OrderService/types';
+import {
+  useSelectedToken,
+  useSelectNetworkType,
+  NetworkType,
+  useWithdrawStatus,
+  WithdrawStatus,
+  WithdrawToType,
+  useBankWithdrawStatus,
+  BankWithdrawStatus,
+  useWithdrawValueAtom,
+  useTimeout,
+} from '@/components/WithdrawToModal/store';
+import { useTranslations } from 'next-intl';
+import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
+import { formatBridgeErrorMessage } from '@/lib/utils';
+import {
+  useTradeCalculator,
+  UseTradeCalculatorParams,
+} from '@/services/OrderService/hooks/use-trade-calculator';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  DEFAULT_TRADE_SCHEMA,
+  DEFAULT_TRADE_VALUES,
+  TradeCalculatorFormFieldValues,
+} from '@/services/OrderService/hooks/use-trade-calculator/schema';
+import { useButtonStatus } from './useButtonStatus';
+import { unitSupportedTokenSymbols } from '../../routes/Send/tokenSupport';
+import { hyperUnitWithdraw } from './hyperUnitWithdraw';
+import { getMinWithdrawal } from '../../routes/Send/HyperunitTip';
+import { sendHypercoreSpot } from './sendHypercoreSpot';
+import { useCWI } from '@/hooks/use-cwi';
+import { hyperEvmTransferService } from '@/services/hyperevm';
+import { useGas } from '@/services/hyperevm/hooks/useGas';
+
+let timeout: NodeJS.Timeout | undefined;
+
+export function useSend(withdrawToType: WithdrawToType) {
+  const { wallet } = useActiveWallet();
+  const [address, setAddress] = useState('');
+  const [addressType, setAddressType] = useState<NetworkType | undefined>(
+    undefined,
+  );
+  const [networkType] = useSelectNetworkType();
+  const [selectedToken, setSelectedToken] = useSelectedToken();
+  const [withdrawValue, setWithdrawValue] = useWithdrawValueAtom();
+  const [addressValid, setAddressValid] = useState<boolean | undefined>(
+    undefined,
+  );
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [txResult, setTxResult] = useState<{
+    txId: string;
+    chain: 'solana' | 'hyperliquid';
+  } | null>(null);
+  const [currentEditting, setCurrentEditting] = useState<'usd' | 'native'>(
+    'native',
+  );
+  const [showResult, setShowResult] = useState(false);
+  const { tokenList } = useAccountTokenList();
+  // const [selectedTokenId, setSelectedTokenId] = useState<string>('');
+  const { setWithdrawId, updateCWI } = useCWI();
+  const t = useTranslations();
+  const resetBankWithdrawStatusTimeoutRef = useRef<NodeJS.Timeout>(undefined);
+  const [timeout2, setTimeout2] = useTimeout();
+  const handleGas = useGas();
+
+  const networkDisplayNames = useMemo<Record<NetworkType, string>>(
+    () => ({
+      [NetworkType.BITCOIN]: 'Bitcoin',
+      [NetworkType.SOLANA]: 'Solana',
+      [NetworkType.HYPERLIQUID]: 'HyperCore',
+      [NetworkType.HYPEREVM]: 'HyperEVM',
+      [NetworkType.ETHEREUM]: 'Ethereum',
+      [NetworkType.ARBITRUM]: 'Arbitrum',
+      [NetworkType.BASE]: 'Base',
+      [NetworkType.BSC]: 'BSC',
+    }),
+    [],
+  );
+
+  const evmBridgeTargets = useMemo<Partial<Record<NetworkType, BridgeNetwork>>>(
+    () => ({
+      [NetworkType.ETHEREUM]: 'eth_usdc',
+      [NetworkType.ARBITRUM]: 'arb_usdc',
+      [NetworkType.BASE]: 'base_usdc',
+      [NetworkType.BSC]: 'bsc_usdc',
+    }),
+    [],
+  );
+
+  const [, setWithdrawStatus] = useWithdrawStatus();
+  const [, setBankWithdrawStatus] = useBankWithdrawStatus();
+
+  // const [selectedToken, setSelectedToken] = useState<AccountToken | null>(null);
+  const handleBridge = useBridge();
+
+  const payBalance = useMemo(() => {
+    return selectedToken?.withdrawable
+      ? selectedToken?.withdrawable
+      : (selectedToken?.displayAmount ?? '0');
+  }, [selectedToken?.displayAmount, selectedToken?.withdrawable]);
+
+  const form = useForm<TradeCalculatorFormFieldValues>({
+    resolver: zodResolver(DEFAULT_TRADE_SCHEMA),
+    defaultValues: DEFAULT_TRADE_VALUES,
+  });
+  const useTradeCalculatorParams = useMemo<UseTradeCalculatorParams>(() => {
+    return {
+      isOpenPosition: true,
+      orderType: OrderType.MARKET,
+      leverage: 1,
+      payMarketPriceInUSD: selectedToken?.usdPrice?.toString() ?? '1',
+      payMarketMarketCapInUSD: '1',
+      form,
+      payBalanceAmountInNative: payBalance ?? '0',
+      receiveBalanceAmountInNative: '0',
+      payDecimals: selectedToken?.decimals ?? 6,
+      receiveMarketPriceInUSD: '1',
+      receiveMarketMarketCapInUSD: '1',
+      receiveDecimals: 9,
+      customFormatter: {},
+    };
+  }, [form, payBalance, selectedToken?.decimals, selectedToken?.usdPrice]);
+  const calculator = useTradeCalculator(useTradeCalculatorParams);
+  const { disabled: sendButtonDisabled, buttonText } = useButtonStatus({
+    type: 'withdraw',
+    selectedToken,
+    form,
+    defaultButtonText: t('Send'),
+    loadingText: t('Sending_with_dots'),
+    loading: isLoading,
+    payBalanceAmount: payBalance,
+  });
+  // const { handleDeposit } = useSolToHyperliquidUsdcExchange();
+
+  const handleChangeAmount = useCallback(
+    (inputValue: string) => {
+      if (currentEditting === 'usd') {
+        calculator.handlePayAmountInUSDChange({
+          value: inputValue,
+        });
+      } else {
+        calculator.handlePayAmountInNativeChange({
+          value: inputValue,
+        });
+      }
+    },
+    [currentEditting, calculator],
+  );
+  const handleSwitchEditting = useCallback(() => {
+    setCurrentEditting((prev) => (prev === 'usd' ? 'native' : 'usd'));
+  }, []);
+  const handleFinish = useCallback(() => {
+    setShowResult(false);
+    setError('');
+    setTxResult(null);
+    // setAddress('');
+    // setAddressValid(undefined);
+    // setAddressType(undefined);
+    form.reset();
+    form.setValue(
+      'core.pay.priceInUSD',
+      selectedToken?.usdPrice?.toString() ?? '1',
+    );
+    form.setValue(
+      'core.receive.priceInUSD',
+      selectedToken?.usdPrice?.toString() ?? '1',
+    ); // or can not deposit again;
+    const timeout = setTimeout(() => {
+      if (withdrawToType === WithdrawToType.CRYPTO) {
+        setWithdrawStatus({
+          status: WithdrawStatus.IDLE,
+        });
+      } else {
+        setBankWithdrawStatus({
+          status: BankWithdrawStatus.IDLE,
+        });
+      }
+    }, 5000);
+    setTimeout2(timeout);
+  }, [
+    form,
+    selectedToken?.usdPrice,
+    setBankWithdrawStatus,
+    setWithdrawStatus,
+    setTimeout2,
+    withdrawToType,
+  ]);
+
+  const handleSend = useCallback(
+    async (toAddress = address) => {
+      if (!wallet?.solanaAddress || !selectedToken || !wallet.ethereumAddress) {
+        return;
+      }
+      setIsLoading(true);
+      setError('');
+      const formValue = form.getValues();
+      const value = JSON.parse(JSON.stringify(formValue));
+      setWithdrawValue(value);
+
+      try {
+        // if (
+        //   networkType !== NetworkType.SOLANA &&
+        //   !isHyperliquidUSDC(selectedToken.address)
+        // ) {
+        //   throw new Error(t('Evm_withdrawal_limit'));
+        // }
+        if (timeout !== undefined) {
+          clearTimeout(timeout);
+          timeout = undefined;
+        }
+        if (timeout2 !== undefined) {
+          clearTimeout(timeout2);
+          setTimeout2(undefined);
+        }
+        let txId = '';
+        let chain: 'solana' | 'hyperliquid' = 'hyperliquid';
+        // setSelectedTokenId('');
+        if (
+          networkType !== NetworkType.HYPERLIQUID &&
+          unitSupportedTokenSymbols.includes(selectedToken.symbol)
+        ) {
+          setWithdrawStatus({
+            status: WithdrawStatus.WITHDRAWING,
+            fromChainName: 'HyperCore',
+          });
+          txId = await hyperUnitWithdraw({
+            toChain: networkType,
+            toAddress,
+            tokenSymbol: selectedToken.symbol,
+            tokenAddress: selectedToken.address,
+            payAmountInNative: value.core.pay.amountInNative,
+          });
+          chain = 'hyperliquid';
+        } else {
+          switch (networkType) {
+            case NetworkType.SOLANA: {
+              switch (selectedToken.address) {
+                case SOLANA_MINT: {
+                  setWithdrawStatus({
+                    status: WithdrawStatus.WITHDRAWING,
+                    currentStep: 1,
+                    totalSteps: 1,
+                    fromChainName: 'Solana',
+                    toChainName: 'Solana',
+                  });
+                  txId = await sendSol({
+                    wallet,
+                    toAddress,
+                    payAmountInNativeDecimals:
+                      value.core.pay.amountInNativeDecimals,
+                  });
+                  chain = 'solana';
+                  break;
+                }
+                case HYPERLIQUID_USDC_MINT:
+                case HYPERLIQUID_SPOT_USDC_MINT: {
+                  if (selectedToken.isHyperSpotUSDC) {
+                    console.log('2:', value.core.pay.amountInUSD);
+                    await collectHyperliquidBalance({
+                      walletAddress: wallet.ethereumAddress,
+                      direction: 'toPerps',
+                      amount: value.core.pay.amountInUSD,
+                    });
+                    // await new Promise((r) => {
+                    //   setTimeout(() => {
+                    //     r('');
+                    //   }, 3000);
+                    // });
+                    console.log('collectHyperliquidBalance done');
+                  }
+                  if (withdrawToType === WithdrawToType.CRYPTO) {
+                    setWithdrawStatus({
+                      status: WithdrawStatus.BRIDGING,
+                      fromChainName: 'HyperCore',
+                      toChainName: 'Solana',
+                    });
+                  } else {
+                    // setBankWithdrawStatus({
+                    //   status: BankWithdrawStatus.BRIDGING,
+                    //   fromChainName: 'HyperCore',
+                    //   toChainName: 'Solana',
+                    //   currentStep: 1,
+                    //   totalSteps: 2,
+                    // });
+                  }
+                  // await new Promise((r) => {
+                  //   setTimeout(() => {
+                  //     r('');
+                  //   }, 5000);
+                  // });
+                  // throw new Error('1');
+                  console.log('uiAmount', value.core.pay.amountInNative);
+                  console.log('toAddress', toAddress);
+                  await handleBridge({
+                    uiAmount: value.core.pay.amountInNative,
+                    sourceAddress: wallet.ethereumAddress,
+                    sourceNetwork: 'hypercore',
+                    targetNetwork: 'solana_usdc',
+                    targetAddress: toAddress,
+                  });
+                  chain = 'hyperliquid';
+                  break;
+                }
+                case HYPE_MINT: {
+                  setWithdrawStatus({
+                    status: WithdrawStatus.BRIDGING,
+                    fromChainName: 'HyperCore',
+                    toChainName: 'Solana',
+                  });
+                  await handleBridge({
+                    uiAmount: value.core.pay.amountInNative,
+                    sourceAddress: wallet.ethereumAddress,
+                    sourceNetwork: 'hyperevm',
+                    targetNetwork: 'solana',
+                    targetAddress: toAddress,
+                  });
+                  chain = 'hyperliquid';
+                  break;
+                }
+                default: {
+                  if (withdrawToType === WithdrawToType.CRYPTO) {
+                    setWithdrawStatus({
+                      status: WithdrawStatus.WITHDRAWING,
+                      fromChainName: 'Solana',
+                    });
+                  } else {
+                    // setBankWithdrawStatus({
+                    //   status: BankWithdrawStatus.WITHDRAWING,
+                    //   fromChainName: 'Solana',
+                    //   currentStep: 1,
+                    //   totalSteps: 2,
+                    // });
+                  }
+
+                  txId = await sendSolToken({
+                    wallet,
+                    tokenMintAddress: selectedToken.address,
+                    toAddress,
+                    payAmountInNativeDecimals:
+                      value.core.pay.amountInNativeDecimals,
+                    decimals: selectedToken.decimals,
+                  });
+                  chain = 'solana';
+                  break;
+                }
+              }
+              break;
+            }
+            case NetworkType.HYPERLIQUID: {
+              setWithdrawStatus({
+                status: WithdrawStatus.WITHDRAWING,
+                fromChainName: 'HyperCore',
+              });
+              if (selectedToken.isHyperPerpsUSDC) {
+                txId = await sendHyperUSDCToEth({
+                  toAddress: address,
+                  payAmountInNative: value.core.pay.amountInNative,
+                });
+              }
+              //  else if (selectedToken.isSolanaUSDC) {
+              //   await handleBridge({
+              //     uiAmount: value.core.pay.amountInNative,
+              //     sourceAddress: wallet.solanaAddress,
+              //     sourceNetwork: 'solana_usdc',
+              //     targetNetwork: 'hypercore',
+              //     targetAddress: toAddress,
+              //   });
+              // }
+              else {
+                txId = await sendHypercoreSpot({
+                  toAddress: address,
+                  payAmountInNative: value.core.pay.amountInNative,
+                  token: selectedToken,
+                });
+              }
+              //  else {
+              //   throw new Error('Invalid token');
+              // }
+              chain = 'hyperliquid';
+              break;
+            }
+            case NetworkType.ETHEREUM:
+            case NetworkType.ARBITRUM:
+            case NetworkType.BASE:
+            case NetworkType.BSC: {
+              const targetNetwork = evmBridgeTargets[networkType];
+              if (!targetNetwork || !isHyperliquidUSDC(selectedToken.address)) {
+                throw new Error(t('Evm_withdrawal_limit'));
+              }
+              if (selectedToken.isHyperSpotUSDC) {
+                await collectHyperliquidBalance({
+                  walletAddress: wallet.ethereumAddress,
+                  direction: 'toPerps',
+                  amount: value.core.pay.amountInUSD,
+                });
+              }
+              setWithdrawStatus({
+                status: WithdrawStatus.BRIDGING,
+                fromChainName: 'HyperCore',
+                toChainName: networkDisplayNames[networkType],
+              });
+              const res = await handleBridge({
+                uiAmount: value.core.pay.amountInNative,
+                sourceAddress: wallet.ethereumAddress,
+                sourceNetwork: 'hypercore',
+                targetNetwork,
+                targetAddress: toAddress,
+              });
+              txId = res.transactionId;
+              chain = 'hyperliquid';
+              break;
+            }
+            case NetworkType.HYPEREVM: {
+              setWithdrawStatus({
+                status: WithdrawStatus.WITHDRAWING,
+                fromChainName: 'HyperCore',
+              });
+              await handleGas();
+              await sendHypercoreSpot({
+                toAddress: selectedToken.systemAddress!,
+                payAmountInNative: value.core.pay.amountInNative,
+                token: selectedToken,
+              });
+              txId = await hyperEvmTransferService.transfer(
+                toAddress,
+                value.core.pay.amountInNative,
+                selectedToken.tokenAddress!,
+                selectedToken.symbol,
+              );
+              chain = 'hyperliquid';
+              break;
+            }
+            default: {
+              throw new Error('Unsupported network');
+            }
+          }
+        }
+
+        setTxResult({ txId, chain });
+        // setSelectedTokenId(selectedToken.id ?? '');
+        if (withdrawToType === WithdrawToType.CRYPTO) {
+          setWithdrawStatus({
+            status: WithdrawStatus.COMPLETED,
+            token: selectedToken.displaySymbol ?? selectedToken.symbol ?? '',
+            amount: value.core.pay.amountInNative,
+          });
+        } else {
+          setBankWithdrawStatus({
+            status: BankWithdrawStatus.COMPLETED,
+            token: selectedToken.displaySymbol ?? selectedToken.symbol ?? '',
+            amount: value.core.pay.amountInNative,
+          });
+          // setBankWithdrawStatus({
+          //   status: BankWithdrawStatus.WITHDRAWING,
+          //   currentStep: 2,
+          //   totalSteps: 2,
+          // });
+        }
+
+        handleFinish();
+      } catch (error) {
+        const errorMessage = formatBridgeErrorMessage(error);
+        console.error(error);
+        setError(errorMessage);
+        if (withdrawToType === WithdrawToType.CRYPTO) {
+          setWithdrawStatus({
+            status: WithdrawStatus.ERROR,
+            ...(((error as unknown as Error).cause as string) ===
+              'showErrorMessage' && {
+              message: errorMessage,
+            }),
+          });
+          timeout = setTimeout(() => {
+            setWithdrawStatus({
+              status: WithdrawStatus.IDLE,
+            });
+          }, 5000);
+        } else {
+          setWithdrawId(undefined);
+          updateCWI({ withdraw_id: '' });
+          setBankWithdrawStatus({
+            status: BankWithdrawStatus.ERROR,
+          });
+          resetBankWithdrawStatusTimeoutRef.current = setTimeout(() => {
+            setBankWithdrawStatus({
+              status: BankWithdrawStatus.IDLE,
+            });
+            setError('');
+          }, 5000);
+        }
+        // if (
+        //   withdrawToType === WithdrawToType.CRYPTO ||
+        //   process.env.NEXT_PUBLIC_BRIDGE_ENV !== 'sandbox'
+        // ) {
+        //   setError(errorMessage);
+        // } else if (process.env.NEXT_PUBLIC_BRIDGE_ENV === 'sandbox') {
+        //   await new Promise((resolve) => {
+        //     setTimeout(() => {
+        //       resolve('');
+        //     }, 3000);
+        //   });
+        // }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [
+      wallet,
+      selectedToken,
+      form,
+      networkType,
+      withdrawToType,
+      handleFinish,
+      t,
+      setWithdrawStatus,
+      address,
+      handleBridge,
+      evmBridgeTargets,
+      networkDisplayNames,
+      setBankWithdrawStatus,
+      setError,
+      setWithdrawId,
+      setWithdrawValue,
+      updateCWI,
+      setTimeout2,
+      timeout2,
+    ],
+  );
+  const handleClickMax = useCallback(() => {
+    handleChangeAmount(
+      selectedToken?.withdrawable
+        ? selectedToken?.withdrawable
+        : currentEditting === 'usd'
+          ? (selectedToken?.amountUSD ?? '0')
+          : (selectedToken?.displayAmount ?? '0'),
+    );
+  }, [currentEditting, handleChangeAmount, selectedToken]);
+
+  useEffect(() => {
+    form.setValue(
+      'core.pay.priceInUSD',
+      selectedToken?.usdPrice?.toString() ?? '1',
+    );
+  }, [form, selectedToken?.usdPrice]);
+  useEffect(() => {
+    if (address) {
+      try {
+        if (addressType === NetworkType.SOLANA) {
+          const key = new PublicKey(address);
+          setAddressValid(PublicKey.isOnCurve(key.toBytes()));
+        } else {
+          setAddressValid(isAddress(address));
+        }
+      } catch {
+        setAddressValid(false);
+      }
+    } else {
+      setAddressValid(false);
+    }
+  }, [address, addressType]);
+
+  useEffect(() => {
+    setAddressType(networkType);
+  }, [networkType]);
+
+  useEffect(() => {
+    if (tokenList.length > 0 && !selectedToken) {
+      if (withdrawToType === WithdrawToType.FIAT) {
+        setSelectedToken(
+          tokenList.find((token) => isPerpsUSDC(token.address)) ?? tokenList[3],
+        );
+      } else {
+        // 避免选到的token和选中的链不一致
+        // setSelectedToken(tokenList[0]);
+      }
+    } else if (tokenList.length > 0 && selectedToken) {
+      const token = tokenList.find((t) => t.id === selectedToken.id); // update selected token display amount
+      if (token && token.displayAmount !== selectedToken?.displayAmount) {
+        setSelectedToken(token);
+      }
+    }
+  }, [tokenList, selectedToken, setSelectedToken, withdrawToType]);
+
+  useEffect(() => {
+    if (withdrawToType === WithdrawToType.COINBASE) {
+      setSelectedToken(
+        tokenList.find((token) => isSolanaUSDC(token.address)) ?? tokenList[3],
+      );
+    }
+  }, [setSelectedToken, tokenList, withdrawToType]);
+
+  const isUnitSupportedToken = useMemo(() => {
+    return (
+      networkType !== NetworkType.HYPERLIQUID &&
+      unitSupportedTokenSymbols.includes(selectedToken?.symbol ?? '')
+    );
+  }, [networkType, selectedToken?.symbol]);
+
+  const amount = form.watch('core.pay.amountInNative');
+  const belowHyperunitMinWithdrawalError = useMemo(() => {
+    if (networkType === NetworkType.HYPERLIQUID) {
+      return '';
+    }
+    const minWithdrawalAmount = getMinWithdrawal(
+      selectedToken?.symbol ?? '',
+    )?.minWithdrawalAmount;
+    if (minWithdrawalAmount && Number(amount) < minWithdrawalAmount) {
+      return `Minimum ${minWithdrawalAmount} required`;
+    }
+    return '';
+  }, [networkType, selectedToken?.symbol, amount]);
+
+  return {
+    address,
+    withdrawValue,
+    error,
+    setError,
+    isLoading,
+    txResult,
+    handleSend,
+    setAddress,
+    handleClickMax,
+    handleChangeAmount,
+    showResult,
+    setShowResult,
+    handleFinish,
+    selectedToken,
+    currentEditting,
+    handleSwitchEditting,
+    isUnitSupportedToken,
+    addressValid,
+    sendButtonDisabled: Boolean(
+      sendButtonDisabled || !addressValid || belowHyperunitMinWithdrawalError,
+    ),
+    sendButtonDisabledStatus: sendButtonDisabled,
+    buttonText: belowHyperunitMinWithdrawalError || buttonText,
+    addressType,
+    form,
+    resetBankWithdrawStatusTimeoutRef,
+  };
+}

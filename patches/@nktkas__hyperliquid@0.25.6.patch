@@ -1,0 +1,13 @@
+diff --git a/src/src/api/exchange/usdClassTransfer.ts b/src/src/api/exchange/usdClassTransfer.ts
+index 5d0f2ecc5f9368ccc9d74b4bf187465260099494..97d965d07190ac4de51e1895f32513fc910a900c 100644
+--- a/src/src/api/exchange/usdClassTransfer.ts
++++ b/src/src/api/exchange/usdClassTransfer.ts
+@@ -40,7 +40,7 @@ export const UsdClassTransferRequest = /* @__PURE__ */ (() => {
+           ),
+           /** Amount to transfer (1 = $1). */
+           amount: v.pipe(
+-            UnsignedDecimal,
++            v.string(),
+             v.description("Amount to transfer (1 = $1)."),
+           ),
+           /** `true` for Spot to Perp, `false` for Perp to Spot. */

@@ -1,0 +1,14 @@
+{
+  "name": "jupiter-referral",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "ts-node --project tsconfig.json index.ts"
+  },
+  "dependencies": {
+    "@jup-ag/referral-sdk": "^0.2.0",
+    "@solana/web3.js": "^1.98.2",
+    "bs58": "^6.0.0",
+    "typescript": "^5.8.3"
+  }
+}

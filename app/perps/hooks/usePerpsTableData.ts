@@ -1,0 +1,278 @@
+import { PerpCategories, PerpDetail, PerpsTimeframe } from '@/api/perps';
+import { filterCustomAtom } from '@/components/CustomFilters/atoms';
+import { filterSchema } from '@/components/CustomFilters/formSchema';
+import { useQueryPerpDetail } from '@/context/hyperliquid/useQueryPerpsData';
+import {
+  assetDataAtom,
+  useSubscribeAllMids,
+} from '@/context/hyperliquid/useWebDataCtxs';
+import { applyRangeFilter } from '@/lib/utils';
+import { atom, useAtomValue } from 'jotai';
+import { useMemo } from 'react';
+import z from 'zod';
+
+export const perpsFilterAtom = atom((get) => {
+  const filterCustom = get(filterCustomAtom);
+  return filterCustom.perps;
+});
+
+export type PerpsTableData = PerpDetail;
+
+export type PerpsTableDataWithExtra = PerpsTableData & {
+  OICoverage: number;
+  perpId: string;
+  openInterestUsd: number;
+  maxLeverage: number;
+  totalNtl: number;
+  majoritySide: 'long' | 'short';
+  lsRatio?: number;
+  prevLsRatio?: number;
+  majoritySideNotional?: number;
+  majoritySidePnl?: number;
+  majoritySideEntry?: number;
+  majorityLiqDist?: number;
+  prevMajoritySideNotional?: number;
+  prevMajoritySidePnl?: number;
+  prevMajoritySideEntry?: number;
+  prevMajoritySideLiqDist?: number;
+  markPx: number;
+  midPx: number;
+  prevDayPx?: number;
+  funding: number;
+  funding8h?: number;
+  dayNtlVlm: number;
+  priceChange?: number;
+  change24h?: number;
+  displaySymbol: string;
+};
+
+export const usePerpsTableData = ({
+  category,
+  limit,
+  isSearch,
+  refetchOnMount,
+  timeframe,
+  refetchInterval = 3 * 1000 * 60,
+  initialData,
+  enabled = true,
+  filterPerps,
+}: {
+  category?: string;
+  limit?: number;
+  isSearch?: boolean;
+  refetchOnMount?: boolean;
+  timeframe?: PerpsTimeframe;
+  refetchInterval?: number;
+  initialData?: Record<string, PerpDetail>;
+  enabled?: boolean;
+  filterPerps?: z.infer<typeof filterSchema>['perps'];
+} = {}) => {
+  // Subscribe to all mids
+  useSubscribeAllMids();
+
+  const { data: perpDetail, isLoading: perpDetailLoading } = useQueryPerpDetail(
+    { refetchOnMount, timeframe, refetchInterval, initialData, enabled },
+  );
+
+  const assetData = useAtomValue(assetDataAtom);
+
+  const fullData = useMemo<PerpsTableDataWithExtra[]>(() => {
+    if (!perpDetail) return [];
+    const tableData = Object.values(perpDetail).map((item) => {
+      const symbol = item.info.perp_id;
+      const displaySymbol = symbol.startsWith('xyz:')
+        ? symbol.replace('xyz:', '')
+        : symbol;
+      const openInterestUsd =
+        Number(item.state.open_interest) * Number(item.state.oracle_px);
+      const detail = item;
+      const totalNtl = Number(detail?.extra_state.total_ntl);
+      const OICoverage = totalNtl / openInterestUsd;
+      const lsRatio =
+        detail?.extra_state.long_ntl && totalNtl
+          ? Number(detail?.extra_state.long_ntl) / Number(totalNtl)
+          : undefined;
+      const prevLsRatio =
+        detail?.state_series?.long_ntl && detail?.state_series?.short_ntl
+          ? Number(detail?.state_series?.long_ntl) /
+            (Number(detail?.state_series?.long_ntl) +
+              Number(detail?.state_series?.short_ntl))
+          : undefined;
+
+      const majoritySide = detail?.extra_state.majority_side;
+      const majoritySideNotional =
+        majoritySide === 'long'
+          ? Number(detail?.extra_state.long_ntl)
+          : majoritySide === 'short'
+            ? Number(detail?.extra_state.short_ntl)
+            : undefined;
+      const prevMajoritySideNotional =
+        majoritySide === 'long'
+          ? Number(detail?.state_series?.long_ntl)
+          : majoritySide === 'short'
+            ? Number(detail?.state_series?.short_ntl)
+            : undefined;
+
+      const majoritySidePnl =
+        majoritySide === 'long'
+          ? Number(detail?.extra_state.long_pnl)
+          : majoritySide === 'short'
+            ? Number(detail?.extra_state.short_pnl)
+            : undefined;
+
+      const prevMajoritySidePnl =
+        majoritySide === 'long'
+          ? Number(detail?.state_series?.long_pnl)
+          : majoritySide === 'short'
+            ? Number(detail?.state_series?.short_pnl)
+            : undefined;
+
+      const majoritySideEntry =
+        majoritySide === 'long'
+          ? Number(detail?.extra_state.long_entry)
+          : majoritySide === 'short'
+            ? Number(detail?.extra_state.short_entry)
+            : undefined;
+
+      const prevMajoritySideEntry =
+        majoritySide === 'long'
+          ? Number(detail?.state_series?.long_entry)
+          : majoritySide === 'short'
+            ? Number(detail?.state_series?.short_entry)
+            : undefined;
+
+      const majorityLiqDist =
+        majoritySide === 'long'
+          ? Number(detail?.extra_state.long_liq_dist)
+          : majoritySide === 'short'
+            ? Number(detail?.extra_state.short_liq_dist)
+            : undefined;
+
+      const prevMajoritySideLiqDist =
+        majoritySide === 'long'
+          ? Number(detail?.state_series?.long_liq_dist)
+          : majoritySide === 'short'
+            ? Number(detail?.state_series?.short_liq_dist)
+            : undefined;
+
+      return {
+        ...item,
+        perpId: symbol,
+        displaySymbol,
+        openInterestUsd,
+        detail,
+        OICoverage,
+        totalNtl,
+        majoritySide,
+        majoritySideNotional,
+        majoritySidePnl,
+        majoritySideEntry,
+        majorityLiqDist,
+        prevMajoritySideNotional,
+        prevMajoritySidePnl,
+        prevMajoritySideEntry,
+        prevMajoritySideLiqDist,
+        lsRatio,
+        prevLsRatio,
+        dayNtlVlm: Number(item.state.day_ntl_vlm),
+        maxLeverage: item.state.max_leverage,
+        markPx: Number(item.state.mark_px),
+        midPx: Number(item.state.mid_px),
+        funding: Number(item.state.funding),
+        funding8h: Number(item.state.funding) * 8,
+        priceChange: item.state_series?.mark_px
+          ? Number(item.state.mark_px) -
+            Number(item.state_series.mark_px) /
+              Number(item.state_series.mark_px)
+          : undefined,
+        change24h:
+          item.state?.mark_px && item.state?.prev_day_px
+            ? Number(item.state.mark_px) -
+              Number(item.state.prev_day_px) / Number(item.state.prev_day_px)
+            : undefined,
+      };
+    });
+
+    if (isSearch) {
+      return tableData.slice(0, limit);
+    }
+
+    return tableData;
+  }, [perpDetail, isSearch, limit]);
+
+  const combinedData = useMemo(() => {
+    return fullData
+      .map((item) => {
+        const perpData = assetData?.[item.perpId];
+
+        return perpData
+          ? {
+              ...item,
+              markPx: Number(perpData.assetCtx.markPx),
+              midPx: Number(perpData.assetCtx.midPx),
+              openInterestUsd:
+                Number(perpData.assetCtx.markPx) *
+                Number(perpData.assetCtx.openInterest),
+              funding: Number(perpData.assetCtx.funding),
+              funding8h: Number(perpData.assetCtx.funding) * 8,
+              dayNtlVlm: Number(perpData.assetCtx.dayNtlVlm),
+              prevDayPx: Number(perpData.assetCtx.prevDayPx),
+              change24h:
+                perpData.assetCtx.midPx && perpData.assetCtx.prevDayPx
+                  ? (Number(perpData.assetCtx.midPx) -
+                      Number(perpData.assetCtx.prevDayPx)) /
+                    Number(perpData.assetCtx.prevDayPx)
+                  : undefined,
+              priceChange: item.state_series?.mark_px
+                ? (Number(perpData.assetCtx.markPx) -
+                    Number(item.state_series.mark_px)) /
+                  Number(item.state_series.mark_px)
+                : undefined,
+            }
+          : item;
+      })
+      .filter((item) => {
+        if (category && category !== PerpCategories.ALL) {
+          if (!(item?.categorys[category as PerpCategories] ?? false)) {
+            return false;
+          }
+        }
+
+        const filters: Record<string, boolean> = {};
+
+        if (filterPerps) {
+          Object.keys(filterPerps).forEach((field) => {
+            if (field === 'chains') return;
+            const filterRange = filterPerps[
+              field as keyof typeof filterPerps
+            ] as { min?: string; max?: string };
+            let value: number | undefined;
+            if (field === 'volumePercent' && item.timeframe_values?.volume) {
+              value = Number(item.timeframe_values.volume);
+            } else if (
+              field === 'changePercent' &&
+              item.priceChange !== undefined
+            ) {
+              value = item.priceChange * 100;
+            } else if (field === 'funding') {
+              // 8h funding
+              value = item.funding * 100 * 8;
+            } else {
+              value = Number(item[field as keyof PerpsTableDataWithExtra]);
+            }
+            filters[field] = applyRangeFilter(value ?? NaN, filterRange);
+          });
+        }
+
+        return Object.values(filters).every((value) => value);
+      });
+  }, [category, filterPerps, fullData, assetData]);
+
+  return {
+    perpsData: combinedData.sort(
+      (a, b) =>
+        Number(b.timeframe_values.volume) - Number(a.timeframe_values.volume),
+    ),
+    perpsLoading: perpDetailLoading,
+  };
+};

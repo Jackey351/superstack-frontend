@@ -1,0 +1,47 @@
+import { DialogContent, DialogHeader } from '@/components/ui/dialog';
+import { FC } from 'react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import SearchBar from './components/SearchBar';
+import { SearchProvider } from './context';
+import Home from './routes/Home';
+import Perps from './routes/Perps';
+import Pools from './routes/Pools';
+import SearchResultAll from './routes/SearchResultAll';
+import SearchResultVault from './routes/SearchResultPerps';
+import SearchResultPools from './routes/SearchResultPools';
+import SearchResultSpots from './routes/SearchResultSpots';
+import Spots from './routes/Spots';
+import SearchResultPerps from './routes/SearchResultVault';
+
+const Content: FC<{
+  onClose: () => void;
+  isOpen: boolean;
+}> = ({ onClose, isOpen }) => {
+  return (
+    <MemoryRouter key={isOpen ? 'open' : 'closed'}>
+      <SearchProvider onClose={onClose} isOpen={isOpen}>
+        <DialogContent
+          id="search-dialog-content"
+          className="bg-white-100-gradient border-white-200 flex h-[100%]! w-screen! max-w-none! flex-col gap-0 overflow-hidden border p-0 backdrop-blur-[50px] md:h-[80vh]! md:max-h-[820px]! md:w-[calc(100%-32px)]! lg:max-w-[1024px]!"
+        >
+          <DialogHeader className="border-white-200 flex border-b">
+            <SearchBar />
+          </DialogHeader>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/trending/tokens" element={<Spots />} />
+            <Route path="/trending/pools" element={<Pools />} />
+            <Route path="/trending/perps" element={<Perps />} />
+            <Route path="/search/all" element={<SearchResultAll />} />
+            <Route path="/search/tokens" element={<SearchResultSpots />} />
+            <Route path="/search/pools" element={<SearchResultPools />} />
+            <Route path="/search/perps" element={<SearchResultPerps />} />
+            <Route path="/search/vaults" element={<SearchResultVault />} />
+          </Routes>
+        </DialogContent>
+      </SearchProvider>
+    </MemoryRouter>
+  );
+};
+
+export default Content;

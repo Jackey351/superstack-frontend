@@ -1,0 +1,270 @@
+import {
+  // fetchSpotsTrendData,
+  // FilterTrend,
+  SearchSpotData,
+  // searchSpotsData,
+  // SpotTimeframe,
+} from '@/api/markets';
+
+// import { useQuery } from '@tanstack/react-query';
+import { trim } from 'lodash-es';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import {
+  PerpsSearchTableData,
+  usePerpsSearchTableData,
+} from '../hooks/usePerpsSearchTableData';
+// import { IS_PROD_UAT_ENV } from '@/constants';
+import { atom, useAtom } from 'jotai';
+import {
+  useVaultOrStakeData,
+  VaultOrStakeSearchTableData,
+} from './useVaultOrStakeData';
+import { useSpotsData } from './useSpotsData';
+import { usePathname } from 'next/navigation';
+import { useOpenOnTradingPage } from '@/hooks/use-open-on-trading-page';
+
+export enum SearchMode {
+  All = 'All',
+  Spots = 'Crypto',
+  Pools = 'Pools',
+  Perps = 'Perps',
+  Vaults = 'Vaults',
+}
+
+export const searchModeAtom = atom<SearchMode>(SearchMode.Spots);
+
+export function useSearch() {
+  const [query, setQuery] = useState('');
+  const [mode, setMode] = useAtom(searchModeAtom);
+  const { perpsData: perpsTableData } = usePerpsSearchTableData({
+    refetchOnMount: false,
+  });
+  const {
+    spotsData: hypercoreSpotsData,
+    isLoadingSpotsData: isLoadingHypercoreSpotsData,
+  } = useSpotsData({
+    chain: 'hypercore',
+  });
+  const fullVaultsData = useVaultOrStakeData();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pathname = usePathname();
+  const {
+    isLastVisitedMarketHypercore,
+    isLastVisitedMarketPerps,
+    isOpenOnTradingPage,
+  } = useOpenOnTradingPage();
+  useEffect(() => {
+    if (
+      (!isOpenOnTradingPage
+        ? pathname === '/'
+        : isLastVisitedMarketHypercore) ||
+      pathname.includes('hypercore')
+    ) {
+      setMode(SearchMode.Spots);
+    } else if (pathname.includes('perps') || isLastVisitedMarketPerps) {
+      setMode(SearchMode.Perps);
+    } else if (pathname.includes('vaults')) {
+      setMode(SearchMode.Vaults);
+    }
+  }, [
+    isLastVisitedMarketHypercore,
+    isLastVisitedMarketPerps,
+    isOpenOnTradingPage,
+    pathname,
+    setMode,
+  ]);
+  // because only hypercore is supported now, so we use frontend search instead of backend search
+  // const {
+  //   data: spotsData,
+  //   isLoading: isLoadingSpotsData,
+  //   error: errorSpotsData,
+  // } = useQuery({
+  //   queryKey: [
+  //     'spot-search',
+  //     { context: query, ...(IS_PROD_UAT_ENV && { chain: 'hypercore' }) },
+  //   ],
+  //   queryFn: ({ queryKey: [, params] }) => searchSpotsData(params),
+  //   enabled: !!query && trim(query).length > 1,
+  // });
+
+  // const {
+  //   data: spotData,
+  //   isLoading: spotLoading,
+  //   error: hasLoadMoreError,
+  // } = useQuery({
+  //   queryKey: [
+  //     'spot-markets-hypercore-trend-data',
+  //     {
+  //       time: SpotTimeframe.H24,
+  //       limit: 300,
+  //       chain: 'hypercore',
+  //       trend: FilterTrend.Trending,
+  //     },
+  //   ],
+  //   queryFn: ({ queryKey: [, params] }) => fetchSpotsTrendData(params),
+  //   enabled: !!query && trim(query).length === 1,
+  // });
+
+  // const finalSpotsData = useMemo(() => {
+  //   if (query) {
+  //     if (trim(query).length > 1) {
+  //       return {
+  //         tokens:
+  //           spotsData?.tokens?.filter((token) =>
+  //             IS_PROD_UAT_ENV ? token.chain === 'hypercore' : true,
+  //           ) || [],
+  //         pools: spotsData?.pools || [],
+  //       };
+  //     } else {
+  //       const keywords = trim(query ?? '').toLowerCase()[0];
+  //       return {
+  //         tokens:
+  //           spotData?.tokens
+  //             ?.filter((token) => {
+  //               const isMatchSymbol = token?.symbol
+  //                 ?.toLowerCase()
+  //                 .includes(keywords);
+  //               const isMatchNname = token?.name
+  //                 ?.toLowerCase()
+  //                 .includes(keywords);
+  //               return IS_PROD_UAT_ENV
+  //                 ? token.chain === 'hypercore' &&
+  //                     (isMatchSymbol || isMatchNname)
+  //                 : isMatchSymbol || isMatchNname;
+  //             })
+  //             .slice(0, 20) ||
+  //           // .map((token) => ({
+  //           //   ...token,
+  //           //   price: token.priceUsd,
+  //           //   priceChange24h: token.priceChange,
+  //           //   volume24h: token.volumeUsd,
+  //           //   marketCap: token.marketCapUsd,
+  //           //   liquidity: token.liquidityUsd,
+  //           // }))
+  //           [],
+  //         pools: spotData?.pools || [],
+  //       };
+  //     }
+  //   }
+  //   return {
+  //     tokens: [],
+  //     pools: [],
+  //   };
+  // }, [query, spotData, spotsData]);
+
+  // const finalIsLoadingSpotsData = isLoadingSpotsData || spotLoading;
+  // const finalErrorSpotsData = errorSpotsData || hasLoadMoreError;
+
+  const finalSpotsData = useMemo(() => {
+    const data: Array<SearchSpotData> = [];
+    const keywords = trim(query ?? '').toLowerCase();
+
+    if (keywords) {
+      hypercoreSpotsData.forEach((spot) => {
+        const isMatchSymbol = spot.symbol?.toLowerCase().includes(keywords);
+        const isMatchFullname = spot.name?.toLowerCase().includes(keywords);
+        const isMatchAddress = spot.tokenMint?.toLowerCase() === keywords;
+
+        if (isMatchSymbol || isMatchFullname || isMatchAddress) {
+          data.push(spot);
+        }
+      });
+    }
+    return data;
+  }, [hypercoreSpotsData, query]);
+
+  const perpsData = useMemo(() => {
+    const data: Array<PerpsSearchTableData> = [];
+    const keywords = trim(query ?? '').toLowerCase();
+
+    if (keywords) {
+      perpsTableData.forEach((perps) => {
+        const isMatchSymbol = perps.perpId.toLowerCase().includes(keywords);
+        const isMatchFullname = perps.fullName.toLowerCase().includes(keywords);
+        const isMatchAddress = perps.address?.toLowerCase() === keywords;
+        if (isMatchSymbol || isMatchFullname || isMatchAddress) {
+          data.push(perps);
+        }
+      });
+    }
+    return data;
+  }, [perpsTableData, query]);
+
+  const vaultsData = useMemo(() => {
+    const data: Array<VaultOrStakeSearchTableData> = [];
+    const keywords = trim(query ?? '').toLowerCase();
+    fullVaultsData.forEach((vault) => {
+      const isMatchName = vault.name.toLowerCase().includes(keywords);
+      const isMatchAddress = vault.address.toLowerCase().includes(keywords);
+      if (isMatchName || isMatchAddress) {
+        data.push(vault);
+      }
+    });
+    return data;
+  }, [fullVaultsData, query]);
+
+  useEffect(() => {
+    if (!!query && trim(query).length > 0) {
+      // if (!location.pathname.includes('/search')) {
+      if (mode === SearchMode.Spots) {
+        navigate('/search/tokens');
+      } else if (mode === SearchMode.Perps) {
+        navigate('/search/perps');
+      } else if (mode === SearchMode.Vaults) {
+        navigate('/search/vaults');
+      }
+      // }
+    } else {
+      if (location.pathname.includes('/search')) {
+        navigate('/');
+      }
+    }
+  }, [location.pathname, navigate, query, mode]);
+  useEffect(() => {
+    if (location.pathname.includes('/search/all')) {
+      setMode(SearchMode.All);
+    } else if (location.pathname.includes('/search/tokens')) {
+      setMode(SearchMode.Spots);
+    } else if (location.pathname.includes('/search/pools')) {
+      setMode(SearchMode.Pools);
+    } else if (location.pathname.includes('/search/perps')) {
+      setMode(SearchMode.Perps);
+    }
+  }, [location.pathname, setMode]);
+
+  return {
+    query,
+    setQuery,
+    mode,
+    setMode,
+    searchResult: {
+      [SearchMode.Perps]: {
+        perpsData: perpsData || [],
+        isLoading: false,
+        error: null,
+      },
+      [SearchMode.Spots]: {
+        spotsData: finalSpotsData,
+        isLoading: isLoadingHypercoreSpotsData,
+        error: null,
+      },
+      // [SearchMode.Pools]: {
+      //   poolsData: finalSpotsData?.pools,
+      //   isLoading: finalIsLoadingSpotsData,
+      //   error: finalErrorSpotsData,
+      // },
+      [SearchMode.Pools]: {
+        poolsData: [],
+        isLoading: false,
+        error: null,
+      },
+      [SearchMode.Vaults]: {
+        vaultsData: vaultsData || [],
+        isLoading: false,
+        error: null,
+      },
+    },
+  };
+}

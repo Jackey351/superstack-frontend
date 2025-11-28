@@ -1,0 +1,193 @@
+import { Address, erc20Abi, parseUnits } from 'viem';
+import {
+  usePublicClient,
+  useSwitchChain,
+  useWriteContract,
+  useSignTypedData,
+  useSendTransaction,
+} from 'wagmi';
+import { useChainId } from 'wagmi';
+import { useCallback } from 'react';
+import {
+  ChainType,
+  DepositStatus,
+  useActiveWalletAddress,
+  useDepositStatus,
+} from '../store';
+import { getEvmChainId, getChainName } from './utils';
+import { useActiveWallet } from 'superstack-wallet-sdk';
+import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
+import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
+import { wagmiConfig } from '@/context/wagmi';
+import { hyperliquidService as superstackHyperliquidService } from '@/services/hyperliquid';
+import { useAccountTokenList } from '@/components/ActiveWallet/hooks/use-account-token-list';
+import { isSpotUSDC } from '@/constants';
+import { ExchangeClient, HttpTransport } from '@nktkas/hyperliquid';
+
+export const useDepositHyperEvmToken = () => {
+  const { wallet } = useActiveWallet();
+  const evmAddress = wallet?.ethereumAddress;
+  const chainId = useChainId();
+  const [, setDepositStatus] = useDepositStatus();
+  const { writeContractAsync } = useWriteContract();
+  const { sendTransactionAsync } = useSendTransaction();
+  const publicClient = usePublicClient();
+  const { switchChainAsync } = useSwitchChain();
+  const { signTypedDataAsync } = useSignTypedData({ config: wagmiConfig });
+  const { tokenList } = useAccountTokenList();
+
+  const [activeWalletAddress] = useActiveWalletAddress();
+
+  const transferHyperEvmToken = useCallback(
+    async (
+      selectedChain: ChainType,
+      token: AccountToken & {
+        id: string;
+        type: string;
+      },
+      payAmountInNative: string,
+    ) => {
+      if (!evmAddress) {
+        throw new Error('Wallet client not found');
+      }
+
+      setDepositStatus({
+        status: DepositStatus.DEPOSITING,
+        fromChainName: getChainName(selectedChain),
+        toChainName: 'HyperCore Spot',
+      });
+
+      const selectedChainId = getEvmChainId(selectedChain);
+      if (chainId !== selectedChainId) {
+        await switchChainAsync({ chainId: selectedChainId });
+      }
+      const decimals =
+        token.symbol === 'HYPE'
+          ? 18
+          : await publicClient?.readContract({
+              address: token.tokenAddress as Address,
+              abi: erc20Abi,
+              functionName: 'decimals',
+            });
+
+      const payAmountInNativeDecimals = parseUnits(
+        payAmountInNative,
+        decimals!,
+      );
+
+      const tx =
+        token.symbol === 'HYPE'
+          ? await sendTransactionAsync({
+              to: token.systemAddress as Address,
+              value: payAmountInNativeDecimals,
+            })
+          : await writeContractAsync({
+              address: token.tokenAddress as Address,
+              abi: erc20Abi,
+              functionName: 'transfer',
+              args: [token.systemAddress as Address, payAmountInNativeDecimals],
+            });
+
+      const receipt = await publicClient?.waitForTransactionReceipt({
+        hash: tx as Address,
+      });
+
+      if (!receipt) {
+        throw new Error('Transaction failed');
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const signTypedDataWrapper = async (args: any) => {
+        // 获取当前活跃链 id（number）
+        const activeChainId = await publicClient?.getChainId();
+        const patched = {
+          ...args,
+          domain: {
+            ...args.domain,
+            chainId: Number(activeChainId),
+          },
+        };
+        const res = await signTypedDataAsync(patched);
+        return res;
+      };
+
+      const exchangeClient = new ExchangeClient({
+        wallet: {
+          address: activeWalletAddress as Address,
+          signTypedData: signTypedDataWrapper,
+        },
+        signatureChainId: '0x3e7',
+        transport: new HttpTransport(),
+      });
+
+      try {
+        await exchangeClient?.spotSend({
+          amount: payAmountInNative,
+          destination: wallet.ethereumAddress as Address,
+          token: `${token.symbol}:${token.address as Address}`,
+        });
+      } catch (error: unknown) {
+        console.log(error);
+        if (
+          error instanceof Error &&
+          error.message.includes('Must deposit before performing actions')
+        ) {
+          const spotUSDC = tokenList.find((token) =>
+            isSpotUSDC(token.address),
+          )!;
+
+          await superstackHyperliquidService.exchangeClient?.spotSend({
+            amount: payAmountInNative,
+            destination: activeWalletAddress as Address,
+            token: `${spotUSDC.symbol}:${spotUSDC.address as Address}`,
+          });
+
+          await collectHyperliquidBalance({
+            walletAddress: activeWalletAddress,
+            direction: 'toPerps',
+            amount: '1',
+          });
+
+          await exchangeClient?.spotSend({
+            amount: payAmountInNative,
+            destination: wallet.ethereumAddress as Address,
+            token: `${token.symbol}:${token.address as Address}`,
+          });
+        }
+      }
+
+      // if (targetChain === ChainType.HYPERCORE) {
+      //   await collectHyperliquidBalance({
+      //     walletAddress: wallet.ethereumAddress,
+      //     direction: 'toPerps',
+      //     amount: payAmountInNative,
+      //   });
+      //   // await exchangeClient?.sendAsset({
+      //   //   destination: wallet.ethereumAddress,
+      //   //   sourceDex: 'spot',
+      //   //   destinationDex: '',
+      //   //   token: `${token.symbol}:${token.address as Address}`,
+      //   //   amount: payAmountInNative,
+      //   // });
+      // }
+
+      return tx;
+    },
+    [
+      evmAddress,
+      setDepositStatus,
+      chainId,
+      publicClient,
+      sendTransactionAsync,
+      writeContractAsync,
+      activeWalletAddress,
+      switchChainAsync,
+      signTypedDataAsync,
+      wallet?.ethereumAddress,
+      tokenList,
+    ],
+  );
+  return {
+    transferHyperEvmToken,
+  };
+};
