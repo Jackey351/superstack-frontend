@@ -1,6 +1,5 @@
 # SUPERSTACK 前端 (SUPERSTACK Frontend)
 
-
 面向超级聚合交易体验的官方前端代码库，基于 Next.js 15 与 React 19 构建，聚合 Hyperliquid 永续、现货交易、跨链桥接、MoonPay 法币入口以及 Clique 自有钱包生态。项目同时面向桌面 Web 与移动 Web，支持多语言与多网络环境，提供高性能的行情与交易界面。
 
 ## 概览
@@ -76,7 +75,7 @@
 | `IP_BLOCKER_GEO_CONFIG` / `IP_BLOCKER_VPN_CONFIG` | 受限区域或 VPN 标签列表 (使用 `|` 分隔) |
 | `IP_BLOCKER_WHITELIST` | IP 白名单 (逗号分隔) |
 
-其他可选变量：`NEXT_PUBLIC_BRIDGE_ENV`、`NEXT_PUBLIC_REFERRAL_ACCOUNT`、`NEXT_PUBLIC_JUPITER_API_KEY`、`NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS` 等视业务需求启用。
+其他可选变量：`NEXT_PUBLIC_BRIDGE_ENV`、`NEXT_PUBLIC_REFERRAL_ACCOUNT`、`NEXT_PUBLIC_JUPITER_API_KEY`、`NEXT_PUBLIC_HYPERLIQUID_BUILDDER_ADDRESS` 等视业务需求启用。
 
 ## 常用脚本
 | 命令 | 用途 |

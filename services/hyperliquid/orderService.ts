@@ -38,12 +38,12 @@ export class OrderService {
     });
     if (
       error.includes('Builder fee has not been approved') &&
-      process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS
+      process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDDER_ADDRESS
     ) {
       await this.walletClient.approveBuilderFee({
         maxFeeRate: HYPERLIQUID_MAX_BUILDER_FEE,
         builder: process.env
-          .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
+          .NEXT_PUBLIC_HYPERLIQUID_BUILDDER_ADDRESS as `0x${string}`,
       });
       res = await this.walletClient.order(args, options);
     }

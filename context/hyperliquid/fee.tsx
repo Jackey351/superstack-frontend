@@ -52,7 +52,7 @@ export function useHyperliquidFee() {
   useEffect(() => {
     const setFee = async () => {
       if (
-        process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS &&
+        process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDDER_ADDRESS &&
         !isUpdatingBuilderFeeRef.current &&
         wallet?.ethereumMainAddress &&
         hasBalance
@@ -66,7 +66,7 @@ export function useHyperliquidFee() {
           ?.approveBuilderFee({
             maxFeeRate: HYPERLIQUID_MAX_BUILDER_FEE,
             builder: process.env
-              .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
+              .NEXT_PUBLIC_HYPERLIQUID_BUILDDER_ADDRESS as `0x${string}`,
           })
           .finally(() => {
             isUpdatingBuilderFeeRef.current = false;

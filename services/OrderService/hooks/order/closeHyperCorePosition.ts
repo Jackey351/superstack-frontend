@@ -81,12 +81,12 @@ export async function closeHyperCorePosition(params: {
       grouping: 'na',
     };
     if (
-      process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS &&
+      process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDDER_ADDRESS &&
       !HYPERLIQUID_NO_FEE_USER_ID_LIST.includes(params.userId)
     ) {
       placeOrderParams.builder = {
         b: process.env
-          .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
+          .NEXT_PUBLIC_HYPERLIQUID_BUILDDER_ADDRESS as `0x${string}`,
         f: params.type === 'limit' ? params.fee.maker : params.fee.taker,
       };
     }
