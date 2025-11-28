@@ -136,13 +136,13 @@ function calculateOrderValues(
 
   // 计算卖单总价值（asks）
   const askValue = asks.reduce(
-    (sum, order) => sum + order.remaining_base_amount * order.price,
+    (sum, order) => sum + Number(order.remaining_base_amount) * Number(order.price),
     0,
   );
 
   // 计算买单总价值（bids）
   const bidValue = bids.reduce(
-    (sum, order) => sum + order.remaining_base_amount * order.price,
+    (sum, order) => sum + Number(order.remaining_base_amount) * Number(order.price),
     0,
   );
 

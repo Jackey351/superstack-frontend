@@ -1,14 +1,12 @@
 import { useActiveWallet } from '@/context/wallet';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { TokenChain, TradeSide } from '@/services/OrderService/types';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
-import { useCancelOrder } from '@/services/OrderService/hooks/order/useCancelOrder';
 import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
 import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { FrontendOpenOrdersResponse } from '@nktkas/hyperliquid';
 import { OpenOrderItem } from '../../tables/perps/useOpenOrders';
 import { useLighter } from '@/services/lighter/useLighter';
 import { getLighterCoinInfo } from '@/services/OrderService/utils/getLighterCoinInfo';
@@ -21,17 +19,13 @@ export function usePerpsOpenOrders({
   const { wallet } = useActiveWallet();
   const t = useTranslations();
   const router = useRouter();
-  const [perpsOpenOrdersData, setPerpsOpenOrdersData] =
-    useState<FrontendOpenOrdersResponse>([]);
   const lighterState = useLighter();
-  const [cancelLoading, setCancelLoading] = useState<number[]>([]);
-  const cancelOrder = useCancelOrder();
-  const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
+  const { perpsMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
 
   return useMemo(() => {
     const openOrders: OpenOrderItem[] = [];
-    for (const order of perpsOpenOrdersData) {
+    for (const order of hyperliquidUserData?.openOrders ?? []) {
       const tokenInfo = getHyperliquidCoinInfo({
         symbol: order.coin,
         chain: TokenChain.HyperPerps,
@@ -156,5 +150,17 @@ export function usePerpsOpenOrders({
     }
     openOrders.sort((a, b) => b.unixTimestamp - a.unixTimestamp);
     return openOrders;
-  }, [perpsOpenOrdersData, lighterState, walletAddress, wallet?.ethereumAddress, t]);
+  }, [
+    walletAddress,
+    wallet?.ethereumAddress,
+    hyperliquidUserData?.openOrders,
+    hyperliquidUserData?.perpsPositions,
+    perpsMarketData,
+    router,
+    lighterState.accounts,
+    lighterState.accountIndex,
+    lighterState.perpsMarketsStats,
+    lighterState.perpsOrderBookMetas,
+    t,
+  ]);
 }

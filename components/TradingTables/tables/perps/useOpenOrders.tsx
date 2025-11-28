@@ -1,25 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { isEqual } from 'lodash-es';
 import { DateTimeCell, DateTimeHeader } from '../../cells/DateTime';
 import { BasicTextCell, BasicTextHeader } from '../../cells/BasicText';
 import { TokenNameCell, TokenNameHeader } from '../../cells/TokenName';
-import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { TokenChain, TradeSide } from '@/services/OrderService/types';
-import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import numbro from 'numbro';
 import { useCancelOrder } from '@/services/OrderService/hooks/order/useCancelOrder';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { TPSLCell, TPSLHeader } from '../../cells/TPSL';
-import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
 import { TradingTablesColumn } from '../../context/types';
-import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { FrontendOpenOrdersResponse } from '@nktkas/hyperliquid';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { symbol } from 'zod';
 import { usePerpsOpenOrders } from '../../datasource/perps/useOpenOrders';
 
 export interface OpenOrderItem {
