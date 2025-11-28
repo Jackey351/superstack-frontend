@@ -12,11 +12,9 @@ import { MarketSelectData } from './useMarketSelectData';
 
 export function useMarketSelectTable({
   selectable,
-  isSuperstack,
   showMarketName,
 }: {
   selectable?: boolean;
-  isSuperstack?: (row: MarketSelectData) => boolean;
   showMarketName?: boolean;
 }) {
   const t = useTranslations();
@@ -33,11 +31,10 @@ export function useMarketSelectTable({
         cell: (row: MarketSelectData) => {
           return (
             <PerpsTokenCard
+              chain={row.chain}
               name={row.name}
               maxLeverage={row.maxLeverage}
-              selectable={selectable}
-              isSuperstack={isSuperstack?.(row)}
-              showMarketName={showMarketName}
+              marketName={row.marketName}
             />
           );
         },
@@ -227,7 +224,7 @@ export function useMarketSelectTable({
         },
       },
     ];
-  }, [isSuperstack, selectable, showMarketName, t]);
+  }, [selectable, showMarketName, t]);
 
   return {
     columns,

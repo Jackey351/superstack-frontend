@@ -3,6 +3,7 @@ import { SOLANA_MINT, SOLANA_USDC_MINT } from '@/constants';
 import { truthy } from '@/lib/utils';
 import IconArbitrum from '@/public/icon-arbitrum.svg';
 import IconBase from '@/public/icon-base.svg';
+import IconAvalanche from '@/public/icon-avalanche.svg';
 import IconBSC from '@/public/icon-bsc.svg';
 import IconBitcoin from '@/public/icon-bitcoin.svg';
 import IconEthereum from '@/public/icon-ethereum.svg';
@@ -13,6 +14,7 @@ import {
   getEvmUsdeContractAddress,
 } from '../use-deposit/utils';
 import { hyperEVMTokenAddressMap } from '@/components/ActiveWallet/context/tokenPresets';
+import { NetworkV2 } from './store';
 
 export enum ChainType {
   SOLANA = 'solana',
@@ -22,8 +24,10 @@ export enum ChainType {
   HYPEREVM = 'hyperevm',
   ETHEREUM = 'ethereum',
   ARBITRUM = 'arbitrum',
+  AVALANCHE = 'avalanche',
   BASE = 'base',
   BSC = 'bsc',
+  LIGHTER = 'lighter',
 }
 
 export type TokenType = 'hyperunit' | 'hypercore' | 'layerzero' | 'hyperevm';
@@ -394,10 +398,101 @@ export const FromChainOptions = (
   ] satisfies (ChainOption | false)[]
 ).filter(truthy) as ChainOption[];
 
-export const getChainIcon = (chain: ChainType) => {
-  return FromChainOptions.find((option) => option.id === chain)?.icon;
+export const FromChainOptionsByLighter = (
+  [
+    {
+      id: ChainType.SOLANA,
+      name: 'Solana',
+      icon: <SolIcon className="size-4" />,
+      tokenList: [
+        {
+          id: 'solana-usdc',
+          symbol: 'USDC',
+          type: 'hypercore' as const,
+          address: SOLANA_USDC_MINT,
+        },
+      ],
+    },
+    // {
+    //   id: ChainType.ETHEREUM,
+    //   name: 'Ethereum',
+    //   icon: <IconEthereum className="size-4" />,
+    //   tokenList: [
+    //     {
+    //       id: 'ethereum-usdc',
+    //       symbol: 'USDC',
+    //       type: 'hypercore' as const,
+    //       address: getEvmUsdcContractAddress(ChainType.ETHEREUM),
+    //     },
+    //   ],
+    // },
+    {
+      id: ChainType.ARBITRUM,
+      name: 'Arbitrum',
+      icon: <IconArbitrum className="size-4" />,
+      tokenList: [
+        {
+          id: 'arbitrum-usdc',
+          symbol: 'USDC',
+          type: 'hypercore' as const,
+          address: getEvmUsdcContractAddress(ChainType.ARBITRUM),
+        },
+      ],
+    },
+    {
+      id: ChainType.BASE,
+      name: 'Base',
+      icon: <IconBase className="size-4" />,
+      tokenList: [
+        {
+          id: 'base-usdc',
+          symbol: 'USDC',
+          type: 'hypercore' as const,
+          address: getEvmUsdcContractAddress(ChainType.BASE),
+        },
+      ],
+    },
+    {
+      id: ChainType.AVALANCHE,
+      name: 'Avalanche C-Chain',
+      icon: <IconAvalanche className="size-4" />,
+      tokenList: [
+        {
+          id: 'avalanche-usdc',
+          symbol: 'USDC',
+          type: 'hypercore' as const,
+          address: getEvmUsdcContractAddress(ChainType.AVALANCHE),
+        },
+      ],
+    },
+    {
+      id: ChainType.HYPEREVM,
+      name: 'HyperEVM',
+      icon: <HyperliquidIcon className="size-4" />,
+      tokenList: [
+        {
+          id: 'hyperevm-usdc',
+          symbol: 'USDC',
+          type: 'hypercore' as const,
+          address: getEvmUsdcContractAddress(ChainType.HYPEREVM),
+        },
+      ],
+    },
+  ] satisfies (ChainOption | false)[]
+).filter(truthy) as ChainOption[];
+
+export const getChainIcon = (chain: ChainType, networkV2?: NetworkV2) => {
+  return (
+    networkV2 === NetworkV2.Hypercore
+      ? FromChainOptions
+      : FromChainOptionsByLighter
+  ).find((option) => option.id === chain)?.icon;
 };
 
-export const getChainName = (chain: ChainType) => {
-  return FromChainOptions.find((option) => option.id === chain)?.name;
+export const getChainName = (chain: ChainType, networkV2?: NetworkV2) => {
+  return (
+    networkV2 === NetworkV2.Hypercore
+      ? FromChainOptions
+      : FromChainOptionsByLighter
+  ).find((option) => option.id === chain)?.name;
 };

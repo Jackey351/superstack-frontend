@@ -25,6 +25,7 @@ import {
   cryptoTokenListAtom,
   hyperPerpsUsdcAtom,
   hyperSpotUsdcAtom,
+  lighterPerpsUsdcAtom,
   totalAccountValueAtom,
 } from '../../atoms';
 import {
@@ -35,6 +36,7 @@ import { useCollateralTokenList } from '../../context/useCollateralTokenList';
 import Actions from './Actions';
 import { CreditStatus } from './CreditStatus';
 import VaultList from './VaultList';
+import LighterPoints from './LighterPoints';
 
 type AssetPositionWithChange =
   WebData2Response['clearinghouseState']['assetPositions'][number] & {
@@ -154,6 +156,8 @@ const Home = () => {
   const totalAccountValue = useAtomValue(totalAccountValueAtom);
   const hyperSpotUsdcToken = useAtomValue(hyperSpotUsdcAtom);
   const hyperPerpsUsdcToken = useAtomValue(hyperPerpsUsdcAtom);
+  const lighterPerpsUsdcToken = useAtomValue(lighterPerpsUsdcAtom);
+
   const creditTokenList = useCollateralTokenList();
 
   const totalDayUpnl = useMemo(() => {
@@ -203,6 +207,16 @@ const Home = () => {
                 token={hyperPerpsUsdcToken}
               />
             )}
+            {lighterPerpsUsdcToken && (
+              <TokenCard
+                amountTooltip={t('Tradable_amount_tooltip', {
+                  amount: lighterPerpsUsdcToken.withdrawable ?? '',
+                })}
+                key={lighterPerpsUsdcToken.address}
+                token={lighterPerpsUsdcToken}
+              />
+            )}
+
             <div>
               {perpsPositions.map((item, key) => (
                 <div
@@ -304,6 +318,7 @@ const Home = () => {
             </div>
           )}
           <VaultList />
+          <LighterPoints />
         </div>
       </div>
     </div>

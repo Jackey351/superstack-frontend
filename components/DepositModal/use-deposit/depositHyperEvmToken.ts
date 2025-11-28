@@ -23,6 +23,7 @@ import { hyperliquidService as superstackHyperliquidService } from '@/services/h
 import { useAccountTokenList } from '@/components/ActiveWallet/hooks/use-account-token-list';
 import { isSpotUSDC } from '@/constants';
 import { ExchangeClient, HttpTransport } from '@nktkas/hyperliquid';
+import { getForwardAddress } from '@/services/lighter';
 
 export const useDepositHyperEvmToken = () => {
   const { wallet } = useActiveWallet();
@@ -35,7 +36,7 @@ export const useDepositHyperEvmToken = () => {
   const { switchChainAsync } = useSwitchChain();
   const { signTypedDataAsync } = useSignTypedData({ config: wagmiConfig });
   const { tokenList } = useAccountTokenList();
-
+  const { evmForwardAddress } = getForwardAddress();
   const [activeWalletAddress] = useActiveWalletAddress();
 
   const transferHyperEvmToken = useCallback(
@@ -46,6 +47,7 @@ export const useDepositHyperEvmToken = () => {
         type: string;
       },
       payAmountInNative: string,
+      targetChain: ChainType,
     ) => {
       if (!evmAddress) {
         throw new Error('Wallet client not found');
@@ -54,7 +56,8 @@ export const useDepositHyperEvmToken = () => {
       setDepositStatus({
         status: DepositStatus.DEPOSITING,
         fromChainName: getChainName(selectedChain),
-        toChainName: 'HyperCore Spot',
+        toChainName:
+          targetChain === ChainType.LIGHTER ? 'Lighter' : 'Hypercore Spot',
       });
 
       const selectedChainId = getEvmChainId(selectedChain);
@@ -85,7 +88,12 @@ export const useDepositHyperEvmToken = () => {
               address: token.tokenAddress as Address,
               abi: erc20Abi,
               functionName: 'transfer',
-              args: [token.systemAddress as Address, payAmountInNativeDecimals],
+              args: [
+                (targetChain === ChainType.LIGHTER
+                  ? evmForwardAddress
+                  : token.systemAddress) as Address,
+                payAmountInNativeDecimals,
+              ],
             });
 
       const receipt = await publicClient?.waitForTransactionReceipt({
@@ -96,6 +104,9 @@ export const useDepositHyperEvmToken = () => {
         throw new Error('Transaction failed');
       }
 
+      if (targetChain === ChainType.LIGHTER) {
+        return tx;
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const signTypedDataWrapper = async (args: any) => {
         // 获取当前活跃链 id（number）

@@ -87,7 +87,7 @@ const Credit: FC = () => {
                 chain: TokenChain.HyperCore,
                 pairName: `UBTC_USDC`,
               }}
-              borrowToken={BaseToken.HyperliquidUSDC}
+              borrowToken={BaseToken.HyperPerpsUSDC}
               trigger={
                 <Button className="h-9 px-4 font-medium">{t('Borrow')}</Button>
               }

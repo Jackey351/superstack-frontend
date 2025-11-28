@@ -53,6 +53,8 @@ import { sendHypercoreSpot } from './sendHypercoreSpot';
 import { useCWI } from '@/hooks/use-cwi';
 import { hyperEvmTransferService } from '@/services/hyperevm';
 import { useGas } from '@/services/hyperevm/hooks/useGas';
+import { requestBuildTransaction } from '@/api/lighter';
+import { getAccountInfo, lighterService } from '@/services/lighter';
 
 let timeout: NodeJS.Timeout | undefined;
 
@@ -112,7 +114,7 @@ export function useSend(withdrawToType: WithdrawToType) {
 
   const [, setWithdrawStatus] = useWithdrawStatus();
   const [, setBankWithdrawStatus] = useBankWithdrawStatus();
-
+  const lighterAccount = getAccountInfo();
   // const [selectedToken, setSelectedToken] = useState<AccountToken | null>(null);
   const handleBridge = useBridge();
 
@@ -422,6 +424,38 @@ export function useSend(withdrawToType: WithdrawToType) {
                 fromChainName: 'HyperCore',
                 toChainName: networkDisplayNames[networkType],
               });
+
+              if (
+                selectedToken.isLighterPerpsUSDC &&
+                (networkType === NetworkType.ETHEREUM ||
+                  networkType === NetworkType.ARBITRUM)
+              ) {
+                const accountIndex = lighterAccount.account_index;
+                const nonce = await lighterService.nextNonce({
+                  account_index: accountIndex,
+                  api_key_index: 0,
+                });
+                const res = await requestBuildTransaction({
+                  action: 'withdraw',
+                  usdcAmount: value.core.pay.amountInNative,
+                  fromAccountIndex: accountIndex,
+                  apiKeyIndex: 0,
+                  expiredAt: Date.now() + 10 * 60 * 1000,
+                  nonce,
+                  accountIndex,
+                });
+                txId = await lighterService.sendTx({
+                  tx_type: res.txType,
+                  tx_info: res.txInfo,
+                });
+
+                setWithdrawStatus({
+                  status: WithdrawStatus.COMPLETED,
+                  fromChainName: 'Lighter',
+                  toChainName: networkDisplayNames[networkType],
+                });
+              }
+
               const res = await handleBridge({
                 uiAmount: value.core.pay.amountInNative,
                 sourceAddress: wallet.ethereumAddress,

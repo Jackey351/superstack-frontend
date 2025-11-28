@@ -453,7 +453,6 @@ export const useLighterWebsocket = create<WebSocketStoreState>((set, get) => ({
       ) {
         return;
       }
-
       // Unsubscribe from old account channels
       if (currentAccountIndex) {
         actions.unsubscribeChannel(

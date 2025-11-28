@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
 import { isEqual } from 'lodash-es';
 import numbro from 'numbro';
 import { useClosePosition } from '@/services/OrderService/hooks/order/useClosePosition';
@@ -23,19 +22,39 @@ import { PnLCell, PnLHeader } from '../../cells/PnL';
 import { Button } from '@/components/ui/button';
 import { TPSLCell, TPSLHeader } from '../../cells/TPSL';
 import ClosePositionButton from '../../cells/ClosePositionButton';
-import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { useTranslations } from 'next-intl';
 import { PerpsFundingCell, PerpsFundingHeader } from '../../cells/PerpsFunding';
-import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import {
   PerpsTradingTablesSource,
   TradingTablesColumn,
 } from '../../context/types';
-import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import {
-  FrontendOpenOrdersResponse,
-  WsWebData2Event,
-} from '@nktkas/hyperliquid';
+import { usePerpsPositionDataSource } from '../../datasource/perps/usePositionDataSource';
+
+export interface PositionItem {
+  symbol: string;
+  displayName: string;
+  leverage: number;
+  isLong: boolean;
+  chain: TokenChain;
+  onClick: () => void;
+  amountInNative: number;
+  amountInUsd: number;
+  entryPriceInUSD: number;
+  markPriceInUSD: number;
+  sizeDecimals: number;
+  pnlInUSD: number;
+  pnlPercentage: number;
+  liquidationPriceInUSD: string | null;
+  marginUsedInUSD: string;
+  marginType: string;
+  funding: {
+    allTime: number | undefined;
+    sinceChange: number;
+    sinceOpen: number | undefined;
+  };
+  tpTriggerPriceInUSD: string | undefined;
+  slTriggerPriceInUSD: string | undefined;
+}
 
 export function usePerpsPositionTable({
   walletAddress,
@@ -47,35 +66,21 @@ export function usePerpsPositionTable({
   source: PerpsTradingTablesSource;
 }) {
   const t = useTranslations();
-  const router = useRouter();
-  const [perpsPositionsData, setPerpsPositionsData] = useState<
-    WsWebData2Event['clearinghouseState']['assetPositions']
-  >([]);
-  const [perpsOpenOrdersData, setPerpsOpenOrdersData] =
-    useState<FrontendOpenOrdersResponse>([]);
-  const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
-  const { perpsMarketData } = useHyperliquidMarketData();
+  const perpsPositionsData = usePerpsPositionDataSource({ walletAddress });
   const [closeLoading, setCloseLoading] = useState<string[]>([]);
   const closePosition = useClosePosition();
-
-  const handlePositionTableRowClick = useCallback(
-    (row: WsWebData2Event['clearinghouseState']['assetPositions'][number]) => {
-      router.push(`/perps/${row.position.coin}`);
-    },
-    [router],
-  );
 
   const handleCloseAllPositions = useCallback(async () => {
     try {
       if (perpsPositionsData.length === 0) return;
-      setCloseLoading(perpsPositionsData.map((row) => row.position.coin));
+      setCloseLoading(perpsPositionsData.map((row) => row.symbol));
       await Promise.all(
         perpsPositionsData.map(async (row) => {
           await closePosition({
-            symbol: row.position.coin,
+            symbol: row.symbol,
             chain: TokenChain.HyperPerps,
             type: 'market',
-            limitPriceInUSD: row.position.entryPx,
+            limitPriceInUSD: String(row.entryPriceInUSD),
             percent: '100',
           });
         }),
@@ -93,21 +98,16 @@ export function usePerpsPositionTable({
     const columns: TradingTablesColumn[] = [
       {
         header: <TokenNameHeader />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
+        cell: (row: PositionItem) => {
           return (
             <TokenNameCell
-              symbol={row.position.coin}
-              displayName={
-                row.position.coin.startsWith('xyz:')
-                  ? row.position.coin.slice(4)
-                  : row.position.coin
-              }
-              leverage={row.position.leverage.value}
+              symbol={row.symbol}
+              displayName={row.displayName}
+              leverage={row.leverage}
               usePerpsIcon
-              isBuy={Number(row.position.szi) > 0}
-              onClick={() => handlePositionTableRowClick(row)}
+              isBuy={row.isLong}
+              onClick={row.onClick}
+              chain={row.chain}
             />
           );
         },
@@ -115,13 +115,11 @@ export function usePerpsPositionTable({
       },
       {
         header: <AmountOrUSDAmountHeader align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => (
+        cell: (row: PositionItem) => (
           <AmountOrUSDAmountCell
-            amountUsd={Number(row.position.positionValue)}
-            amountNative={Math.abs(Number(row.position.szi))}
-            symbol={row.position.coin}
+            amountUsd={row.amountInUsd}
+            amountNative={row.amountInNative}
+            symbol={row.symbol}
             align="left"
           />
         ),
@@ -129,11 +127,9 @@ export function usePerpsPositionTable({
       },
       {
         header: <BasicNumberHeader title={t('Entry Price')} align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => (
+        cell: (row: PositionItem) => (
           <BasicNumberCell
-            amount={row.position.entryPx}
+            amount={row.entryPriceInUSD}
             decimalsCount="all"
             prefix="$"
             align="left"
@@ -142,16 +138,11 @@ export function usePerpsPositionTable({
       },
       {
         header: <BasicNumberHeader title={t('Mark Price')} align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
-          const marketData = perpsMarketData.find(
-            (market) => market.name === row.position.coin,
-          );
+        cell: (row: PositionItem) => {
           return (
             <BasicNumberCell
               align="left"
-              amount={marketData?.markPx || '0'}
+              amount={row.markPriceInUSD}
               decimalsCount="all"
               prefix="$"
             />
@@ -160,28 +151,20 @@ export function usePerpsPositionTable({
       },
       {
         header: <PnLHeader align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
-          const marketData = perpsMarketData.find(
-            (market) => market.name === row.position.coin,
-          );
+        cell: (row: PositionItem) => {
           return (
             <PnLCell
               shareable={source !== PerpsTradingTablesSource.VaultDetail}
               data={{
                 type: 'perp',
-                symbol: row.position.coin,
-                entrySide: Number(row.position.szi) > 0 ? 'long' : 'short',
-                leverage: row.position.leverage.value,
-                entryPriceInUSD: Number(row.position.entryPx),
-                markPriceInUSD: Number(marketData?.markPx ?? 0),
-                sizeDecimals: marketData?.szDecimals ?? 0,
-                pnlInUSD: Number(row.position.unrealizedPnl),
-                pnlPercentage:
-                  (Number(row.position.unrealizedPnl) /
-                    Number(row.position.marginUsed)) *
-                  100,
+                symbol: row.symbol,
+                entrySide: row.isLong ? 'long' : 'short',
+                leverage: row.leverage,
+                entryPriceInUSD: row.entryPriceInUSD,
+                markPriceInUSD: row.markPriceInUSD,
+                sizeDecimals: row.sizeDecimals,
+                pnlInUSD: row.pnlInUSD,
+                pnlPercentage: row.pnlPercentage,
               }}
               align="left"
             />
@@ -191,12 +174,10 @@ export function usePerpsPositionTable({
       },
       {
         header: <BasicNumberHeader title={t('Liq_Price')} align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
-          return !!row.position.liquidationPx ? (
+        cell: (row: PositionItem) => {
+          return !!row.liquidationPriceInUSD ? (
             <BasicNumberCell
-              amount={row.position.liquidationPx}
+              amount={row.liquidationPriceInUSD}
               prefix="$"
               align="left"
               noAbbreviationBelow={1000000000000000000}
@@ -208,37 +189,27 @@ export function usePerpsPositionTable({
       },
       {
         header: <BasicTextHeader title={t('Margin')} align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
+        cell: (row: PositionItem) => {
           return (
             <div className="flex flex-wrap items-center justify-start gap-1 sm:flex-nowrap">
               <span className="font-mono break-all">
                 $
-                {numbro(row.position.marginUsed).format({
+                {numbro(row.marginUsedInUSD).format({
                   thousandSeparated: true,
                 })}
               </span>
-              <span className="font-sans text-[13px]">
-                {' '}
-                (
-                {row.position.leverage.type.charAt(0).toUpperCase() +
-                  row.position.leverage.type.slice(1)}
-                )
-              </span>
+              <span className="font-sans text-[13px]"> ({row.marginType})</span>
             </div>
           );
         },
       },
       {
         header: <PerpsFundingHeader align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => (
+        cell: (row: PositionItem) => (
           <PerpsFundingCell
-            allTime={row.position.cumFunding.allTime}
-            sinceChange={row.position.cumFunding.sinceChange}
-            sinceOpen={row.position.cumFunding.sinceOpen}
+            allTime={row.funding.allTime}
+            sinceChange={row.funding.sinceChange}
+            sinceOpen={row.funding.sinceOpen}
             align="left"
           />
         ),
@@ -246,29 +217,17 @@ export function usePerpsPositionTable({
       },
       {
         header: <TPSLHeader align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
-          const tpTriggerPriceInUSD = perpsOpenOrdersData.find(
-            (i) =>
-              i.coin === row.position.coin &&
-              i.orderType.includes('Take Profit'),
-          )?.triggerPx;
-          const slTriggerPriceInUSD = perpsOpenOrdersData.find(
-            (i) => i.coin === row.position.coin && i.orderType.includes('Stop'),
-          )?.triggerPx;
+        cell: (row: PositionItem) => {
           return (
             <TPSLCell
-              symbol={row.position.coin}
-              tpUsd={tpTriggerPriceInUSD}
-              slUsd={slTriggerPriceInUSD}
+              symbol={row.symbol}
+              tpUsd={row.tpTriggerPriceInUSD}
+              slUsd={row.slTriggerPriceInUSD}
               editable={tradable}
-              amountInUSD={row.position.positionValue}
-              entryPriceInUSD={row.position.entryPx}
+              amountInUSD={String(row.amountInUsd)}
+              entryPriceInUSD={String(row.entryPriceInUSD)}
               isPositionTPSL
-              positionSide={
-                Number(row.position.szi) > 0 ? TradeSide.Long : TradeSide.Short
-              }
+              positionSide={row.isLong ? TradeSide.Long : TradeSide.Short}
               align="left"
             />
           );
@@ -289,44 +248,41 @@ export function usePerpsPositionTable({
             </Button>
           </div>
         ),
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
-          const isLongPosition = Number(row.position.szi) > 0;
+        cell: (row: PositionItem) => {
           return (
             <div
               onClick={(e) => e.stopPropagation()}
               className="flex items-center justify-start gap-2 sm:px-3"
             >
-              {closeLoading.some((r) => isEqual(r, row.position.coin)) ? (
+              {closeLoading.some((r) => isEqual(r, row.symbol)) ? (
                 <Loader2 className="size-4 animate-spin text-red-500" />
               ) : (
                 <>
                   <ClosePositionButton
                     orderType={OrderType.MARKET}
                     tradeAction={{
-                      side: isLongPosition ? TradeSide.Short : TradeSide.Long,
+                      side: row.isLong ? TradeSide.Short : TradeSide.Long,
                       intent: TradeIntent.Close,
                     }}
                     payToken={{
-                      symbol: row.position.coin,
+                      symbol: row.symbol,
                       chain: TokenChain.HyperPerps,
                     }}
-                    receiveToken={{ baseToken: BaseToken.HyperliquidUSDC }}
-                    entryPriceInUSD={row.position.entryPx}
+                    receiveToken={{ baseToken: BaseToken.HyperPerpsUSDC }}
+                    entryPriceInUSD={String(row.entryPriceInUSD)}
                   />
                   <ClosePositionButton
                     orderType={OrderType.LIMIT}
                     tradeAction={{
-                      side: isLongPosition ? TradeSide.Short : TradeSide.Long,
+                      side: row.isLong ? TradeSide.Short : TradeSide.Long,
                       intent: TradeIntent.Close,
                     }}
                     payToken={{
-                      symbol: row.position.coin,
+                      symbol: row.symbol,
                       chain: TokenChain.HyperPerps,
                     }}
-                    receiveToken={{ baseToken: BaseToken.HyperliquidUSDC }}
-                    entryPriceInUSD={row.position.entryPx}
+                    receiveToken={{ baseToken: BaseToken.HyperPerpsUSDC }}
+                    entryPriceInUSD={String(row.entryPriceInUSD)}
                   />
                 </>
               )}
@@ -336,45 +292,7 @@ export function usePerpsPositionTable({
       });
     }
     return columns;
-  }, [
-    closeLoading,
-    handleCloseAllPositions,
-    handlePositionTableRowClick,
-    perpsMarketData,
-    perpsOpenOrdersData,
-    t,
-    tradable,
-    source,
-  ]);
-
-  useEffect(() => {
-    setPerpsPositionsData((prev) => {
-      if (
-        isEqual(prev, hyperliquidUserData?.clearinghouseState?.assetPositions)
-      ) {
-        return prev;
-      }
-      return hyperliquidUserData?.clearinghouseState?.assetPositions ?? [];
-    });
-    setPerpsOpenOrdersData((prev) => {
-      const perpsOpenOrders = hyperliquidUserData?.openOrders?.filter(
-        (i: FrontendOpenOrdersResponse[number]) => {
-          const tokenInfo = getHyperliquidCoinInfo({
-            symbol: i.coin,
-            chain: TokenChain.HyperPerps,
-            perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
-            perpsMarketDataList: perpsMarketData,
-            activeAssetData: undefined,
-          });
-          return !!tokenInfo;
-        },
-      );
-      if (isEqual(prev, perpsOpenOrders)) {
-        return prev;
-      }
-      return perpsOpenOrders ?? [];
-    });
-  }, [hyperliquidUserData, perpsMarketData]);
+  }, [closeLoading, handleCloseAllPositions, t, tradable, source]);
 
   useEffect(() => {
     window.addEventListener(

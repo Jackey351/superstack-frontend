@@ -7,6 +7,12 @@
 
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 
+import {
+  LighterAccountData,
+  LighterOrder,
+  LighterPerpsMarketStats,
+  LighterPosition,
+} from './types';
 import { useLighter } from './useLighter';
 
 // Types
@@ -26,19 +32,6 @@ interface Trade {
   [key: string]: unknown;
 }
 
-interface Position {
-  position?: number;
-  sign: number;
-  total_funding_paid_out: number;
-  [key: string]: unknown;
-}
-
-interface Order {
-  order_id: string;
-  status: string;
-  [key: string]: unknown;
-}
-
 interface PoolShare {
   public_pool_index: number;
   shares_amount: number;
@@ -51,10 +44,10 @@ interface AccountState {
   monthlyVolume?: number;
   totalVolume?: number;
   dailyVolume?: number;
-  positions?: Record<string, Position>;
+  positions?: Record<string, LighterPosition>;
   shares?: PoolShare[];
-  activeOrders?: Record<string, Order[]>;
-  inactiveOrders?: Record<string, Order[]>;
+  activeOrders?: Record<string, LighterOrder[]>;
+  inactiveOrders?: Record<string, LighterOrder[]>;
   assetBalances?: Record<string, unknown>;
   poolInfo?: unknown;
   portfolioStats?: unknown;
@@ -83,8 +76,8 @@ let m3: number | null = null; // currentMarketId
 let ap: OrderBook = { asks: [], bids: [] }; // pendingOrderBook
 let Og: Trade[] = []; // pendingTrades
 let Ng: Trade[] = []; // pendingLiquidationTrades
-let ey: Record<string, unknown> = {}; // pendingPerpsMarketsStats
-let ty: Record<string, unknown> = {}; // pendingSpotMarketsStats
+let ey: Record<string, LighterPerpsMarketStats> = {}; // pendingPerpsMarketsStats
+let ty: Record<string, LighterPerpsMarketStats> = {}; // pendingSpotMarketsStats
 let mS: Record<number, unknown> = {}; // pendingPoolInfo
 let _7 = 0; // currentHeight
 let Jz: NodeJS.Timeout | null = null; // updateIntervalId
@@ -212,9 +205,9 @@ const b7 = (e: Trade[], t: Trade[] = []): Trade[] => [...e, ...t].slice(0, 200);
  * qJ - 合并 perps 统计数据
  */
 const qJ = (
-  e: Record<string, unknown>,
-  t: Record<string, unknown>,
-): Record<string, unknown> => ({
+  e: Record<string, LighterPerpsMarketStats>,
+  t: Record<string, LighterPerpsMarketStats>,
+): Record<string, LighterPerpsMarketStats> => ({
   ...t,
   ...e,
 });
@@ -223,9 +216,9 @@ const qJ = (
  * WJ - 合并 spot 统计数据
  */
 const WJ = (
-  e: Record<string, unknown>,
-  t: Record<string, unknown>,
-): Record<string, unknown> => ({
+  e: Record<string, LighterPerpsMarketStats>,
+  t: Record<string, LighterPerpsMarketStats>,
+): Record<string, LighterPerpsMarketStats> => ({
   ...t,
   ...e,
 });
@@ -249,7 +242,8 @@ const tY = <T>(e: T[], t: (item: T) => boolean): [T[], T[]] => {
 /**
  * jF - 数组去重
  */
-const jF = <T extends Record<string, unknown>>(e: T[], t: string): T[] => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const jF = <T extends Record<string, any>>(e: T[], t: string): T[] => {
   const n = new Set();
   const r: T[] = [];
   e.forEach((i) => {
@@ -265,7 +259,7 @@ const jF = <T extends Record<string, unknown>>(e: T[], t: string): T[] => {
 /**
  * GJ - 更新账户订单
  */
-const GJ = (e: AccountState, t: Record<string, Order[]>): void => {
+const GJ = (e: AccountState, t: Record<string, LighterOrder[]>): void => {
   e.activeOrders ??= {};
   e.inactiveOrders ??= {};
   Object.keys(t).forEach((n) => {
@@ -280,14 +274,17 @@ const GJ = (e: AccountState, t: Record<string, Order[]>): void => {
         u.status === OrderStatus.InProgress,
     );
     const c = new Set(o.map((u) => u.order_id));
-    e.activeOrders![n] = jF(
+    e.activeOrders![n] = jF<LighterOrder>(
       [
         ...a.filter((u) => !c.has(u.order_id)),
         ...r.filter((u) => !c.has(u.order_id)),
       ],
       'order_id',
     );
-    e.inactiveOrders![n] = jF([...o, ...i], 'order_id').slice(0, 50);
+    e.inactiveOrders![n] = jF<LighterOrder>([...o, ...i], 'order_id').slice(
+      0,
+      50,
+    );
   });
 };
 
@@ -333,7 +330,7 @@ const Dke = (
  */
 const Fke = (
   e: AccountState,
-  t: Record<string, Position>,
+  t: Record<string, LighterPosition>,
   n?: Record<string, number>,
 ): void => {
   e.positions ??= {};
@@ -354,7 +351,10 @@ const Fke = (
     }
   });
   Object.entries(n ?? {}).forEach(([r, i]) => {
-    e.positions![r] && (e.positions![r].total_funding_paid_out += i);
+    if (e.positions![r]) {
+      e.positions![r].total_funding_paid_out =
+        (e.positions![r].total_funding_paid_out ?? 0) + i;
+    }
   });
 };
 
@@ -463,8 +463,8 @@ const Vke = (e: Record<string, unknown>): void => {
 const qke = (e: Record<string, unknown>, t?: string): void => {
   useLighter.setState((n) => {
     n.perpsMarketsStats = t
-      ? Qh(e.market_stats as Record<string, unknown>, t)
-      : (e.market_stats as Record<string, unknown>);
+      ? Qh(e.market_stats as Record<string, LighterPerpsMarketStats>, t)
+      : (e.market_stats as Record<string, LighterPerpsMarketStats>);
   });
   ey = {};
   g3();
@@ -476,8 +476,8 @@ const qke = (e: Record<string, unknown>, t?: string): void => {
 const Wke = (e: Record<string, unknown>, t?: string): void => {
   ey = qJ(
     t
-      ? Qh(e.market_stats as Record<string, unknown>, t)
-      : (e.market_stats as Record<string, unknown>),
+      ? Qh(e.market_stats as Record<string, LighterPerpsMarketStats>, t)
+      : (e.market_stats as Record<string, LighterPerpsMarketStats>),
     ey,
   );
 };
@@ -488,8 +488,8 @@ const Wke = (e: Record<string, unknown>, t?: string): void => {
 const Gke = (e: Record<string, unknown>, t?: string): void => {
   useLighter.setState((n) => {
     n.spotMarketsStats = t
-      ? Qh(e.spot_market_stats as Record<string, unknown>, t)
-      : (e.spot_market_stats as Record<string, unknown>);
+      ? Qh(e.spot_market_stats as Record<string, LighterPerpsMarketStats>, t)
+      : (e.spot_market_stats as Record<string, LighterPerpsMarketStats>);
   });
   ty = {};
   g3();
@@ -501,8 +501,8 @@ const Gke = (e: Record<string, unknown>, t?: string): void => {
 const $ke = (e: Record<string, unknown>, t?: string): void => {
   ty = WJ(
     t
-      ? Qh(e.spot_market_stats as Record<string, unknown>, t)
-      : (e.spot_market_stats as Record<string, unknown>),
+      ? Qh(e.spot_market_stats as Record<string, LighterPerpsMarketStats>, t)
+      : (e.spot_market_stats as Record<string, LighterPerpsMarketStats>),
     ty,
   );
 };
@@ -553,8 +553,8 @@ const Xke = (e: Record<string, unknown>, t?: string): void => {
   useLighter.setState((r) => {
     r.accounts[n] ??= {};
     r.accounts[n].positions = t
-      ? Qh(e.positions as Record<string, Position>, t)
-      : (e.positions as Record<string, Position>);
+      ? Qh(e.positions as Record<string, LighterPosition>, t)
+      : (e.positions as Record<string, LighterPosition>);
     r.accounts[n].shares = e.shares as PoolShare[];
   });
 };
@@ -569,8 +569,8 @@ const Qke = (e: Record<string, unknown>, t?: string): void => {
     Fke(
       r.accounts[n],
       t
-        ? Qh(e.positions as Record<string, Position>, t)
-        : (e.positions as Record<string, Position>),
+        ? Qh(e.positions as Record<string, LighterPosition>, t)
+        : (e.positions as Record<string, LighterPosition>),
       e.last_funding_round as Record<string, number>,
     );
     Bke(r.accounts[n], e.shares as PoolShare[]);
@@ -589,8 +589,8 @@ const Zke = (e: Record<string, unknown>, t?: string): void => {
     GJ(
       r.accounts[n],
       t
-        ? Qh(e.orders as Record<string, Order[]>, t)
-        : (e.orders as Record<string, Order[]>),
+        ? Qh(e.orders as Record<string, LighterOrder[]>, t)
+        : (e.orders as Record<string, LighterOrder[]>),
     );
   });
 };
@@ -605,8 +605,8 @@ const Jke = (e: Record<string, unknown>, t?: string): void => {
     GJ(
       r.accounts[n],
       t
-        ? Qh(e.orders as Record<string, Order[]>, t)
-        : (e.orders as Record<string, Order[]>),
+        ? Qh(e.orders as Record<string, LighterOrder[]>, t)
+        : (e.orders as Record<string, LighterOrder[]>),
     );
   });
 };
@@ -618,7 +618,8 @@ const eAe = (e: Record<string, unknown>): void => {
   const t = id(e.channel as string);
   useLighter.setState((n) => {
     n.accounts[t] ??= {};
-    n.accounts[t].portfolioStats = e.stats;
+    n.accounts[t].portfolioStats =
+      e.stats as LighterAccountData['portfolioStats'];
   });
 };
 
@@ -629,7 +630,8 @@ const tAe = (e: Record<string, unknown>): void => {
   const t = id(e.channel as string);
   useLighter.setState((n) => {
     n.accounts[t] ??= {};
-    n.accounts[t].portfolioStats = e.stats;
+    n.accounts[t].portfolioStats =
+      e.stats as LighterAccountData['portfolioStats'];
   });
 };
 

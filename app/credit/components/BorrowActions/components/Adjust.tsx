@@ -11,7 +11,7 @@ import BigNumber from 'bignumber.js';
 
 const Adjust = () => {
   const t = useTranslations();
-  const { buttonStatus, handlers, currentPosition, priceInfo } =
+  const { buttonStatus, handlers, currentPosition, priceInfo, selectedCollateralToken } =
     useBorrowActionsContext();
 
   const rows = useMemo<
@@ -45,7 +45,7 @@ const Adjust = () => {
             ]?.amount ?? '0',
           ).toString(),
         ).format({
-          mantissa: 6,
+          mantissa: selectedCollateralToken?.hyperevmDecimals ?? 10,
           thousandSeparated: true,
         }),
         valueSuffix: ' USDC',
@@ -80,6 +80,7 @@ const Adjust = () => {
     currentPosition?.collateral_assets,
     currentPosition?.current_ltv,
     priceInfo.currentLtv,
+    selectedCollateralToken?.hyperevmDecimals,
     t,
   ]);
 

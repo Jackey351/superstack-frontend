@@ -8,6 +8,7 @@ import { useCallback, useMemo } from 'react';
 
 export type MarketSelectData = Omit<PerpData, 'coinIndex'> & {
   marketName: string;
+  chain?: string;
 };
 
 export function useMarketSelectData(setIsOpen: (isOpen: boolean) => void) {
@@ -28,10 +29,10 @@ export function useMarketSelectData(setIsOpen: (isOpen: boolean) => void) {
         Number(assetCtxs.openInterest) * Number(assetCtxs.oraclePx),
     };
     return [
-      { ...data, marketName: 'Hyperliquid' },
+      { ...data, marketName: 'Hyperliquid', chain: 'hyperliquid' },
       !IS_PROD_UAT_ENV &&
         ({
-          name: 'Lighter',
+          name: data.name,
           szDecimals: 0,
           maxLeverage: 0,
           onlyIsolated: false,
@@ -42,6 +43,7 @@ export function useMarketSelectData(setIsOpen: (isOpen: boolean) => void) {
           funding: '0',
           openInterestUsd: 0,
           marketName: 'Lighter',
+          chain: 'lighter',
         } as unknown as MarketSelectData),
     ].filter(truthy);
   }, [universe, assetCtxs]);

@@ -35,10 +35,15 @@ export interface HyperEVMTokenParams {
 export interface BaseTokenParams {
   baseToken: BaseToken;
 }
+export interface LighterPerpsTokenParams {
+  symbol: string;
+  chain: TokenChain.LighterPerps;
+}
 
 export type TradingTokenParams =
   | HyperPerpsTokenParams
   | HyperCoreTokenParams
   | SolanaTokenParams
-  | HyperEVMTokenParams;
+  | HyperEVMTokenParams
+  | LighterPerpsTokenParams;
 export type TokenParams = TradingTokenParams | BaseTokenParams;

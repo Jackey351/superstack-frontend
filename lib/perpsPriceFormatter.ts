@@ -203,3 +203,83 @@ export function checkPerpsSizeIsValid(
 
   return true;
 }
+
+export function checkLighterPerpsPriceIsValid(
+  value: string | undefined | null,
+  priceDecimals: number,
+): boolean {
+  if (!isValidNumber(value)) {
+    return true;
+  }
+
+  if (value.startsWith('.')) {
+    if (value === '.') {
+      return true;
+    }
+  }
+
+  const price = new BigNumber(value);
+
+  if (price.isNaN()) {
+    return true;
+  }
+
+  if (!price.isFinite()) {
+    return false;
+  }
+
+  if (price.isNegative()) {
+    return false;
+  }
+
+  if (price.isInteger()) {
+    return true;
+  }
+
+  // 检查小数位数是否超过限制
+  if (price.decimalPlaces()! > priceDecimals) {
+    return false;
+  }
+
+  return true;
+}
+
+export function checkLighterPerpsSizeIsValid(
+  value: string | undefined | null,
+  sizeDecimals: number,
+): boolean {
+  if (!isValidNumber(value)) {
+    return true;
+  }
+
+  if (value.startsWith('.')) {
+    if (value === '.') {
+      return true;
+    }
+  }
+
+  const size = new BigNumber(value);
+
+  if (size.isNaN()) {
+    return true;
+  }
+
+  if (!size.isFinite()) {
+    return false;
+  }
+
+  if (size.isNegative()) {
+    return false;
+  }
+
+  if (size.isInteger()) {
+    return true;
+  }
+
+  // 检查小数位数是否超过限制
+  if (size.decimalPlaces()! > sizeDecimals) {
+    return false;
+  }
+
+  return true;
+}

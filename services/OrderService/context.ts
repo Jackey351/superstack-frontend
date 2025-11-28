@@ -15,6 +15,7 @@ import { useTradeCalculator } from './hooks/useTradeCalculator';
 import { useFormHandlers } from './hooks/useFormHandlers';
 
 const token: TokenView = {
+  id: 'empty',
   isTruelyResolved: false,
   symbol: '',
   displaySymbol: '',
@@ -27,12 +28,12 @@ const token: TokenView = {
   sizeDecimals: 0,
   hyperliquidWeiDecimals: 0,
   maxPriceSignificantFigures: Infinity,
-  minOrderSizeInNativeForHyperliquid: '',
   currentPriceInUSD: '',
   currentMarketCapInUSD: '',
   address: '',
   chain: TokenChain.Solana,
   availableBasePayTokens: [],
+  lighterMarketId: -1,
   hyperliquidCoinIndex: -1,
   hyperliquidCoinSymtemAddressIndex: -1,
   hyperliquidMetaIndex: -1,
@@ -58,7 +59,7 @@ const token: TokenView = {
   tpslAvailable: false,
   tifAvailable: false,
   reduceOnlyAvailable: false,
-  hyperTIFAvailable: () => false,
+  TIFAvailable: () => false,
   validators: {},
   positionSide: TradeSide.Long,
   hasPosition: false,
@@ -68,6 +69,7 @@ const token: TokenView = {
   isHype: false,
   isHyperPerpsUSDC: false,
   isHyperSpotUSDC: false,
+  isLighterPerpsUSDC: false,
 };
 export const initialOrderServiceContext: IOrderServiceContext = {
   active: false,

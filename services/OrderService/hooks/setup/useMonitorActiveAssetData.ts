@@ -16,7 +16,7 @@ export function useMonitorActiveAssetData(params: {
   useEffect(() => {
     if (
       params.chain === TokenChain.HyperPerps &&
-      symbol !== BaseToken.HyperliquidUSDC
+      symbol !== BaseToken.HyperPerpsUSDC
     ) {
       const unsub = subscribeToActiveAssetData(symbol);
       return () => {

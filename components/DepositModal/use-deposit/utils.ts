@@ -62,6 +62,10 @@ export function getEvmUsdcContractAddress(selectedChain: ChainType | null) {
       return '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
     case ChainType.BSC:
       return '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d';
+    case ChainType.AVALANCHE:
+      return '0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E';
+    case ChainType.HYPEREVM:
+      return '0xb88339CB7199b77E23DB6E890353E22632Ba630f';
   }
 }
 

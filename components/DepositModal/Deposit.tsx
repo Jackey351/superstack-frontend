@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import IconMetamask from '@/public/icon-metamask.svg';
+import IconLighter from '@/public/lighter.svg';
 import IconOKX from '@/public/icon-okx-wallet.svg';
 import IconPhantom from '@/public/icon-phantom.svg';
 import IconInfo from '@/public/error.svg';
@@ -12,10 +13,12 @@ import WalletAvatar from '../ActiveWallet/components/WalletAvatar';
 import AmountInput from '../ActiveWallet/routes/Send/AmountInput';
 import {
   ChainType,
+  NetworkV2,
   selectedChainDetailAtom,
   useActiveWalletAddress,
   useConnectedWalletType,
   useIsBridgeBalanceInsufficientAtom,
+  useNetworkV2,
   useTargetChain,
   useTokenListData,
   WalletType,
@@ -43,6 +46,7 @@ const Deposit: FC = () => {
   const [connectedWalletType] = useConnectedWalletType();
   const [activeWalletAddress] = useActiveWalletAddress();
   const [targetChain, setTargetChain] = useTargetChain();
+  const [networkV2] = useNetworkV2();
   // const estimateBridgeTime = useEstimateBridgeTime();
   const fromChain = useAtomValue(selectedChainDetailAtom);
   const { wallet } = useActiveWallet();
@@ -94,9 +98,19 @@ const Deposit: FC = () => {
     },
   ].filter(truthy);
 
-  const selectedToChain = ToChainOptions.find(
-    (option) => option.id === targetChain,
-  );
+  const ToChainOptionsByNetworkV2 = [
+    {
+      id: ChainType.LIGHTER,
+      name: 'Lighter (Perps)',
+      icon: <IconLighter className="size-4" />,
+    },
+  ].filter(truthy);
+
+  const selectedToChain = (
+    networkV2 === NetworkV2.Hypercore
+      ? ToChainOptions
+      : ToChainOptionsByNetworkV2
+  ).find((option) => option.id === targetChain);
 
   useEffect(() => {
     if (
@@ -104,8 +118,16 @@ const Deposit: FC = () => {
       selectedToken?.type === 'hyperevm'
     ) {
       setTargetChain(ChainType.HYPERCORE_SPOT);
+    } else if (selectedToken?.type === 'hypercore') {
+      setTargetChain(ChainType.HYPERCORE);
     }
   }, [selectedToken?.type, setTargetChain]);
+
+  useEffect(() => {
+    if (networkV2 === NetworkV2.Lighter) {
+      setTargetChain(ChainType.LIGHTER);
+    }
+  }, [networkV2, setTargetChain]);
 
   const formatAddress = (address: string) => {
     if (!address) return '';
@@ -226,7 +248,10 @@ const Deposit: FC = () => {
               </SelectValue>
             </SelectTrigger>
             <SelectContent className="border-white-100 backdrop-blur-[50px]">
-              {ToChainOptions.map((chain) => (
+              {(networkV2 === NetworkV2.Hypercore
+                ? ToChainOptions
+                : ToChainOptionsByNetworkV2
+              ).map((chain) => (
                 <SelectItem
                   key={chain.id}
                   value={chain.id}
@@ -254,7 +279,8 @@ const Deposit: FC = () => {
                 <WalletAvatar className="size-5" />
                 {formatAddress(
                   targetChain === ChainType.HYPERCORE ||
-                    targetChain === ChainType.HYPERCORE_SPOT
+                    targetChain === ChainType.HYPERCORE_SPOT ||
+                    targetChain === ChainType.LIGHTER
                     ? (hyperCoreAddress ?? '')
                     : (wallet?.solanaAddress ?? ''),
                 )}
@@ -286,22 +312,23 @@ const Deposit: FC = () => {
             <label>{t('Bridge Fee')}</label>
           </div>
         )} */}
-        {isBridgeBalanceInsufficient !== null && (
-          <div className="flex items-start gap-1.5 text-xs text-slate-500">
-            <div className="flex h-4 items-center">
-              <IconInfo className="size-3" />
+        {isBridgeBalanceInsufficient !== null &&
+          networkV2 === NetworkV2.Hypercore && (
+            <div className="flex items-start gap-1.5 text-xs text-slate-500">
+              <div className="flex h-4 items-center">
+                <IconInfo className="size-3" />
+              </div>
+              {t(
+                isBridgeBalanceInsufficient
+                  ? fromChain?.id === ChainType.ARBITRUM
+                    ? 'slow_bridge_tip_Arbitrum'
+                    : 'slow_bridge_tip'
+                  : fromChain?.id === ChainType.ARBITRUM
+                    ? 'fast_bridge_tip_Arbitrum'
+                    : 'fast_bridge_tip',
+              )}
             </div>
-            {t(
-              isBridgeBalanceInsufficient
-                ? fromChain?.id === ChainType.ARBITRUM
-                  ? 'slow_bridge_tip_Arbitrum'
-                  : 'slow_bridge_tip'
-                : fromChain?.id === ChainType.ARBITRUM
-                  ? 'fast_bridge_tip_Arbitrum'
-                  : 'fast_bridge_tip',
-            )}
-          </div>
-        )}
+          )}
         {selectedTokenInfo?.type === 'layerzero' && (
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <Info className="size-3 text-slate-500" />

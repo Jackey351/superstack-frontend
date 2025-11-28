@@ -207,6 +207,7 @@ export const useQueryPerpDetail = <TData = Record<string, PerpDetail>>({
   timeframe,
   refetchInterval,
   initialData,
+  exchange,
 }: {
   refetchOnMount?: boolean;
   select?: (data: Record<string, PerpDetail>) => TData;
@@ -214,12 +215,20 @@ export const useQueryPerpDetail = <TData = Record<string, PerpDetail>>({
   timeframe?: PerpsTimeframe;
   refetchInterval?: number;
   initialData?: Record<string, PerpDetail>;
+  exchange?: 'lighter' | 'hyperliquid';
 } = {}) => {
   return useQuery({
-    queryKey: ['perps-detail', timeframe],
-    queryFn: async () => {
+    queryKey: [
+      'perps-detail',
+      {
+        timeframe,
+        exchange,
+      },
+    ],
+    queryFn: async ({ queryKey: [, { timeframe, exchange }] }) => {
       const result = await fetchPerps({
         timeframe,
+        exchange,
       });
       return result.perps.reduce(
         (acc, perp) => {

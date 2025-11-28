@@ -62,7 +62,7 @@ export function useCheckBridge({
                 amount: formValues.core.pay.marginInNative,
               }),
             toastMessage: t('converting_to', {
-              receiveToken: BaseToken.HyperliquidUSDC,
+              receiveToken: BaseToken.HyperPerpsUSDC,
             }),
           };
         }

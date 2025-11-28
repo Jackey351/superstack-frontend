@@ -33,9 +33,11 @@ import {
   HYPER_PERPS_USDC,
   HYPER_SPOT_USDC,
   hyperEVMTokenAddressMap,
+  LIGHTER_PERPS_USDC,
   SOL_TOKEN,
   SOL_USDC_TOKEN,
 } from './tokenPresets';
+import { getAccountInfo } from '@/services/lighter';
 
 export interface ParsedTokenAccount {
   info: {
@@ -161,8 +163,10 @@ export function useAccountTokenList() {
     },
     enabled: tokenAccounts.length > 0,
   });
+
   const { solToUsdc, hypeToUsdc } = useCoinPrice();
   const { hyperliquidAccountInfo } = useHyperliquidAccountInfo();
+  const { available_balance: availableBalance } = getAccountInfo();
   const hyperUsdcWithdrawable = BigNumber(
     hyperliquidAccountInfo?.withdrawable ?? '0',
   )
@@ -185,6 +189,8 @@ export function useAccountTokenList() {
     useState<AccountToken>(HYPER_PERPS_USDC);
   const [hyperSpotUsdcToken, setHyperSpotUsdcToken] =
     useState<AccountToken>(HYPER_SPOT_USDC);
+  const [lighterPerpsUsdcToken, setLighterPerpsUsdcToken] =
+    useState<AccountToken>(LIGHTER_PERPS_USDC);
   const [_hypeToken, setHypeToken] = useState<AccountToken>(HYPE_TOKEN);
 
   useEffect(() => {
@@ -199,6 +205,19 @@ export function useAccountTokenList() {
       withdrawable: hyperUsdcWithdrawable,
     }));
   }, [hyperUsdcTotal, hyperUsdcWithdrawable]);
+
+  useEffect(() => {
+    // const availableBalance = '0.01';
+    setLighterPerpsUsdcToken((prev) => ({
+      ...prev,
+      displayAmount: availableBalance ?? '0',
+      amountUSD: availableBalance ?? '0',
+      amount: availableBalance ?? '0',
+      displayWithdrawableAmount: availableBalance ?? '0',
+      withdrawable: availableBalance ?? '0',
+    }));
+  }, [availableBalance]);
+
   useEffect(() => {
     const usdc = hypercorePositionsData.find((token) => token.coin === 'USDC');
     if (!usdc) {
@@ -316,6 +335,7 @@ export function useAccountTokenList() {
     const list = [
       hyperPerpsUsdcToken,
       hyperSpotUsdcToken,
+      lighterPerpsUsdcToken,
       !IS_PROD_ENV &&
         !IS_UAT_ENV &&
         !wallet?.isHyperliquidVaultEthereumAddress &&
@@ -338,6 +358,7 @@ export function useAccountTokenList() {
     hypercoreSpotBalances,
     hyperPerpsUsdcToken,
     hyperSpotUsdcToken,
+    lighterPerpsUsdcToken,
     solToken,
     solUsdcToken,
     tokenList,

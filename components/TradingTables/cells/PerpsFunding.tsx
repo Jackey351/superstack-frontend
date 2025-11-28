@@ -35,9 +35,9 @@ export const PerpsFundingHeader: FC<{
 
 export const PerpsFundingCell: FC<{
   align?: 'left' | 'right';
-  allTime: string;
-  sinceChange: string;
-  sinceOpen: string;
+  allTime: number | undefined;
+  sinceChange: number;
+  sinceOpen: number | undefined;
   className?: string;
 }> = ({ className, align = 'right', allTime, sinceChange, sinceOpen }) => {
   const t = useTranslations();
@@ -64,36 +64,48 @@ export const PerpsFundingCell: FC<{
       <div className="flex flex-col gap-1">
         <div>
           <span>{t('All-time')}: </span>
-          <DisplayNumber
-            amount={-Number(allTime)}
-            decimalsCount="all"
-            prefix="$"
-            colored
-            showSign
-            className={cn('text-right text-xs')}
-          />
+          {typeof allTime === 'number' ? (
+            <DisplayNumber
+              amount={-Number(allTime)}
+              decimalsCount="all"
+              prefix="$"
+              colored
+              showSign
+              className={cn('text-right text-xs')}
+            />
+          ) : (
+            <span className="text-xs text-slate-500">-</span>
+          )}
         </div>
         <div>
           <span>{t('Since change')}: </span>
-          <DisplayNumber
-            amount={-Number(sinceChange)}
-            decimalsCount="all"
-            prefix="$"
-            colored
-            showSign
-            className={cn('text-right text-xs')}
-          />
+          {typeof sinceChange === 'number' ? (
+            <DisplayNumber
+              amount={-Number(sinceChange)}
+              decimalsCount="all"
+              prefix="$"
+              colored
+              showSign
+              className={cn('text-right text-xs')}
+            />
+          ) : (
+            <span className="text-xs text-slate-500">-</span>
+          )}
         </div>
         <div>
           <span>{t('Since open')}: </span>
-          <DisplayNumber
-            amount={-Number(sinceOpen)}
-            decimalsCount="all"
-            prefix="$"
-            colored
-            showSign
-            className={cn('text-right text-xs')}
-          />
+          {typeof sinceOpen === 'number' ? (
+            <DisplayNumber
+              amount={-Number(sinceOpen)}
+              decimalsCount="all"
+              prefix="$"
+              colored
+              showSign
+              className={cn('text-right text-xs')}
+            />
+          ) : (
+            <span className="text-xs text-slate-500">-</span>
+          )}
         </div>
       </div>
     </Tooltip>

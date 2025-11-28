@@ -27,6 +27,7 @@ const Repay = () => {
     currentPosition,
     repaySelectedToken,
     setRepaySelectedTokenId,
+    selectedCollateralToken,
   } = useBorrowActionsContext();
   const tokenList = useAtomValue(tokenListAtom);
 
@@ -68,7 +69,7 @@ const Repay = () => {
             ]?.amount ?? '0',
           ).toString(),
         ).format({
-          mantissa: 6,
+          mantissa: selectedCollateralToken?.hyperevmDecimals ?? 10,
           thousandSeparated: true,
         }),
         valueClassName: 'text-slate-50',
@@ -79,6 +80,7 @@ const Repay = () => {
     calculator.repayQuote?.repay_amount,
     currentPosition?.collateral_assets,
     t,
+    selectedCollateralToken?.hyperevmDecimals,
   ]);
 
   useEffect(() => {

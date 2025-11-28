@@ -30,7 +30,7 @@ const SolToHyperliquidExchangeMessage: FC<{
           {targetAmountInNative} {targetTokenSymbol}
         </span>{' '}
         on Hyperliquid and place the order.{' '}
-        {targetTokenSymbol === BaseToken.HyperliquidUSDC &&
+        {targetTokenSymbol === BaseToken.HyperPerpsUSDC &&
           'A one-time $1 deposit fee applies to your first order on Hyperliquid.'}
       </div>
     </div>

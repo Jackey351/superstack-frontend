@@ -1,4 +1,5 @@
 import { PerpsTimeframe } from '@/api/perps';
+import { useFilterCustom } from '@/components/CustomFilters/atoms';
 import {
   Select,
   SelectContent,
@@ -9,15 +10,15 @@ import {
 import { useMounted } from '@/hooks/use-mounted';
 import { cn } from '@/lib/utils';
 import { atom, useAtom } from 'jotai';
-import React from 'react';
+import React, { useEffect } from 'react';
 
 export const PerpsTimeframeOptions = [
   { label: '15m', value: PerpsTimeframe.M15 },
   { label: '30m', value: PerpsTimeframe.M30 },
   { label: '1h', value: PerpsTimeframe.H1 },
   { label: '4h', value: PerpsTimeframe.H4 },
-  { label: '24h', value: PerpsTimeframe.H24 },
-  { label: '7d', value: PerpsTimeframe.D7 },
+  { label: '24h', value: PerpsTimeframe.H24, available: 'all' },
+  { label: '7d', value: PerpsTimeframe.D7, available: 'all' },
 ];
 
 interface TimeSelectorProps {
@@ -32,7 +33,14 @@ export const TimeframeSelector: React.FC<TimeSelectorProps> = ({
   const [selectedTimeframe, setSelectedTimeframe] = useAtom(
     selectedTimeframeAtom,
   );
+  const [filterCustom] = useFilterCustom();
+  const selectedChain = filterCustom.perps.chains?.[0];
   const mounted = useMounted();
+
+  // reset timeframe when chain changes
+  useEffect(() => {
+    setSelectedTimeframe(PerpsTimeframe.H24);
+  }, [selectedChain, setSelectedTimeframe]);
 
   if (!mounted) return null;
 
@@ -52,7 +60,11 @@ export const TimeframeSelector: React.FC<TimeSelectorProps> = ({
         <SelectValue>{selectedTimeframe}</SelectValue>
       </SelectTrigger>
       <SelectContent className="w-25" align="center" sideOffset={3}>
-        {PerpsTimeframeOptions.map((option) => (
+        {PerpsTimeframeOptions.filter((option) => {
+          return selectedChain === 'lighter'
+            ? option.available === 'all'
+            : true;
+        }).map((option) => (
           <SelectItem key={option.value} value={option.value} className="py-2">
             {option.label}
           </SelectItem>

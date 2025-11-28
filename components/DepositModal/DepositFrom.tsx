@@ -62,7 +62,7 @@ export const DepositFrom = () => {
       name: t('Crypto'),
       icon: <IconCrypto className="size-7" />,
       description: t('Transfer_From_Wallet'),
-      onClick: () => setDepositStep(DepositStep.WALLET_SELECTION),
+      onClick: () => setDepositStep(DepositStep.SELECT_NETWORK_V2),
       disabled: false,
     },
     {

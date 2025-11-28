@@ -9,7 +9,7 @@ import BigNumber from 'bignumber.js';
 import { checkSolanaGas } from '@/lib/solanaGas';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
 import { TradeCalculatorFormFieldValues } from '@/services/OrderService/hooks/use-trade-calculator/schema';
-import { useBaseTokenList } from '@/services/OrderService/hooks/useToken/useBaseTokenList';
+import { useBaseTokenList } from '@/services/OrderService/hooks/useToken/baseToken';
 import {
   TokenChain,
   TradeIntent,

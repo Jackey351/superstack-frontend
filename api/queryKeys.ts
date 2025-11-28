@@ -1,7 +1,15 @@
+import { TimeRange } from '@/app/portfolio/types';
 import { ChainType } from '@/components/DepositModal/store';
+import { CoinglassHeatmapTimeRange } from '@/components/TradingPage/components/Chart/LiquidationHeatMapToolBar';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { UserFundingParameters } from '@nktkas/hyperliquid';
+import { WalletClient } from 'superstack-wallet-sdk';
 import { fetchActivity, fetchVaultDepositWithdrawActivity } from './activity';
+import { fetchAnnouncements } from './announcement';
+import {
+  fetchHyperbeatDnAllocations,
+  fetchHyperbeatDnVaultsApyInfos,
+} from './hyperbeat';
 import { hyperunitGenerateAddress } from './hyperunit';
 import {
   fetchSpotsData,
@@ -10,8 +18,8 @@ import {
 } from './markets';
 import { batchFetchTokenMetadata } from './metadata';
 import type {
+  fetchPerps,
   fetchTokenPrice as fetchPerpsTokenPrice,
-  PerpsTimeframe,
 } from './perps';
 import {
   fetchCashAccountValue,
@@ -42,14 +50,6 @@ import {
 import { TrenchDataParams } from './trench';
 import { fetchVaultList } from './vaults';
 import { fetchWatchList } from './watchList';
-import {
-  fetchHyperbeatDnAllocations,
-  fetchHyperbeatDnVaultsApyInfos,
-} from './hyperbeat';
-import { TimeRange } from '@/app/portfolio/types';
-import { fetchAnnouncements } from './announcement';
-import { CoinglassHeatmapTimeRange } from '@/components/TradingPage/components/Chart/LiquidationHeatMapToolBar';
-import { WalletClient } from 'superstack-wallet-sdk';
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -75,7 +75,7 @@ declare module '@tanstack/react-query' {
       | ['spot-markets-solana-data', Parameters<typeof fetchSpotsData>[0]]
       | ['spot-markets-data', Parameters<typeof fetchSpotsData>[0]]
       | ['perps-markets-data']
-      | ['perps-detail', PerpsTimeframe | undefined]
+      | ['perps-detail', Parameters<typeof fetchPerps>[0]]
       | ['hypercore-markets-data']
       | ['search-spot-markets', string]
       | ['trench-data', TrenchDataParams]

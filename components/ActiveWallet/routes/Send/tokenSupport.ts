@@ -121,7 +121,8 @@ export const getSupportedTokens = (
         return (
           isHyperliquidUSDC(token.address) ||
           (withdrawToType === WithdrawToType.FIAT &&
-            isSolanaUSDC(token.address))
+            isSolanaUSDC(token.address)) ||
+          token.isLighterPerpsUSDC
         );
       })
       .map((token) => {
@@ -157,7 +158,10 @@ export const getSupportedTokens = (
     .map((token) => {
       return {
         ...token,
-        available: supportedTokens.includes(token.symbol),
+        available: token.isLighterPerpsUSDC
+          ? networkType === NetworkType.ARBITRUM ||
+            networkType === NetworkType.ETHEREUM
+          : supportedTokens.includes(token.symbol),
       };
     })
     .toSorted((a, b) => {
@@ -168,7 +172,9 @@ export const getSupportedTokens = (
     })
     .filter(
       (token) =>
-        token.id === 'hyper-perps-usdc' || token.id === 'hyper-spot-usdc',
+        token.id === 'hyper-perps-usdc' ||
+        token.id === 'hyper-spot-usdc' ||
+        token.id === 'lighter-perps-usdc',
       // ||token.id === 'solana-usdc',
     );
   return [...processedTokenList, ...processedCryptoTokenList];

@@ -1,21 +1,22 @@
-import {
-  formatPerpsPriceFixed,
-  formatPerpsSizeFixed,
-} from '@/lib/perpsPriceFormatter';
+import { formatPerpsSizeFixed } from '@/lib/perpsPriceFormatter';
 import { cn } from '@/lib/utils';
-import { WsL2BookEvent } from '@nktkas/hyperliquid';
 import { useSetAtom } from 'jotai';
 import numbro from 'numbro';
 import { FC, memo } from 'react';
 import { limitPriceAtom } from '../../TradePanel/hooks/useSetLimitPrice';
+import { Level } from './Container';
 
 interface OrderBookRowProps {
-  book: WsL2BookEvent['levels'][number][number];
+  book: Level;
   type: 'ask' | 'bid';
   priceType: 'native' | 'usd';
   totalSize: number;
-  sortedBooks: WsL2BookEvent['levels'][number];
+  sortedBooks: Level[];
   szDecimals?: number;
+  formatPrice: (
+    price: number | string | undefined,
+    useGrouping?: boolean,
+  ) => string | number | undefined;
 }
 
 const usdFormatter = Intl.NumberFormat('en-US', {
@@ -26,7 +27,15 @@ const usdFormatter = Intl.NumberFormat('en-US', {
 export const OrderBookRowHeight = 20;
 
 const OrderBookRow: FC<OrderBookRowProps> = memo(
-  ({ szDecimals, book, type, priceType, totalSize, sortedBooks }) => {
+  ({
+    szDecimals,
+    book,
+    type,
+    priceType,
+    totalSize,
+    sortedBooks,
+    formatPrice,
+  }) => {
     const currentSize = sortedBooks
       .slice(0, sortedBooks.findIndex((b) => b.px === book.px) + 1)
       .reduce((sum, b) => sum + Number(b.sz), 0);
@@ -43,9 +52,7 @@ const OrderBookRow: FC<OrderBookRowProps> = memo(
           'hover:bg-white-100 relative -mx-2 grid shrink-0 cursor-pointer grid-cols-5 bg-gradient-to-r px-2 font-mono text-xs',
         )}
         onClick={() => {
-          const price = formatPerpsPriceFixed(book.px, szDecimals, {
-            useGrouping: false,
-          });
+          const price = formatPrice(book.px, false);
           setLimitPrice(Number(price).toString() ?? false);
         }}
         style={{ height: OrderBookRowHeight }}
@@ -67,9 +74,7 @@ const OrderBookRow: FC<OrderBookRowProps> = memo(
             type === 'ask' ? 'text-red-500' : 'text-green-500',
           )}
         >
-          {formatPerpsPriceFixed(book.px, szDecimals, {
-            useGrouping: true,
-          })}
+          {formatPrice(book.px)}
         </span>
         <span className="col-span-2 flex items-center justify-end text-center whitespace-nowrap text-slate-50">
           {priceType === 'usd'

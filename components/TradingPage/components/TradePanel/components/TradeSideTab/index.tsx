@@ -29,7 +29,8 @@ const TradeSideTab: FC = () => {
   }> = [];
 
   switch (tradingToken.chain) {
-    case TokenChain.HyperPerps: {
+    case TokenChain.HyperPerps:
+    case TokenChain.LighterPerps: {
       const longAction = { side: TradeSide.Long, intent: TradeIntent.Open };
       const shortAction = { side: TradeSide.Short, intent: TradeIntent.Open };
       const closeAction = {

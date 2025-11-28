@@ -10,7 +10,7 @@ import { formatPerpsSize } from '@/lib/perpsPriceFormatter';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { TokenChain, TokenView } from '@/services/OrderService/types';
-import { BASE_TOKEN_HYPER_SPOT_USDC } from '@/services/OrderService/hooks/useToken/baseTokenList';
+import { BASE_TOKEN_HYPER_SPOT_USDC } from '@/services/OrderService/hooks/useToken/baseToken/baseTokenList';
 import { HyperliquidSpotBalance } from '@/services/hyperliquid';
 import { WebData2Response } from '@nktkas/hyperliquid';
 

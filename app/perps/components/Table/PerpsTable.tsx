@@ -7,7 +7,7 @@ import { TokenTableInnerVirtualList } from '@/components/TradingTables/tables/To
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { useAtomValue } from 'jotai';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useCallback, useRef } from 'react';
 import { usePerpsTableColumns } from '../../hooks/usePerpsTableColumns';
 import {
@@ -26,18 +26,21 @@ export const PerpsTable = ({
   columnStates?: Record<string, boolean | undefined>;
 }) => {
   const isMobile = useIsMobile();
-  const searchParams = useSearchParams();
   const timeframe = useAtomValue(selectedTimeframeAtom);
   const filterPerps = useAtomValue(perpsFilterAtom);
   const [filterCustom] = useFilterCustom();
-  const selectedChain = filterCustom.perps.chains?.[0];
+  const selectedChain = filterCustom.perps.chains?.[0] as
+    | 'lighter'
+    | 'hyperliquid';
+  const category = filterCustom.perps.category;
 
   const { perpsData, perpsLoading } = usePerpsTableData({
-    category: searchParams.get('tab') || undefined,
+    category,
     timeframe,
     refetchInterval: 1000 * 5,
     initialData,
     filterPerps,
+    exchange: selectedChain,
   });
 
   const { columns: perpsColumns } = usePerpsTableColumns({

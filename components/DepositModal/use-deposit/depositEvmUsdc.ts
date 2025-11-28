@@ -1,7 +1,7 @@
 import { erc20Abi, parseUnits } from 'viem';
 import { usePublicClient, useSwitchChain, useWriteContract } from 'wagmi';
 import { useChainId } from 'wagmi';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import {
   ChainType,
   DepositStatus,
@@ -14,6 +14,7 @@ import {
   getChainName,
 } from './utils';
 import { useActiveWallet } from 'superstack-wallet-sdk';
+import { lighterService } from '@/services/lighter';
 // import { useBridge } from '@/services/OrderService/hooks/bridge/useBridge';
 // import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
 
@@ -32,6 +33,8 @@ import { useActiveWallet } from 'superstack-wallet-sdk';
 //   }
 // };
 
+let getBridgeStatusInterval: NodeJS.Timeout | undefined;
+
 export const useDepositEvmUsdc = () => {
   const { wallet } = useActiveWallet();
   const evmAddress = wallet?.ethereumAddress;
@@ -45,6 +48,14 @@ export const useDepositEvmUsdc = () => {
 
   const publicClient = usePublicClient();
   const { switchChainAsync } = useSwitchChain();
+
+  useEffect(() => {
+    if (!evmAddress && getBridgeStatusInterval) {
+      clearInterval(getBridgeStatusInterval);
+      getBridgeStatusInterval = undefined;
+    }
+  }, [evmAddress]);
+
   const transferUsdc = useCallback(
     async (
       selectedChain: ChainType,
@@ -88,7 +99,9 @@ export const useDepositEvmUsdc = () => {
         toChainName:
           targetChain === ChainType.HYPERCORE_SPOT
             ? 'HyperCore Spot'
-            : 'HyperCore',
+            : targetChain === ChainType.HYPERCORE
+              ? 'HyperCore'
+              : 'Lighter',
       });
       const receipt = await publicClient?.waitForTransactionReceipt({
         hash: tx as `0x${string}`,
@@ -104,8 +117,71 @@ export const useDepositEvmUsdc = () => {
         status: DepositStatus.BRIDGING,
         currentStep: 3,
         totalSteps: 3,
-        toChainName: 'HyperCore',
+        toChainName:
+          targetChain === ChainType.HYPERCORE_SPOT ||
+          targetChain === ChainType.HYPERCORE
+            ? 'HyperCore'
+            : 'Lighter',
       });
+
+      if (targetChain === ChainType.LIGHTER) {
+        let source_chain_id: string;
+        if (selectedChain === ChainType.ARBITRUM) {
+          source_chain_id = '42161';
+        } else if (selectedChain === ChainType.AVALANCHE) {
+          source_chain_id = '43114';
+        } else if (selectedChain === ChainType.BASE) {
+          source_chain_id = '8453';
+        } else if (selectedChain === ChainType.HYPEREVM) {
+          source_chain_id = '999';
+        }
+        await new Promise((r) => {
+          getBridgeStatusInterval = setInterval(async () => {
+            const res = await lighterService.getBridgeStatus(
+              wallet.ethereumAddress!,
+            );
+
+            if (
+              res?.find(
+                (item) =>
+                  item.status === 'completed' &&
+                  item.source_chain_id === source_chain_id,
+              ) &&
+              !res?.find(
+                (item) =>
+                  item.status === 'pending' &&
+                  item.source_chain_id === source_chain_id,
+              )
+            ) {
+              clearInterval(getBridgeStatusInterval);
+              setDepositStatus({
+                status: DepositStatus.COMPLETED,
+                token: 'USDC',
+                amount: payAmountInNative,
+              });
+              lighterService.getAccountInfo(wallet.ethereumAddress!);
+              r('');
+            } else if (
+              res?.find(
+                (item) =>
+                  item.status === 'error' &&
+                  item.source_chain_id === source_chain_id,
+              ) &&
+              !res?.find(
+                (item) =>
+                  item.status === 'pending' &&
+                  item.source_chain_id === source_chain_id,
+              )
+            ) {
+              clearInterval(getBridgeStatusInterval);
+              r('');
+              throw new Error(
+                res?.find((item) => item.status === 'error')?.description,
+              );
+            }
+          }, 5000);
+        });
+      }
       // // trigger bridge
       // await handleBridge({
       //   uiAmount: payAmountInNative,
@@ -128,9 +204,10 @@ export const useDepositEvmUsdc = () => {
       chainId,
       setDepositStatus,
       writeContractAsync,
-      publicClient,
       targetChain,
+      publicClient,
       switchChainAsync,
+      wallet?.ethereumAddress,
     ],
   );
   return {

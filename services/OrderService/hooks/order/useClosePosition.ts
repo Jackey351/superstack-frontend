@@ -15,7 +15,7 @@ import { makeJupiterMarketOrder } from './makeJupiterMarketOrder';
 import { makeJupiterLimitOrder } from './makeJupiterLimitOrder';
 import { useIsExported } from '@/context/exported';
 import { createSolanaToken } from '../useToken/createSolanaToken';
-import { useBaseTokenList } from '../useToken/useBaseTokenList';
+import { useBaseTokenList } from '../useToken/baseToken';
 import { useActiveWallet } from '@/context/wallet';
 
 export type IClosePositionParams = (

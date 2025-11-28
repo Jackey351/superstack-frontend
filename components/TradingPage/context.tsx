@@ -32,11 +32,13 @@ export const defaultBaseToken: {
   [TokenChain.HyperCore]: BaseToken;
   [TokenChain.HyperEVM]: BaseToken;
   [TokenChain.Solana]: BaseToken;
+  [TokenChain.LighterPerps]: BaseToken;
 } = {
-  [TokenChain.HyperPerps]: BaseToken.HyperliquidUSDC,
+  [TokenChain.HyperPerps]: BaseToken.HyperPerpsUSDC,
   [TokenChain.HyperCore]: BaseToken.HyperSpotUSDC,
   [TokenChain.HyperEVM]: BaseToken.HYPE,
   [TokenChain.Solana]: BaseToken.SOL,
+  [TokenChain.LighterPerps]: BaseToken.LighterPerpsUSDC,
 };
 export const TradingPageContext = createContext<{
   tab: TradingPageTab;
@@ -48,6 +50,7 @@ export const TradingPageContext = createContext<{
     [TokenChain.HyperCore]: BaseToken;
     [TokenChain.HyperEVM]: BaseToken;
     [TokenChain.Solana]: BaseToken;
+    [TokenChain.LighterPerps]: BaseToken;
   };
   setCurrentBaseToken: (chain: TokenChain, baseToken: BaseToken) => void;
   currentPayToken: TokenView;
@@ -82,11 +85,13 @@ export const TradingPageProvider: FC<{
     [TokenChain.HyperCore]: BaseToken;
     [TokenChain.HyperEVM]: BaseToken;
     [TokenChain.Solana]: BaseToken;
+    [TokenChain.LighterPerps]: BaseToken;
   }>({
-    [TokenChain.HyperPerps]: BaseToken.HyperliquidUSDC,
+    [TokenChain.HyperPerps]: BaseToken.HyperPerpsUSDC,
     [TokenChain.HyperCore]: BaseToken.HyperSpotUSDC,
     [TokenChain.HyperEVM]: BaseToken.HYPE,
     [TokenChain.Solana]: BaseToken.SOL,
+    [TokenChain.LighterPerps]: BaseToken.LighterPerpsUSDC,
   });
   const [currentPayToken, setCurrentPayToken] = useState<TokenView>(
     {} as TokenView,

@@ -16,6 +16,7 @@ import HyperliquidIcon from '@/components/HyperliquidIcon';
 import { truthy } from '@/lib/utils';
 import ArrowUpDown from '@/public/ArrowUpDown.svg';
 import TokenSelect from '../TokenSelect/TokenSelect';
+import LighterIcon from '@/components/LighterIcon';
 
 const Transfer = () => {
   const {
@@ -50,6 +51,11 @@ const Transfer = () => {
       name: 'HyperCore Spot',
       icon: <HyperliquidIcon className="size-4" />,
     },
+    {
+      id: ChainType.LIGHTER,
+      name: 'Lighter Perps',
+      icon: <LighterIcon className="size-4" />,
+    },
   ].filter(truthy);
 
   const selectedFromChain = ChainOptions.find(
@@ -83,6 +89,9 @@ const Transfer = () => {
       setTargetChain(ChainType.HYPERCORE_SPOT);
     } else if (selectedPayToken?.id === 'hyper-spot-usdc') {
       setSourceChain(ChainType.HYPERCORE_SPOT);
+      setTargetChain(ChainType.HYPERCORE);
+    } else if (selectedPayToken?.id === 'lighter-perps-usdc') {
+      setSourceChain(ChainType.LIGHTER);
       setTargetChain(ChainType.HYPERCORE);
     }
   }, [selectedPayToken, setSourceChain, setTargetChain]);
@@ -133,7 +142,9 @@ const Transfer = () => {
                     (selectedPayToken?.id === 'hyper-perps-usdc' &&
                       item.id === ChainType.HYPERCORE) ||
                     (selectedPayToken?.id === 'hyper-spot-usdc' &&
-                      item.id === ChainType.HYPERCORE_SPOT),
+                      item.id === ChainType.HYPERCORE_SPOT) ||
+                    (selectedPayToken?.id === 'lighter-perps-usdc' &&
+                      item.id === ChainType.LIGHTER),
                 ).map((chain) => (
                   <SelectItem
                     key={chain.id}

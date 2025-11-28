@@ -11,9 +11,15 @@ import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperli
 import { initialOrderServiceContext } from '@/services/OrderService/context';
 import { createSolanaToken } from './createSolanaToken';
 import { createHyperEVMToken } from './createHyperEVMToken';
-import { HyperPerpsTokenParams, TokenParams } from './types';
+import {
+  HyperPerpsTokenParams,
+  LighterPerpsTokenParams,
+  TokenParams,
+} from './types';
 import { useMonitorActiveAssetData } from '../setup/useMonitorActiveAssetData';
-import { useBaseTokenList } from './useBaseTokenList';
+import { useBaseTokenList } from './baseToken';
+import { useLighter } from '@/services/lighter';
+import { getLighterCoinInfo } from '../../utils/getLighterCoinInfo';
 
 export function useToken(params: {
   payToken: TokenParams;
@@ -27,16 +33,32 @@ export function useToken(params: {
     initialOrderServiceContext.receiveToken,
   );
   const baseTokenList = useBaseTokenList(
-    !('baseToken' in params.payToken) &&
-      params.payToken.chain === TokenChain.HyperPerps
-      ? params.payToken
-      : !('baseToken' in params.receiveToken) &&
-          params.receiveToken.chain === TokenChain.HyperPerps
-        ? params.receiveToken
-        : {
-            symbol: '',
-            chain: TokenChain.Solana,
-          },
+    (() => {
+      if (
+        !('baseToken' in params.payToken) &&
+        [TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
+          params.payToken.chain,
+        )
+      ) {
+        return params.payToken as
+          | HyperPerpsTokenParams
+          | LighterPerpsTokenParams;
+      }
+      if (
+        !('baseToken' in params.receiveToken) &&
+        [TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
+          params.receiveToken.chain,
+        )
+      ) {
+        return params.receiveToken as
+          | HyperPerpsTokenParams
+          | LighterPerpsTokenParams;
+      }
+      return {
+        symbol: '',
+        chain: TokenChain.Solana,
+      };
+    })(),
 
     params.tradeSide,
   );
@@ -58,12 +80,13 @@ export function useToken(params: {
         : params.receiveToken.chain,
     symbol: (params.receiveToken as HyperPerpsTokenParams).symbol,
   });
+  const lighterState = useLighter();
 
   const getToken = useCallback(
     (tokenParams: TokenParams, isPayToken: boolean) => {
       if ('baseToken' in tokenParams) {
         const baseToken = baseTokenList.find(
-          (t) => t.displaySymbol === tokenParams.baseToken,
+          (t) => t.id === tokenParams.baseToken,
         );
         if (!baseToken) {
           throw new Error(`Base token ${tokenParams.baseToken} not found`);
@@ -97,18 +120,29 @@ export function useToken(params: {
               : receiveTokenActiveAssetData,
           });
         }
+        case TokenChain.LighterPerps: {
+          return getLighterCoinInfo({
+            symbol: tokenParams.symbol,
+            chain: TokenChain.LighterPerps,
+            perpsMarketsStats: lighterState.perpsMarketsStats,
+            perpsOrderBookMetas: lighterState.perpsOrderBookMetas,
+            accountData: lighterState.accounts?.[lighterState.accountIndex],
+          });
+        }
         default: {
           return undefined;
         }
       }
     },
     [
-      hyperCoreMarketData,
-      hyperliquidUserData,
-      payTokenActiveAssetData,
-      perpsMarketDataList,
-      receiveTokenActiveAssetData,
       baseTokenList,
+      hyperCoreMarketData,
+      hyperliquidUserData?.spotBalances,
+      hyperliquidUserData?.perpsPositions,
+      perpsMarketDataList,
+      payTokenActiveAssetData,
+      receiveTokenActiveAssetData,
+      lighterState,
     ],
   );
 

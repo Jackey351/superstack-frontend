@@ -111,7 +111,7 @@ export async function makeHyperPerpsOrder({
           size,
           symbol: token.symbol,
           total: Number(token.currentPriceInUSD) * Number(size),
-          minSize: token.minOrderSizeInNativeForHyperliquid,
+          minSize: token.minimumOrderSizeInNative,
         }),
       );
     }

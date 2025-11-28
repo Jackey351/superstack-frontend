@@ -9,11 +9,13 @@ import {
   ChainType,
   DepositStatus,
   DepositStep,
+  NetworkV2,
   selectedTokenIdAtom,
   useActiveWalletAddress,
   useDepositAmount,
   useDepositStatus,
   useDepositStep,
+  useNetworkV2,
   useSelectedChain,
   useTargetChain,
   useWalletTokenList,
@@ -21,9 +23,7 @@ import {
 import { useDepositEvmUsdc } from './depositEvmUsdc';
 import { useDepositSol } from './depositSol';
 import { useDepositSolToken } from './depositSolToken';
-
 import { fetchActivity } from '@/api/activity';
-
 import { useButtonStatus } from '@/components/ActiveWallet/hooks/use-send/useButtonStatus';
 import { formatBridgeErrorMessage } from '@/lib/utils';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
@@ -39,8 +39,10 @@ import { useTranslations } from 'next-intl';
 import { useSelectedDepositToken } from '../store/useSelectedDepositToken';
 import { useDepositEvmUsde } from './depositEvmUsde';
 import { useDepositHyperEvmToken } from './depositHyperEvmToken';
+import { getForwardAddress, lighterService } from '@/services/lighter';
 
 let timeout: NodeJS.Timeout | undefined;
+let getBridgeStatusInterval: NodeJS.Timeout | undefined;
 
 export function useDeposit() {
   const { walletInfo } = useWallet();
@@ -49,11 +51,15 @@ export function useDeposit() {
   const [selectedTokenInfo] = useSelectedDepositToken();
   const [depositAmount, setDepositAmount] = useDepositAmount();
   const [currentStep] = useDepositStep();
+  const [networkV2] = useNetworkV2();
+  const { solanaForwardAddress, evmForwardAddress } = getForwardAddress();
+
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentEditting, setCurrentEditting] = useState<'usd' | 'native'>(
     'native',
   );
+
   const ethereumAddress = receiptWallet?.ethereumAddress;
   const solanaAddress = receiptWallet?.solanaAddress;
 
@@ -166,6 +172,13 @@ export function useDeposit() {
     );
   }, [form, selectedToken?.usdPrice]);
 
+  useEffect(() => {
+    if (!ethereumAddress && getBridgeStatusInterval) {
+      clearInterval(getBridgeStatusInterval);
+      getBridgeStatusInterval = undefined;
+    }
+  }, [ethereumAddress]);
+
   const handleChangeAmount = useCallback(
     (inputValue: string) => {
       if (currentEditting === 'usd') {
@@ -266,7 +279,8 @@ export function useDeposit() {
         selectedChain === ChainType.SOLANA ? 'Solana' : selectedChain;
       const totalSteps =
         targetChain === ChainType.HYPERCORE ||
-        targetChain === ChainType.HYPERCORE_SPOT
+        targetChain === ChainType.HYPERCORE_SPOT ||
+        targetChain === ChainType.LIGHTER
           ? 3
           : 1;
 
@@ -275,7 +289,9 @@ export function useDeposit() {
           ? 'HyperCore'
           : targetChain === ChainType.HYPERCORE_SPOT
             ? 'HyperCore Spot'
-            : targetChain;
+            : targetChain === ChainType.LIGHTER
+              ? 'Lighter'
+              : targetChain;
 
       const value = form.getValues();
       if (selectedChain === ChainType.SOLANA) {
@@ -342,10 +358,6 @@ export function useDeposit() {
           }, 5000);
         } else {
           await depositSolToken(
-            targetChain === ChainType.HYPERCORE ||
-              targetChain === ChainType.HYPERCORE_SPOT
-              ? forward1SolanaAddress!
-              : receiptWallet.solanaAddress!,
             selectedToken.address,
             value.core.pay.amountInNativeDecimals,
             selectedToken.decimals,
@@ -358,6 +370,15 @@ export function useDeposit() {
                 toChainName,
               });
             },
+            targetChain === ChainType.LIGHTER
+              ? undefined
+              : targetChain === ChainType.HYPERCORE ||
+                  targetChain === ChainType.HYPERCORE_SPOT
+                ? forward1SolanaAddress!
+                : receiptWallet.solanaAddress!,
+            targetChain === ChainType.LIGHTER
+              ? solanaForwardAddress
+              : undefined,
           );
 
           setDepositStatus({
@@ -366,6 +387,55 @@ export function useDeposit() {
             totalSteps,
             toChainName,
           });
+
+          if (targetChain === ChainType.LIGHTER) {
+            const source_chain_id = '101';
+            await new Promise((r) => {
+              getBridgeStatusInterval = setInterval(async () => {
+                const res = await lighterService.getBridgeStatus(
+                  ethereumAddress!,
+                );
+                if (
+                  res?.find(
+                    (item) =>
+                      item.status === 'completed' &&
+                      item.source_chain_id === source_chain_id,
+                  ) &&
+                  !res?.find(
+                    (item) =>
+                      item.status === 'pending' &&
+                      item.source_chain_id === source_chain_id,
+                  )
+                ) {
+                  clearInterval(getBridgeStatusInterval);
+                  setDepositStatus({
+                    status: DepositStatus.COMPLETED,
+                    token: selectedToken?.symbol ?? '',
+                    amount: value.core.pay.amountInNative,
+                  });
+                  lighterService.getAccountInfo(ethereumAddress!);
+                  r('');
+                } else if (
+                  res?.find(
+                    (item) =>
+                      item.status === 'error' &&
+                      item.source_chain_id === source_chain_id,
+                  ) &&
+                  !res?.find(
+                    (item) =>
+                      item.status === 'pending' &&
+                      item.source_chain_id === source_chain_id,
+                  )
+                ) {
+                  clearInterval(getBridgeStatusInterval);
+                  r('');
+                  throw new Error(
+                    res?.find((item) => item.status === 'error')?.description,
+                  );
+                }
+              }, 5000);
+            });
+          }
 
           setIsFreshHyperliquidAccount(false);
           const interval = setInterval(async () => {
@@ -380,6 +450,7 @@ export function useDeposit() {
           selectedChain!,
           selectedToken,
           value.core.pay.amountInNative,
+          targetChain,
         );
         setTxResult({ txId: txId ?? '', chain: selectedChain! });
         setIsFreshHyperliquidAccount(false);
@@ -398,7 +469,9 @@ export function useDeposit() {
         // for evm， only usdc is supported now. Transfer usedc to evm forward address
         const txId = await transferUsdc(
           selectedChain!,
-          evmForward1Address!,
+          targetChain === ChainType.LIGHTER
+            ? evmForwardAddress
+            : evmForward1Address!,
           value.core.pay.amountInNative,
           selectedToken.decimals,
         );
@@ -525,6 +598,12 @@ export function useDeposit() {
 
   const depositButtonText = useMemo(() => {
     if (
+      networkV2 === NetworkV2.Lighter &&
+      Number(depositAmount) > 0 &&
+      Number(depositAmount) < 5
+    ) {
+      return t('Amount_must_be_at_least_5_USDC');
+    } else if (
       isFreshHyperliquidAccount &&
       Number(depositAmount) > 0 &&
       Number(depositAmount) < 1 &&
@@ -538,29 +617,32 @@ export function useDeposit() {
     }
     return t('Deposit');
   }, [
-    buttonText,
+    networkV2,
     depositAmount,
-    selectedToken?.address,
-    t,
     isFreshHyperliquidAccount,
+    selectedToken?.address,
     isLoading,
+    buttonText,
+    t,
   ]);
 
   const depositButtonDisabled = useMemo(() => {
     if (
-      isFreshHyperliquidAccount &&
-      depositAmount &&
-      Number(depositAmount) < 1 &&
-      selectedToken?.address === SOLANA_USDC_MINT
+      (isFreshHyperliquidAccount &&
+        depositAmount &&
+        Number(depositAmount) < 1 &&
+        selectedToken?.address === SOLANA_USDC_MINT) ||
+      (networkV2 === NetworkV2.Lighter && Number(depositAmount) < 5)
     ) {
       return true;
     }
     return buttonDisabled;
   }, [
-    buttonDisabled,
+    isFreshHyperliquidAccount,
     depositAmount,
     selectedToken?.address,
-    isFreshHyperliquidAccount,
+    networkV2,
+    buttonDisabled,
   ]);
 
   return {

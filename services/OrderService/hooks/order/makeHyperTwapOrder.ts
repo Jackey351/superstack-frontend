@@ -53,7 +53,7 @@ export async function makeHyperTwapOrder({
           size,
           symbol: receiveToken.symbol,
           total: Number(receiveToken.currentPriceInUSD) * Number(size),
-          minSize: receiveToken.minOrderSizeInNativeForHyperliquid,
+          minSize: receiveToken.minimumOrderSizeInNative,
         }),
       );
     }

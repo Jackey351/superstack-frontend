@@ -1,7 +1,6 @@
 'use client';
 
 import { PerpsTimeframe } from '@/api/perps';
-import { getSpotTokenLink } from '@/app/markets/hooks/useSpotTableColumns';
 import { SingleSortHeader } from '@/app/perps/components/Table/SingleSortHeader';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import { MarketSkeleton } from '@/components/Skeleton/MarketSkeleton';
@@ -34,7 +33,6 @@ import {
 
 const Row = memo(
   ({
-    type,
     virtualRow,
     columns,
     timeframe,
@@ -46,7 +44,6 @@ const Row = memo(
     onRowClick,
     isFixedActionColumn,
   }: {
-    type: 'perps' | 'spot';
     virtualRow: VirtualItem;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     columns: any[];
@@ -75,9 +72,6 @@ const Row = memo(
         style={{
           transform: `translateY(${virtualRow.start}px)`,
         }}
-        // onClick={() => {
-        //   onRowClick?.(row);
-        // }}
       >
         {columns.map((col, index) => (
           <TableCell
@@ -100,7 +94,7 @@ const Row = memo(
               }),
             }}
           >
-            {index === 0 ? (
+            {!col.getLink ? (
               <div
                 className={`flex gap-4 ${index === 0 ? 'justify-start' : 'justify-end'} px-4`}
               >
@@ -114,16 +108,11 @@ const Row = memo(
               </div>
             ) : (
               <Link
-                href={
-                  type === 'spot'
-                    ? (getSpotTokenLink(row) ?? '')
-                    : `/perps/${row.perpId}`
-                }
+                href={col.getLink(row)}
                 prefetch
                 className="relative -mx-4 -my-3 contents px-4 py-3"
                 onClick={(e) => {
                   e.stopPropagation();
-                  // setScrollTop(containerRef.current?.scrollTop ?? 0);
                 }}
               >
                 <div
@@ -389,7 +378,6 @@ export const TokenTableInnerVirtualList: FC<{
         >
           {virtualizer.getVirtualItems().map((virtualRow) => (
             <Row
-              type={type}
               key={virtualRow.index}
               virtualRow={virtualRow}
               columns={columns}

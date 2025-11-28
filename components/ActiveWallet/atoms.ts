@@ -52,6 +52,11 @@ export const hyperSpotUsdcAtom = atom((get) => {
   return (tokenList || []).find((t) => t.isHyperSpotUSDC);
 });
 
+export const lighterPerpsUsdcAtom = atom((get) => {
+  const tokenList = get(tokenListAtom);
+  return (tokenList || []).find((t) => t.isLighterPerpsUSDC);
+});
+
 export const cryptoTokenListAtom = atom((get) => {
   const tokenList = get(tokenListAtom);
   return tokenList.filter(
@@ -59,6 +64,7 @@ export const cryptoTokenListAtom = atom((get) => {
       token.address === SOLANA_MINT ||
       (token.address !== HYPERLIQUID_USDC_MINT &&
         token.address !== HYPERLIQUID_SPOT_USDC_MINT &&
+        token.address !== '' &&
         token.address !== SOLANA_USDC_MINT &&
         token.address !== USDT_MINT &&
         Number(token.amount) > 0),

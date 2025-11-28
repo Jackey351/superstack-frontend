@@ -22,11 +22,15 @@ const tokenMap = {
     icon: <HypeIcon className="size-4" />,
     symbol: 'HYPE',
   },
-  [BaseToken.HyperliquidUSDC]: {
+  [BaseToken.HyperPerpsUSDC]: {
     icon: <HyperliquidUSDCIcon className="size-4" />,
     symbol: 'USDC',
   },
   [BaseToken.HyperSpotUSDC]: {
+    icon: <USDCIcon className="size-4" />,
+    symbol: 'USDC',
+  },
+  [BaseToken.LighterPerpsUSDC]: {
     icon: <USDCIcon className="size-4" />,
     symbol: 'USDC',
   },
@@ -46,7 +50,7 @@ const BaseCoinSelect: FC<{
     <div className="flex items-center gap-1">
       {/* {tokenAvatarMap[currentBaseToken.symbol]} */}
       <span className="bg-transparent text-lg">
-        {tokenMap[payToken.displaySymbol as BaseToken]?.symbol}
+        {tokenMap[payToken.id as BaseToken]?.symbol}
       </span>
     </div>
   );
@@ -58,7 +62,7 @@ const BaseCoinSelect: FC<{
   return (
     <Select
       onValueChange={(v) => setCurrentBaseToken(payToken.chain, v as BaseToken)}
-      value={payToken.displaySymbol}
+      value={payToken.id}
     >
       <SelectTrigger className="border-none bg-transparent! p-0! focus-visible:ring-0 focus-visible:outline-none">
         {trigger}

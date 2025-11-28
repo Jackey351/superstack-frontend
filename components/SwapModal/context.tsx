@@ -113,10 +113,13 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   const swapableTokenList = useMemo(() => {
     return tokenList.filter(
       (token) =>
-        token.isHyperPerpsUSDC ||
-        token.isHyperSpotUSDC ||
-        token.isSolanaUSDC ||
-        token.isSOL,
+        token.amount !== '0' &&
+        (token.isLighterPerpsUSDC ||
+          token.isHyperPerpsUSDC ||
+          token.isHyperSpotUSDC),
+      // ||
+      // token.isSolanaUSDC ||
+      // token.isSOL,
     );
   }, [tokenList]);
   const [selectedPayToken, setSelectedPayToken] = useState<AccountToken | null>(
@@ -242,9 +245,10 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
         const token = swapableTokenList.find((token) => token.id === prev.id);
         return token ?? prev;
       } else {
-        const defaultToken = swapableTokenList.find(
-          (token) => token.isHyperPerpsUSDC,
-        );
+        const defaultToken =
+          swapableTokenList.find((token) => token.isHyperPerpsUSDC) ??
+          swapableTokenList.find((token) => token.isHyperSpotUSDC) ??
+          swapableTokenList.find((token) => token.isLighterPerpsUSDC);
         return defaultToken ?? null;
       }
     });

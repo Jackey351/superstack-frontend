@@ -49,7 +49,7 @@ export function useDataSource() {
           chain: TokenChain.HyperPerps,
         },
         receiveTokenForClose: {
-          baseToken: BaseToken.HyperliquidUSDC,
+          baseToken: BaseToken.HyperPerpsUSDC,
         },
         closeParams: {
           symbol: position.position.coin,
