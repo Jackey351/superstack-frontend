@@ -21,7 +21,8 @@ import {
 } from '@/lib/perpsPriceFormatter';
 
 interface LighterPerpsParams {
-  symbol: string;
+  symbol?: string;
+  marketId?: number;
   chain: TokenChain.LighterPerps;
   perpsMarketsStats: Record<string, LighterPerpsMarketStats> | undefined | null;
   perpsOrderBookMetas:
@@ -36,23 +37,24 @@ export function getLighterCoinInfo(
 ): TokenView | undefined {
   switch (params.chain) {
     case TokenChain.LighterPerps: {
-      const { perpsMarketsStats, perpsOrderBookMetas, symbol, accountData } =
+      const { perpsMarketsStats, perpsOrderBookMetas, symbol, marketId, accountData } =
         params as LighterPerpsParams;
 
       const meta = Object.values(perpsOrderBookMetas ?? {}).find(
-        (detail) => detail?.symbol === symbol,
+        (detail) => {
+          return symbol !== undefined ? detail?.symbol === symbol : detail?.market_id === marketId;
+        },
       );
       const stats = perpsMarketsStats?.[meta?.market_id ?? ''];
 
       if (stats && meta) {
         const dex = 'lighter';
-        const displaySymbol = symbol;
         const position = accountData?.positions?.[meta?.market_id ?? ''];
         return {
           id: `lighter_perps_${symbol}`,
           isTruelyResolved: true,
-          symbol: symbol,
-          displaySymbol,
+          symbol: meta.symbol,
+          displaySymbol: meta.symbol,
           pairNameForHypercore: '',
           universeName: '',
           hyperevmAddress: undefined,
@@ -64,7 +66,7 @@ export function getLighterCoinInfo(
           maxPriceSignificantFigures: -1,
           currentPriceInUSD: stats.mark_price,
           currentMarketCapInUSD: '1',
-          address: symbol,
+          address: meta.symbol,
           chain: TokenChain.LighterPerps,
           availableBasePayTokens: [
             BaseToken.LighterPerpsUSDC,

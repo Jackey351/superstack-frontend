@@ -23,14 +23,17 @@ import {
 } from '@/services/OrderService/utils/calculateLighterAvailableToTrade';
 import { USD_DECIMALS } from '@/constants';
 import { calculateLighterLiquidationPrice } from '@/lib/calcLighterLiqPrice';
+import { useActiveWallet } from '@/context/wallet';
 
 export function usePerpsPositionDataSource({
   walletAddress,
 }: {
   walletAddress: string | undefined;
 }) {
+  const { wallet } = useActiveWallet();
   const router = useRouter();
   const lighterState = useLighter();
+  console.log('lighterState: ', lighterState);
   const [perpsPositionsData, setPerpsPositionsData] = useState<
     WsWebData2Event['clearinghouseState']['assetPositions']
   >([]);
@@ -128,77 +131,92 @@ export function usePerpsPositionDataSource({
         )?.triggerPx,
       });
     }
-    for (const position of Object.values(
-      lighterState.accounts[lighterState.accountIndex]?.positions ?? {},
-    )) {
-      const tokenInfo = getLighterCoinInfo({
-        symbol: position.symbol,
-        chain: TokenChain.LighterPerps,
-        perpsMarketsStats: lighterState.perpsMarketsStats,
-        perpsOrderBookMetas: lighterState.perpsOrderBookMetas,
-        accountData: lighterState.accounts?.[lighterState.accountIndex],
-      });
-      if (!tokenInfo || Number(position.position) <= 0) {
-        continue;
-      }
-      console.log('position: ', position);
-      const marginUsedInUSD =
-        position.margin_mode === LighterMarginMode.ISOLATED
-          ? position.allocated_margin
-          : calculateLighterInitialMarginReq(
-              Number(position.position),
-              Number(position.avg_entry_price),
-              Number(position.initial_margin_fraction) * 100,
-            );
-      const pnlInUSD =
-        Number(position.position) *
-        (Number(tokenInfo.currentPriceInUSD) -
-          Number(position.avg_entry_price)) *
-        Number(position.sign);
-      positionData.push({
-        symbol: tokenInfo.symbol,
-        displayName: tokenInfo.symbol,
-        leverage: BigNumber(100)
-          .div(BigNumber(position.initial_margin_fraction))
-          .dp(0)
-          .toNumber(),
-        isLong: position.sign === 1,
-        chain: TokenChain.LighterPerps,
-        onClick: () => {
-          router.push(`/perps/${tokenInfo.symbol}?provider=lighter`);
-        },
-        amountInNative: Math.abs(Number(position.position)),
-        amountInUsd: Number(position.position_value),
-        entryPriceInUSD: Number(position.avg_entry_price),
-        markPriceInUSD: Number(tokenInfo.currentPriceInUSD),
-        sizeDecimals: tokenInfo.sizeDecimals,
-        pnlInUSD,
-        pnlPercentage: (pnlInUSD / Number(marginUsedInUSD)) * 100,
-        liquidationPriceInUSD:
-          position.margin_mode === LighterMarginMode.CROSS
-            ? calculateLighterLiquidationPrice(
-                position,
-                calculateLighterOrderMarginMarkPrices(
-                  lighterState.accounts[lighterState.accountIndex]
-                    ?.activeOrders ?? {},
-                  lighterState.accounts[lighterState.accountIndex]?.positions ??
-                    {},
-                  Number(tokenInfo.lighterMarketId),
-                  lighterState.perpsMarketsStats,
-                ),
-                lighterState.perpsOrderBookMetas,
-                calculateLighterTotalAccountValue(
-                  lighterState.accounts[lighterState.accountIndex]
-                    ?.portfolioStats?.collateral ?? null,
-                  calculateLighterIsolatedCollateral(
-                    pickBy(
-                      lighterState.accounts?.[lighterState.accountIndex]
-                        ?.positions ?? {},
-                      (position) =>
-                        position.margin_mode !== LighterMarginMode.CROSS,
+    if (walletAddress === wallet?.ethereumAddress) {
+      for (const position of Object.values(
+        lighterState.accounts[lighterState.accountIndex]?.positions ?? {},
+      )) {
+        const tokenInfo = getLighterCoinInfo({
+          symbol: position.symbol,
+          chain: TokenChain.LighterPerps,
+          perpsMarketsStats: lighterState.perpsMarketsStats,
+          perpsOrderBookMetas: lighterState.perpsOrderBookMetas,
+          accountData: lighterState.accounts?.[lighterState.accountIndex],
+        });
+        if (!tokenInfo || Number(position.position) <= 0) {
+          continue;
+        }
+        const marginUsedInUSD =
+          position.margin_mode === LighterMarginMode.ISOLATED
+            ? position.allocated_margin
+            : calculateLighterInitialMarginReq(
+                Number(position.position),
+                Number(position.avg_entry_price),
+                Number(position.initial_margin_fraction) * 100,
+              );
+        const pnlInUSD =
+          Number(position.position) *
+          (Number(tokenInfo.currentPriceInUSD) -
+            Number(position.avg_entry_price)) *
+          Number(position.sign);
+        positionData.push({
+          symbol: tokenInfo.symbol,
+          displayName: tokenInfo.symbol,
+          leverage: BigNumber(100)
+            .div(BigNumber(position.initial_margin_fraction))
+            .dp(0)
+            .toNumber(),
+          isLong: position.sign === 1,
+          chain: TokenChain.LighterPerps,
+          onClick: () => {
+            router.push(`/perps/${tokenInfo.symbol}?provider=lighter`);
+          },
+          amountInNative: Math.abs(Number(position.position)),
+          amountInUsd: Number(position.position_value),
+          entryPriceInUSD: Number(position.avg_entry_price),
+          markPriceInUSD: Number(tokenInfo.currentPriceInUSD),
+          sizeDecimals: tokenInfo.sizeDecimals,
+          pnlInUSD,
+          pnlPercentage: (pnlInUSD / Number(marginUsedInUSD)) * 100,
+          liquidationPriceInUSD:
+            position.margin_mode === LighterMarginMode.CROSS
+              ? calculateLighterLiquidationPrice(
+                  position,
+                  calculateLighterOrderMarginMarkPrices(
+                    lighterState.accounts[lighterState.accountIndex]
+                      ?.activeOrders ?? {},
+                    lighterState.accounts[lighterState.accountIndex]
+                      ?.positions ?? {},
+                    Number(tokenInfo.lighterMarketId),
+                    lighterState.perpsMarketsStats,
+                  ),
+                  lighterState.perpsOrderBookMetas,
+                  calculateLighterTotalAccountValue(
+                    lighterState.accounts[lighterState.accountIndex]
+                      ?.portfolioStats?.collateral ?? null,
+                    calculateLighterIsolatedCollateral(
+                      pickBy(
+                        lighterState.accounts?.[lighterState.accountIndex]
+                          ?.positions ?? {},
+                        (position) =>
+                          position.margin_mode !== LighterMarginMode.CROSS,
+                      ),
+                    ),
+                    calculateLighterCrossUnrealizedPnl(
+                      pickBy(
+                        lighterState.accounts?.[lighterState.accountIndex]
+                          ?.positions ?? {},
+                        (position) =>
+                          position.margin_mode === LighterMarginMode.CROSS,
+                      ),
+                      Object.fromEntries(
+                        Object.entries(lighterState.perpsMarketsStats).map(
+                          ([key, value]) => [key, value.mark_price],
+                        ),
+                      ),
                     ),
                   ),
-                  calculateLighterCrossUnrealizedPnl(
+                  calculateLighterCrossMaintenanceMarginReq(
+                    lighterState.perpsOrderBookMetas,
                     pickBy(
                       lighterState.accounts?.[lighterState.accountIndex]
                         ?.positions ?? {},
@@ -211,55 +229,43 @@ export function usePerpsPositionDataSource({
                       ),
                     ),
                   ),
-                ),
-                calculateLighterCrossMaintenanceMarginReq(
-                  lighterState.perpsOrderBookMetas,
-                  pickBy(
-                    lighterState.accounts?.[lighterState.accountIndex]
+                )
+              : calculateLighterLiquidationPrice(
+                  position,
+                  calculateLighterOrderMarginMarkPrices(
+                    lighterState.accounts[lighterState.accountIndex]
+                      ?.activeOrders ?? {},
+                    lighterState.accounts[lighterState.accountIndex]
                       ?.positions ?? {},
-                    (position) =>
-                      position.margin_mode === LighterMarginMode.CROSS,
+                    Number(tokenInfo.lighterMarketId),
+                    lighterState.perpsMarketsStats,
                   ),
-                  Object.fromEntries(
-                    Object.entries(lighterState.perpsMarketsStats).map(
-                      ([key, value]) => [key, value.mark_price],
-                    ),
-                  ),
+                  lighterState.perpsOrderBookMetas,
                 ),
-              )
-            : calculateLighterLiquidationPrice(
-                position,
-                calculateLighterOrderMarginMarkPrices(
-                  lighterState.accounts[lighterState.accountIndex]
-                    ?.activeOrders ?? {},
-                  lighterState.accounts[lighterState.accountIndex]?.positions ??
-                    {},
-                  Number(tokenInfo.lighterMarketId),
-                  lighterState.perpsMarketsStats,
-                ),
-                lighterState.perpsOrderBookMetas,
-              ),
-        marginUsedInUSD: BigNumber(marginUsedInUSD).dp(USD_DECIMALS).toString(),
-        marginType:
-          position.margin_mode === LighterMarginMode.ISOLATED
-            ? 'Isolated'
-            : 'Cross',
-        funding: {
-          allTime: undefined,
-          sinceChange: position.total_funding_paid_out ?? 0,
-          sinceOpen: undefined,
-        },
-        tpTriggerPriceInUSD: perpsOpenOrdersData.find(
-          (i) =>
-            i.coin === tokenInfo.symbol && i.orderType.includes('Take Profit'),
-        )?.triggerPx,
-        slTriggerPriceInUSD: perpsOpenOrdersData.find(
-          (i) =>
-            i.coin === tokenInfo.symbol && i.orderType.includes('Stop Loss'),
-        )?.triggerPx,
-      });
+          marginUsedInUSD: BigNumber(marginUsedInUSD)
+            .dp(USD_DECIMALS)
+            .toString(),
+          marginType:
+            position.margin_mode === LighterMarginMode.ISOLATED
+              ? 'Isolated'
+              : 'Cross',
+          funding: {
+            allTime: undefined,
+            sinceChange: position.total_funding_paid_out ?? 0,
+            sinceOpen: undefined,
+          },
+          tpTriggerPriceInUSD: perpsOpenOrdersData.find(
+            (i) =>
+              i.coin === tokenInfo.symbol &&
+              i.orderType.includes('Take Profit'),
+          )?.triggerPx,
+          slTriggerPriceInUSD: perpsOpenOrdersData.find(
+            (i) =>
+              i.coin === tokenInfo.symbol && i.orderType.includes('Stop Loss'),
+          )?.triggerPx,
+        });
+      }
     }
-    console.log(positionData);
     return positionData;
   }, [
     hyperliquidUserData?.perpsPositions,
@@ -271,5 +277,7 @@ export function usePerpsPositionDataSource({
     perpsOpenOrdersData,
     perpsPositionsData,
     router,
+    wallet?.ethereumAddress,
+    walletAddress,
   ]);
 }

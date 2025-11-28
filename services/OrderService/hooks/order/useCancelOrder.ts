@@ -27,6 +27,11 @@ export type ICancelOrderParams = Array<
       orderId: string;
       orderMethod: TokenChain.Solana;
     }
+  | {
+      tokenId: string;
+      orderId: string;
+      orderMethod: TokenChain.LighterPerps;
+    }
 >;
 
 export function useCancelOrder() {

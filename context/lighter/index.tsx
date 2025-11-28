@@ -57,7 +57,6 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     if (!ws) return;
-    console.log(111);
     useLighterWebsocket.getState().actions.switchAccount(
       269,
       true,
@@ -65,7 +64,7 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
       () =>
         Promise.resolve({
           token:
-            "1764259008:269:0:74f4b81fc314b5ef8377af8c1b1b4d32e2528d9fed0a000adfba6a3a7e9ca61892efd15282431a7c505546c6c08e5099e03ba9631e2b62882b91a1718c9a4fe99d4cfcce3008f93fe4cb6f0426cc0c76"
+"1764336384:269:0:834e19e74e4fa57fa6b78cae4692241bf3f6305db323ba6fef296d43bf36db93341a351c43fb6c7f1b65b9467fbbdca96e4b1c3e594855419270590225b3e8a673bb1ff3119033e06e0fefbb1499ca5a"
 
         }),
     );

@@ -144,15 +144,15 @@ export interface LighterPosition {
 }
 
 export interface LighterOrder {
-  filled_base_amount: number;
-  filled_quote_amount: number;
-  initial_base_amount: number;
+  filled_base_amount: string;
+  filled_quote_amount: string;
+  initial_base_amount: string;
   remaining_base_amount: number;
   is_ask: boolean;
   market_index: number;
   nonce: number;
   owner_account_index: number;
-  price: number;
+  price: string;
   reduce_only: boolean;
   trigger_price: number;
   order_expiry: number;

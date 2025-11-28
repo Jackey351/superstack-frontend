@@ -1059,5 +1059,8 @@
   "LTV After": "LTV After",
   "Value": "Value",
   "Assets you interested in using as margin": "Assets you interested in using as margin",
-  "connected": "connected"
+  "connected": "connected",
+  "price_below_trigger_price": "Price below {triggerPrice}",
+  "price_above_trigger_price": "Price above {triggerPrice}",
+  "triggered": "Triggered"
 }
