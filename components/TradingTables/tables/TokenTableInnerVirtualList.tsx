@@ -376,21 +376,24 @@ export const TokenTableInnerVirtualList: FC<{
             }),
           }}
         >
-          {virtualizer.getVirtualItems().map((virtualRow) => (
-            <Row
-              key={virtualRow.index}
-              virtualRow={virtualRow}
-              columns={columns}
-              timeframe={timeframe}
-              containerRef={containerRef}
-              sortedData={sortedData}
-              columnsLength={columnsLength}
-              rowHeightClassName={rowHeightClassName}
-              firstColumnClassName={firstColumnClassName}
-              onRowClick={onRowClick}
-              isFixedActionColumn={isFixedActionColumn}
-            />
-          ))}
+          {virtualizer.getVirtualItems().map((virtualRow) => {
+            const row = sortedData[virtualRow.index];
+            return (
+              <Row
+                key={row.perpId || row.displaySymbol || virtualRow.index}
+                virtualRow={virtualRow}
+                columns={columns}
+                timeframe={timeframe}
+                containerRef={containerRef}
+                sortedData={sortedData}
+                columnsLength={columnsLength}
+                rowHeightClassName={rowHeightClassName}
+                firstColumnClassName={firstColumnClassName}
+                onRowClick={onRowClick}
+                isFixedActionColumn={isFixedActionColumn}
+              />
+            );
+          })}
 
           {selectedChain === 'solana' && hasLoadMoreError && (
             <TableRow
