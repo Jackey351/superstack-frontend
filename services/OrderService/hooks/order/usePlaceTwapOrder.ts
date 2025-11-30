@@ -11,6 +11,8 @@ import { useTranslations } from 'next-intl';
 import { useIsExported } from '@/context/exported';
 import { useCheckBridge } from './useCheckBridge';
 import { OrderStep, processOrder } from './processOrder';
+import { useLighterAccount } from '@/services/lighter';
+import { makeLighterTwapOrder } from './makeLighterTwapOrder';
 
 export function usePlaceTwapOrder({
   payToken,
@@ -24,6 +26,7 @@ export function usePlaceTwapOrder({
   form: IOrderServiceContext['form'];
 }) {
   const t = useTranslations();
+  const lighterAccountInfo = useLighterAccount();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
   const handleCheckBridge = useCheckBridge({ payToken, receiveToken, form });
@@ -60,6 +63,24 @@ export function usePlaceTwapOrder({
           });
           break;
         }
+        case TokenChain.LighterPerps: {
+          steps.push({
+            disabled: false,
+            step: () => {
+              return makeLighterTwapOrder({
+                payToken,
+                receiveToken,
+                values: form.getValues(),
+                tradeAction,
+                t,
+                accountIndex: lighterAccountInfo.account_index,
+                apiKeyIndex: 0,
+              });
+            },
+            toastMessage: t('Placing_order_message'),
+          });
+          break;
+        }
         default:
           throw new Error(`Unsupported chain: ${payToken.chain}`);
       }
@@ -78,6 +99,7 @@ export function usePlaceTwapOrder({
       t,
       isExported,
       handleCheckBridge,
+      lighterAccountInfo,
     ],
   );
 

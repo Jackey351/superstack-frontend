@@ -3,7 +3,7 @@ import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info'
 import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '@/context/wallet';
 import { isEqual } from 'lodash-es';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useIsWalletReady } from '../misc/useIsWalletReady';
 import BigNumber from 'bignumber.js';
 import { formatPerpsSize } from '@/lib/perpsPriceFormatter';
@@ -13,6 +13,8 @@ import { TokenChain, TokenView } from '@/services/OrderService/types';
 import { BASE_TOKEN_HYPER_SPOT_USDC } from '@/services/OrderService/hooks/useToken/baseToken/baseTokenList';
 import { HyperliquidSpotBalance } from '@/services/hyperliquid';
 import { WebData2Response } from '@nktkas/hyperliquid';
+import { LighterPosition } from '@/services/lighter/types';
+import { useLighter } from '@/services/lighter';
 
 export interface HyperSpotBalance extends HyperliquidSpotBalance {
   originalTotal: string;
@@ -23,6 +25,7 @@ export interface HyperSpotBalance extends HyperliquidSpotBalance {
 export function usePositions() {
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const { hyperCoreMarketData } = useHyperliquidMarketData();
+  const lighterState = useLighter();
   const { wallet } = useActiveWallet();
   const isWalletReady = useIsWalletReady();
 
@@ -54,6 +57,12 @@ export function usePositions() {
     queryFn: ({ queryKey: [_, params] }) => fetchPositions(params),
     enabled: !!wallet?.ethereumAddress && isWalletReady,
   });
+
+  const lighterPerpsPositionsData = useMemo<LighterPosition[]>(() => {
+    return Object.values(
+      lighterState.accounts?.[lighterState.accountIndex]?.positions ?? {},
+    );
+  }, [lighterState.accounts, lighterState.accountIndex]);
 
   useEffect(() => {
     setPerpsPositionsData((prev) => {
@@ -134,6 +143,7 @@ export function usePositions() {
     hypercorePositionsData: hypercorePositionsData ?? [],
     solanaPositionsData: solanaPositionsData ?? [],
     hyperevmPositionsData: hyperevmPositionsData ?? [],
+    lighterPerpsPositionsData: lighterPerpsPositionsData ?? [],
     solanaPositionsLoading,
     hyperevmPositionsLoading,
     solanaPositionsError,

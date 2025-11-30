@@ -6,12 +6,14 @@ import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperli
 import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '@/context/wallet';
 import { isEqual } from 'lodash-es';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FrontendOpenOrdersResponse } from '@nktkas/hyperliquid';
+import { LighterOrder, useLighter } from '@/services/lighter';
 
 export function useOpenOrders() {
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
+  const lighterState = useLighter();
 
   const { wallet } = useActiveWallet();
 
@@ -35,6 +37,13 @@ export function useOpenOrders() {
     enabled: !!wallet?.solanaAddress,
     // refetchInterval: 5000,
   });
+
+  const lighterPerpsOpenOrdersData = useMemo<LighterOrder[]>(() => {
+    return Object.values(
+      lighterState.accounts?.[lighterState.accountIndex]?.activeOrders?.[0] ??
+        [],
+    );
+  }, [lighterState.accounts, lighterState.accountIndex]);
 
   useEffect(() => {
     setPerpsOpenOrdersData((prev) => {
@@ -94,6 +103,7 @@ export function useOpenOrders() {
   return {
     perpsOpenOrdersData,
     hypercoreOpenOrdersData,
+    lighterPerpsOpenOrdersData,
     spotOpenOrdersData,
     spotOpenOrdersLoading,
     spotOpenOrdersError,

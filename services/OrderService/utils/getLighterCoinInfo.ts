@@ -37,14 +37,19 @@ export function getLighterCoinInfo(
 ): TokenView | undefined {
   switch (params.chain) {
     case TokenChain.LighterPerps: {
-      const { perpsMarketsStats, perpsOrderBookMetas, symbol, marketId, accountData } =
-        params as LighterPerpsParams;
+      const {
+        perpsMarketsStats,
+        perpsOrderBookMetas,
+        symbol,
+        marketId,
+        accountData,
+      } = params as LighterPerpsParams;
 
-      const meta = Object.values(perpsOrderBookMetas ?? {}).find(
-        (detail) => {
-          return symbol !== undefined ? detail?.symbol === symbol : detail?.market_id === marketId;
-        },
-      );
+      const meta = Object.values(perpsOrderBookMetas ?? {}).find((detail) => {
+        return symbol !== undefined
+          ? detail?.symbol === symbol
+          : detail?.market_id === marketId;
+      });
       const stats = perpsMarketsStats?.[meta?.market_id ?? ''];
 
       if (stats && meta) {

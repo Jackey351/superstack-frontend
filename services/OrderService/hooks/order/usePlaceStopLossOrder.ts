@@ -14,6 +14,8 @@ import { useSettings } from '@/hooks/use-settings';
 import { useTranslations } from 'next-intl';
 import { useIsExported } from '@/context/exported';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
+import { useLighterAccount } from '@/services/lighter';
+import { makeLighterPerpsStopLossOrder } from './makeLighterPerpsStopLossOrder';
 
 export function usePlaceStopLossOrder({
   orderType,
@@ -27,6 +29,7 @@ export function usePlaceStopLossOrder({
   tradeAction: TradeAction;
 }) {
   const t = useTranslations();
+  const lighterAccountInfo = useLighterAccount();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
   const { perpsFee } = useHyperliquidAccountInfo();
@@ -73,6 +76,21 @@ export function usePlaceStopLossOrder({
           dispatchEvent(new Event('trade-success'));
           return res;
         }
+        case TokenChain.LighterPerps: {
+          const res = await makeLighterPerpsStopLossOrder({
+            orderType,
+            token,
+            values: form.getValues(),
+            tradeAction,
+            slippagePercent: Number(currentPreset.perpsSlippage),
+            accountIndex: lighterAccountInfo.account_index,
+          });
+          if (shouldShowToast) {
+            toast.success(t('Order placed successfully'));
+          }
+          dispatchEvent(new Event('trade-success'));
+          return res;
+        }
         default:
           throw new Error(`Unsupported chain: ${token.chain}`);
       }
@@ -91,6 +109,7 @@ export function usePlaceStopLossOrder({
       wallet?.solanaAddress,
       wallet?.isHyperliquidMainEthereumAddress,
       wallet?.userId,
+      lighterAccountInfo,
     ],
   );
 

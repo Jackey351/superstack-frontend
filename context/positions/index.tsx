@@ -8,9 +8,11 @@ import {
   FrontendOpenOrdersResponse,
   WebData2Response,
 } from '@nktkas/hyperliquid';
+import { LighterOrder, LighterPosition } from '@/services/lighter/types';
 
 export const PositionsContext = createContext<{
   perpsPositionsData: WebData2Response['clearinghouseState']['assetPositions'];
+  lighterPerpsPositionsData: LighterPosition[];
   hypercorePositionsData: HyperSpotBalance[];
   solanaPositionsData: Position[];
   hyperevmPositionsData: Position[];
@@ -20,11 +22,13 @@ export const PositionsContext = createContext<{
   hyperevmPositionsError: Error | null;
   perpsOpenOrdersData: FrontendOpenOrdersResponse;
   hypercoreOpenOrdersData: FrontendOpenOrdersResponse;
+  lighterPerpsOpenOrdersData: LighterOrder[];
   spotOpenOrdersData: OpenOrder[];
   spotOpenOrdersLoading: boolean;
   spotOpenOrdersError: Error | null;
 }>({
   perpsPositionsData: [],
+  lighterPerpsPositionsData: [],
   hypercorePositionsData: [],
   solanaPositionsData: [],
   hyperevmPositionsData: [],
@@ -34,6 +38,7 @@ export const PositionsContext = createContext<{
   hyperevmPositionsError: null,
   perpsOpenOrdersData: [],
   hypercoreOpenOrdersData: [],
+  lighterPerpsOpenOrdersData: [],
   spotOpenOrdersData: [],
   spotOpenOrdersLoading: false,
   spotOpenOrdersError: null,
