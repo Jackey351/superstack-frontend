@@ -50,6 +50,7 @@ import {
 import { TrenchDataParams } from './trench';
 import { fetchVaultList } from './vaults';
 import { fetchWatchList } from './watchList';
+import { lighterService } from '@/services/lighter';
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -264,6 +265,14 @@ declare module '@tanstack/react-query' {
       | ['credit-margin-open-positions']
       | ['fetchMyWaitlist', string]
       // lighter
-      | ['lighter-perps-search'];
+      | ['lighter-perps-search']
+      | [
+          'lighter-perps-order-history',
+          Parameters<typeof lighterService.getOrderHistory>[0],
+        ]
+      | [
+          'lighter-perps-trade-history',
+          Parameters<typeof lighterService.getTradeHistory>[0],
+        ];
   }
 }

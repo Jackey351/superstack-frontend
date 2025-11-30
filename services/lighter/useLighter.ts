@@ -16,7 +16,10 @@ import {
   LighterAccountData,
   OrderBookDetail,
 } from './types';
-import { requestAuth, RequestAuthResponse as AuthInfo } from '@/api/lighter';
+import {
+  requestLighterAuth,
+  RequestLighterAuthResponse as AuthInfo,
+} from '@/api/lighter';
 
 let isInitializingAuth = false;
 
@@ -78,13 +81,16 @@ export const useLighter = create<LighterDataState>()(
       solanaForwardAddress: '',
       evmForwardAddress: '',
       points: 0,
-      authInfo: {} as AuthInfo,
+      authInfo: {
+        auth: "1764497923:269:0:ed7055b06ecdf20378106ac1f3e79ad6f611649748d9ca892bfa0979aba9801bb85e86c27378771af112d790b6327ddcaf5faff362b3c867c3aee52214adf45618ed1149990447a09dacc781127c553d"
+
+      } as AuthInfo,
 
       // 区块高度
       height: 0,
 
       // 当前账户
-      accountIndex: 269,
+      accountIndex: -1,
       isAuthenticated: false,
       currentMarketId: -1,
 
@@ -248,6 +254,7 @@ export async function initializeAccountInfo(
     const lighterService = new LighterService();
     const accountInfo = await lighterService.getAccountInfo(address);
     useLighter.setState({ accountInfo });
+    useLighter.setState({ accountIndex: accountInfo.account_index });
     const authInfo = await initializeAuth(accountInfo.account_index);
     await initializePoints(accountInfo.account_index, authInfo?.auth ?? '');
     return accountInfo;
@@ -264,7 +271,7 @@ async function initializeAuth(
   account_index: number,
 ): Promise<AuthInfo | undefined> {
   try {
-    const authInfo = await requestAuth({
+    const authInfo = await requestLighterAuth({
       accountIndex: account_index,
       expiresInMs: Date.now() + 10 * 60 * 1000,
     });
@@ -305,4 +312,6 @@ export function useLighterTokenDetailBySymbol(
   return useLighter((state) => state.perpsOrderBookMetas[symbol]);
 }
 
-export function useLighterAccount() {}
+export function useLighterAccount() {
+  return useLighter((state) => state.accountInfo);
+}

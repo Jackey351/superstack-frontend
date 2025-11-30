@@ -133,7 +133,16 @@ const PerpsTradingTables: FC<{
         renderTabContent={renderTabContent}
         activeTab={activeTab}
         setActiveTab={(tab) => setActiveTab(tab as TradingTablesTabs)}
-        data={data}
+        data={
+          [
+            TradingTablesTabs.TradeHistory,
+            TradingTablesTabs.OrderHistory,
+            TradingTablesTabs.FundingHistory,
+            TradingTablesTabs.Activity,
+          ].includes(activeTab)
+            ? data.slice(0, 30)
+            : data
+        }
         loading={loading}
         error={error}
         columns={columns}

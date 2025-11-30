@@ -1,16 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { hyperliquidService } from '@/services/hyperliquid';
-import { Hex } from 'viem';
-import { Subscription, UserFillsResponse } from '@nktkas/hyperliquid';
-import { useRouter } from 'next/navigation';
-import { useQueries, UseQueryResult } from '@tanstack/react-query';
-import { isEqual } from 'lodash-es';
+import { useEffect, useMemo, useState } from 'react';
 import { DateTimeCell, DateTimeHeader } from '../../cells/DateTime';
-import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { TokenNameCell, TokenNameHeader } from '../../cells/TokenName';
-import { TokenChain } from '@/services/OrderService/types';
-import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
-import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { BasicTextCell, BasicTextHeader } from '../../cells/BasicText';
 import numbro from 'numbro';
 import {
@@ -22,60 +12,26 @@ import { PnLCell, PnLHeader } from '../../cells/PnL';
 import { useAtom } from 'jotai';
 import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
-import { formatPerpsSizeFixed } from '@/lib/perpsPriceFormatter';
 import { PerpsTradingTablesSource } from '../../context/types';
-import { calculatePnlPercentage } from '@/lib/utils';
-import { useEventCallback } from '@/hooks/use-event-callback';
+import { useTradeHistoryDataSource } from '../../datasource/perps/useTradeHistoryDataSource';
+import { TokenChain } from '@/services/OrderService/types';
 
-const useQueryWalletAndVaultChildTradeHistory = (
-  walletAddress?: string,
-  vaultChildAddresses?: string[],
-  {
-    enabled,
-  }: {
-    enabled?: boolean;
-  } = {},
-) => {
-  const { data, isLoading, error, queries } = useQueries({
-    queries: [walletAddress, ...(vaultChildAddresses ?? [])].map((address) => ({
-      queryKey: ['perps-fills', address as Hex],
-      queryFn: ({ queryKey: [, address] }) =>
-        hyperliquidService.getUserFillsByTime(address as Hex, 0),
-      enabled: !!address && enabled,
-      refetchOnWindowFocus: false,
-    })),
-    combine: useCallback(
-      (queries: UseQueryResult<UserFillsResponse, Error>[]) => {
-        return {
-          queries,
-          data: queries
-            .reduce(
-              (acc, item) => acc.concat(item.data ?? []),
-              [] as UserFillsResponse,
-            )
-            .toSorted((a, b) => b.time - a.time),
-          isLoading: queries.some((item) => item.isLoading),
-          error: queries.find((item) => item.error)?.error,
-          refetch: () => queries.forEach((item) => item.refetch()),
-        };
-      },
-      [],
-    ),
-  });
-
-  const refetch = useEventCallback(() => {
-    queries.forEach((item) => item.refetch());
-  });
-
-  return useMemo(() => {
-    return {
-      data,
-      isLoading,
-      error,
-      refetch,
-    };
-  }, [data, isLoading, error, refetch]);
-};
+export interface TradeHistoryItem {
+  unixTimestamp: number;
+  symbol: string;
+  displayName: string;
+  isLong: boolean;
+  onClick: () => void;
+  chain: TokenChain;
+  amountInNative: string;
+  amountInUsd: string;
+  priceInUsd: string;
+  pnlInUsd: string;
+  pnlPercentage: number;
+  entryPriceInUSD: string;
+  markPriceInUSD: string;
+  sizeDecimals: number;
+}
 
 export function usePerpsTradeHistoryTable({
   walletAddress,
@@ -89,91 +45,68 @@ export function usePerpsTradeHistoryTable({
   initialEnabled: boolean;
 }) {
   const t = useTranslations();
-  const router = useRouter();
   const [enabled, setEnabled] = useState(false);
-  const enabledRef = useRef(false);
-  const [tradeHistoryData, setTradeHistoryData] = useState<UserFillsResponse>(
-    [],
-  );
-
-  const {
-    data: tradeHistoryDataRes,
-    isLoading: tradeHistoryLoading,
-    error: tradeHistoryError,
-    refetch: refetchTradeHistory,
-  } = useQueryWalletAndVaultChildTradeHistory(
-    walletAddress,
-    vaultChildAddresses,
-    {
-      enabled,
-    },
-  );
-  const subscriptionRef = useRef<Subscription>(null);
-  const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
-  const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const [amountColType] = useAtom(amountColTypeAtom);
 
-  const handleTradeHistoryRowClick = useCallback(
-    (row: UserFillsResponse[number]) => {
-      router.push(`/perps/${row.coin}`);
-    },
-    [router],
-  );
+  const {
+    tradeHistoryData,
+    isLoading: tradeHistoryLoading,
+    error: tradeHistoryError,
+  } = useTradeHistoryDataSource({
+    walletAddress,
+    vaultChildAddresses,
+    enabled,
+  });
+
   const tradeHistoryColumns = useMemo(() => {
     return [
       {
         header: <DateTimeHeader />,
-        cell: (row: UserFillsResponse[number]) => {
-          return <DateTimeCell unixTimestamp={row.time / 1000} />;
+        cell: (row: TradeHistoryItem) => {
+          return <DateTimeCell unixTimestamp={row.unixTimestamp} />;
         },
         getRawHeader: () => t('Date'),
-        getRawData: (row: UserFillsResponse[number]) => {
-          return new Date(row.time).toISOString();
+        getRawData: (row: TradeHistoryItem) => {
+          return new Date(row.unixTimestamp * 1000).toISOString();
         },
       },
       {
         header: <TokenNameHeader />,
-        cell: (row: UserFillsResponse[number]) => {
-          const data = getHyperliquidCoinInfo({
-            symbol: row.coin,
-            chain: TokenChain.HyperPerps,
-            perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
-            perpsMarketDataList: perpsMarketData,
-            activeAssetData: undefined,
-          });
+        cell: (row: TradeHistoryItem) => {
           return (
             <TokenNameCell
-              symbol={data?.symbol ?? ''}
-              displayName={data?.displaySymbol ?? ''}
-              isBuy={row.side === 'B'}
-              onClick={() => handleTradeHistoryRowClick(row)}
+              symbol={row.symbol}
+              displayName={row.displayName}
+              isBuy={row.isLong}
+              onClick={row.onClick}
               usePerpsIcon
+              chain={row.chain}
             />
           );
         },
         getRawHeader: () => t('Coin'),
-        getRawData: (row: UserFillsResponse[number]) => {
-          return row.coin ?? '';
+        getRawData: (row: TradeHistoryItem) => {
+          return row.symbol ?? '';
         },
       },
       {
         header: <AmountOrUSDAmountHeader align="left" />,
-        cell: (row: UserFillsResponse[number]) => (
+        cell: (row: TradeHistoryItem) => (
           <AmountOrUSDAmountCell
-            amountUsd={Number(row.px) * Number(row.sz)}
-            amountNative={Number(row.sz)}
-            symbol={row.coin}
+            amountUsd={Number(row.amountInUsd)}
+            amountNative={Number(row.amountInNative)}
+            symbol={row.symbol}
             align="left"
           />
         ),
         getRawHeader: () => {
           return amountColType === 'usd' ? 'USD' : 'Size';
         },
-        getRawData: (row: UserFillsResponse[number]) => {
+        getRawData: (row: TradeHistoryItem) => {
           try {
             return amountColType === 'usd'
-              ? `$${formatPerpsSizeFixed(BigNumber(Number(row.px)).multipliedBy(Number(row.sz)).toString(), 2)}`
-              : row.sz;
+              ? `$${row.amountInUsd}`
+              : row.amountInNative;
           } catch {
             return '';
           }
@@ -181,10 +114,10 @@ export function usePerpsTradeHistoryTable({
       },
       {
         header: <BasicTextHeader title={t('Price')} align="left" />,
-        cell: (row: UserFillsResponse[number]) => {
+        cell: (row: TradeHistoryItem) => {
           return (
             <BasicTextCell
-              text={`$${numbro(row.px).format({
+              text={`$${numbro(row.priceInUsd).format({
                 thousandSeparated: true,
               })}`}
               align="left"
@@ -194,48 +127,35 @@ export function usePerpsTradeHistoryTable({
       },
       {
         header: <PnLHeader align="left" />,
-        cell: (row: UserFillsResponse[number]) => {
-          const pnlUsd = Number(row.closedPnl);
-          const pnlPercentage =
-            calculatePnlPercentage(pnlUsd, Number(row.px) * Number(row.sz)) *
-            100;
-          const marketData = perpsMarketData.find(
-            (market) => market.name === row.coin,
-          );
+        cell: (row: TradeHistoryItem) => {
           return (
             <PnLCell
               shareable={source !== PerpsTradingTablesSource.VaultDetail}
               data={{
                 type: 'perp',
-                symbol: row.coin,
-                entrySide: row.side === 'B' ? 'long' : 'short',
-                entryPriceInUSD: Number(row.px),
-                markPriceInUSD: Number(marketData?.markPx ?? 0),
-                sizeDecimals: marketData?.szDecimals ?? 0,
-                pnlInUSD: pnlUsd,
-                pnlPercentage,
+                symbol: row.symbol,
+                entrySide: row.isLong ? 'long' : 'short',
+                entryPriceInUSD: Number(row.entryPriceInUSD),
+                markPriceInUSD: Number(row.markPriceInUSD),
+                sizeDecimals: row.sizeDecimals,
+                pnlInUSD: Number(row.pnlInUsd),
+                pnlPercentage: row.pnlPercentage,
               }}
               align="left"
             />
           );
         },
         getRawHeader: () => t('PnL'),
-        getRawData: (row: UserFillsResponse[number]) => {
+        getRawData: (row: TradeHistoryItem) => {
           try {
-            const pnlUsd = Number(row.closedPnl);
-            const initialValue = BigNumber(row.px)
-              .multipliedBy(row.sz)
-              .minus(pnlUsd);
-
-            if (initialValue.isLessThanOrEqualTo(0)) {
-              return '+∞%';
+            if (
+              BigNumber(row.pnlPercentage).isNaN() ||
+              !BigNumber(row.pnlPercentage).isFinite()
+            ) {
+              return '-';
             }
-            const pnlPercentage = BigNumber(pnlUsd)
-              .dividedBy(initialValue)
-              .multipliedBy(100)
-              .toFixed(3)
-              .toString();
-            return `${pnlUsd < 0 ? '-' : pnlUsd > 0 ? '+' : ''}$${Math.abs(pnlUsd)} (${Number(pnlPercentage)}%)`;
+            const pnlUsd = Number(row.pnlInUsd);
+            return `${pnlUsd < 0 ? '-' : pnlUsd > 0 ? '+' : ''}$${Math.abs(pnlUsd)} (${row.pnlPercentage}%)`;
           } catch (error) {
             console.error(error);
             return '';
@@ -243,69 +163,13 @@ export function usePerpsTradeHistoryTable({
         },
       },
     ];
-  }, [
-    amountColType,
-    handleTradeHistoryRowClick,
-    hyperliquidUserData,
-    perpsMarketData,
-    source,
-    t,
-  ]);
+  }, [amountColType, source, t]);
 
   useEffect(() => {
     if (initialEnabled) {
       setEnabled(true);
     }
   }, [initialEnabled]);
-  useEffect(() => {
-    enabledRef.current = enabled;
-  }, [enabled]);
-
-  useEffect(() => {
-    setTradeHistoryData((prev) => {
-      const newTradeHistoryData: UserFillsResponse = [];
-      for (const fill of tradeHistoryDataRes ?? []) {
-        const tokenInfo = getHyperliquidCoinInfo({
-          symbol: fill.coin,
-          chain: TokenChain.HyperPerps,
-          perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
-          perpsMarketDataList: perpsMarketData,
-          activeAssetData: undefined,
-        });
-        if (!tokenInfo) {
-          continue;
-        }
-        newTradeHistoryData.push(fill);
-      }
-      if (isEqual(prev, newTradeHistoryData)) {
-        return prev;
-      }
-      return (newTradeHistoryData ?? []).toSorted((a, b) => b.time - a.time);
-    });
-  }, [
-    hyperCoreMarketData,
-    hyperliquidUserData,
-    perpsMarketData,
-    tradeHistoryDataRes,
-  ]);
-  useEffect(() => {
-    if (!walletAddress) {
-      subscriptionRef.current?.unsubscribe();
-      return;
-    }
-    hyperliquidService
-      .subscribeToOrderUpdates(walletAddress as Hex, () => {
-        if (enabledRef.current) {
-          refetchTradeHistory();
-        }
-      })
-      .then((sub) => {
-        subscriptionRef.current = sub;
-      });
-    return () => {
-      subscriptionRef.current?.unsubscribe();
-    };
-  }, [refetchTradeHistory, walletAddress]);
 
   return {
     tradeHistoryColumns,

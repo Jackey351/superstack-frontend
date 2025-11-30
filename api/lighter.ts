@@ -2,23 +2,31 @@ import { request } from '@/lib/request';
 
 const baseURL = process.env.NEXT_PUBLIC_WALLET_BASE_URL;
 
-type OrderAction = {
+export interface LighterOrderAction {
   action: 'order';
   marketIndex: number;
   baseAmount: number;
   price: number;
-  side: string;
-  orderType: string;
-  timeInForce: string;
-  orderExpiryMs: number;
+  side: 'buy' | 'sell';
+  orderType:
+    | 'limit'
+    | 'market'
+    | 'stopLoss'
+    | 'stopLossLimit'
+    | 'takeProfit'
+    | 'takeProfitLimit'
+    | 'twap'
+    | 'twapSub';
+  timeInForce?: string;
+  orderExpiryMs?: number;
   fromAccountIndex: number;
   apiKeyIndex: number;
-  expiredAt: number;
+  expiredAt?: number;
   nonce: number;
   accountIndex: number;
-};
+}
 
-type UpdateLeverageAction = {
+export interface LighterUpdateLeverageAction {
   action: 'updateLeverage';
   marketIndex: number;
   leverage: number;
@@ -28,9 +36,9 @@ type UpdateLeverageAction = {
   expiredAt: number;
   nonce: number;
   accountIndex: number;
-};
+}
 
-type Withdraw = {
+export interface LighterWithdraw {
   action: 'withdraw';
   usdcAmount: number;
   fee?: number;
@@ -39,19 +47,19 @@ type Withdraw = {
   expiredAt: number;
   nonce: number;
   accountIndex: number;
-};
+}
 
-type BuildTransactionResponse = {
+export interface LighterBuildTransactionResponse {
   txType: number;
   txInfo: string;
   txHash: null;
   hash: string;
-};
+}
 
-export function requestBuildTransaction(
-  data: OrderAction | UpdateLeverageAction | Withdraw,
+export function requestBuildLighterTransaction(
+  data: LighterOrderAction | LighterUpdateLeverageAction | LighterWithdraw,
 ) {
-  return request.post<BuildTransactionResponse>(
+  return request.post<LighterBuildTransactionResponse>(
     `${baseURL}/api/lighter/build_transaction`,
     {
       data,
@@ -60,17 +68,20 @@ export function requestBuildTransaction(
   );
 }
 
-export type RequestAuthResponse = {
+export interface RequestLighterAuthResponse {
   auth: string;
   expiresAt: number;
-};
+}
 
-export function requestAuth(data: {
+export function requestLighterAuth(data: {
   accountIndex: number;
   expiresInMs: number;
 }) {
-  return request.post<RequestAuthResponse>(`${baseURL}/api/lighter/auth`, {
-    data,
-    withCredentials: true,
-  });
+  return request.post<RequestLighterAuthResponse>(
+    `${baseURL}/api/lighter/auth`,
+    {
+      data,
+      withCredentials: true,
+    },
+  );
 }

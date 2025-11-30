@@ -90,8 +90,6 @@ export function calculateLighterLiquidationPrice(
   crossTotalAccountValue?: number | null,
   crossMaintenanceMarginReq?: number,
 ): string | null {
-  console.log('crossTotalAccountValue: ', crossTotalAccountValue);
-  console.log('crossMaintenanceMarginReq: ', crossMaintenanceMarginReq);
   const markPrice = markPrices[position.market_id] ?? 0;
   const marketInfo = marketInfos[position.market_id];
 

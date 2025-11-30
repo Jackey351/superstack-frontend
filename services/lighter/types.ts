@@ -116,9 +116,28 @@ export interface LighterOrderBook {
 }
 
 export interface LighterTrade {
+  trade_id: number;
+  tx_hash: string;
   type: string;
-  usd_amount: number;
-  // ... other trade properties
+  market_id: number;
+  size: string;
+  price: string;
+  usd_amount: string;
+  ask_id: number;
+  bid_id: number;
+  ask_client_id: number;
+  bid_client_id: number;
+  ask_account_id: number;
+  bid_account_id: number;
+  is_maker_ask: boolean;
+  block_height: number;
+  timestamp: number;
+  taker_position_size_before: string;
+  taker_entry_quote_before: string;
+  taker_initial_margin_fraction_before: number;
+  maker_position_size_before: string;
+  maker_entry_quote_before: string;
+  maker_initial_margin_fraction_before: number;
 }
 export enum LighterMarginMode {
   CROSS = 0,
@@ -154,7 +173,7 @@ export interface LighterOrder {
   owner_account_index: number;
   price: string;
   reduce_only: boolean;
-  trigger_price: number;
+  trigger_price: string;
   order_expiry: number;
   order_id: string;
   parent_order_id: string;

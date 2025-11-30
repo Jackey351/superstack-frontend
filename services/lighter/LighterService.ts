@@ -3,9 +3,12 @@ import {
   AccountInfo,
   BridgeStatus,
   CreateIntentAddressParams,
+  LighterOrder,
+  LighterTrade,
   OrderBookDetail,
 } from './types';
 import { isHyperliquidTestnet } from '@/constants';
+import { useLighter } from './useLighter';
 
 export class LighterService {
   private basePath = isHyperliquidTestnet()
@@ -37,6 +40,63 @@ export class LighterService {
     return json.order_book_details;
   }
 
+  async getOrderHistory(params: {
+    account_index: number | string;
+    limit: number;
+    cursor?: string;
+  }): Promise<{ orders: LighterOrder[]; next_cursor?: string; code: number }> {
+    const query = new URLSearchParams();
+    query.set('account_index', String(params.account_index));
+    query.set('limit', String(params.limit));
+    query.set('ask_filter', '-1');
+    query.set('auth', useLighter.getState().authInfo.auth);
+    if (params.cursor) {
+      query.set('cursor', params.cursor);
+    }
+    const response = await fetch(
+      `${this.basePath}/api/v1/accountInactiveOrders?${query.toString()}`,
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get order history');
+    }
+
+    const json = await response.json();
+    return json;
+  }
+
+  async getTradeHistory(params: {
+    account_index: number | string;
+    limit: number;
+    cursor?: string;
+  }): Promise<{ trades: LighterTrade[]; next_cursor?: string; code: number }> {
+    const query = new URLSearchParams();
+    query.set('account_index', String(params.account_index));
+    query.set('limit', String(params.limit));
+    query.set('ask_filter', '-1');
+    query.set('sort_by', 'timestamp');
+    query.set('sort_dir', 'desc');
+    query.set('role', 'all');
+    query.set('type', 'all');
+    query.set('aggregate', 'false');
+    query.set('auth', useLighter.getState().authInfo.auth);
+    if (params.cursor) {
+      query.set('cursor', params.cursor);
+    }
+    const response = await fetch(
+      `${this.basePath}/api/v1/trades?${query.toString()}`,
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get trade history');
+    }
+
+    const json = await response.json();
+    return json;
+  }
+
   async createIntentAddress(
     params: CreateIntentAddressParams,
   ): Promise<string> {
@@ -47,7 +107,7 @@ export class LighterService {
     body.set('is_external_deposit', String(true));
 
     const response = await fetch(
-      `https://mainnet.zklighter.elliot.ai/api/v1/createIntentAddress`,
+      `${this.basePath}/api/v1/createIntentAddress`,
       {
         method: 'POST',
         headers: {
@@ -73,7 +133,7 @@ export class LighterService {
   async getBridgeStatus(l1_address: string): Promise<BridgeStatus[]> {
     l1_address = getAddress(l1_address);
     const response = await fetch(
-      `https://mainnet.zklighter.elliot.ai/api/v1/bridges?l1_address=${l1_address}`,
+      `${this.basePath}/api/v1/bridges?l1_address=${l1_address}`,
     );
 
     if (!response.ok) {
@@ -88,7 +148,7 @@ export class LighterService {
   async getAccountInfo(l1_address: string): Promise<AccountInfo> {
     l1_address = getAddress(l1_address);
     const response = await fetch(
-      `https://mainnet.zklighter.elliot.ai/api/v1/account?by=l1_address&value=${l1_address}`,
+      `${this.basePath}/api/v1/account?by=l1_address&value=${l1_address}`,
     );
 
     if (!response.ok) {
@@ -101,16 +161,13 @@ export class LighterService {
   }
 
   async sendTx(params: { tx_type: number; tx_info: string }): Promise<string> {
-    const response = await fetch(
-      `https://mainnet.zklighter.elliot.ai/api/v1/sendTx`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(params),
+    const response = await fetch(`${this.basePath}/api/v1/sendTx`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
       },
-    );
+      body: JSON.stringify(params),
+    });
 
     if (!response.ok) {
       const error = await response.json();
@@ -126,7 +183,7 @@ export class LighterService {
     api_key_index: number;
   }): Promise<number> {
     const response = await fetch(
-      `https://mainnet.zklighter.elliot.ai/api/v1/nextNonce?account_index=${params.account_index}&api_key_index=${params.api_key_index}`,
+      `${this.basePath}/api/v1/nextNonce?account_index=${params.account_index}&api_key_index=${params.api_key_index}`,
     );
 
     if (!response.ok) {
@@ -143,7 +200,7 @@ export class LighterService {
     auth: string;
   }): Promise<number> {
     const response = await fetch(
-      `https://mainnet.zklighter.elliot.ai/api/v1/referral/points?account_index=${params.account_index}&auth=${params.auth}`,
+      `${this.basePath}/api/v1/referral/points?account_index=${params.account_index}&auth=${params.auth}`,
     );
 
     if (!response.ok) {

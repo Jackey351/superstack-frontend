@@ -12,6 +12,7 @@ import {
   LighterOrder,
   LighterPerpsMarketStats,
   LighterPosition,
+  LighterTrade,
 } from './types';
 import { useLighter } from './useLighter';
 
@@ -26,12 +27,6 @@ interface OrderBook {
   bids: OrderBookLevel[];
 }
 
-interface Trade {
-  type: string;
-  usd_amount: number;
-  [key: string]: unknown;
-}
-
 interface PoolShare {
   public_pool_index: number;
   shares_amount: number;
@@ -39,7 +34,7 @@ interface PoolShare {
 }
 
 interface AccountState {
-  trades?: Record<string, Trade[]>;
+  trades?: Record<string, LighterTrade[]>;
   weeklyVolume?: number;
   monthlyVolume?: number;
   totalVolume?: number;
@@ -74,8 +69,8 @@ enum TradeType {
 // Global state variables - 对应原始代码的全局变量
 let m3: number | null = null; // currentMarketId
 let ap: OrderBook = { asks: [], bids: [] }; // pendingOrderBook
-let Og: Trade[] = []; // pendingTrades
-let Ng: Trade[] = []; // pendingLiquidationTrades
+let Og: LighterTrade[] = []; // pendingTrades
+let Ng: LighterTrade[] = []; // pendingLiquidationTrades
 let ey: Record<string, LighterPerpsMarketStats> = {}; // pendingPerpsMarketsStats
 let ty: Record<string, LighterPerpsMarketStats> = {}; // pendingSpotMarketsStats
 let mS: Record<number, unknown> = {}; // pendingPoolInfo
@@ -188,7 +183,7 @@ const HJ = <T extends Record<string, unknown>>(e: T, t: string): T =>
 /**
  * v7 - 合并交易
  */
-const v7 = (e: Trade[], t: Trade[] = []): Trade[] =>
+const v7 = (e: LighterTrade[], t: LighterTrade[] = []): LighterTrade[] =>
   [
     ...e.filter(
       (n) => n.type === TradeType.Trade || n.type === TradeType.Liquidation,
@@ -199,7 +194,8 @@ const v7 = (e: Trade[], t: Trade[] = []): Trade[] =>
 /**
  * b7 - 合并清算交易
  */
-const b7 = (e: Trade[], t: Trade[] = []): Trade[] => [...e, ...t].slice(0, 200);
+const b7 = (e: LighterTrade[], t: LighterTrade[] = []): LighterTrade[] =>
+  [...e, ...t].slice(0, 200);
 
 /**
  * qJ - 合并 perps 统计数据
@@ -291,7 +287,7 @@ const GJ = (e: AccountState, t: Record<string, LighterOrder[]>): void => {
 /**
  * jke - 更新账户交易
  */
-const jke = (e: AccountState, t: Record<string, Trade[]>): void => {
+const jke = (e: AccountState, t: Record<string, LighterTrade[]>): void => {
   e.trades ??= {};
   e.weeklyVolume ??= 0;
   e.monthlyVolume ??= 0;
@@ -300,12 +296,12 @@ const jke = (e: AccountState, t: Record<string, Trade[]>): void => {
   Object.keys(t).forEach((n) => {
     const r = e.trades![n] ?? [];
     const i = t[n] ?? [];
-    const s = i.reduce((a, o) => a + o.usd_amount, 0);
+    const s = i.reduce((a, o) => a + Number(o.usd_amount), 0);
     e.trades![n] = [...i, ...r].slice(0, 50);
-    e.weeklyVolume! += s;
-    e.monthlyVolume! += s;
-    e.totalVolume! += s;
-    e.dailyVolume! += s;
+    e.weeklyVolume! += Number(s);
+    e.monthlyVolume! += Number(s);
+    e.totalVolume! += Number(s);
+    e.dailyVolume! += Number(s);
   });
 };
 
@@ -436,9 +432,9 @@ const Uke = (e: Record<string, unknown>): void => {
 const Hke = (e: Record<string, unknown>): void => {
   m6(e.channel as string, m3) ||
     (useLighter.setState({
-      trades: v7((e.trades as Trade[]) ?? []),
-      newTrades: e.trades as Trade[],
-      liquidationTrades: b7((e.liquidation_trades as Trade[]) ?? []),
+      trades: v7((e.trades as LighterTrade[]) ?? []),
+      newTrades: e.trades as LighterTrade[],
+      liquidationTrades: b7((e.liquidation_trades as LighterTrade[]) ?? []),
     }),
     (Og = []),
     (Ng = []),
@@ -451,10 +447,10 @@ const Hke = (e: Record<string, unknown>): void => {
 const Vke = (e: Record<string, unknown>): void => {
   m6(e.channel as string, m3) ||
     (useLighter.setState({
-      newTrades: e.trades as Trade[],
+      newTrades: e.trades as LighterTrade[],
     }),
-    (Og = v7(e.trades as Trade[], Og ?? void 0)),
-    (Ng = b7((e.liquidation_trades as Trade[]) ?? [], Ng ?? void 0)));
+    (Og = v7(e.trades as LighterTrade[], Og ?? void 0)),
+    (Ng = b7((e.liquidation_trades as LighterTrade[]) ?? [], Ng ?? void 0)));
 };
 
 /**
@@ -539,8 +535,8 @@ const Yke = (e: Record<string, unknown>, t?: string): void => {
     jke(
       r.accounts[n],
       t
-        ? Qh(e.trades as Record<string, Trade[]>, t)
-        : (e.trades as Record<string, Trade[]>),
+        ? Qh(e.trades as Record<string, LighterTrade[]>, t)
+        : (e.trades as Record<string, LighterTrade[]>),
     );
   });
 };

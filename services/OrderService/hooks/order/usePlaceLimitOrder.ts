@@ -25,6 +25,8 @@ import { useBalance } from '@/hooks/use-balance';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { OrderStep, processOrder } from './processOrder';
 import { useCheckBridge } from './useCheckBridge';
+import { makeLighterPerpsOrder } from './makeLighterPerpsOrder';
+import { useLighterAccount } from '@/services/lighter';
 
 export function usePlaceLimitOrder({
   orderType,
@@ -42,6 +44,7 @@ export function usePlaceLimitOrder({
   const t = useTranslations();
   const { perpsFee, spotFee } = useHyperliquidAccountInfo();
   const { solBalance } = useBalance();
+  const lighterAccountInfo = useLighterAccount();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
   const { wallet: cliqueWallet } = useActiveWalletClique();
@@ -111,6 +114,26 @@ export function usePlaceLimitOrder({
                   taker: spotFee.taker,
                 },
                 userId: wallet.userId ?? '',
+              });
+            },
+            toastMessage: t('Placing_order_message'),
+          });
+          break;
+        }
+        case TokenChain.LighterPerps: {
+          steps.push({
+            disabled: false,
+            step: () => {
+              return makeLighterPerpsOrder({
+                orderType,
+                payToken,
+                receiveToken,
+                values: form.getValues(),
+                tradeAction,
+                slippagePercent: Number(currentPreset.perpsSlippage),
+                t,
+                accountIndex: lighterAccountInfo.account_index,
+                apiKeyIndex: 0,
               });
             },
             toastMessage: t('Placing_order_message'),
@@ -188,6 +211,7 @@ export function usePlaceLimitOrder({
       wallet,
       cliqueWallet,
       handleCheckBridge,
+      lighterAccountInfo,
     ],
   );
 

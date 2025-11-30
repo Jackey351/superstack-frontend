@@ -53,7 +53,7 @@ import { sendHypercoreSpot } from './sendHypercoreSpot';
 import { useCWI } from '@/hooks/use-cwi';
 import { hyperEvmTransferService } from '@/services/hyperevm';
 import { useGas } from '@/services/hyperevm/hooks/useGas';
-import { requestBuildTransaction } from '@/api/lighter';
+import { requestBuildLighterTransaction } from '@/api/lighter';
 import { getAccountInfo, lighterService } from '@/services/lighter';
 
 let timeout: NodeJS.Timeout | undefined;
@@ -435,7 +435,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                   account_index: accountIndex,
                   api_key_index: 0,
                 });
-                const res = await requestBuildTransaction({
+                const res = await requestBuildLighterTransaction({
                   action: 'withdraw',
                   usdcAmount: value.core.pay.amountInNative,
                   fromAccountIndex: accountIndex,

@@ -7,6 +7,8 @@ import {
 import { createContext, FC, useEffect } from 'react';
 import { useWallet } from 'superstack-wallet-sdk';
 import { IS_PROD_UAT_ENV, isHyperliquidTestnet } from '@/constants';
+import { useLighter } from '@/services/lighter/useLighter';
+import { useLighterAccount } from '@/services/lighter';
 
 export const LighterContext = createContext({});
 
@@ -16,6 +18,8 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { wallet } = useWallet();
+  const lighterAuthInfo = useLighter((state) => state.authInfo);
+  const lighterAccountInfo = useLighterAccount();
   const ws = useLighterWebsocket((state) => state.ws);
 
   useEffect(() => {
@@ -31,7 +35,7 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
             amount: '0',
           });
           // 初始化account info
-          initializeAccountInfo(wallet?.ethereumAddress);
+          initializeAccountInfo('0x9ac9b96b2B3638Df325B974075329E5Cc59469E1');
         }
 
         // 初始化 WebSocket 连接
@@ -56,19 +60,19 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
   }, [wallet?.ethereumAddress]);
 
   useEffect(() => {
-    if (!ws) return;
+    if (!ws || !lighterAuthInfo.auth || !lighterAccountInfo.account_index) {
+      return;
+    }
     useLighterWebsocket.getState().actions.switchAccount(
-      269,
+      lighterAccountInfo.account_index,
       true,
       async () => Promise.resolve(),
       () =>
         Promise.resolve({
-          token:
-"1764347473:269:0:e88efb5038ca5cfd22d3d01445632166ab9a85e0e086f4dcad1b2227124ac85fc98daf941fe12109a7f7682158bc797b77ea59ecd7c2b8f21811ed957b7af8431cf43496b4e26c77989d3584b9822a62"
-
+          token: lighterAuthInfo.auth,
         }),
     );
-  }, [ws]);
+  }, [lighterAccountInfo.account_index, lighterAuthInfo.auth, ws]);
 
   return (
     <LighterContext.Provider value={{}}>{children}</LighterContext.Provider>

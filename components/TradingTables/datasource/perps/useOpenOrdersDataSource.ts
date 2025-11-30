@@ -10,6 +10,11 @@ import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import { OpenOrderItem } from '../../tables/perps/useOpenOrders';
 import { useLighter } from '@/services/lighter/useLighter';
 import { getLighterCoinInfo } from '@/services/OrderService/utils/getLighterCoinInfo';
+import {
+  getLighterOrderTriggerCondition,
+  getLighterOrderType,
+  isLighterTPSLOrder,
+} from '@/lib/lighterOrders';
 
 export function useOpenOrdersDataSource({
   walletAddress,
@@ -85,21 +90,7 @@ export function useOpenOrdersDataSource({
         if (!tokenInfo) {
           continue;
         }
-        const isTPSL = [
-          'stop-loss-limit',
-          'take-profit-limit',
-          'stop-loss',
-          'take-profit',
-        ].includes(order.type);
-        const orderTypeMap: Record<string, string> = {
-          limit: 'Limit',
-          market: 'Market',
-          'take-profit': 'Take Profit',
-          'stop-loss': 'Stop Loss',
-          'take-profit-limit': 'Take Profit Limit',
-          'stop-loss-limit': 'Stop Loss Limit',
-          twap: 'TWAP',
-        };
+        const isTPSL = isLighterTPSLOrder(order);
         const tpTriggerPrice = activeOrders.find(
           (i) =>
             i.type === 'take-profit' && i.parent_order_id === order.order_id,
@@ -111,7 +102,7 @@ export function useOpenOrdersDataSource({
           orderId: order.order_id,
           chain: TokenChain.LighterPerps,
           unixTimestamp: order.created_at,
-          orderType: orderTypeMap[order.type],
+          orderType: getLighterOrderType(order),
           symbol: tokenInfo.symbol,
           displayName: tokenInfo.displaySymbol,
           isLong: !order.is_ask,
@@ -121,37 +112,7 @@ export function useOpenOrdersDataSource({
           amountInNative: isTPSL ? null : order.initial_base_amount,
           limitPriceInUSD: order.price,
           reduceOnly: order.reduce_only,
-          triggerCondition: (() => {
-            if (
-              ['stop-loss-limit', 'take-profit-limit'].includes(order.type) &&
-              order.status === 'open'
-            )
-              return t('triggered');
-            switch (order.type) {
-              case 'stop-loss-limit':
-              case 'stop-loss':
-                return t(
-                  order.is_ask
-                    ? 'price_below_trigger_price'
-                    : 'price_above_trigger_price',
-                  {
-                    triggerPrice: order.trigger_price,
-                  },
-                );
-              case 'take-profit-limit':
-              case 'take-profit':
-                return t(
-                  order.is_ask
-                    ? 'price_above_trigger_price'
-                    : 'price_below_trigger_price',
-                  {
-                    triggerPrice: order.trigger_price,
-                  },
-                );
-              default:
-                return '-';
-            }
-          })(),
+          triggerCondition: getLighterOrderTriggerCondition(order, t),
           tpsl: {
             symbol: tokenInfo.symbol,
             tpPriceInUSD:

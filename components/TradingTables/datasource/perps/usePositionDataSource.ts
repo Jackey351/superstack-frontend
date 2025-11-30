@@ -33,7 +33,6 @@ export function usePerpsPositionDataSource({
   const { wallet } = useActiveWallet();
   const router = useRouter();
   const lighterState = useLighter();
-  console.log('lighterState: ', lighterState);
   const [perpsPositionsData, setPerpsPositionsData] = useState<
     WsWebData2Event['clearinghouseState']['assetPositions']
   >([]);

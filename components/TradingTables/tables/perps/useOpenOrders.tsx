@@ -148,6 +148,7 @@ export function usePerpsOpenOrdersTable({
               isBuy={row.isLong}
               onClick={row.onClick}
               usePerpsIcon
+              chain={row.chain}
             />
           );
         },
