@@ -13,8 +13,12 @@ const OpenOrdersTable: FC<{
   const { openOrders } = useDataSource();
   const filteredOpenOrders = openOrders.filter((order) =>
     isPerps
-      ? order.orderMethod === TokenChain.HyperPerps
-      : order.orderMethod !== TokenChain.HyperPerps,
+      ? [TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
+          order.orderMethod,
+        )
+      : ![TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
+          order.orderMethod,
+        ),
   );
   const columns = useColumns(filteredOpenOrders, isPerps);
 

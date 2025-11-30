@@ -246,7 +246,8 @@ export class LighterService {
       // });
       const authInfo = {
         expiresInMs: newExpiresInMs,
-        token: "1764519927:269:0:cbffe292998639063b7e686984981486ac2d9eb7d38639542de00c5820db38639ea553499033cb38f0073b7caf34936f1bdbbe5b389e339adfd8d82a270fbe59b6434ed355cc4cc20f0efff5a5a73f4d"
+        token: "1764526806:269:0:7f4bfde3ed2e74884c2e60e9b85e7885341fe7d5b4a1def6fa7a03b939e4865f25dfa69cbcc30b1c8a82e203d47715cadcf59c034997f020027547fd56af449c7e24f27003cb3f0911bff97e07e9bc16"
+
 
       };
       this.auth.set(account_index, {

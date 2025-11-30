@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { FC, useMemo, useState } from 'react';
 import HyperliquidIcon from '../HyperliquidIcon';
 import Image from 'next/image';
+import { TokenChain } from '@/services/OrderService/types';
 
 const whiteIcons = [
   'ONDO',
@@ -60,7 +61,8 @@ const PerpsIcon: FC<{
   const subAvatar = useMemo(() => {
     if (
       chain?.toLowerCase?.() === 'hyperliquid' ||
-      chain?.toLowerCase?.() === 'hypercore'
+      chain?.toLowerCase?.() === 'hypercore' ||
+      chain === TokenChain.HyperPerps
     ) {
       return (
         <div className="absolute right-0 bottom-0 z-1 h-[45%] w-[45%] translate-x-[15%] translate-y-[15%]">
@@ -68,7 +70,10 @@ const PerpsIcon: FC<{
         </div>
       );
     }
-    if (chain?.toLowerCase?.() === 'lighter') {
+    if (
+      chain?.toLowerCase?.() === 'lighter' ||
+      chain === TokenChain.LighterPerps
+    ) {
       return (
         <div className="absolute right-0 bottom-0 z-1 h-[45%] w-[45%] translate-x-[15%] translate-y-[15%]">
           <img src="/lighter.svg" alt="lighter" className="h-full w-full" />

@@ -82,8 +82,14 @@ export function useColumns(orders: OpenOrderItem[], isPerps: boolean) {
         cell: (row: OpenOrderItem) => {
           return (
             <div className="flex items-center gap-3 text-sm">
-              {row.orderMethod === TokenChain.HyperPerps ? (
-                <PerpsIcon coin={row.symbol} className="size-8 rounded-full" />
+              {[TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
+                row.orderMethod,
+              ) ? (
+                <PerpsIcon
+                  coin={row.symbol}
+                  chain={row.orderMethod}
+                  className="size-8 rounded-full"
+                />
               ) : (
                 <TokenAvatar
                   tokenMint={row.tokenMint ?? ''}
@@ -97,7 +103,10 @@ export function useColumns(orders: OpenOrderItem[], isPerps: boolean) {
                 <div className="flex items-center gap-2">
                   <div className="text-xs text-slate-500">{row.orderType}</div>
                   <TradeSideCell
-                    useLongShort={row.orderMethod === TokenChain.HyperPerps}
+                    useLongShort={[
+                      TokenChain.HyperPerps,
+                      TokenChain.LighterPerps,
+                    ].includes(row.orderMethod)}
                     isBuy={row.isBuy}
                     className="text-xs"
                     isTPSL={[

@@ -13,8 +13,12 @@ const PositionsTable: FC<{
   const { positions } = useDataSource();
   const filteredPositions = positions.filter((position) =>
     isPerps
-      ? position.orderMethod === TokenChain.HyperPerps
-      : position.orderMethod !== TokenChain.HyperPerps,
+      ? [TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
+          position.orderMethod,
+        )
+      : ![TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
+          position.orderMethod,
+        ),
   );
   const columns = useColumns(filteredPositions, isPerps);
 
