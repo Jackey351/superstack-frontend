@@ -16,12 +16,6 @@ import {
   LighterAccountData,
   OrderBookDetail,
 } from './types';
-import {
-  requestLighterAuth,
-  RequestLighterAuthResponse as AuthInfo,
-} from '@/api/lighter';
-
-let isInitializingAuth = false;
 
 // Types
 interface LighterDataState {
@@ -40,7 +34,6 @@ interface LighterDataState {
   solanaForwardAddress: string;
   evmForwardAddress: string;
   points: number;
-  authInfo: AuthInfo;
 
   // 区块高度
   height: number;
@@ -81,10 +74,6 @@ export const useLighter = create<LighterDataState>()(
       solanaForwardAddress: '',
       evmForwardAddress: '',
       points: 0,
-      authInfo: {
-        auth: "1764497923:269:0:ed7055b06ecdf20378106ac1f3e79ad6f611649748d9ca892bfa0979aba9801bb85e86c27378771af112d790b6327ddcaf5faff362b3c867c3aee52214adf45618ed1149990447a09dacc781127c553d"
-
-      } as AuthInfo,
 
       // 区块高度
       height: 0,
@@ -119,21 +108,6 @@ export function getAccountData(
  */
 export function getAccountInfo(): AccountInfo {
   return useLighter.getState().accountInfo;
-}
-
-/**
- * 获取Auth信息
- */
-export function getAuthInfo(): AuthInfo {
-  const authInfo = useLighter.getState().authInfo;
-  if (!isInitializingAuth && Date.now() > authInfo.expiresAt) {
-    const accountInfo = useLighter.getState().accountInfo;
-    isInitializingAuth = true;
-    initializeAuth(accountInfo.account_index).finally(() => {
-      isInitializingAuth = false;
-    });
-  }
-  return authInfo;
 }
 
 /**
@@ -255,31 +229,14 @@ export async function initializeAccountInfo(
     const accountInfo = await lighterService.getAccountInfo(address);
     useLighter.setState({ accountInfo });
     useLighter.setState({ accountIndex: accountInfo.account_index });
-    const authInfo = await initializeAuth(accountInfo.account_index);
-    await initializePoints(accountInfo.account_index, authInfo?.auth ?? '');
+    const authInfo = await lighterService.getAuthToken(
+      accountInfo.account_index,
+    );
+    await initializePoints(accountInfo.account_index, authInfo?.token ?? '');
     return accountInfo;
   } catch (error) {
     console.error('Failed to initialize account info:', error);
     useLighter.setState({ accountInfo: {} as AccountInfo });
-  }
-}
-
-/**
- * 初始化 Lighter auth
- */
-async function initializeAuth(
-  account_index: number,
-): Promise<AuthInfo | undefined> {
-  try {
-    const authInfo = await requestLighterAuth({
-      accountIndex: account_index,
-      expiresInMs: Date.now() + 10 * 60 * 1000,
-    });
-    useLighter.setState({ authInfo });
-    return authInfo;
-  } catch (error) {
-    console.error('Failed to initialize auth:', error);
-    useLighter.setState({ authInfo: {} as AuthInfo });
   }
 }
 

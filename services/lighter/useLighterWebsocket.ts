@@ -44,11 +44,6 @@ function parseWebSocketMessage(
   }
 }
 
-// Types
-interface AuthToken {
-  token: string;
-}
-
 interface ChannelSubscription {
   retries: number;
   timeout: NodeJS.Timeout | null;
@@ -90,7 +85,6 @@ interface WebSocketStoreState {
       url: string,
       captureException: (error: Error, context?: unknown) => void,
       notificationHandler: ((notif: unknown) => void) | undefined,
-      getAuthToken: () => Promise<AuthToken | null>,
       encoding: 'json' | 'msgpack',
       server?: string,
       isSpotEnabled?: boolean,
@@ -105,7 +99,9 @@ interface WebSocketStoreState {
       accountIndex: number,
       isAuthenticated: boolean,
       onBeforeSwitch: () => Promise<void>,
-      getAccountAuthToken: (accountIndex: number) => Promise<AuthToken | null>,
+      getAccountAuthToken: (
+        accountIndex: number,
+      ) => Promise<{ token: string; expiresInMs: number } | null | undefined>,
     ) => Promise<void>;
     subscribeChannel: (message: ChannelMessage) => void;
     markAsSubscribed: (channel: string) => void;
@@ -137,7 +133,6 @@ export const useLighterWebsocket = create<WebSocketStoreState>((set, get) => ({
       url,
       captureException,
       notificationHandler,
-      getAuthToken,
       encoding,
       server,
       isSpotEnabled = false,
@@ -156,18 +151,17 @@ export const useLighterWebsocket = create<WebSocketStoreState>((set, get) => ({
         isSpotEnabled,
       });
 
-      // Get auth token if available
-      const authToken = await getAuthToken();
-
       // Build WebSocket URL
-      const wsUrl =
-        url +
-        `?encoding=${encoding}&readonly=true` +
-        (authToken
-          ? `&auth=${authToken.token}&server=auth`
-          : server
-            ? `&server=${server}`
-            : '');
+      let wsUrl = url;
+      const query = new URLSearchParams();
+      query.set('readonly', 'true');
+      if (encoding) {
+        query.set('encoding', encoding);
+      }
+      if (server) {
+        query.set('server', server);
+      }
+      wsUrl += `?${query.toString()}`;
 
       const ws = new WebSocket(wsUrl);
 

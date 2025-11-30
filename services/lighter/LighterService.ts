@@ -8,12 +8,18 @@ import {
   OrderBookDetail,
 } from './types';
 import { isHyperliquidTestnet } from '@/constants';
-import { useLighter } from './useLighter';
+// import { requestLighterAuth } from '@/api/lighter';
 
 export class LighterService {
   private basePath = isHyperliquidTestnet()
     ? 'https://testnet.zklighter.elliot.ai'
     : 'https://mainnet.zklighter.elliot.ai';
+
+  private auth = new Map<
+    number | string,
+    { token: string; expiresInMs: number }
+  >();
+
   constructor() {}
 
   async getOrderBooks() {
@@ -49,7 +55,10 @@ export class LighterService {
     query.set('account_index', String(params.account_index));
     query.set('limit', String(params.limit));
     query.set('ask_filter', '-1');
-    query.set('auth', useLighter.getState().authInfo.auth);
+    query.set(
+      'auth',
+      (await this.getAuthToken(params.account_index))?.token ?? '',
+    );
     if (params.cursor) {
       query.set('cursor', params.cursor);
     }
@@ -80,7 +89,10 @@ export class LighterService {
     query.set('role', 'all');
     query.set('type', 'all');
     query.set('aggregate', 'false');
-    query.set('auth', useLighter.getState().authInfo.auth);
+    query.set(
+      'auth',
+      (await this.getAuthToken(params.account_index))?.token ?? '',
+    );
     if (params.cursor) {
       query.set('cursor', params.cursor);
     }
@@ -210,5 +222,39 @@ export class LighterService {
 
     const json = await response.json();
     return json.referrals[0].total_points;
+  }
+
+  async getAuthToken(account_index: number | string): Promise<
+    | {
+        token: string;
+        expiresInMs: number;
+      }
+    | undefined
+  > {
+    try {
+      const auth = this.auth.get(account_index);
+      if (auth && Date.now() + 3 * 60 * 1000 < auth.expiresInMs) {
+        return {
+          token: auth.token,
+          expiresInMs: auth.expiresInMs,
+        };
+      }
+      const newExpiresInMs = Date.now() + 10 * 60 * 1000;
+      // const authInfo = await requestLighterAuth({
+      //   accountIndex: account_index,
+      //   expiresInMs: newExpiresInMs,
+      // });
+      const authInfo = {
+        expiresInMs: newExpiresInMs,
+        token: '1764497923:269:0:ed7055b06ecdf20378106ac1f3e79ad6f611649748d9ca892bfa0979aba9801bb85e86c27378771af112d790b6327ddcaf5faff362b3c867c3aee52214adf45618ed1149990447a09dacc781127c553d',
+      };
+      this.auth.set(account_index, {
+        token: authInfo.token,
+        expiresInMs: newExpiresInMs,
+      });
+      return authInfo;
+    } catch (error) {
+      console.error('Failed to initialize auth:', error);
+    }
   }
 }

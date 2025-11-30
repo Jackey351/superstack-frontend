@@ -7,8 +7,7 @@ import {
 import { createContext, FC, useEffect } from 'react';
 import { useWallet } from 'superstack-wallet-sdk';
 import { IS_PROD_UAT_ENV, isHyperliquidTestnet } from '@/constants';
-import { useLighter } from '@/services/lighter/useLighter';
-import { useLighterAccount } from '@/services/lighter';
+import { lighterService, useLighterAccount } from '@/services/lighter';
 
 export const LighterContext = createContext({});
 
@@ -18,7 +17,6 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { wallet } = useWallet();
-  const lighterAuthInfo = useLighter((state) => state.authInfo);
   const lighterAccountInfo = useLighterAccount();
   const ws = useLighterWebsocket((state) => state.ws);
 
@@ -43,7 +41,6 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
           `${isHyperliquidTestnet() ? 'wss://testnet.zklighter.elliot.ai' : 'wss://mainnet.zklighter.elliot.ai'}/stream`,
           () => {},
           () => {},
-          async () => null,
           'json', // encoding
           undefined, // server
           undefined, // isSpotEnabled
@@ -60,19 +57,16 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
   }, [wallet?.ethereumAddress]);
 
   useEffect(() => {
-    if (!ws || !lighterAuthInfo.auth || !lighterAccountInfo.account_index) {
+    if (!ws || lighterAccountInfo.account_index === -1) {
       return;
     }
     useLighterWebsocket.getState().actions.switchAccount(
       lighterAccountInfo.account_index,
-      true,
+      !!lighterService.getAuthToken(lighterAccountInfo.account_index),
       async () => Promise.resolve(),
-      () =>
-        Promise.resolve({
-          token: lighterAuthInfo.auth,
-        }),
+      (accountIndex: number) => lighterService.getAuthToken(accountIndex),
     );
-  }, [lighterAccountInfo.account_index, lighterAuthInfo.auth, ws]);
+  }, [lighterAccountInfo.account_index, ws]);
 
   return (
     <LighterContext.Provider value={{}}>{children}</LighterContext.Provider>
