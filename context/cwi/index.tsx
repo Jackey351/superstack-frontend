@@ -109,6 +109,7 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
     queryKey: ['cwi', wallet?.solanaAddress ?? ''],
     queryFn: ({ queryKey: [, params] }) => fetchCWI(params),
     enabled: !!wallet?.solanaAddress,
+    refetchOnWindowFocus: false,
   });
 
   useEffect(() => {
