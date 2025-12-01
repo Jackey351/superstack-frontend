@@ -44,13 +44,13 @@ const CreateOrEditSubAccountModal: FC<{
           api_key_index: 0,
         });
         const res = await requestBuildLighterTransaction({
-          action: 'create_sub_account',
+          type: 'create_sub_account',
           name,
-          fromAccountIndex: accountIndex,
-          apiKeyIndex: 0,
-          expiredAt: Date.now() + 10 * 60 * 1000,
+          from_account_index: accountIndex,
+          api_key_index: 0,
+          expired_at: Date.now() + 10 * 60 * 1000,
           nonce,
-          accountIndex,
+          account_index: accountIndex,
         });
         await lighterService.sendTx({
           tx_type: res?.txType,

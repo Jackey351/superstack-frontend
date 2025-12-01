@@ -132,7 +132,7 @@ export function usePlaceLimitOrder({
                 tradeAction,
                 slippagePercent: Number(currentPreset.perpsSlippage),
                 t,
-                accountIndex: lighterAccountInfo.account_index,
+                accountIndex: lighterAccountInfo?.account_index ?? 0,
                 apiKeyIndex: 0,
               });
             },

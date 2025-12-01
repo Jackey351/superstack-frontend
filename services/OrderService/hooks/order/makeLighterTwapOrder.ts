@@ -92,16 +92,16 @@ export async function makeLighterTwapOrder({
       api_key_index: 0,
     });
     const placeOrderParams: LighterOrderAction = {
-      action: 'order',
-      marketIndex: receiveToken.lighterMarketId,
-      baseAmount: Number(size),
+      type: 'order',
+      market_index: receiveToken.lighterMarketId,
+      base_amount: Number(size),
       price: 0,
       side: isLongOrder ? 'buy' : 'sell',
-      orderType: 'twap',
-      fromAccountIndex: accountIndex,
-      apiKeyIndex: apiKeyIndex,
+      order_type: 'twap',
+      from_account_index: accountIndex,
+      api_key_index: apiKeyIndex,
       nonce,
-      accountIndex: accountIndex,
+      account_index: accountIndex,
     };
 
     if (isDryRun || isDev) {

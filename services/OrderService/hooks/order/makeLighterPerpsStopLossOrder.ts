@@ -81,16 +81,16 @@ export async function makeLighterPerpsStopLossOrder({
       api_key_index: 0,
     });
     const placeOrderParams: LighterOrderAction = {
-      action: 'order',
-      marketIndex: token.lighterMarketId,
-      baseAmount: Number(size),
+      type: 'order',
+      market_index: token.lighterMarketId,
+      base_amount: Number(size),
       price: Number(price),
       side: isLongOrder ? 'buy' : 'sell',
-      orderType: 'stopLoss',
-      fromAccountIndex: accountIndex,
-      apiKeyIndex: 0,
+      order_type: 'stopLoss',
+      from_account_index: accountIndex,
+      api_key_index: 0,
       nonce: nonce,
-      accountIndex: accountIndex,
+      account_index: accountIndex,
     };
 
     if (isDryRun || isDev) {

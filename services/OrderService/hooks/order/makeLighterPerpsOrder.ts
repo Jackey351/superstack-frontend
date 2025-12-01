@@ -125,16 +125,16 @@ export async function makeLighterPerpsOrder({
     });
 
     const placeOrderParams: LighterOrderAction = {
-      action: 'order',
-      marketIndex: token.lighterMarketId,
-      baseAmount: Number(size),
+      type: 'order',
+      market_index: token.lighterMarketId,
+      base_amount: Number(size),
       price: Number(price),
       side: isLongOrder ? 'buy' : 'sell',
-      orderType: orderType === OrderType.LIMIT ? 'limit' : 'market',
-      fromAccountIndex: accountIndex,
-      apiKeyIndex,
+      order_type: orderType === OrderType.LIMIT ? 'limit' : 'market',
+      from_account_index: accountIndex,
+      api_key_index: apiKeyIndex,
       nonce,
-      accountIndex,
+      account_index: accountIndex,
     };
 
     // if (hasTp) {

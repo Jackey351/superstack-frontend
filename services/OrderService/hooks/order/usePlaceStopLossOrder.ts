@@ -83,7 +83,7 @@ export function usePlaceStopLossOrder({
             values: form.getValues(),
             tradeAction,
             slippagePercent: Number(currentPreset.perpsSlippage),
-            accountIndex: lighterAccountInfo.account_index,
+            accountIndex: lighterAccountInfo?.account_index ?? 0,
           });
           if (shouldShowToast) {
             toast.success(t('Order placed successfully'));

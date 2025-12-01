@@ -74,16 +74,16 @@ export async function closeLighterPerpsPosition(params: {
       api_key_index: 0,
     });
     const placeOrderParams: LighterOrderAction = {
-      action: 'order',
-      marketIndex: params.token.lighterMarketId,
-      baseAmount: Number(size),
+      type: 'order',
+      market_index: params.token.lighterMarketId,
+      base_amount: Number(size),
       price: Number(price),
       side: params.shouldPlaceLongOrder ? 'buy' : 'sell',
-      orderType: params.type === 'limit' ? 'limit' : 'market',
-      fromAccountIndex: params.accountIndex,
-      apiKeyIndex: 0,
+      order_type: params.type === 'limit' ? 'limit' : 'market',
+      from_account_index: params.accountIndex,
+      api_key_index: 0,
       nonce: nonce,
-      accountIndex: params.accountIndex,
+      account_index: params.accountIndex,
     };
 
     if (isDryRun || isDev) {

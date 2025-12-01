@@ -436,13 +436,13 @@ export function useSend(withdrawToType: WithdrawToType) {
                   api_key_index: 0,
                 });
                 const res = await requestBuildLighterTransaction({
-                  action: 'withdraw',
-                  usdcAmount: value.core.pay.amountInNative,
-                  fromAccountIndex: accountIndex,
-                  apiKeyIndex: 0,
-                  expiredAt: Date.now() + 10 * 60 * 1000,
+                  type: 'withdraw',
+                  usdc_amount: value.core.pay.amountInNative,
+                  from_account_index: accountIndex,
+                  api_key_index: 0,
+                  expired_at: Date.now() + 10 * 60 * 1000,
                   nonce,
-                  accountIndex,
+                  account_index: accountIndex,
                 });
                 txId = await lighterService.sendTx({
                   tx_type: res.txType,

@@ -34,9 +34,7 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
             amount: '0',
           });
           // 初始化account info
-          initializeAccountInfo(
-            '0x1031dB2f063DD6137868340208Df1c578faCaDf5' ?? l1_address,
-          );
+          initializeAccountInfo(l1_address);
         }
 
         // 初始化 WebSocket 连接

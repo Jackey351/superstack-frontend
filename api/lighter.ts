@@ -3,12 +3,12 @@ import { request } from '@/lib/request';
 const baseURL = process.env.NEXT_PUBLIC_WALLET_BASE_URL;
 
 export interface LighterOrderAction {
-  action: 'order';
-  marketIndex: number;
-  baseAmount: number;
+  type: 'order';
+  market_index: number;
+  base_amount: number;
   price: number;
   side: 'buy' | 'sell';
-  orderType:
+  order_type:
     | 'limit'
     | 'market'
     | 'stopLoss'
@@ -17,48 +17,59 @@ export interface LighterOrderAction {
     | 'takeProfitLimit'
     | 'twap'
     | 'twapSub';
-  timeInForce?: string;
-  orderExpiryMs?: number;
-  fromAccountIndex: number;
-  apiKeyIndex: number;
-  expiredAt?: number;
+  time_in_force?: string;
+  order_expiry_ms?: number;
+  from_account_index: number;
+  api_key_index: number;
+  expired_at?: number;
   nonce: number;
-  accountIndex: number;
+  account_index: number;
 }
 
 export interface LighterUpdateLeverageAction {
-  action: 'updateLeverage';
-  marketIndex: number;
+  type: 'update_leverage';
+  market_index: number;
   leverage: number;
-  marginMode: string;
-  fromAccountIndex: number;
-  apiKeyIndex: number;
-  expiredAt: number;
+  margin_mode: string;
+  from_account_index: number;
+  api_key_index: number;
+  expired_at: number;
   nonce: number;
-  accountIndex: number;
+  account_index: number;
 }
 
 export interface LighterWithdraw {
-  action: 'withdraw';
-  usdcAmount: number;
+  type: 'withdraw';
+  usdc_amount: number;
   fee?: number;
-  fromAccountIndex: number;
-  apiKeyIndex: number;
-  expiredAt: number;
+  from_account_index: number;
+  api_key_index: number;
+  expired_at: number;
   nonce: number;
-  accountIndex: number;
+  account_index: number;
 }
 
 export interface LighterTransfer {
-  action: 'transfer';
-  usdcAmount: number;
+  type: 'transfer';
+  to_account_index: number;
+  usdc_amount: number;
   fee?: number;
-  fromAccountIndex: number;
-  toAccountIndex: number;
-  apiKeyIndex: number;
-  expiredAt: number;
+  memo_hex?: string;
+  from_account_index: number;
+  api_key_index: number;
+  expired_at: number;
   nonce: number;
-  accountIndex: number;
+  account_index: number;
+}
+
+export interface LighterCreateSubAccount {
+  type: 'create_sub_account';
+  name: string;
+  from_account_index: number;
+  api_key_index: number;
+  expired_at: number;
+  nonce: number;
+  account_index: number;
 }
 
 export interface LighterBuildTransactionResponse {
@@ -66,16 +77,6 @@ export interface LighterBuildTransactionResponse {
   txInfo: string;
   txHash: null;
   hash: string;
-}
-
-export interface LighterCreateSubAccount {
-  action: 'create_sub_account';
-  name: string;
-  fromAccountIndex: number;
-  apiKeyIndex: number;
-  expiredAt: number;
-  nonce: number;
-  accountIndex: number;
 }
 
 export function requestBuildLighterTransaction(

@@ -73,7 +73,7 @@ export function usePlaceTwapOrder({
                 values: form.getValues(),
                 tradeAction,
                 t,
-                accountIndex: lighterAccountInfo.account_index,
+                accountIndex: lighterAccountInfo?.account_index ?? 0,
                 apiKeyIndex: 0,
               });
             },

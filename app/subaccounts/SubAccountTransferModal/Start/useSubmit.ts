@@ -56,20 +56,20 @@ export const useSubmit = () => {
             api_key_index: 0,
           });
           const res = await requestBuildLighterTransaction({
-            action: 'transfer',
-            usdcAmount: Number(amountInNative),
-            fromAccountIndex:
+            type: 'transfer',
+            usdc_amount: Number(amountInNative),
+            from_account_index:
               (type === SubAccountTransferType.Deposit
                 ? mainAccountInfo?.account_index
                 : selectedAccountIndex) ?? 0,
-            toAccountIndex:
+            to_account_index:
               (type === SubAccountTransferType.Deposit
                 ? selectedAccountIndex
                 : mainAccountInfo?.account_index) ?? 0,
-            apiKeyIndex: 0,
-            expiredAt: Date.now() + 10 * 60 * 1000,
+            api_key_index: 0,
+            expired_at: Date.now() + 10 * 60 * 1000,
             nonce,
-            accountIndex: selectedAccountIndex,
+            account_index: selectedAccountIndex,
           });
           await lighterService.sendTx({
             tx_type: res.txType,

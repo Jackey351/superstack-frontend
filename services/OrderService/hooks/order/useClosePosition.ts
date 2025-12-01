@@ -192,7 +192,7 @@ export function useClosePosition() {
             limitPriceInUSD: params.limitPriceInUSD,
             shouldPlaceLongOrder: position.sign === -1,
             t,
-            accountIndex: lighterAccountInfo.account_index,
+            accountIndex: lighterAccountInfo?.account_index ?? 0,
           });
           dispatchEvent(new Event('trade-success'));
           return res;
