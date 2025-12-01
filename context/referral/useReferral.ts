@@ -62,7 +62,8 @@ export function useReferral(isBackup?: boolean) {
     ],
     queryFn: ({ queryKey: [, address, params] }) =>
       fetchPointsSummary(address, params),
-    enabled: !!solanaAddress && isTGConneted,
+    enabled: !!solanaAddress,
+    // && isTGConneted,
     retry: false,
     refetchInterval: () => (pathname === '/rewards' ? 5000 : false),
   });
@@ -90,7 +91,8 @@ export function useReferral(isBackup?: boolean) {
     queryKey: ['referral-stats', solanaAddress as string],
     queryFn: ({ queryKey: [, address] }) =>
       fetchReferralStats({ wallet_address: address }),
-    enabled: !!solanaAddress && isTGConneted,
+    enabled: !!solanaAddress,
+    // && isTGConneted,
     refetchInterval: () => (pathname === '/rewards' ? 5000 : false),
   });
 
@@ -167,7 +169,8 @@ export function useReferral(isBackup?: boolean) {
     queryKey: ['reflink', solanaAddress as string],
     queryFn: ({ queryKey: [, address] }) =>
       fetchReflink({ wallet_address: address }),
-    enabled: !!solanaAddress && isTGConneted,
+    enabled: !!solanaAddress,
+    // && isTGConneted,
     // refetchInterval: () => (pathname === '/rewards' ? 5000 : false),
   });
 

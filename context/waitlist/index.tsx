@@ -26,7 +26,7 @@ export const steps = [
   'Desired LTV',
   'Assets',
   'Amount',
-  'Telegram',
+  // 'Telegram',
   'Completed',
 ];
 export const WaitlistStepAtom = atomWithStorage('waitlist-step', 0);
