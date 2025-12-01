@@ -3,52 +3,27 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
-import { FC, useEffect } from 'react';
+import { FC } from 'react';
 import { CreditStats, PositionsTable } from './components';
 import { useQueryCrossMarginGeneralInfo } from './hooks/useQueryCrossMarginGeneralInfo';
 import { BaseToken, TokenChain } from '@/services/OrderService/types';
 import BorrowActionsModal from './components/BorrowActions';
 import { BorrowActionsType } from './components/BorrowActions/context/types';
 import { useQueryCrossMarginOpenPositions } from './hooks/useQueryCrossMarginOpenPositions';
-import { useActiveWallet, useWalletStatus } from 'superstack-wallet-sdk';
-import { useQuery } from '@tanstack/react-query';
 import { ConnectWalletProvider } from './components/Waitlist/ConnectWalletContext';
-import { fetchMyWaitlist } from '@/api/waitlist';
-import Waitlist, {
-  steps,
-  WaitlistFormAtom,
-  WaitlistStepAtom,
-} from './components/Waitlist';
+import Waitlist from './components/Waitlist';
 import { useSearchParams } from 'next/navigation';
-import { useAtom } from 'jotai';
 import { IS_PROD_UAT_ENV } from '@/constants';
+import { useWaitlist } from '@/hooks/use-waitlist';
 
 const Credit: FC = () => {
   const query = useSearchParams();
   const t = useTranslations();
-  const { wallet } = useActiveWallet();
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
   const { data: openPositions } = useQueryCrossMarginOpenPositions();
-  const [, setStep] = useAtom(WaitlistStepAtom);
-  const [, setWaitlistForm] = useAtom(WaitlistFormAtom);
-  const { isInitialized } = useWalletStatus();
 
-  const { data: myWaitList } = useQuery({
-    queryKey: ['fetchMyWaitlist', wallet?.address ?? ''],
-    queryFn: ({ queryKey: [, params] }) => fetchMyWaitlist(params),
-    // gcTime: 0,
-    // staleTime: 0,
-  });
-
-  useEffect(() => {
-    if (isInitialized && !wallet?.address) {
-      setStep(0);
-      setWaitlistForm({});
-    } else if (myWaitList?.[0]?.status === 0 || myWaitList?.[0]?.status === 1) {
-      setStep(steps.length - 1);
-    }
-  }, [isInitialized, myWaitList, setStep, setWaitlistForm, wallet?.address]);
+  const { myWaitList } = useWaitlist();
 
   if ((!myWaitList?.[0]?.status && !query.get('cm')) || IS_PROD_UAT_ENV) {
     return (
