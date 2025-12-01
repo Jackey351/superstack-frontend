@@ -14,7 +14,6 @@ import { useActiveWallet, useWallet } from 'superstack-wallet-sdk';
 import { requestTelegramBindV2 } from '@/api/telegram';
 import { toast } from 'sonner';
 import Link from 'next/link';
-import { atomWithStorage } from 'jotai/utils';
 import { useAtom } from 'jotai';
 // import { useWallet as useSolanaWallet } from '@solana/wallet-adapter-react';
 // import { useWalletConnectContext } from '@/components/WalletConnect/context';
@@ -24,34 +23,7 @@ import { createOrUpdateWaitlist } from '@/api/waitlist';
 import ConnectWalletDialog from './ConnectWalletDialog';
 import { useConnectWalletContext } from './ConnectWalletContext';
 import { useDisconnect } from 'wagmi';
-
-export const WaitlistStepAtom = atomWithStorage('waitlist-step', 0);
-
-export const steps = [
-  'Connect Wallet',
-  'Portfolio Size',
-  'Desired LTV',
-  'Assets',
-  'Amount',
-  'Telegram',
-  'Completed',
-];
-
-type WaitlistForm = {
-  portfolioSize?: string;
-  ltv?: string;
-  assets?: string;
-  amount?: string;
-  evmAddress?: string;
-};
-
-export const WaitlistFormAtom = atomWithStorage<WaitlistForm>('waitlist-form', {
-  portfolioSize: undefined,
-  ltv: undefined,
-  assets: undefined,
-  amount: undefined,
-  evmAddress: undefined,
-});
+import { WaitlistStepAtom, WaitlistFormAtom, steps } from '@/context/waitlist';
 
 export default function Waitlist() {
   const [step, setStep] = useAtom(WaitlistStepAtom);

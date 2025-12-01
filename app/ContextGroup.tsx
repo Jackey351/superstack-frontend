@@ -44,6 +44,7 @@ import { AnnouncementsProvider } from './announcements/components/context';
 import { LighterProvider } from '@/context/lighter';
 
 import '@solana/wallet-adapter-react-ui/styles.css';
+import { WaitlistContextProvider } from '@/context/waitlist';
 
 dayjs.extend(utc);
 BigNumber.config({
@@ -145,7 +146,9 @@ const ContextGroup: FC<{ children: React.ReactNode }> = ({ children }) => {
                                                 <CardDepositContextProvider>
                                                   <DndContext>
                                                     <AnnouncementsProvider>
-                                                      {children}
+                                                      <WaitlistContextProvider>
+                                                        {children}
+                                                      </WaitlistContextProvider>
                                                     </AnnouncementsProvider>
                                                   </DndContext>
                                                 </CardDepositContextProvider>

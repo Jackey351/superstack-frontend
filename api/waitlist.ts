@@ -2,7 +2,7 @@ import { request } from '@/lib/request';
 
 export type FormPair = [string, string];
 
-export interface WaitlistEntry {
+export interface WaitlistResponse {
   wallet: string;
   feature: string;
   bindWallet?: string | null;
@@ -33,14 +33,14 @@ export function createOrUpdateWaitlist(
   walletAddress: string,
   data: CreateWaitlistRequest,
 ) {
-  return request.post<WaitlistEntry>('/api/waitlist/create', {
+  return request.post<WaitlistResponse>('/api/waitlist/create', {
     data,
     xWalletAddress: walletAddress,
   });
 }
 
 export function fetchMyWaitlist(walletAddress: string) {
-  return request.get<WaitlistEntry[]>('/api/waitlist/my', {
+  return request.get<WaitlistResponse[]>('/api/waitlist/my', {
     xWalletAddress: walletAddress,
   });
 }
