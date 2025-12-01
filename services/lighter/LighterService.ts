@@ -197,6 +197,43 @@ export class LighterService {
     }
   }
 
+  async setAccountMetadata(params: {
+    master_account_index: number;
+    target_account_index: number;
+    api_key_index: number;
+    metadata: { name: string; description: string };
+  }): Promise<AccountMetadata[] | undefined> {
+    try {
+      const authRes = await this.getAuthToken(params.master_account_index);
+      const body = new URLSearchParams();
+      body.set('master_account_index', String(params.master_account_index));
+      body.set('target_account_index', String(params.target_account_index));
+      body.set('api_key_index', String(params.api_key_index));
+      body.set('metadata', JSON.stringify(params.metadata));
+
+      const response = await fetch(
+        `https://mainnet.zklighter.elliot.ai/api/v1/setAccountMetadata`,
+        {
+          method: 'POST',
+          headers: {
+            authorization: authRes?.auth ?? '',
+          },
+          body: body.toString(),
+        },
+      );
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to set account metadata');
+      }
+
+      const json = await response.json();
+      return json.account_metadatas;
+    } catch (error) {
+      console.error('Failed to set account metadata:', error);
+    }
+  }
+
   async sendTx(params: { tx_type: number; tx_info: string }): Promise<string> {
     const response = await fetch(`${this.basePath}/api/v1/sendTx`, {
       method: 'POST',

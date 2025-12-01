@@ -64,7 +64,6 @@ export interface LighterTransfer {
 
 export interface LighterCreateSubAccount {
   type: 'create_sub_account';
-  name: string;
   from_account_index: number;
   api_key_index: number;
   expired_at: number;

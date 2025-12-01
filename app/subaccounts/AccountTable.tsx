@@ -262,8 +262,7 @@ const AccountTable: FC<{
         }
       }
       const lighterAccount = lighterAccountList.find(
-        (account) =>
-          account.name === subAccount.subAccountUser.substring(0, 25),
+        (account) => account.description === subAccount.subAccountUser,
       );
       data.push({
         isMaster: false,
