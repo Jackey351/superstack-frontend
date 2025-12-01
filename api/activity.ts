@@ -5,7 +5,6 @@ import { WebData2Response } from '@nktkas/hyperliquid';
 import HypeIcon from '@/public/hyperliquid.webp';
 import { BorrowedAsset, CollateralAsset } from 'superstack-wallet-sdk';
 import { lighterService } from '@/services/lighter';
-import { requestLighterAuth } from './lighter';
 
 export enum ActivityChainFilter {
   SOLANA = 0,
@@ -394,19 +393,14 @@ export async function fetchLighterActivities({
   accountIndex: number;
   l1Address: string;
 }): Promise<LighterActivityData> {
-  const { auth } = await requestLighterAuth({
-    accountIndex: accountIndex,
-    expiresInMs: Date.now() + 10 * 60 * 1000,
-  });
   const [orders, deposits, withdraws, transfers] = await Promise.all([
-    lighterService.accountInactiveOrders({ account_index: accountIndex, auth }),
+    lighterService.accountInactiveOrders(accountIndex),
     lighterService.depositHistory({
       account_index: accountIndex,
-      auth,
       l1_address: l1Address,
     }),
-    lighterService.withdrawHistory({ account_index: accountIndex, auth }),
-    lighterService.transferHistory({ account_index: accountIndex, auth }),
+    lighterService.withdrawHistory(accountIndex),
+    lighterService.transferHistory(accountIndex),
   ]);
 
   return {
@@ -419,14 +413,7 @@ export async function fetchLighterActivities({
 }
 
 export async function recordLighterOrderActivity(accountIndex: number) {
-  const { auth } = await requestLighterAuth({
-    accountIndex: accountIndex,
-    expiresInMs: Date.now() + 10 * 60 * 1000,
-  });
-  const orders = await lighterService.accountInactiveOrders({
-    account_index: accountIndex,
-    auth,
-  });
+  const orders = await lighterService.accountInactiveOrders(accountIndex);
 
   return request.post<{
     message: string;
@@ -439,13 +426,8 @@ export async function recordLighterDepositActivity(data: {
   accountIndex: number;
   l1Address: string;
 }) {
-  const { auth } = await requestLighterAuth({
-    accountIndex: data.accountIndex,
-    expiresInMs: Date.now() + 10 * 60 * 1000,
-  });
   const deposits = await lighterService.depositHistory({
     account_index: data.accountIndex,
-    auth,
     l1_address: data.l1Address,
   });
 
@@ -457,14 +439,7 @@ export async function recordLighterDepositActivity(data: {
 }
 
 export async function recordLighterWithdrawActivity(accountIndex: number) {
-  const { auth } = await requestLighterAuth({
-    accountIndex: accountIndex,
-    expiresInMs: Date.now() + 10 * 60 * 1000,
-  });
-  const withdraws = await lighterService.withdrawHistory({
-    account_index: accountIndex,
-    auth,
-  });
+  const withdraws = await lighterService.withdrawHistory(accountIndex);
 
   return request.post<{
     message: string;
@@ -474,14 +449,7 @@ export async function recordLighterWithdrawActivity(accountIndex: number) {
 }
 
 export async function recordLighterTransferActivity(accountIndex: number) {
-  const { auth } = await requestLighterAuth({
-    accountIndex: accountIndex,
-    expiresInMs: Date.now() + 10 * 60 * 1000,
-  });
-  const transfers = await lighterService.transferHistory({
-    account_index: accountIndex,
-    auth,
-  });
+  const transfers = await lighterService.transferHistory(accountIndex);
 
   return request.post<{
     message: string;

@@ -263,11 +263,9 @@ export async function initializeAccountInfo(
     const lighterService = new LighterService();
     let accountList = await lighterService.getAccountList(address);
     const accountIndex = accountList[0].account_index;
-    const authRes = await lighterService.getAuthToken(accountIndex);
     const accountMetadata = await lighterService.accountMetadata({
       l1_address: address,
-      // '1764335030:569560:0:c617c617d55ec7d51b4e7fbfaa68775650009b7fa521cb3674b56ff8463d80241a402a6078ed4668e9d4a9e9a9546f0d3bbd5a92a367f75b01c45be83ce1cdee4f211d827780411f7922351577cf2c2d' ??
-      auth: authRes?.auth ?? '',
+      account_index: accountIndex,
     });
     accountList = accountList.map((account) => ({
       ...account,
@@ -284,10 +282,8 @@ export async function initializeAccountInfo(
       accountIndex,
     });
     const mainAccountInfo = accountList[0];
-    const authInfo = await lighterService.getAuthToken(
-      mainAccountInfo.account_index,
-    );
-    await initializePoints(mainAccountInfo.account_index, authInfo?.auth ?? '');
+    await lighterService.getAuthToken(mainAccountInfo.account_index);
+    await initializePoints(mainAccountInfo.account_index);
     return accountList;
   } catch (error) {
     console.error('Failed to initialize account info:', error);
@@ -298,16 +294,10 @@ export async function initializeAccountInfo(
 /**
  * 初始化 Lighter points - 获取referral分数
  */
-async function initializePoints(
-  account_index: number,
-  auth: string,
-): Promise<void> {
+async function initializePoints(account_index: number): Promise<void> {
   try {
     const lighterService = new LighterService();
-    const points = await lighterService.points({
-      account_index,
-      auth,
-    });
+    const points = await lighterService.points(account_index);
     useLighter.setState({ points });
   } catch (error) {
     console.error('Failed to initialize Points:', error);

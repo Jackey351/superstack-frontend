@@ -177,12 +177,13 @@ export class LighterService {
 
   async accountMetadata(params: {
     l1_address: string;
-    auth: string;
+    account_index: number;
   }): Promise<AccountMetadata[] | undefined> {
     try {
+      const auth = (await this.getAuthToken(params.account_index))?.auth ?? '';
       const response = await fetch(
         `https://mainnet.zklighter.elliot.ai/api/v1/accountMetadata?by=l1_address&value=${getAddress(params.l1_address)}`,
-        { headers: { authorization: params.auth } },
+        { headers: { authorization: auth } },
       );
 
       if (!response.ok) {
@@ -269,13 +270,11 @@ export class LighterService {
     return json.nonce;
   }
 
-  async points(params: {
-    account_index: number;
-    auth: string;
-  }): Promise<number> {
+  async points(account_index: number): Promise<number> {
+    const auth = (await this.getAuthToken(account_index))?.auth ?? '';
     const response = await fetch(
-      `${this.basePath}/api/v1/referral/points?account_index=${params.account_index}&auth=${params.auth}`,
-      { headers: { authorization: params.auth } },
+      `${this.basePath}/api/v1/referral/points?account_index=${account_index}&auth=${auth}`,
+      { headers: { authorization: auth } },
     );
 
     if (!response.ok) {
@@ -322,13 +321,11 @@ export class LighterService {
     }
   }
 
-  async accountInactiveOrders(params: {
-    account_index: number;
-    auth: string;
-  }): Promise<Order[]> {
+  async accountInactiveOrders(account_index: number): Promise<Order[]> {
+    const auth = (await this.getAuthToken(account_index))?.auth ?? '';
     const response = await fetch(
-      `${this.basePath}/api/v1/accountInactiveOrders?account_index=${params.account_index}&ask_filter=-1&limit=100`,
-      { headers: { authorization: params.auth, PreferAuthServer: 'true' } },
+      `${this.basePath}/api/v1/accountInactiveOrders?account_index=${account_index}&ask_filter=-1&limit=100`,
+      { headers: { authorization: auth, PreferAuthServer: 'true' } },
     );
 
     if (!response.ok) {
@@ -343,11 +340,11 @@ export class LighterService {
   async depositHistory(params: {
     l1_address: string;
     account_index: number;
-    auth: string;
   }): Promise<Deposit[]> {
+    const auth = (await this.getAuthToken(params.account_index))?.auth ?? '';
     const response = await fetch(
       `${this.basePath}/api/v1/deposit/history?account_index=${params.account_index}&l1_address=${getAddress(params.l1_address)}&filter=all`,
-      { headers: { authorization: params.auth, PreferAuthServer: 'true' } },
+      { headers: { authorization: auth, PreferAuthServer: 'true' } },
     );
 
     if (!response.ok) {
@@ -359,13 +356,11 @@ export class LighterService {
     return json.deposits;
   }
 
-  async withdrawHistory(params: {
-    account_index: number;
-    auth: string;
-  }): Promise<Withdraw[]> {
+  async withdrawHistory(account_index: number): Promise<Withdraw[]> {
+    const auth = (await this.getAuthToken(account_index))?.auth ?? '';
     const response = await fetch(
-      `${this.basePath}/api/v1/withdraw/history?account_index=${params.account_index}`,
-      { headers: { authorization: params.auth, PreferAuthServer: 'true' } },
+      `${this.basePath}/api/v1/withdraw/history?account_index=${account_index}`,
+      { headers: { authorization: auth, PreferAuthServer: 'true' } },
     );
 
     if (!response.ok) {
@@ -377,13 +372,11 @@ export class LighterService {
     return json.withdraws;
   }
 
-  async transferHistory(params: {
-    account_index: number;
-    auth: string;
-  }): Promise<Transfer[]> {
+  async transferHistory(account_index: number): Promise<Transfer[]> {
+    const auth = (await this.getAuthToken(account_index))?.auth ?? '';
     const response = await fetch(
-      `${this.basePath}/api/v1//transfer/history?account_index=${params.account_index}`,
-      { headers: { authorization: params.auth, PreferAuthServer: 'true' } },
+      `${this.basePath}/api/v1//transfer/history?account_index=${account_index}`,
+      { headers: { authorization: auth, PreferAuthServer: 'true' } },
     );
 
     if (!response.ok) {
