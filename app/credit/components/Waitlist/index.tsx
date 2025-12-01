@@ -11,9 +11,7 @@ import CopyIcon from '@/components/CopyIcon';
 import Copy from '@/public/content_copy.svg';
 import { useTranslations } from 'next-intl';
 import { useActiveWallet, useWallet } from 'superstack-wallet-sdk';
-import { requestTelegramBindV2 } from '@/api/telegram';
 import { toast } from 'sonner';
-import Link from 'next/link';
 import { useAtom } from 'jotai';
 // import { useWallet as useSolanaWallet } from '@solana/wallet-adapter-react';
 // import { useWalletConnectContext } from '@/components/WalletConnect/context';
@@ -30,12 +28,12 @@ export default function Waitlist() {
 
   // Use a single atom to persist the entire form
   const [waitlistForm, setWaitlistForm] = useAtom(WaitlistFormAtom);
-  const [tgParams, setTgParams] = useState<{
-    state: string;
-    telegram_id: string;
-    telegram_firstname: string;
-    telegram_username: string;
-  }>();
+  // const [tgParams, setTgParams] = useState<{
+  //   state: string;
+  //   telegram_id: string;
+  //   telegram_firstname: string;
+  //   telegram_username: string;
+  // }>();
 
   const [errorType, setErrorType] = useState(-1);
   const [isEdit, setIsEdit] = useState(false);
@@ -76,12 +74,12 @@ export default function Waitlist() {
   // }, [waitlistForm.evmAddress, handleDisconnect]);
 
   const next = async () => {
-    if (step === 5) {
+    if (step === 4) {
       try {
         await createOrUpdateWaitlist(wallet?.address ?? '', {
           feature: 'cross_margin',
           bind_wallet: waitlistForm.evmAddress,
-          bind_telegram: telegramInfoData?.telegram_user?.username,
+          // bind_telegram: telegramInfoData?.telegram_user?.username,
           form_data: [
             ['portfolioSize', waitlistForm.portfolioSize!],
             ['ltv', waitlistForm.ltv!],
@@ -104,10 +102,10 @@ export default function Waitlist() {
   };
 
   const {
-    isTGConneted,
+    // isTGConneted,
     telegramInfoData,
     fetchReflinkLoading,
-    refetchTelegramInfo,
+    // refetchTelegramInfo,
     createReflink,
     reflinkData,
     refetchReflink,
@@ -156,48 +154,48 @@ export default function Waitlist() {
     }
   }, []);
 
-  useEffect(() => {
-    if (!tgParams || !wallet?.solanaAddress) {
-      return;
-    }
+  // useEffect(() => {
+  //   if (!tgParams || !wallet?.solanaAddress) {
+  //     return;
+  //   }
 
-    requestTelegramBindV2({
-      wallet_address: wallet.solanaAddress,
-      state: tgParams.state,
-      telegram_id: Number(tgParams.telegram_id),
-    })
-      .then(() => {
-        refetchTelegramInfo();
-      })
-      .catch((error) => {
-        if (error.response?.data?.error) {
-          toast.error(error.response.data.error);
-        }
-      })
-      .finally(() => {
-        setTgParams(undefined);
-      });
-  }, [refetchTelegramInfo, tgParams, wallet?.solanaAddress, setWaitlistForm]);
+  //   requestTelegramBindV2({
+  //     wallet_address: wallet.solanaAddress,
+  //     state: tgParams.state,
+  //     telegram_id: Number(tgParams.telegram_id),
+  //   })
+  //     .then(() => {
+  //       refetchTelegramInfo();
+  //     })
+  //     .catch((error) => {
+  //       if (error.response?.data?.error) {
+  //         toast.error(error.response.data.error);
+  //       }
+  //     })
+  //     .finally(() => {
+  //       setTgParams(undefined);
+  //     });
+  // }, [refetchTelegramInfo, tgParams, wallet?.solanaAddress, setWaitlistForm]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('state') && params.get('telegram_id')) {
-      setTgParams({
-        state: params.get('state')!,
-        telegram_id: params.get('telegram_id')!,
-        telegram_firstname: params.get('telegram_firstname')!,
-        telegram_username: params.get('telegram_username') || '',
-      });
+  // useEffect(() => {
+  //   if (typeof window === 'undefined') return;
+  //   const params = new URLSearchParams(window.location.search);
+  //   if (params.get('state') && params.get('telegram_id')) {
+  //     setTgParams({
+  //       state: params.get('state')!,
+  //       telegram_id: params.get('telegram_id')!,
+  //       telegram_firstname: params.get('telegram_firstname')!,
+  //       telegram_username: params.get('telegram_username') || '',
+  //     });
 
-      const url = new URL(window.location.href);
-      url.searchParams.delete('state');
-      url.searchParams.delete('telegram_id');
-      url.searchParams.delete('telegram_firstname');
-      url.searchParams.delete('telegram_username');
-      window.history.replaceState({}, '', url.pathname);
-    }
-  }, [setWaitlistForm]);
+  //     const url = new URL(window.location.href);
+  //     url.searchParams.delete('state');
+  //     url.searchParams.delete('telegram_id');
+  //     url.searchParams.delete('telegram_firstname');
+  //     url.searchParams.delete('telegram_username');
+  //     window.history.replaceState({}, '', url.pathname);
+  //   }
+  // }, [setWaitlistForm]);
 
   useEffect(() => {
     if (!reflinkData || isLoading || fetchReflinkLoading) {
@@ -405,7 +403,7 @@ export default function Waitlist() {
               </motion.div>
             )}
 
-            {step === 5 && (
+            {/* {step === 5 && (
               <motion.div
                 key="s5"
                 layout
@@ -440,9 +438,9 @@ export default function Waitlist() {
                   )}
                 </div>
               </motion.div>
-            )}
+            )} */}
 
-            {step === 6 && (
+            {step === 5 && (
               <motion.div
                 key="s6"
                 layout
@@ -541,12 +539,12 @@ export default function Waitlist() {
             )}
           </AnimatePresence>
 
-          {step !== 6 && (
+          {step !== 5 && (
             <div className="mt-7">
               <div className="h-3 w-full overflow-hidden rounded-full">
                 <div className="flex h-full items-center gap-2 px-1">
                   <div className="flex flex-1 items-center gap-2">
-                    {Array.from({ length: 6 }).map((_, i) => {
+                    {Array.from({ length: 5 }).map((_, i) => {
                       const active = i <= step;
                       return (
                         <div
@@ -561,7 +559,7 @@ export default function Waitlist() {
             </div>
           )}
 
-          {step !== 6 && (
+          {step !== 5 && (
             <div className="mt-2">
               <div className="flex items-center justify-between gap-3">
                 {step > 0 && (
@@ -615,7 +613,7 @@ function isNextDisabled(state: any) {
     ltv,
     assets,
     amount,
-    telegram,
+    // telegram,
   } = state;
   switch (step) {
     case 0:
@@ -628,8 +626,8 @@ function isNextDisabled(state: any) {
       return !assets || assets.trim().length === 0;
     case 4:
       return !amount || amount.trim().length === 0;
-    case 5:
-      return !telegram || telegram.trim().length === 0;
+    // case 5:
+    //   return !telegram || telegram.trim().length === 0;
     default:
       return false;
   }

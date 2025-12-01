@@ -9,9 +9,9 @@ import { useReferral } from '@/hooks/use-referral';
 import { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import ExternalLink from '@/public/external_link.svg';
-import { requestTelegramBindV2 } from '@/api/telegram';
+// import { requestTelegramBindV2 } from '@/api/telegram';
 import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
-import Link from 'next/link';
+// import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import CopyIcon from '@/components/CopyIcon';
@@ -45,17 +45,17 @@ export default function RewardsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorType, setErrorType] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
-  const [tgParams, setTgParams] = useState<{
-    state: string;
-    telegram_id: string;
-    telegram_firstname: string;
-    telegram_username: string;
-  }>();
+  // const [tgParams, setTgParams] = useState<{
+  //   state: string;
+  //   telegram_id: string;
+  //   telegram_firstname: string;
+  //   telegram_username: string;
+  // }>();
 
   const {
-    isTGConneted,
-    telegramInfoData,
-    refetchTelegramInfo,
+    // isTGConneted,
+    // telegramInfoData,
+    // refetchTelegramInfo,
     createReflink,
     reflinkData,
     fetchReflinkLoading,
@@ -66,50 +66,50 @@ export default function RewardsPage() {
     // referralCodeLoading,
     referralStats,
   } = useReferral();
-
+  console.log({ reflinkData });
   const [showClaimSuccess, setShowClaimSuccess] = useState(false);
   const [claimedAmount, setClaimedAmount] = useState(0);
 
-  useEffect(() => {
-    if (!tgParams || !wallet?.solanaAddress) {
-      return;
-    }
+  // useEffect(() => {
+  //   if (!tgParams || !wallet?.solanaAddress) {
+  //     return;
+  //   }
 
-    requestTelegramBindV2({
-      wallet_address: wallet.solanaAddress,
-      state: tgParams.state,
-      telegram_id: Number(tgParams.telegram_id),
-    })
-      .then(() => {
-        refetchTelegramInfo();
-      })
-      .catch((error) => {
-        if (error.response.data?.error) {
-          toast.error(error.response.data?.error);
-        }
-      });
-  }, [refetchTelegramInfo, tgParams, wallet?.solanaAddress]);
+  //   requestTelegramBindV2({
+  //     wallet_address: wallet.solanaAddress,
+  //     state: tgParams.state,
+  //     telegram_id: Number(tgParams.telegram_id),
+  //   })
+  //     .then(() => {
+  //       refetchTelegramInfo();
+  //     })
+  //     .catch((error) => {
+  //       if (error.response.data?.error) {
+  //         toast.error(error.response.data?.error);
+  //       }
+  //     });
+  // }, [refetchTelegramInfo, tgParams, wallet?.solanaAddress]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('state') && params.get('telegram_id')) {
-      setTgParams({
-        state: params.get('state')!,
-        telegram_id: params.get('telegram_id')!,
-        telegram_firstname: params.get('telegram_firstname')!,
-        telegram_username: params.get('telegram_username') || '',
-      });
-      const url = new URL(window.location.href);
-      url.searchParams.delete('state');
-      url.searchParams.delete('telegram_id');
-      url.searchParams.delete('telegram_firstname');
-      url.searchParams.delete('telegram_username');
-      window.history.replaceState({}, '', url.pathname);
-    } else {
-      setTgParams(undefined);
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (typeof window === 'undefined') return;
+  //   const params = new URLSearchParams(window.location.search);
+  //   if (params.get('state') && params.get('telegram_id')) {
+  //     setTgParams({
+  //       state: params.get('state')!,
+  //       telegram_id: params.get('telegram_id')!,
+  //       telegram_firstname: params.get('telegram_firstname')!,
+  //       telegram_username: params.get('telegram_username') || '',
+  //     });
+  //     const url = new URL(window.location.href);
+  //     url.searchParams.delete('state');
+  //     url.searchParams.delete('telegram_id');
+  //     url.searchParams.delete('telegram_firstname');
+  //     url.searchParams.delete('telegram_username');
+  //     window.history.replaceState({}, '', url.pathname);
+  //   } else {
+  //     setTgParams(undefined);
+  //   }
+  // }, []);
 
   // useEffect(() => {
   //   if (
@@ -347,7 +347,7 @@ export default function RewardsPage() {
               })}
             </div>
 
-            {!isTGConneted && telegramInfoData && (
+            {/* {!isTGConneted && telegramInfoData && (
               <Link
                 href={`https://t.me/${telegramInfoData.telegram_bot_username}?start==_`}
                 target="_blank"
@@ -359,11 +359,11 @@ export default function RewardsPage() {
                   {t('Connect_Telegram')}
                 </button>
               </Link>
-            )}
+            )} */}
 
-            {isTGConneted && fetchReflinkLoading && !reflinkData?.code && (
+            {/* {isTGConneted && fetchReflinkLoading && !reflinkData?.code && (
               <div className="h-[85px]"></div>
-            )}
+            )} */}
             {/* <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(100px,1fr))] justify-items-center gap-x-[11px] gap-y-4 px-[42px]">
               {referralCode?.map((item) => (
                 <div
@@ -396,84 +396,82 @@ export default function RewardsPage() {
                 </div>
               ))}
             </div> */}
-            {isTGConneted && (
-              <div className="mx-auto w-fit">
-                <div className="flex items-center justify-center gap-2 rounded-lg p-3">
-                  <div
-                    className={`flex items-center gap-2 rounded-lg border bg-black/40 ${errorType !== -1 ? 'border-red-100' : 'border-white/8'} px-3 py-2`}
-                  >
-                    <div className="flex items-center">
-                      <span
-                        className={isEdit ? 'text-slate-500' : 'text-slate-50'}
-                      >
-                        {referralUrlPrefix}
-                      </span>
-                      <input
-                        ref={input}
-                        value={referralUrlSuffix}
-                        readOnly={!isEdit}
-                        className="w-16 text-slate-50 outline-0"
-                        onKeyDown={(e: { key: string }) => {
-                          if (e.key === 'Enter' && errorType === -1) {
-                            handleConfirm();
-                          }
-                        }}
-                        onFocus={(e) => {
-                          const val = e.target.value;
-                          e.target.value = '';
-                          e.target.value = val;
-                        }}
-                        onChange={handleInput}
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    </div>
-                    {isLoading ? (
-                      <Loader2 className={`text-blue size-4 animate-spin`} />
-                    ) : isEdit ? (
-                      <CheckIcon
-                        onClick={handleConfirm}
-                        className={`text-blue w-4 ${errorType !== -1 ? 'opacity-50' : 'cursor-pointer'}`}
-                      />
-                    ) : (
-                      <EditIcon
-                        onClick={handleEdit}
-                        className="text-brand-primary w-4 cursor-pointer"
-                      />
-                    )}
+            <div className="mx-auto w-fit">
+              <div className="flex items-center justify-center gap-2 rounded-lg p-3">
+                <div
+                  className={`flex items-center gap-2 rounded-lg border bg-black/40 ${errorType !== -1 ? 'border-red-100' : 'border-white/8'} px-3 py-2`}
+                >
+                  <div className="flex items-center">
+                    <span
+                      className={isEdit ? 'text-slate-500' : 'text-slate-50'}
+                    >
+                      {referralUrlPrefix}
+                    </span>
+                    <input
+                      ref={input}
+                      value={referralUrlSuffix}
+                      readOnly={!isEdit}
+                      className="w-16 text-slate-50 outline-0"
+                      onKeyDown={(e: { key: string }) => {
+                        if (e.key === 'Enter' && errorType === -1) {
+                          handleConfirm();
+                        }
+                      }}
+                      onFocus={(e) => {
+                        const val = e.target.value;
+                        e.target.value = '';
+                        e.target.value = val;
+                      }}
+                      onChange={handleInput}
+                      onClick={(e) => e.stopPropagation()}
+                    />
                   </div>
-                  <div className="flex items-center justify-center rounded-lg border border-white/2 bg-white/5 p-3">
-                    {isEdit ? (
-                      <div className={'size-4 [&_svg]:size-[18px]'}>
-                        <Copy className="text-slate-500" />
-                      </div>
-                    ) : (
-                      <CopyIcon
-                        value={`${referralUrlPrefix}${referralUrlSuffix}`}
-                        className="text-white [&_svg]:size-[18px]"
-                      />
-                    )}
-                  </div>
+                  {isLoading ? (
+                    <Loader2 className={`text-blue size-4 animate-spin`} />
+                  ) : isEdit ? (
+                    <CheckIcon
+                      onClick={handleConfirm}
+                      className={`text-blue w-4 ${errorType !== -1 ? 'opacity-50' : 'cursor-pointer'}`}
+                    />
+                  ) : (
+                    <EditIcon
+                      onClick={handleEdit}
+                      className="text-brand-primary w-4 cursor-pointer"
+                    />
+                  )}
                 </div>
-                <div className={errorType === -1 ? 'invisible h-4' : ''}>
-                  <div
-                    className={cn(
-                      'pl-6 text-left leading-4 text-red-100',
-                      errorType !== 0 && 'invisible h-0',
-                    )}
-                  >
-                    {t('Only letters and numbers allowed')}
-                  </div>
-                  <div
-                    className={cn(
-                      'px-7 text-left leading-4 text-red-100',
-                      errorType !== 1 && 'invisible h-0',
-                    )}
-                  >
-                    {t('Code have been used')}
-                  </div>
+                <div className="flex items-center justify-center rounded-lg border border-white/2 bg-white/5 p-3">
+                  {isEdit ? (
+                    <div className={'size-4 [&_svg]:size-[18px]'}>
+                      <Copy className="text-slate-500" />
+                    </div>
+                  ) : (
+                    <CopyIcon
+                      value={`${referralUrlPrefix}${referralUrlSuffix}`}
+                      className="text-white [&_svg]:size-[18px]"
+                    />
+                  )}
                 </div>
               </div>
-            )}
+              <div className={errorType === -1 ? 'invisible h-4' : ''}>
+                <div
+                  className={cn(
+                    'pl-6 text-left leading-4 text-red-100',
+                    errorType !== 0 && 'invisible h-0',
+                  )}
+                >
+                  {t('Only letters and numbers allowed')}
+                </div>
+                <div
+                  className={cn(
+                    'px-7 text-left leading-4 text-red-100',
+                    errorType !== 1 && 'invisible h-0',
+                  )}
+                >
+                  {t('Code have been used')}
+                </div>
+              </div>
+            </div>
           </div>
         </Card>
       </div>

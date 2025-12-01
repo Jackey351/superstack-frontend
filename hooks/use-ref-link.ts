@@ -10,6 +10,7 @@ import { useAtom } from 'jotai';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
+import { useReferral } from './use-referral';
 
 export function useRefLink() {
   const t = useTranslations();
@@ -20,6 +21,7 @@ export function useRefLink() {
     isRequestCheckWalletAuthWithoutCode,
     setIsRequestCheckWalletAuthWithoutCode,
   ] = useAtom(isRequestCheckWalletAuthWithoutCodeAtom);
+  const { refetchReflink } = useReferral();
 
   const handleEnterWithoutCode = useCallback(
     async function retry(walletAddress: string) {
@@ -72,6 +74,7 @@ export function useRefLink() {
             if (!res?.already_exists) {
               toast.success(t('Welcome to Superstack'));
               successCallback?.();
+              refetchReflink();
             } else {
               // toast.error(t('Reflink_Already_Exists'));
             }
