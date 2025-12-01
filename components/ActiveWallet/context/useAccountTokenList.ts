@@ -166,7 +166,7 @@ export function useAccountTokenList() {
 
   const { solToUsdc, hypeToUsdc } = useCoinPrice();
   const { hyperliquidAccountInfo } = useHyperliquidAccountInfo();
-  const { available_balance: availableBalance } = getAccountInfo();
+  const accountInfo = getAccountInfo();
   const hyperUsdcWithdrawable = BigNumber(
     hyperliquidAccountInfo?.withdrawable ?? '0',
   )
@@ -207,16 +207,17 @@ export function useAccountTokenList() {
   }, [hyperUsdcTotal, hyperUsdcWithdrawable]);
 
   useEffect(() => {
+    const availableBalance = accountInfo?.available_balance ?? '0';
     // const availableBalance = '0.01';
     setLighterPerpsUsdcToken((prev) => ({
       ...prev,
-      displayAmount: availableBalance ?? '0',
-      amountUSD: availableBalance ?? '0',
-      amount: availableBalance ?? '0',
-      displayWithdrawableAmount: availableBalance ?? '0',
-      withdrawable: availableBalance ?? '0',
+      displayAmount: availableBalance,
+      amountUSD: availableBalance,
+      amount: availableBalance,
+      displayWithdrawableAmount: availableBalance,
+      withdrawable: availableBalance,
     }));
-  }, [availableBalance]);
+  }, [accountInfo?.available_balance]);
 
   useEffect(() => {
     const usdc = hypercorePositionsData.find((token) => token.coin === 'USDC');

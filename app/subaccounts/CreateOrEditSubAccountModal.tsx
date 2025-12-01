@@ -1,3 +1,4 @@
+import { requestBuildLighterTransaction } from '@/api/lighter';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -10,10 +11,16 @@ import { Input } from '@/components/ui/input';
 import { useActiveWallet } from '@/context/wallet';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { hyperliquidService } from '@/services/hyperliquid';
+import {
+  getAccountList,
+  initializeAccountInfo,
+  lighterService,
+} from '@/services/lighter';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { FC, useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { useWallet } from 'superstack-wallet-sdk';
 
 const CreateOrEditSubAccountModal: FC<{
   trigger: React.ReactNode;
@@ -25,6 +32,37 @@ const CreateOrEditSubAccountModal: FC<{
   const [name, setName] = useState(initialName ?? '');
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const lighterAccountList = getAccountList();
+  const { wallet } = useWallet();
+
+  const createLighterSubaccount = useCallback(
+    async (name: string) => {
+      try {
+        const accountIndex = lighterAccountList[0].account_index;
+        const nonce = await lighterService.nextNonce({
+          account_index: accountIndex,
+          api_key_index: 0,
+        });
+        const res = await requestBuildLighterTransaction({
+          action: 'create_sub_account',
+          name,
+          fromAccountIndex: accountIndex,
+          apiKeyIndex: 0,
+          expiredAt: Date.now() + 10 * 60 * 1000,
+          nonce,
+          accountIndex,
+        });
+        await lighterService.sendTx({
+          tx_type: res?.txType,
+          tx_info: res?.txInfo,
+        });
+        await initializeAccountInfo(wallet?.ethereumAddress ?? '');
+      } catch (_error) {
+        toast.error(t('lighter_sub_account_created_failed'));
+      }
+    },
+    [lighterAccountList, t, wallet?.ethereumAddress],
+  );
 
   const handleSubmit = useCallback(async () => {
     setIsLoading(true);
@@ -32,25 +70,35 @@ const CreateOrEditSubAccountModal: FC<{
       ? toast.loading(t('updatingSubAccountToast'))
       : toast.loading(t('creatingSubAccountToast'));
     try {
+      const finalName = name.trim();
+      if (finalName.length < 3) {
+        throw t('sub_account_name_length_restriction');
+      }
       if (subAccountAddress) {
         const res = await hyperliquidService.exchangeClient?.subAccountModify({
           subAccountUser: subAccountAddress as `0x${string}`,
-          name: name.trim(),
+          name: finalName,
         });
+        await refetchHyperliquidSubAccounts();
         processHyperliquidError(res);
         toast.success(t('sub_account_updated_successfully'), {
           id: loadingToast,
         });
       } else {
         const res = await hyperliquidService.exchangeClient?.createSubAccount({
-          name: name.trim(),
+          name: finalName,
         });
+        const subAccounts = await refetchHyperliquidSubAccounts();
+        const subAccountUser = subAccounts.data?.find(
+          (account) => account.name === finalName,
+        )?.subAccountUser;
+        await createLighterSubaccount(subAccountUser?.substring(0, 25) ?? '');
         processHyperliquidError(res);
         toast.success(t('sub_account_created_successfully'), {
           id: loadingToast,
         });
       }
-      refetchHyperliquidSubAccounts();
+
       setIsOpen(false);
     } catch (error) {
       console.error(error);
@@ -67,7 +115,13 @@ const CreateOrEditSubAccountModal: FC<{
     } finally {
       setIsLoading(false);
     }
-  }, [name, subAccountAddress, t, refetchHyperliquidSubAccounts]);
+  }, [
+    subAccountAddress,
+    t,
+    refetchHyperliquidSubAccounts,
+    name,
+    createLighterSubaccount,
+  ]);
 
   useEffect(() => {
     setName(initialName ?? '');

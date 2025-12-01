@@ -8,6 +8,8 @@ import { TokenChain } from '@/services/OrderService/types';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { useQuery } from '@tanstack/react-query';
 import { hyperliquidService } from '@/services/hyperliquid';
+import { AccountTokenChain } from '@/components/ActiveWallet/context/useAccountTokenList';
+import { getAccountInfo } from '@/services/lighter';
 
 export interface SubAccountTransferToken {
   id: string;
@@ -22,19 +24,25 @@ export interface SubAccountTransferToken {
   usdPrice: number;
   isHyperPerpsUSDC: boolean;
   isHyperSpotUSDC: boolean;
+  isLighterPerpsUSDC?: boolean;
+  chain: AccountTokenChain;
 }
 
 export function useTokenList({
   type,
   selectedAccountAddress,
+  selectedAccountIndex,
   isOpen,
 }: {
   type: SubAccountTransferType;
   selectedAccountAddress?: string;
+  selectedAccountIndex?: number;
   isOpen: boolean;
 }) {
   const { wallet } = useActiveWallet();
   const { hyperCoreMarketData } = useHyperliquidMarketData();
+  const accountInfo = getAccountInfo(selectedAccountIndex);
+
   const { data: hyperliquidUserData, isLoading: isLoadingHyperliquidUserData } =
     useQuery({
       queryKey: [
@@ -74,7 +82,33 @@ export function useTokenList({
       imageUrl: USDCIcon.src,
       isHyperPerpsUSDC: true,
       isHyperSpotUSDC: false,
+      chain: AccountTokenChain.HYPERCORE,
     });
+
+    if (
+      accountInfo?.available_balance &&
+      Number(accountInfo.available_balance) > 0 &&
+      !hyperliquidUserData?.spotState?.balances.find(
+        (item) => item.coin === 'USDC',
+      )
+    ) {
+      tokens.push({
+        id: 'lighter-perps-usdc',
+        address: '0x0000000000000000000000000000000000000000',
+        name: 'USDC (Perps)',
+        symbol: 'USDC',
+        displaySymbol: 'USDC',
+        amountNative: accountInfo?.available_balance ?? '0',
+        decimals: 6,
+        amountUSD: accountInfo?.available_balance ?? '0',
+        usdPrice: 1,
+        imageUrl: USDCIcon.src,
+        isHyperPerpsUSDC: false,
+        isHyperSpotUSDC: false,
+        isLighterPerpsUSDC: true,
+        chain: AccountTokenChain.LIGHTER,
+      });
+    }
 
     for (const balance of hyperliquidUserData?.spotState?.balances ?? []) {
       if (balance.coin === 'USDC') {
@@ -95,7 +129,29 @@ export function useTokenList({
           imageUrl: USDCIcon.src,
           isHyperPerpsUSDC: false,
           isHyperSpotUSDC: true,
+          chain: AccountTokenChain.HYPERCORE,
         });
+        if (
+          accountInfo?.available_balance &&
+          Number(accountInfo.available_balance) > 0
+        ) {
+          tokens.push({
+            id: 'lighter-perps-usdc',
+            address: '0x0000000000000000000000000000000000000000',
+            name: 'USDC (Perps)',
+            symbol: 'USDC',
+            displaySymbol: 'USDC',
+            amountNative: accountInfo?.available_balance ?? '0',
+            decimals: 6,
+            amountUSD: accountInfo?.available_balance ?? '0',
+            usdPrice: 1,
+            imageUrl: USDCIcon.src,
+            isHyperPerpsUSDC: false,
+            isHyperSpotUSDC: false,
+            isLighterPerpsUSDC: true,
+            chain: AccountTokenChain.LIGHTER,
+          });
+        }
       } else {
         const universe = hyperCoreMarketData.universe.find(
           (u) => u.tokens[0] === balance.token,
@@ -126,11 +182,17 @@ export function useTokenList({
           imageUrl: token.imageUrl,
           isHyperPerpsUSDC: false,
           isHyperSpotUSDC: false,
+          chain: AccountTokenChain.HYPERCORE,
         });
       }
     }
     return tokens;
-  }, [hyperCoreMarketData, hyperliquidUserData]);
+  }, [
+    accountInfo?.available_balance,
+    hyperCoreMarketData,
+    hyperliquidUserData?.clearinghouseState?.withdrawable,
+    hyperliquidUserData?.spotState?.balances,
+  ]);
 
   return useMemo(() => {
     return {

@@ -159,7 +159,7 @@ export const useDepositEvmUsdc = () => {
                 token: 'USDC',
                 amount: payAmountInNative,
               });
-              lighterService.getAccountInfo(wallet.ethereumAddress!);
+              lighterService.getAccountList(wallet.ethereumAddress!);
               r('');
             } else if (
               res?.find(

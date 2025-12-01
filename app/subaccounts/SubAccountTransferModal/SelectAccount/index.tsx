@@ -10,8 +10,12 @@ import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
 const rowHeight = 56;
 
 const SelectAccount = () => {
-  const { setSelectedAccountAddress, setCurrentStep, accountList } =
-    useSubAccountTransferContext();
+  const {
+    setSelectedAccountAddress,
+    setSelectedAccountIndex,
+    setCurrentStep,
+    accountList,
+  } = useSubAccountTransferContext();
   const parentRef = useRef<HTMLDivElement>(null);
 
   const rowVirtualizer = useVirtualizer({
@@ -24,9 +28,10 @@ const SelectAccount = () => {
     (account: SubAccountTransferAccount) => () => {
       if (account.disabled) return;
       setSelectedAccountAddress(account.address);
+      setSelectedAccountIndex(account.accountIndex ?? 0);
       setCurrentStep(SubAccountTransferStep.Start);
     },
-    [setSelectedAccountAddress, setCurrentStep],
+    [setSelectedAccountAddress, setSelectedAccountIndex, setCurrentStep],
   );
 
   return (

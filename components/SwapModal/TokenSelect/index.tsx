@@ -4,9 +4,11 @@ import TokenCard from '../../ActiveWallet/components/TokenCard';
 import { cn } from '@/lib/utils';
 import { AccountToken } from '../../ActiveWallet/context/useAccountTokenList';
 import { SwapModalStep, useSwapContext } from '../context';
+import { useTranslations } from 'next-intl';
 
 const TokenSelect: FC = () => {
   // const [search, setSearch] = useState('');
+  const t = useTranslations();
   const {
     swapableTokenList,
     setSelectedPayToken,
@@ -54,7 +56,9 @@ const TokenSelect: FC = () => {
     /> */}
         <div className="-mx-3 flex flex-col items-center gap-0 overflow-y-auto">
           {swapableTokenList.length === 0 ? (
-            <div className="mt-10 text-sm text-slate-500">No results found</div>
+            <div className="mt-10 text-sm text-slate-500">
+              {t('No results found')}
+            </div>
           ) : (
             swapableTokenList.map((token) => (
               <TokenCard

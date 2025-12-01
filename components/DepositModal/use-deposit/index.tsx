@@ -413,7 +413,7 @@ export function useDeposit() {
                     token: selectedToken?.symbol ?? '',
                     amount: value.core.pay.amountInNative,
                   });
-                  lighterService.getAccountInfo(ethereumAddress!);
+                  lighterService.getAccountList(ethereumAddress!);
                   r('');
                 } else if (
                   res?.find(

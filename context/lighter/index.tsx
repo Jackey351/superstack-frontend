@@ -27,13 +27,16 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
         initializeLighterData();
 
         if (wallet?.ethereumAddress) {
+          const l1_address = wallet?.ethereumAddress;
           // 初始化forward address
           interval = await initializeLighterForwardAddress({
-            from_addr: wallet?.ethereumAddress,
+            from_addr: l1_address,
             amount: '0',
           });
           // 初始化account info
-          initializeAccountInfo('0x9ac9b96b2B3638Df325B974075329E5Cc59469E1');
+          initializeAccountInfo(
+            '0x1031dB2f063DD6137868340208Df1c578faCaDf5' ?? l1_address,
+          );
         }
 
         // 初始化 WebSocket 连接
@@ -57,7 +60,11 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
   }, [wallet?.ethereumAddress]);
 
   useEffect(() => {
-    if (!ws || lighterAccountInfo.account_index === -1) {
+    if (
+      !ws ||
+      !lighterAccountInfo?.account_index ||
+      lighterAccountInfo?.account_index === -1
+    ) {
       return;
     }
     useLighterWebsocket.getState().actions.switchAccount(
@@ -66,7 +73,7 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
       async () => Promise.resolve(),
       (accountIndex: number) => lighterService.getAuthToken(accountIndex),
     );
-  }, [lighterAccountInfo.account_index, ws]);
+  }, [lighterAccountInfo?.account_index, ws]);
 
   return (
     <LighterContext.Provider value={{}}>{children}</LighterContext.Provider>

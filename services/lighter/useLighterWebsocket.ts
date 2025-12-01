@@ -101,7 +101,7 @@ interface WebSocketStoreState {
       onBeforeSwitch: () => Promise<void>,
       getAccountAuthToken: (
         accountIndex: number,
-      ) => Promise<{ token: string; expiresInMs: number } | null | undefined>,
+      ) => Promise<{ auth: string; expiresAt: number } | null | undefined>,
     ) => Promise<void>;
     subscribeChannel: (message: ChannelMessage) => void;
     markAsSubscribed: (channel: string) => void;
@@ -500,37 +500,37 @@ export const useLighterWebsocket = create<WebSocketStoreState>((set, get) => ({
             actions.subscribeChannel(
               LighterChannelCommands.SUBSCRIBE_ACCOUNT_TRANSACTIONS(
                 accountIndex,
-                authToken.token,
+                authToken.auth,
               ),
             );
             actions.subscribeChannel(
               LighterChannelCommands.SUBSCRIBE_ACCOUNT_ORDERS(
                 accountIndex,
-                authToken.token,
+                authToken.auth,
               ),
             );
             actions.subscribeChannel(
               LighterChannelCommands.SUBSCRIBE_ACCOUNT_POSITIONS(
                 accountIndex,
-                authToken.token,
+                authToken.auth,
               ),
             );
             actions.subscribeChannel(
               LighterChannelCommands.SUBSCRIBE_ACCOUNT_TRADES(
                 accountIndex,
-                authToken.token,
+                authToken.auth,
               ),
             );
             actions.subscribeChannel(
               LighterChannelCommands.SUBSCRIBE_USER_STATS(
                 accountIndex,
-                authToken.token,
+                authToken.auth,
               ),
             );
             actions.subscribeChannel(
               LighterChannelCommands.SUBSCRIBE_ACCOUNT_NOTIFICATION(
                 accountIndex,
-                authToken.token,
+                authToken.auth,
               ),
             );
 
@@ -538,7 +538,7 @@ export const useLighterWebsocket = create<WebSocketStoreState>((set, get) => ({
               actions.subscribeChannel(
                 LighterChannelCommands.SUBSCRIBE_ACCOUNT_ASSETS(
                   accountIndex,
-                  authToken.token,
+                  authToken.auth,
                 ),
               );
             }

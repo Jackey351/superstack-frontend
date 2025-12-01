@@ -54,7 +54,7 @@ import { useCWI } from '@/hooks/use-cwi';
 import { hyperEvmTransferService } from '@/services/hyperevm';
 import { useGas } from '@/services/hyperevm/hooks/useGas';
 import { requestBuildLighterTransaction } from '@/api/lighter';
-import { getAccountInfo, lighterService } from '@/services/lighter';
+import { getAccountIndex, lighterService } from '@/services/lighter';
 
 let timeout: NodeJS.Timeout | undefined;
 
@@ -114,7 +114,7 @@ export function useSend(withdrawToType: WithdrawToType) {
 
   const [, setWithdrawStatus] = useWithdrawStatus();
   const [, setBankWithdrawStatus] = useBankWithdrawStatus();
-  const lighterAccount = getAccountInfo();
+  const accountIndex = getAccountIndex();
   // const [selectedToken, setSelectedToken] = useState<AccountToken | null>(null);
   const handleBridge = useBridge();
 
@@ -430,7 +430,6 @@ export function useSend(withdrawToType: WithdrawToType) {
                 (networkType === NetworkType.ETHEREUM ||
                   networkType === NetworkType.ARBITRUM)
               ) {
-                const accountIndex = lighterAccount.account_index;
                 const nonce = await lighterService.nextNonce({
                   account_index: accountIndex,
                   api_key_index: 0,

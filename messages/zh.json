@@ -1073,5 +1073,6 @@
   "connected": "connected",
   "price_below_trigger_price": "Price below {triggerPrice}",
   "price_above_trigger_price": "Price above {triggerPrice}",
-  "triggered": "Triggered"
+  "triggered": "Triggered",
+  "sub_account_name_length_restriction": "Sub-Account name must be at least 3 letters long, at most 25 letters long."
 }

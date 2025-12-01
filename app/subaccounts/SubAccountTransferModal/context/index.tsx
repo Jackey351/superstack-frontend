@@ -27,6 +27,7 @@ import {
 } from './types';
 import { useAccountList } from './useAccountList';
 import { useButtonStatus } from './useButtonStatus';
+import { getAccountList } from '@/services/lighter';
 
 export const SubAccountTransferContext =
   createContext<SubAccountTransferContextType>(defaultContextValues);
@@ -36,16 +37,40 @@ export const SubAccountTransferProvider: FC<{
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
   initialAccountAddress?: string;
+  initialAccountIndex?: number;
   type: SubAccountTransferType;
-}> = ({ children, isOpen, setIsOpen, initialAccountAddress, type }) => {
+}> = ({
+  children,
+  isOpen,
+  setIsOpen,
+  initialAccountAddress,
+  initialAccountIndex,
+  type,
+}) => {
   const [selectedAccountAddress, setSelectedAccountAddress] =
     useState<`0x${string}`>((initialAccountAddress ?? '') as `0x${string}`);
+  const [selectedAccountIndex, setSelectedAccountIndex] = useState<number>(
+    initialAccountIndex ?? 0,
+  );
   const { availableTokenList, isLoadingHyperliquidUserData } = useTokenList({
     type,
     selectedAccountAddress,
+    selectedAccountIndex,
     isOpen,
   });
   const accountList = useAccountList();
+  const lighterAccountList = getAccountList();
+  const finalAccountList = useMemo(
+    () =>
+      accountList.map((subAccount) => {
+        const lighterAccount = lighterAccountList.find(
+          (account) => account.name === subAccount.address.substring(0, 25),
+        );
+        return { ...subAccount, accountIndex: lighterAccount?.account_index };
+      }),
+    [accountList, lighterAccountList],
+  );
+
   const [selectedToken, setSelectedToken] =
     useState<SubAccountTransferToken | null>(null);
   const [currentStep, setCurrentStep] = useState(SubAccountTransferStep.Start);
@@ -96,13 +121,13 @@ export const SubAccountTransferProvider: FC<{
     }
   }, [availableTokenList]);
   useEffect(() => {
-    if (isOpen && accountList.length > 0 && !selectedAccountAddress) {
+    if (isOpen && finalAccountList.length > 0 && !selectedAccountAddress) {
       setSelectedAccountAddress(
-        (accountList.find((account) => !account.disabled)?.address ??
+        (finalAccountList.find((account) => !account.disabled)?.address ??
           '') as `0x${string}`,
       );
     }
-  }, [selectedAccountAddress, accountList, isOpen]);
+  }, [selectedAccountAddress, finalAccountList, isOpen]);
   useEffect(() => {
     if (!isOpen) {
       form.reset(defaultValues);
@@ -119,12 +144,14 @@ export const SubAccountTransferProvider: FC<{
       setCurrentStep,
       selectedAccountAddress,
       setSelectedAccountAddress,
+      selectedAccountIndex,
+      setSelectedAccountIndex,
       form,
       calculator,
       selectedToken,
       setSelectedToken,
       availableTokenList,
-      accountList,
+      accountList: finalAccountList,
       type,
       isLoadingHyperliquidUserData,
       buttonStatus,
@@ -136,12 +163,14 @@ export const SubAccountTransferProvider: FC<{
     setCurrentStep,
     selectedAccountAddress,
     setSelectedAccountAddress,
+    selectedAccountIndex,
+    setSelectedAccountIndex,
     form,
     calculator,
     selectedToken,
     setSelectedToken,
     availableTokenList,
-    accountList,
+    finalAccountList,
     type,
     isLoadingHyperliquidUserData,
     buttonStatus,

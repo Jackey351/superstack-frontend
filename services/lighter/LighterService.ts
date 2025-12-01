@@ -1,6 +1,7 @@
 import { getAddress } from 'viem';
 import {
   AccountInfo,
+  AccountMetadata,
   BridgeStatus,
   CreateIntentAddressParams,
   LighterOrder,
@@ -8,6 +9,7 @@ import {
   OrderBookDetail,
 } from './types';
 import { isHyperliquidTestnet } from '@/constants';
+import { requestLighterAuth } from '@/api/lighter';
 // import { requestLighterAuth } from '@/api/lighter';
 
 export class LighterService {
@@ -47,7 +49,7 @@ export class LighterService {
   }
 
   async getOrderHistory(params: {
-    account_index: number | string;
+    account_index: number;
     limit: number;
     cursor?: string;
   }): Promise<{ orders: LighterOrder[]; next_cursor?: string; code: number }> {
@@ -57,7 +59,7 @@ export class LighterService {
     query.set('ask_filter', '-1');
     query.set(
       'auth',
-      (await this.getAuthToken(params.account_index))?.token ?? '',
+      (await this.getAuthToken(params.account_index))?.auth ?? '',
     );
     if (params.cursor) {
       query.set('cursor', params.cursor);
@@ -76,7 +78,7 @@ export class LighterService {
   }
 
   async getTradeHistory(params: {
-    account_index: number | string;
+    account_index: number;
     limit: number;
     cursor?: string;
   }): Promise<{ trades: LighterTrade[]; next_cursor?: string; code: number }> {
@@ -91,7 +93,7 @@ export class LighterService {
     query.set('aggregate', 'false');
     query.set(
       'auth',
-      (await this.getAuthToken(params.account_index))?.token ?? '',
+      (await this.getAuthToken(params.account_index))?.auth ?? '',
     );
     if (params.cursor) {
       query.set('cursor', params.cursor);
@@ -157,7 +159,7 @@ export class LighterService {
     return json.bridges;
   }
 
-  async getAccountInfo(l1_address: string): Promise<AccountInfo> {
+  async getAccountList(l1_address: string): Promise<AccountInfo[]> {
     l1_address = getAddress(l1_address);
     const response = await fetch(
       `${this.basePath}/api/v1/account?by=l1_address&value=${l1_address}`,
@@ -169,7 +171,29 @@ export class LighterService {
     }
 
     const json = await response.json();
-    return json.accounts[0];
+    return json.accounts;
+  }
+
+  async accountMetadata(params: {
+    l1_address: string;
+    auth: string;
+  }): Promise<AccountMetadata[] | undefined> {
+    try {
+      const response = await fetch(
+        `https://mainnet.zklighter.elliot.ai/api/v1/accountMetadata?by=l1_address&value=${params.l1_address}`,
+        { headers: { authorization: params.auth } },
+      );
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to get account metadata');
+      }
+
+      const json = await response.json();
+      return json.account_metadatas;
+    } catch (error) {
+      console.error('Failed to get account metadata:', error);
+    }
   }
 
   async sendTx(params: { tx_type: number; tx_info: string }): Promise<string> {
@@ -213,6 +237,7 @@ export class LighterService {
   }): Promise<number> {
     const response = await fetch(
       `${this.basePath}/api/v1/referral/points?account_index=${params.account_index}&auth=${params.auth}`,
+      { headers: { authorization: params.auth } },
     );
 
     if (!response.ok) {
@@ -224,10 +249,10 @@ export class LighterService {
     return json.referrals[0].total_points;
   }
 
-  async getAuthToken(account_index: number | string): Promise<
+  async getAuthToken(account_index: number): Promise<
     | {
-        token: string;
-        expiresInMs: number;
+        auth: string;
+        expiresAt: number;
       }
     | undefined
   > {
@@ -235,23 +260,22 @@ export class LighterService {
       const auth = this.auth.get(account_index);
       if (auth && Date.now() + 3 * 60 * 1000 < auth.expiresInMs) {
         return {
-          token: auth.token,
-          expiresInMs: auth.expiresInMs,
+          auth: auth.token,
+          expiresAt: auth.expiresInMs,
         };
       }
       const newExpiresInMs = Date.now() + 10 * 60 * 1000;
-      // const authInfo = await requestLighterAuth({
-      //   accountIndex: account_index,
-      //   expiresInMs: newExpiresInMs,
-      // });
-      const authInfo = {
+      const authInfo = await requestLighterAuth({
+        accountIndex: account_index,
         expiresInMs: newExpiresInMs,
-        token: "1764526806:269:0:7f4bfde3ed2e74884c2e60e9b85e7885341fe7d5b4a1def6fa7a03b939e4865f25dfa69cbcc30b1c8a82e203d47715cadcf59c034997f020027547fd56af449c7e24f27003cb3f0911bff97e07e9bc16"
-
-
-      };
+      });
+      // const authInfo = {
+      //   expiresInMs: newExpiresInMs,
+      //   token:
+      //     '1764526806:269:0:7f4bfde3ed2e74884c2e60e9b85e7885341fe7d5b4a1def6fa7a03b939e4865f25dfa69cbcc30b1c8a82e203d47715cadcf59c034997f020027547fd56af449c7e24f27003cb3f0911bff97e07e9bc16',
+      // };
       this.auth.set(account_index, {
-        token: authInfo.token,
+        token: authInfo.auth,
         expiresInMs: newExpiresInMs,
       });
       return authInfo;

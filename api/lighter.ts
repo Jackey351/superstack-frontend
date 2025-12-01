@@ -49,6 +49,18 @@ export interface LighterWithdraw {
   accountIndex: number;
 }
 
+export interface LighterTransfer {
+  action: 'transfer';
+  usdcAmount: number;
+  fee?: number;
+  fromAccountIndex: number;
+  toAccountIndex: number;
+  apiKeyIndex: number;
+  expiredAt: number;
+  nonce: number;
+  accountIndex: number;
+}
+
 export interface LighterBuildTransactionResponse {
   txType: number;
   txInfo: string;
@@ -56,8 +68,23 @@ export interface LighterBuildTransactionResponse {
   hash: string;
 }
 
+export interface LighterCreateSubAccount {
+  action: 'create_sub_account';
+  name: string;
+  fromAccountIndex: number;
+  apiKeyIndex: number;
+  expiredAt: number;
+  nonce: number;
+  accountIndex: number;
+}
+
 export function requestBuildLighterTransaction(
-  data: LighterOrderAction | LighterUpdateLeverageAction | LighterWithdraw,
+  data:
+    | LighterOrderAction
+    | LighterUpdateLeverageAction
+    | LighterWithdraw
+    | LighterCreateSubAccount
+    | LighterTransfer,
 ) {
   return request.post<LighterBuildTransactionResponse>(
     `${baseURL}/api/lighter/build_transaction`,

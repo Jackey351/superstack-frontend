@@ -30,7 +30,7 @@ interface LighterDataState {
 
   // 账户数据（按账户索引存储）
   accounts: Record<number, LighterAccountData>;
-  accountInfo: AccountInfo;
+  accountList: AccountInfo[];
   solanaForwardAddress: string;
   evmForwardAddress: string;
   points: number;
@@ -70,7 +70,7 @@ export const useLighter = create<LighterDataState>()(
 
       // 账户数据
       accounts: {},
-      accountInfo: {} as AccountInfo,
+      accountList: [],
       solanaForwardAddress: '',
       evmForwardAddress: '',
       points: 0,
@@ -104,10 +104,45 @@ export function getAccountData(
 }
 
 /**
- * 获取特定账户详情
+ * 获取所有账户基础信息列表
  */
-export function getAccountInfo(): AccountInfo {
-  return useLighter.getState().accountInfo;
+export function getAccountList(): AccountInfo[] {
+  return useLighter.getState().accountList;
+}
+
+/**
+ * 获取特定或当前账户基础信息
+ */
+export function getAccountInfo(accountIndex?: number): AccountInfo | undefined {
+  if (!accountIndex) {
+    accountIndex = useLighter.getState().accountIndex;
+  }
+  return useLighter
+    .getState()
+    .accountList.find((item) => item.account_index === accountIndex);
+}
+
+/**
+ * 获取主账户基础信息
+ */
+export function getMainAccountInfo(): AccountInfo | undefined {
+  return useLighter
+    .getState()
+    .accountList.find((item) => item.account_type === 0);
+}
+
+/**
+ * 获取当前账户索引
+ */
+export function getAccountIndex(): number {
+  return useLighter.getState().accountIndex;
+}
+
+/**
+ * 设置当前账户索引
+ */
+export function setAccountIndex(accountIndex: number) {
+  useLighter.setState({ accountIndex });
 }
 
 /**
@@ -223,20 +258,40 @@ export async function initializeLighterForwardAddress(
  */
 export async function initializeAccountInfo(
   address: string,
-): Promise<AccountInfo | undefined> {
+): Promise<AccountInfo[] | undefined> {
   try {
     const lighterService = new LighterService();
-    const accountInfo = await lighterService.getAccountInfo(address);
-    useLighter.setState({ accountInfo });
-    useLighter.setState({ accountIndex: accountInfo.account_index });
+    let accountList = await lighterService.getAccountList(address);
+    const accountIndex = accountList[0].account_index;
+    const authRes = await lighterService.getAuthToken(accountIndex);
+    const accountMetadata = await lighterService.accountMetadata({
+      l1_address: address,
+      // '1764335030:569560:0:c617c617d55ec7d51b4e7fbfaa68775650009b7fa521cb3674b56ff8463d80241a402a6078ed4668e9d4a9e9a9546f0d3bbd5a92a367f75b01c45be83ce1cdee4f211d827780411f7922351577cf2c2d' ??
+      auth: authRes?.auth ?? '',
+    });
+    accountList = accountList.map((account) => ({
+      ...account,
+      name:
+        account.account_type === 0
+          ? 'Lighter Main Account'
+          : (accountMetadata?.find(
+              (metadata) => metadata.account_index === account.account_index,
+            )?.name ?? account.name),
+    }));
+    console.log({ accountList });
+    useLighter.setState({
+      accountList,
+      accountIndex,
+    });
+    const mainAccountInfo = accountList[0];
     const authInfo = await lighterService.getAuthToken(
-      accountInfo.account_index,
+      mainAccountInfo.account_index,
     );
-    await initializePoints(accountInfo.account_index, authInfo?.token ?? '');
-    return accountInfo;
+    await initializePoints(mainAccountInfo.account_index, authInfo?.auth ?? '');
+    return accountList;
   } catch (error) {
     console.error('Failed to initialize account info:', error);
-    useLighter.setState({ accountInfo: {} as AccountInfo });
+    useLighter.setState({ accountList: [] });
   }
 }
 
@@ -270,5 +325,5 @@ export function useLighterTokenDetailBySymbol(
 }
 
 export function useLighterAccount() {
-  return useLighter((state) => state.accountInfo);
+  return getAccountInfo();
 }

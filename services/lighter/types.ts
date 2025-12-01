@@ -86,6 +86,14 @@ export interface AccountInfo {
   shares: [];
 }
 
+export interface AccountMetadata {
+  account_index: number;
+  name: string;
+  description: string;
+  can_invite: boolean;
+  referral_points_percentage: string;
+}
+
 export interface LighterPerpsMarketStats {
   market_id: number;
   index_price: string;

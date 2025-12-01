@@ -7,12 +7,15 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import BigNumber from 'bignumber.js';
 import { useActiveWallet } from '@/context/wallet';
+import { requestBuildLighterTransaction } from '@/api/lighter';
+import { getMainAccountInfo, lighterService } from '@/services/lighter';
 
 export const useSubmit = () => {
   const [isLoading, setIsLoading] = useState(false);
   const {
     type,
     selectedAccountAddress,
+    selectedAccountIndex,
     selectedToken,
     form,
     calculator,
@@ -23,6 +26,7 @@ export const useSubmit = () => {
   const amountInNative = form.watch('core.pay.amountInNative');
   const t = useTranslations();
   const { refetchHyperliquidSubAccounts } = useActiveWallet();
+  const mainAccountInfo = getMainAccountInfo();
 
   const handleSubmit = useCallback(
     async (e: React.MouseEvent) => {
@@ -45,7 +49,32 @@ export const useSubmit = () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let hyperliquidResponse: any;
       try {
-        if (selectedToken?.isHyperPerpsUSDC) {
+        if (selectedToken?.isLighterPerpsUSDC) {
+          const nonce = await lighterService.nextNonce({
+            account_index: selectedAccountIndex,
+            api_key_index: 0,
+          });
+          const res = await requestBuildLighterTransaction({
+            action: 'transfer',
+            usdcAmount: Number(amountInNative),
+            fromAccountIndex:
+              (type === SubAccountTransferType.Deposit
+                ? mainAccountInfo?.account_index
+                : selectedAccountIndex) ?? 0,
+            toAccountIndex:
+              (type === SubAccountTransferType.Deposit
+                ? selectedAccountIndex
+                : mainAccountInfo?.account_index) ?? 0,
+            apiKeyIndex: 0,
+            expiredAt: Date.now() + 10 * 60 * 1000,
+            nonce,
+            accountIndex: selectedAccountIndex,
+          });
+          await lighterService.sendTx({
+            tx_type: res.txType,
+            tx_info: res.txInfo,
+          });
+        } else if (selectedToken?.isHyperPerpsUSDC) {
           hyperliquidResponse =
             await hyperliquidService.exchangeClient?.subAccountTransfer({
               isDeposit: type === SubAccountTransferType.Deposit,
@@ -90,15 +119,16 @@ export const useSubmit = () => {
       }
     },
     [
-      accountList,
-      amountInNative,
-      amountInUSD,
-      calculator,
       selectedAccountAddress,
       selectedToken,
-      setIsOpen,
-      t,
+      amountInNative,
       type,
+      accountList,
+      t,
+      calculator,
+      setIsOpen,
+      selectedAccountIndex,
+      amountInUSD,
       refetchHyperliquidSubAccounts,
     ],
   );
