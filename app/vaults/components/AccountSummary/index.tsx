@@ -10,9 +10,11 @@ import { useCoinPrice } from '@/hooks/use-coin-price';
 const AccountSummary = ({
   className,
   isRootPage,
+  // isLighter = false,
 }: {
   className?: string;
   isRootPage?: boolean;
+  isLighter?: boolean;
 }) => {
   const t = useTranslations();
   const {

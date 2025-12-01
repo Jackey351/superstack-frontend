@@ -3,6 +3,7 @@ import { ComponentProps, useMemo } from 'react';
 import { useHyperbeatData } from './useHyperbeatData';
 import { useHyperliquidData } from './useHyperliquidData';
 import { IS_PROD_ENV } from '@/constants';
+import { useLighterData } from './useLighterData';
 
 export interface BaseVaultsData extends ComponentProps<typeof VaultBaseCard> {
   positionInUSD: number;
@@ -12,6 +13,7 @@ export function useBaseVaultsData() {
   const { hyperliquidStakingAndHLPData, hyperliquidUserVaultsData } =
     useHyperliquidData();
   const hyperbeatData = useHyperbeatData();
+  const lighterData = useLighterData();
 
   return useMemo<{
     baseVaultsData: Array<BaseVaultsData>;
@@ -21,11 +23,18 @@ export function useBaseVaultsData() {
     return {
       baseVaultsData: [
         ...hyperliquidStakingAndHLPData,
+        ...lighterData.lighterProtocol,
         hyperliquidUserVaultsData,
+        lighterData.lighterUser,
         ...(!IS_PROD_ENV ? hyperbeatData : []),
       ],
       hyperliquidStakingAndHLPData,
       hyperliquidUserVaultsData,
     };
-  }, [hyperliquidStakingAndHLPData, hyperbeatData, hyperliquidUserVaultsData]);
+  }, [
+    hyperliquidStakingAndHLPData,
+    lighterData,
+    hyperliquidUserVaultsData,
+    hyperbeatData,
+  ]);
 }

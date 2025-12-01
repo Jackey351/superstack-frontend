@@ -17,6 +17,8 @@ import { HyperbeatVaultSummary } from './hyperbeat';
 import { HyperbeatVaultPointsResponse } from '@/api/hyperbeat';
 import { useSetAtom } from 'jotai';
 import { hyperbeatVaultListAtom } from './atom';
+import { useLighterVault } from './lighter/useLighterVault';
+import { LighterPublicPoolMetadata } from '@/api/lighter';
 
 export interface VaultContext {
   vault: {
@@ -49,6 +51,10 @@ export interface VaultContext {
       data: HyperbeatVaultPointsResponse['data']['points'];
       isLoading: boolean;
     };
+  };
+  lighter: {
+    lighterProtocol: LighterPublicPoolMetadata[];
+    lighterUser: LighterPublicPoolMetadata[];
   };
   stake: {
     validatorsList: {
@@ -106,6 +112,10 @@ export const VaultContext = createContext<VaultContext>({
       isLoading: true,
     },
   },
+  lighter: {
+    lighterProtocol: [],
+    lighterUser: [],
+  },
   stake: {
     validatorsList: {
       data: [],
@@ -141,11 +151,12 @@ export const VaultContextProvider: FC<{ children: ReactNode }> = ({
   const setHyperbeatVaultList = useSetAtom(hyperbeatVaultListAtom);
   const vault = useVault();
   const hyperbeat = useHyperbeat();
+  const lighter = useLighterVault();
   const stake = useStake();
 
   const value = useMemo(() => {
-    return { vault, stake, hyperbeat };
-  }, [vault, stake, hyperbeat]);
+    return { vault, lighter, stake, hyperbeat };
+  }, [vault, stake, lighter, hyperbeat]);
 
   useEffect(() => {
     // sync the hyperbeat vault list to the atom

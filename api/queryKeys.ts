@@ -51,6 +51,7 @@ import { TrenchDataParams } from './trench';
 import { fetchVaultList } from './vaults';
 import { fetchWatchList } from './watchList';
 import { lighterService } from '@/services/lighter';
+import { fetchLighterProtocolVault, fetchLighterUserVault } from './lighter';
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -273,6 +274,8 @@ declare module '@tanstack/react-query' {
       | [
           'lighter-perps-trade-history',
           Parameters<typeof lighterService.getTradeHistory>[0],
-        ];
+        ]
+      | ['lighter-protocol', Parameters<typeof fetchLighterProtocolVault>[0]]
+      | ['lighter-user-vaults', Parameters<typeof fetchLighterUserVault>[0]];
   }
 }
