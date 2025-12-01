@@ -23,7 +23,7 @@ import {
 import { useDepositEvmUsdc } from './depositEvmUsdc';
 import { useDepositSol } from './depositSol';
 import { useDepositSolToken } from './depositSolToken';
-import { fetchActivity } from '@/api/activity';
+import { fetchActivity, recordLighterDepositActivity } from '@/api/activity';
 import { useButtonStatus } from '@/components/ActiveWallet/hooks/use-send/useButtonStatus';
 import { formatBridgeErrorMessage } from '@/lib/utils';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
@@ -39,7 +39,11 @@ import { useTranslations } from 'next-intl';
 import { useSelectedDepositToken } from '../store/useSelectedDepositToken';
 import { useDepositEvmUsde } from './depositEvmUsde';
 import { useDepositHyperEvmToken } from './depositHyperEvmToken';
-import { getForwardAddress, lighterService } from '@/services/lighter';
+import {
+  getAccountIndex,
+  getForwardAddress,
+  lighterService,
+} from '@/services/lighter';
 
 let timeout: NodeJS.Timeout | undefined;
 let getBridgeStatusInterval: NodeJS.Timeout | undefined;
@@ -59,7 +63,7 @@ export function useDeposit() {
   const [currentEditting, setCurrentEditting] = useState<'usd' | 'native'>(
     'native',
   );
-
+  const accountIndex = getAccountIndex();
   const ethereumAddress = receiptWallet?.ethereumAddress;
   const solanaAddress = receiptWallet?.solanaAddress;
 
@@ -414,6 +418,10 @@ export function useDeposit() {
                     amount: value.core.pay.amountInNative,
                   });
                   lighterService.getAccountList(ethereumAddress!);
+                  recordLighterDepositActivity({
+                    accountIndex: accountIndex,
+                    l1Address: ethereumAddress!,
+                  });
                   r('');
                 } else if (
                   res?.find(

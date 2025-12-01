@@ -14,7 +14,8 @@ import {
   getChainName,
 } from './utils';
 import { useActiveWallet } from 'superstack-wallet-sdk';
-import { lighterService } from '@/services/lighter';
+import { getAccountIndex, lighterService } from '@/services/lighter';
+import { recordLighterDepositActivity } from '@/api/activity';
 // import { useBridge } from '@/services/OrderService/hooks/bridge/useBridge';
 // import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
 
@@ -39,7 +40,7 @@ export const useDepositEvmUsdc = () => {
   const { wallet } = useActiveWallet();
   const evmAddress = wallet?.ethereumAddress;
   const chainId = useChainId();
-
+  const accountIndex = getAccountIndex();
   // const handleBridge = useBridge();
   const [, setDepositStatus] = useDepositStatus();
   const [targetChain] = useTargetChain();
@@ -160,6 +161,10 @@ export const useDepositEvmUsdc = () => {
                 amount: payAmountInNative,
               });
               lighterService.getAccountList(wallet.ethereumAddress!);
+              recordLighterDepositActivity({
+                accountIndex: accountIndex,
+                l1Address: wallet.ethereumAddress!,
+              });
               r('');
             } else if (
               res?.find(

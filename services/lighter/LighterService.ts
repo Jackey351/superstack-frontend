@@ -10,6 +10,7 @@ import {
 } from './types';
 import { isHyperliquidTestnet } from '@/constants';
 import { requestLighterAuth } from '@/api/lighter';
+import { Deposit, Order, Transfer, Withdraw } from '@/api/activity';
 // import { requestLighterAuth } from '@/api/lighter';
 
 export class LighterService {
@@ -180,7 +181,7 @@ export class LighterService {
   }): Promise<AccountMetadata[] | undefined> {
     try {
       const response = await fetch(
-        `https://mainnet.zklighter.elliot.ai/api/v1/accountMetadata?by=l1_address&value=${params.l1_address}`,
+        `https://mainnet.zklighter.elliot.ai/api/v1/accountMetadata?by=l1_address&value=${getAddress(params.l1_address)}`,
         { headers: { authorization: params.auth } },
       );
 
@@ -282,5 +283,78 @@ export class LighterService {
     } catch (error) {
       console.error('Failed to initialize auth:', error);
     }
+  }
+
+  async accountInactiveOrders(params: {
+    account_index: number;
+    auth: string;
+  }): Promise<Order[]> {
+    const response = await fetch(
+      `${this.basePath}/api/v1/accountInactiveOrders?account_index=${params.account_index}&ask_filter=-1&limit=100`,
+      { headers: { authorization: params.auth, PreferAuthServer: 'true' } },
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get account inactive orders');
+    }
+
+    const json = await response.json();
+    return json.orders;
+  }
+
+  async depositHistory(params: {
+    l1_address: string;
+    account_index: number;
+    auth: string;
+  }): Promise<Deposit[]> {
+    const response = await fetch(
+      `${this.basePath}/api/v1/deposit/history?account_index=${params.account_index}&l1_address=${getAddress(params.l1_address)}&filter=all`,
+      { headers: { authorization: params.auth, PreferAuthServer: 'true' } },
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get deposit history');
+    }
+
+    const json = await response.json();
+    return json.deposits;
+  }
+
+  async withdrawHistory(params: {
+    account_index: number;
+    auth: string;
+  }): Promise<Withdraw[]> {
+    const response = await fetch(
+      `${this.basePath}/api/v1/withdraw/history?account_index=${params.account_index}`,
+      { headers: { authorization: params.auth, PreferAuthServer: 'true' } },
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get withdraw history');
+    }
+
+    const json = await response.json();
+    return json.withdraws;
+  }
+
+  async transferHistory(params: {
+    account_index: number;
+    auth: string;
+  }): Promise<Transfer[]> {
+    const response = await fetch(
+      `${this.basePath}/api/v1//transfer/history?account_index=${params.account_index}`,
+      { headers: { authorization: params.auth, PreferAuthServer: 'true' } },
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get transfer history');
+    }
+
+    const json = await response.json();
+    return json.transfers;
   }
 }

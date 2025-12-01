@@ -159,9 +159,9 @@ export const getSupportedTokens = (
       return {
         ...token,
         available: token.isLighterPerpsUSDC
-          ? networkType === NetworkType.ARBITRUM ||
-            networkType === NetworkType.ETHEREUM
-          : supportedTokens.includes(token.symbol),
+          ? networkType === NetworkType.ARBITRUM
+          : // || networkType === NetworkType.ETHEREUM
+            supportedTokens.includes(token.symbol),
       };
     })
     .toSorted((a, b) => {

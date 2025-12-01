@@ -9,6 +9,7 @@ import BigNumber from 'bignumber.js';
 import { useActiveWallet } from '@/context/wallet';
 import { requestBuildLighterTransaction } from '@/api/lighter';
 import { getMainAccountInfo, lighterService } from '@/services/lighter';
+import { recordLighterTransferActivity } from '@/api/activity';
 
 export const useSubmit = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -74,6 +75,7 @@ export const useSubmit = () => {
             tx_type: res.txType,
             tx_info: res.txInfo,
           });
+          recordLighterTransferActivity(selectedAccountIndex);
         } else if (selectedToken?.isHyperPerpsUSDC) {
           hyperliquidResponse =
             await hyperliquidService.exchangeClient?.subAccountTransfer({
@@ -128,6 +130,7 @@ export const useSubmit = () => {
       calculator,
       setIsOpen,
       selectedAccountIndex,
+      mainAccountInfo?.account_index,
       amountInUSD,
       refetchHyperliquidSubAccounts,
     ],

@@ -55,6 +55,7 @@ import { hyperEvmTransferService } from '@/services/hyperevm';
 import { useGas } from '@/services/hyperevm/hooks/useGas';
 import { requestBuildLighterTransaction } from '@/api/lighter';
 import { getAccountIndex, lighterService } from '@/services/lighter';
+import { recordLighterWithdrawActivity } from '@/api/activity';
 
 let timeout: NodeJS.Timeout | undefined;
 
@@ -427,8 +428,8 @@ export function useSend(withdrawToType: WithdrawToType) {
 
               if (
                 selectedToken.isLighterPerpsUSDC &&
-                (networkType === NetworkType.ETHEREUM ||
-                  networkType === NetworkType.ARBITRUM)
+                // networkType === NetworkType.ETHEREUM ||
+                networkType === NetworkType.ARBITRUM
               ) {
                 const nonce = await lighterService.nextNonce({
                   account_index: accountIndex,
@@ -453,6 +454,8 @@ export function useSend(withdrawToType: WithdrawToType) {
                   fromChainName: 'Lighter',
                   toChainName: networkDisplayNames[networkType],
                 });
+
+                recordLighterWithdrawActivity(accountIndex);
               }
 
               const res = await handleBridge({
