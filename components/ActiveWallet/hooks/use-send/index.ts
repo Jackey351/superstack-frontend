@@ -410,7 +410,13 @@ export function useSend(withdrawToType: WithdrawToType) {
             case NetworkType.BASE:
             case NetworkType.BSC: {
               const targetNetwork = evmBridgeTargets[networkType];
-              if (!targetNetwork || !isHyperliquidUSDC(selectedToken.address)) {
+              if (
+                !targetNetwork ||
+                !(
+                  isHyperliquidUSDC(selectedToken.address) ||
+                  selectedToken.isLighterPerpsUSDC
+                )
+              ) {
                 throw new Error(t('Evm_withdrawal_limit'));
               }
               if (selectedToken.isHyperSpotUSDC) {
@@ -422,7 +428,9 @@ export function useSend(withdrawToType: WithdrawToType) {
               }
               setWithdrawStatus({
                 status: WithdrawStatus.BRIDGING,
-                fromChainName: 'HyperCore',
+                fromChainName: selectedToken.isLighterPerpsUSDC
+                  ? 'Lighter'
+                  : 'HyperCore',
                 toChainName: networkDisplayNames[networkType],
               });
 
@@ -437,7 +445,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                 });
                 const res = await requestBuildLighterTransaction({
                   type: 'withdraw',
-                  usdc_amount: value.core.pay.amountInNative,
+                  usdc_amount: Number(value.core.pay.amountInNative),
                   from_account_index: accountIndex,
                   api_key_index: 0,
                   expired_at: Date.now() + 10 * 60 * 1000,
