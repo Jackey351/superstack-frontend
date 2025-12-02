@@ -56,7 +56,7 @@ export async function makeHyperPerpsStopLossOrder({
     if (orderType === OrderType.STOP_MARKET) {
       price = formatPerpsPrice(
         new BigNumber(triggerPrice).times(
-          1 + (isLongOrder ? -slippagePercent / 100 : +slippagePercent / 100),
+          1 + (isLongOrder ? +slippagePercent / 100 : -slippagePercent / 100),
         ),
         token.sizeDecimals,
         true,
@@ -92,7 +92,7 @@ export async function makeHyperPerpsStopLossOrder({
       orders: [
         {
           a: token.hyperliquidCoinIndex,
-          b: !isLongOrder,
+          b: isLongOrder,
           p: price,
           s: size,
           r: values.hyperliquid.reduceOnly,
