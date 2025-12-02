@@ -376,7 +376,7 @@ export class LighterService {
   async transferHistory(account_index: number): Promise<Transfer[]> {
     const auth = (await this.getAuthToken(account_index))?.auth ?? '';
     const response = await fetch(
-      `${this.basePath}/api/v1//transfer/history?account_index=${account_index}`,
+      `${this.basePath}/api/v1/transfer/history?account_index=${account_index}`,
       { headers: { authorization: auth, PreferAuthServer: 'true' } },
     );
 

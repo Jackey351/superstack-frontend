@@ -80,10 +80,10 @@ export interface AccountInfo {
   description: string;
   can_invite: true;
   referral_points_percentage: string;
-  positions: [];
+  positions: LighterPosition[];
   total_asset_value: string;
   cross_asset_value: string;
-  shares: [];
+  shares: LighterPoolShare[];
 }
 
 export interface AccountMetadata {
