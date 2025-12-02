@@ -3,6 +3,8 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
+import { BridgeStep, useBridgeStep } from '../store';
+import { useCWI } from '@/hooks/use-cwi';
 
 const paymentRailOptions = [
   {
@@ -33,7 +35,9 @@ export default function ChooseMethod({
   setSelectedPaymentRail: React.Dispatch<React.SetStateAction<string>>;
 }) {
   const t = useTranslations();
-
+  const [, setBridgeStep] = useBridgeStep();
+  const { customerId } = useCWI();
+  console.log({ customerId });
   return (
     <div className="max-h-[88vh] space-y-3 px-4 py-3">
       {paymentRailOptions.map((item) => (
@@ -42,6 +46,11 @@ export default function ChooseMethod({
           className="group relative flex cursor-pointer items-center gap-2.5 rounded-lg border border-white/5 bg-white/5 p-3 hover:bg-white/8"
           onClick={() => {
             setSelectedPaymentRail(item.paymentRail);
+            if (!customerId) {
+              setBridgeStep(BridgeStep.START);
+            } else {
+              setBridgeStep(BridgeStep.VIRTUAL_BANK_ACCOUNTS);
+            }
           }}
         >
           <div className="flex size-7 items-center justify-center rounded-full bg-white/8 pt-1">

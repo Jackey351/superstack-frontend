@@ -26,7 +26,7 @@ export const DepositFrom = () => {
     // if (IS_PROD_ENV) {
     //   toast.warning(t('Coming soon'));
     // } else {
-    setBridgeStep(BridgeStep.LOADING);
+    setBridgeStep(BridgeStep.CHOOSE_METHOD);
     setDepositStep(DepositStep.BRIDGE);
     // }
   };

@@ -113,6 +113,31 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
   });
 
   useEffect(() => {
+    if (!wallet?.address) {
+      setCustomerId(undefined);
+      setIsKYCDone(undefined);
+      setTransferId(undefined);
+      setWithdrawId(undefined);
+      setExtra({
+        openOnTradingPage: undefined,
+        lastVisitedMarket: undefined,
+        dismissAnnouncementNotificationIds: [],
+      });
+      setIsSettingOpenOnTradingPage(undefined);
+      setIsResetOpenOnTradingPage(undefined);
+    }
+  }, [
+    wallet,
+    setCustomerId,
+    setIsKYCDone,
+    setTransferId,
+    setWithdrawId,
+    setExtra,
+    setIsSettingOpenOnTradingPage,
+    setIsResetOpenOnTradingPage,
+  ]);
+
+  useEffect(() => {
     if (cwiData) {
       setCustomerId(cwiData?.customer_id);
       setIsKYCDone(cwiData?.is_kyc_done);
@@ -120,6 +145,18 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
       if (cwiData.extra) {
         setExtra(JSON.parse(cwiData.extra));
       }
+    } else {
+      setCustomerId(undefined);
+      setIsKYCDone(undefined);
+      setTransferId(undefined);
+      setWithdrawId(undefined);
+      setExtra({
+        openOnTradingPage: undefined,
+        lastVisitedMarket: undefined,
+        dismissAnnouncementNotificationIds: [],
+      });
+      setIsSettingOpenOnTradingPage(undefined);
+      setIsResetOpenOnTradingPage(undefined);
     }
   }, [
     cwiData,
@@ -128,6 +165,8 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
     setExtra,
     setTransferId,
     setWithdrawId,
+    setIsSettingOpenOnTradingPage,
+    setIsResetOpenOnTradingPage,
   ]);
 
   const updateCWI = async (
