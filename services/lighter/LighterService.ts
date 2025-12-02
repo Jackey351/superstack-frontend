@@ -20,7 +20,7 @@ export class LighterService {
 
   private auth = new Map<
     number | string,
-    { token: string; expiresInMs: number }
+    { token: string; expiresAt: number }
   >();
 
   constructor() {}
@@ -182,7 +182,7 @@ export class LighterService {
     try {
       const auth = (await this.getAuthToken(params.account_index))?.auth ?? '';
       const response = await fetch(
-        `https://mainnet.zklighter.elliot.ai/api/v1/accountMetadata?by=l1_address&value=${getAddress(params.l1_address)}`,
+        `${this.basePath}/api/v1/accountMetadata?by=l1_address&value=${getAddress(params.l1_address)}`,
         { headers: { authorization: auth } },
       );
 
@@ -213,7 +213,7 @@ export class LighterService {
       body.set('metadata', JSON.stringify(params.metadata));
 
       const response = await fetch(
-        `https://mainnet.zklighter.elliot.ai/api/v1/setAccountMetadata`,
+        `${this.basePath}/api/v1/setAccountMetadata`,
         {
           method: 'POST',
           headers: {
@@ -273,7 +273,7 @@ export class LighterService {
   async points(account_index: number): Promise<number> {
     const auth = (await this.getAuthToken(account_index))?.auth ?? '';
     const response = await fetch(
-      `${this.basePath}/api/v1/referral/points?account_index=${account_index}&auth=${auth}`,
+      `${this.basePath}/api/v1/referral/points?account_index=${account_index}`,
       { headers: { authorization: auth } },
     );
 
@@ -295,25 +295,26 @@ export class LighterService {
   > {
     try {
       const auth = this.auth.get(account_index);
-      if (auth && Date.now() + 3 * 60 * 1000 < auth.expiresInMs) {
+      const expiresInMs = 60 * 60 * 1000;
+      if (auth && expiresInMs + Date.now() < auth.expiresAt) {
         return {
           auth: auth.token,
-          expiresAt: auth.expiresInMs,
+          expiresAt: auth.expiresAt,
         };
       }
-      const newExpiresInMs = Date.now() + 10 * 60 * 1000;
       const authInfo = await requestLighterAuth({
-        accountIndex: account_index,
-        expiresInMs: newExpiresInMs,
+        account_index,
+        expires_in_ms: expiresInMs,
       });
       // const authInfo = {
       //   expiresInMs: newExpiresInMs,
       //   token:
       //     '1764526806:269:0:7f4bfde3ed2e74884c2e60e9b85e7885341fe7d5b4a1def6fa7a03b939e4865f25dfa69cbcc30b1c8a82e203d47715cadcf59c034997f020027547fd56af449c7e24f27003cb3f0911bff97e07e9bc16',
       // };
+
       this.auth.set(account_index, {
         token: authInfo.auth,
-        expiresInMs: newExpiresInMs,
+        expiresAt: authInfo.expiresAt,
       });
       return authInfo;
     } catch (error) {

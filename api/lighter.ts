@@ -87,7 +87,7 @@ export function requestBuildLighterTransaction(
     | LighterTransfer,
 ) {
   return request.post<LighterBuildTransactionResponse>(
-    `${baseURL}/api/lighter/build_transaction`,
+    `${baseURL}/lighter/build_transaction`,
     {
       data,
       withCredentials: true,
@@ -101,16 +101,13 @@ export interface RequestLighterAuthResponse {
 }
 
 export function requestLighterAuth(data: {
-  accountIndex: number;
-  expiresInMs: number;
+  account_index: number;
+  expires_in_ms: number;
 }) {
-  return request.post<RequestLighterAuthResponse>(
-    `${baseURL}/api/lighter/auth`,
-    {
-      data,
-      withCredentials: true,
-    },
-  );
+  return request.post<RequestLighterAuthResponse>(`${baseURL}/lighter/auth`, {
+    data,
+    withCredentials: true,
+  });
 }
 
 export type LighterPublicPoolMetadata = {
