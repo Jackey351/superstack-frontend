@@ -42,9 +42,9 @@ export const WalletAddressCell: FC<{
   className?: string;
   style?: React.CSSProperties;
   align?: 'left' | 'right';
-  address: string;
+  address: string | null;
   prefix?: string;
-  href?: string;
+  href?: string | null;
   copyable?: boolean;
   filterKey:
     | 'makerAddress'
@@ -67,24 +67,27 @@ export const WalletAddressCell: FC<{
   return (
     <div
       className={cn(
-        'flex w-full flex-wrap items-center justify-end gap-2 text-slate-50 sm:flex-nowrap',
+        'flex w-full flex-wrap items-center justify-end gap-2 sm:flex-nowrap',
         'min-w-[100px]',
         align === 'left' ? 'justify-start' : 'justify-end',
+        !!address ? 'text-slate-50' : 'text-slate-500',
         className,
       )}
       style={style}
     >
       <span>
         {prefix}
-        {formatAddress(address)}
+        {address ? formatAddress(address) : '-'}
       </span>
-      {copyable && <CopyIcon value={address} className="text-slate-500" />}
+      {copyable && address && (
+        <CopyIcon value={address} className="text-slate-500" />
+      )}
       {href && (
         <Link target="_blank" rel="noopener noreferrer" href={href}>
           <ExternalLink className="size-3 text-slate-500" />
         </Link>
       )}
-      {filterKey && (
+      {filterKey && address && (
         <Funnel
           className={cn('size-3 cursor-pointer text-slate-500', {
             'text-slate-50': filterData[filterKey] === address,
