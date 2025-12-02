@@ -11,14 +11,15 @@ import { OrderType } from '@/services/OrderService/types';
 
 const PerpsClosePositionInfo: FC = () => {
   const t = useTranslations();
-  const { form, payToken, isLongOrder, orderType } = useOrderService();
+  const { form, payToken, isLongOrder, orderType, receiveToken } =
+    useOrderService();
   const { getPerpsPosition } = usePositions();
   const position = getPerpsPosition({ tokenId: payToken.symbol });
-  const payAmountInUSD = form.watch('core.pay.amountInUSD');
   const formPayPriceInUSD = form.watch('core.pay.priceInUSD');
   const payAmountInNative = form.watch('core.pay.amountInNative');
 
   let estimatedClosedPnL = '';
+  let receivingAmount = '';
   const payPriceInUSD =
     orderType === OrderType.LIMIT
       ? formPayPriceInUSD
@@ -33,58 +34,74 @@ const PerpsClosePositionInfo: FC = () => {
           .minus(position.position.entryPx ?? '0')
           .multipliedBy(payAmountInNative)
           .toString();
+
+    // Calculate proportional margin for the portion being closed
+    const positionSize = BigNumber(position.position.szi ?? '0').abs();
+    const marginUsed = BigNumber(position.position.marginUsed ?? '0');
+    const proportionalMargin =
+      positionSize.gt(0) && isValidNumber(payAmountInNative)
+        ? marginUsed.multipliedBy(payAmountInNative).dividedBy(positionSize)
+        : BigNumber(0);
+
+    // Receiving amount = margin + PnL
+    const pnlValue = isValidNumber(estimatedClosedPnL)
+      ? BigNumber(estimatedClosedPnL)
+      : BigNumber(0);
+    receivingAmount = proportionalMargin.plus(pnlValue).toString();
   }
 
   return (
     <div className="mx-3 flex flex-col gap-2 rounded-lg border border-white/2 bg-white/4 p-3">
       <Row
-        label={t('Position Size')}
-        labelClassName="text-xs"
-        valueClassName={cn('text-[11px] text-slate-50', {
-          'text-slate-500':
-            !isValidNumber(payToken.balanceInUSD) || !payToken.hasPosition,
-        })}
-        value={
-          payToken.hasPosition
-            ? `$${numbro(payToken.balanceInUSD).format({
-                thousandSeparated: true,
-                mantissa: 2,
-              })}`
-            : '-'
-        }
-      />
-      <Row
-        label={t('Closing Size')}
-        labelClassName="text-xs"
-        valueClassName={cn('text-[11px] text-slate-50', {
-          'text-slate-500':
-            !isValidNumber(payAmountInUSD) || !payToken.hasPosition,
-        })}
-        value={
-          isValidNumber(payAmountInUSD) && payToken.hasPosition
-            ? `$${numbro(payAmountInUSD).format({
-                thousandSeparated: true,
-                mantissa: 2,
-              })}`
-            : '-'
-        }
-      />
-      <Row
         label={t('Closing PnL')}
         labelClassName="text-xs"
         valueClassName={cn('text-[11px] text-slate-50', {
-          'text-green-500': BigNumber(estimatedClosedPnL ?? '0').gt(0),
-          'text-red-500': BigNumber(estimatedClosedPnL ?? '0').lt(0),
+          'text-green-500':
+            isValidNumber(estimatedClosedPnL) &&
+            BigNumber(estimatedClosedPnL).abs().gte(0.005) &&
+            BigNumber(estimatedClosedPnL).gt(0),
+          'text-red-500':
+            isValidNumber(estimatedClosedPnL) &&
+            BigNumber(estimatedClosedPnL).abs().gte(0.005) &&
+            BigNumber(estimatedClosedPnL).lt(0),
           'text-slate-500': !isValidNumber(estimatedClosedPnL),
         })}
         value={
           isValidNumber(estimatedClosedPnL)
-            ? numbro(estimatedClosedPnL).format({
+            ? (() => {
+                const pnlValue = BigNumber(estimatedClosedPnL);
+                // For very small values that round to zero, show $0.00 instead of -$.00
+                if (pnlValue.abs().lt(0.005)) {
+                  return numbro(0).format({
+                    thousandSeparated: true,
+                    mantissa: 2,
+                    output: 'currency',
+                  });
+                }
+                return numbro(estimatedClosedPnL).format({
+                  thousandSeparated: true,
+                  mantissa: 2,
+                  output: 'currency',
+                });
+              })()
+            : '-'
+        }
+      />
+      <Row
+        label={t('Receiving')}
+        labelClassName="text-xs"
+        valueClassName={cn('text-[11px]', {
+          'text-slate-500': !isValidNumber(receivingAmount),
+        })}
+        value={
+          isValidNumber(receivingAmount)
+            ? `${numbro(receivingAmount).format({
                 thousandSeparated: true,
                 mantissa: 2,
-                output: 'currency',
-              })
-            : '-'
+                optionalMantissa: true,
+                trimMantissa: true,
+              })} ${receiveToken?.displaySymbol ?? 'USDC (Perps)'}`
+            : '—'
         }
       />
     </div>
