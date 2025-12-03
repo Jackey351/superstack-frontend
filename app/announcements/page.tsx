@@ -8,6 +8,8 @@ import { useAnnouncementsContext } from './components/context';
 import AnnouncementDetailDialog from './components/AnnouncementDetailDialog';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { fetchAnnouncements } from '@/api/announcement';
+import { IS_PROD_ENV } from '@/constants';
+import { useWaitlist } from '@/hooks/use-waitlist';
 
 const PAGE_SIZE = 16;
 
@@ -36,6 +38,7 @@ const AnnouncementsPage = () => {
   const { setIsOpen, setAnnouncement } = useAnnouncementsContext();
   const [selectedTag, setSelectedTag] = useState<string | undefined>('All');
   const containerRef = useRef<HTMLDivElement>(null);
+  const { myWaitList } = useWaitlist();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetching } =
     useInfiniteQuery({
@@ -72,14 +75,29 @@ const AnnouncementsPage = () => {
 
   const announcements = useMemo(() => (data ? data.pages.flat() : []), [data]);
 
+  const filteredAnnouncements = (announcements ?? []).filter((announcement) =>
+    announcement.created_at_millis ===
+    (IS_PROD_ENV ? 1764792497872 : 1764757257991)
+      ? myWaitList?.[0]?.status === 0
+      : true,
+  );
+
+  const filteredAllAnnouncements = (allAnnouncements ?? []).filter(
+    (announcement) =>
+      announcement.created_at_millis ===
+      (IS_PROD_ENV ? 1764792497872 : 1764757257991)
+        ? myWaitList?.[0]?.status === 0
+        : true,
+  );
+
   const uniqueTags = useMemo(
     () =>
-      allAnnouncements
+      filteredAllAnnouncements
         ? [
             { title: 'All', color: '' },
             ...Array.from(
               new Map(
-                allAnnouncements.map((item) => [
+                filteredAllAnnouncements.map((item) => [
                   item.tag.title,
                   // `${item.tag.title}-${item.tag.color}`,
                   item.tag,
@@ -92,7 +110,7 @@ const AnnouncementsPage = () => {
             }),
           ]
         : [],
-    [allAnnouncements],
+    [filteredAllAnnouncements],
   );
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
@@ -153,7 +171,7 @@ const AnnouncementsPage = () => {
     ));
   };
 
-  const showingSkeletons = announcements.length === 0 && isFetching;
+  const showingSkeletons = filteredAnnouncements.length === 0 && isFetching;
 
   return (
     <div className="mx-auto flex max-w-[1355px] flex-col gap-4 px-4 pt-4 sm:pt-6">
@@ -183,7 +201,7 @@ const AnnouncementsPage = () => {
       <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-5.5">
         {showingSkeletons
           ? renderSkeletons(PAGE_SIZE)
-          : announcements.map((card, index) => (
+          : filteredAnnouncements.map((card, index) => (
               <div
                 key={card.created_at_millis ?? index}
                 className="border-white-100 flex h-[200px] cursor-pointer flex-col rounded-xl border bg-white/4 p-4"
