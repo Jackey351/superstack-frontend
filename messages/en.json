@@ -1067,5 +1067,12 @@
   "LTV After": "LTV After",
   "Value": "Value",
   "Assets you interested in using as margin": "Assets you interested in using as margin",
-  "connected": "connected"
+  "connected": "connected",
+  "price_below_trigger_price": "Price below {triggerPrice}",
+  "price_above_trigger_price": "Price above {triggerPrice}",
+  "triggered": "Triggered",
+  "sub_account_name_length_restriction": "Sub account name must be at least 3 letters long, at most 25 letters long.",
+  "lighter_sub_account_created_failed": "Lighter Sub account created failed",
+  "Optional": "Optional",
+  "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!"
 }
