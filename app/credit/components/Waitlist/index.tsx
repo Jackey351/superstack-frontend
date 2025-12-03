@@ -220,14 +220,14 @@ export default function Waitlist() {
 
   return (
     <div className="flex h-full items-center">
-      <div className="mx-auto w-[500px]">
+      <div className="mx-4 sm:mx-auto w-[500px]">
         <div className="mb-[14px]">
           <h1 className="text-2xl font-medium text-slate-100">
-            {t('Join Waitlist')}
+            {t('Credit')}
           </h1>
           <p className="mt-2 text-base text-slate-500">
             {t(
-              'Fill out the form below to be among the first to try Superstack Credit',
+              'Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!',
             )}
           </p>
         </div>
