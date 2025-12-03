@@ -1,65 +1,25 @@
-import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import { cn } from '@/lib/utils';
-import { useTranslations } from 'next-intl';
-import numbro from 'numbro';
-import { CrossMarginGeneralInfoResponse } from 'superstack-wallet-sdk';
 import { useQueryCrossMarginGeneralInfo } from '../hooks/useQueryCrossMarginGeneralInfo';
-import { useAtomValue } from 'jotai';
-import { creditMaxBorrowAmountAtom } from '@/components/ActiveWallet/atoms';
 
 export const CreditStats = ({
-  data,
-  isLoading,
+  data: _data,
+  isLoading: _isLoading,
 }: {
   data: Awaited<ReturnType<typeof useQueryCrossMarginGeneralInfo>>['data'];
   isLoading: boolean;
 }) => {
-  const t = useTranslations();
-  const maxToBorrow = useAtomValue(creditMaxBorrowAmountAtom);
-
   const statItems = [
     {
-      label: t('Available to Borrow'),
-      renderValue: () => (
-        <div className="text-xl">
-          {numbro(maxToBorrow ?? 0).format({
-            mantissa: 2,
-            output: 'currency',
-            currencySymbol: '$',
-            currencyPosition: 'prefix',
-            thousandSeparated: true,
-          })}
-        </div>
-      ),
+      label: 'TVL',
+      renderValue: () => <div className="text-xl">0 USDC</div>,
     },
     {
-      label: t('Hourly Interest Rate'),
-      renderValue: (data: CrossMarginGeneralInfoResponse) => (
-        <div className="text-xl">
-          {numbro(
-            data.borrowed_info.HypercorePerpsUSDC.interest_rate_hourly,
-          ).format({
-            mantissa: 12,
-            trimMantissa: true,
-            output: 'percent',
-            thousandSeparated: true,
-          })}
-        </div>
-      ),
+      label: 'Borrow Interest (Hourly)',
+      renderValue: () => <div className="text-xl">0%</div>,
     },
     {
-      label: t('Annual Interest Rate'),
-      renderValue: (data: CrossMarginGeneralInfoResponse) => (
-        <div className="text-xl">
-          {numbro(
-            data.borrowed_info.HypercorePerpsUSDC.interest_rate_annual,
-          ).format({
-            mantissa: 3,
-            output: 'percent',
-            thousandSeparated: true,
-          })}
-        </div>
-      ),
+      label: 'Borrow Interest (Annualized)',
+      renderValue: () => <div className="text-xl">0%</div>,
     },
   ];
 
@@ -75,11 +35,7 @@ export const CreditStats = ({
           )}
         >
           <span className="text-sm text-slate-500">{item.label}</span>
-          {isLoading || data === undefined ? (
-            <DefaultSkeleton className="h-7" />
-          ) : (
-            item.renderValue(data)
-          )}
+          {item.renderValue()}
         </div>
       ))}
     </div>
