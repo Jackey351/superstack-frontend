@@ -19,8 +19,8 @@ const BuyToken = () => {
     handleChangeAmount,
     btnDisabled,
     showProviders,
-    handleSwitchEditting,
-    currentEditting,
+    handleSwitchEditing,
+    currentEditing,
   } = useBuyToken();
 
   return (
@@ -44,8 +44,8 @@ const BuyToken = () => {
             amount={amount}
             amountInUsdc={amountInUsdc}
             handleChangeAmount={handleChangeAmount}
-            handleSwitchEditting={handleSwitchEditting}
-            currentEditting={currentEditting}
+            handleSwitchEditing={handleSwitchEditing}
+            currentEditing={currentEditing}
           />
           <TokenSelect />
           <WalletSelect />

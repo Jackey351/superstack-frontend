@@ -12,14 +12,14 @@ const SolInput: FC<{
   amount: string;
   amountInUsdc: string;
   handleChangeAmount: (value: string) => void;
-  handleSwitchEditting: () => void;
-  currentEditting: 'usd' | 'native';
+  handleSwitchEditing: () => void;
+  currentEditing: 'usd' | 'native';
 }> = ({
   amount,
   amountInUsdc,
   handleChangeAmount,
-  handleSwitchEditting,
-  currentEditting,
+  handleSwitchEditing,
+  currentEditing,
 }) => {
   const [fontSize, setFontSize] = useState(40);
   const [formattedAmount, setFormattedAmount] = useState<string>('');
@@ -59,7 +59,7 @@ const SolInput: FC<{
       >
         <span className="">{formattedAmount || '0'}</span>
         <span className="text-slate-500">
-          {currentEditting === 'usd' ? 'USD' : 'SOL'}
+          {currentEditing === 'usd' ? 'USD' : 'SOL'}
         </span>
       </div>
       <div
@@ -68,9 +68,9 @@ const SolInput: FC<{
       >
         <NumericFormat
           className="w-full text-right placeholder:text-slate-500 focus-visible:ring-0 focus-visible:outline-none"
-          value={currentEditting === 'usd' ? amountInUsdc : amount}
+          value={currentEditing === 'usd' ? amountInUsdc : amount}
           onValueChange={handleChange}
-          key={currentEditting}
+          key={currentEditing}
           isAllowed={(amount) => {
             if (amount.floatValue === undefined) {
               return true;
@@ -81,17 +81,17 @@ const SolInput: FC<{
           placeholder="0"
         />
         <span className="text-slate-500">
-          {currentEditting === 'usd' ? 'USD' : 'SOL'}
+          {currentEditing === 'usd' ? 'USD' : 'SOL'}
         </span>
       </div>
 
       <div className="flex items-center gap-2 text-xs text-slate-500">
         <div
           className="group flex cursor-pointer items-center gap-2"
-          onClick={handleSwitchEditting}
+          onClick={handleSwitchEditing}
         >
           <span className="text-sm transition-colors duration-200 group-hover:text-slate-50">{`${
-            currentEditting === 'usd'
+            currentEditing === 'usd'
               ? `${numbro(amount || 0).format({
                   thousandSeparated: true,
                 })} SOL`

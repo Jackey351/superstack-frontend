@@ -57,12 +57,12 @@ const Deposit: FC = () => {
     txResult,
     showResult,
     selectedToken,
-    currentEditting,
+    currentEditing,
     depositButtonDisabled,
     buttonText,
     form,
     handleChangeAmount,
-    handleSwitchEditting,
+    handleSwitchEditing,
     handleClickMax,
     handleDeposit,
     handleFinish,
@@ -175,8 +175,8 @@ const Deposit: FC = () => {
           form={form}
           handleChangeAmount={handleChangeAmount}
           handleClickMax={handleClickMax}
-          currentEditting={currentEditting}
-          handleSwitchEditting={handleSwitchEditting}
+          currentEditing={currentEditing}
+          handleSwitchEditing={handleSwitchEditing}
           tokenSymbol={selectedToken?.symbol ?? ''}
           tokenDecimals={selectedToken?.decimals ?? 0}
         />

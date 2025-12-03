@@ -60,7 +60,7 @@ export function useDeposit() {
 
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [currentEditting, setCurrentEditting] = useState<'usd' | 'native'>(
+  const [currentEditing, setCurrentEditing] = useState<'usd' | 'native'>(
     'native',
   );
   const accountIndex = getAccountIndex();
@@ -185,7 +185,7 @@ export function useDeposit() {
 
   const handleChangeAmount = useCallback(
     (inputValue: string) => {
-      if (currentEditting === 'usd') {
+      if (currentEditing === 'usd') {
         calculator.handlePayAmountInUSDChange({
           value: inputValue,
         });
@@ -196,21 +196,21 @@ export function useDeposit() {
       }
       setDepositAmount(inputValue);
     },
-    [currentEditting, calculator, setDepositAmount],
+    [currentEditing, calculator, setDepositAmount],
   );
 
-  const handleSwitchEditting = useCallback(() => {
-    setCurrentEditting((prev) => (prev === 'usd' ? 'native' : 'usd'));
+  const handleSwitchEditing = useCallback(() => {
+    setCurrentEditing((prev) => (prev === 'usd' ? 'native' : 'usd'));
   }, []);
 
   const handleClickMax = useCallback(() => {
     const maxAmount =
-      currentEditting === 'usd'
+      currentEditing === 'usd'
         ? (selectedToken?.amountUSD ?? '0')
         : (selectedToken?.displayAmount ?? '0');
     handleChangeAmount(maxAmount);
   }, [
-    currentEditting,
+    currentEditing,
     handleChangeAmount,
     selectedToken?.amountUSD,
     selectedToken?.displayAmount,
@@ -661,14 +661,14 @@ export function useDeposit() {
     selectedToken,
     selectedTokenInfo,
     tokenSelectionList,
-    currentEditting,
+    currentEditing,
     depositAmount,
     depositButtonDisabled,
     buttonText: depositButtonText,
     payBalance,
     form,
     handleChangeAmount,
-    handleSwitchEditting,
+    handleSwitchEditing,
     handleClickMax,
     handleDeposit,
     handleFinish,
