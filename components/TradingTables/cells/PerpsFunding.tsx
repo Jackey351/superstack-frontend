@@ -16,7 +16,7 @@ export const PerpsFundingHeader: FC<{
       trigger={
         <div
           className={cn(
-            'inline-flex w-full min-w-[100px]',
+            'inline-flex w-full min-w-[70px]',
             align === 'left' ? 'justify-start' : 'justify-end',
             align === 'left' ? 'text-left' : 'text-right',
             'cursor-pointer underline decoration-dashed',
@@ -53,7 +53,7 @@ export const PerpsFundingCell: FC<{
             colored
             showSign
             className={cn(
-              'flex w-full min-w-[100px] items-center gap-1 text-right text-sm lg:text-xs',
+              'flex w-full min-w-[70px] items-center gap-1 text-right text-sm lg:text-xs',
               align === 'left' ? 'justify-start' : 'justify-end',
               className,
             )}

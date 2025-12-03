@@ -11,7 +11,7 @@ export const BasicNumberHeader: FC<{
   return (
     <span
       className={cn(
-        'inline-flex w-full min-w-[100px]',
+        'inline-flex w-full min-w-[70px]',
         align === 'left' ? 'justify-start' : 'justify-end',
         align === 'left' ? 'text-left' : 'text-right',
         className,
@@ -32,7 +32,7 @@ export const BasicNumberCell: FC<
     <DisplayNumber
       {...props}
       className={cn(
-        'flex w-full min-w-[100px] items-center gap-1 text-right text-sm lg:text-xs',
+        'flex w-full min-w-[70px] items-center gap-1 text-right text-sm lg:text-xs',
         align === 'left' ? 'justify-start' : 'justify-end',
         className,
       )}
