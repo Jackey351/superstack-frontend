@@ -17,7 +17,7 @@ export function useLighterData() {
   } = useVault();
 
   const lighterProtocolData = useMemo<BaseVaultsData[]>(() => {
-    return lighterProtocol.map((vault) => {
+    return lighterProtocol.data.map((vault) => {
       const item: BaseVaultsData = {
         imageUrl: '/lighter.svg',
         name: vault.name,
@@ -52,42 +52,6 @@ export function useLighterData() {
     });
   }, [lighterProtocol, t]);
 
-  // const lighterUserData = useMemo<BaseVaultsData[]>(() => {
-  //   return lighterUser.map((vault) => {
-  //     const item: BaseVaultsData = {
-  //       imageUrl: '/lighter.svg',
-  //       name: vault.name,
-  //       description: '',
-  //       href: `/vaults/lighter/${vault.account_index}`,
-  //       actions: [],
-  //       stats: [
-  //         {
-  //           label: t('APR'),
-  //           value: vault.annual_percentage_yield,
-  //           suffix: '%',
-  //           colored: true,
-  //           showSign: true,
-  //           noAbbreviationBelow: 10000000000000000000,
-  //         },
-  //         {
-  //           label: t('TVL'),
-  //           value: vault.total_asset_value,
-  //           prefix: '$',
-  //           noAbbreviationBelow: 10000000000000000000,
-  //         },
-  //         {
-  //           label: t('Position'),
-  //           value: 0,
-  //           prefix: '$',
-  //           noAbbreviationBelow: 10000000000000000000,
-  //         },
-  //       ],
-  //       positionInUSD: 0,
-  //     };
-  //     return item;
-  //   });
-  // }, [lighterUser, t]);
-
   const lighterUserVaultsData = useMemo<BaseVaultsData>(() => {
     return {
       imageUrl: '/lighter.svg',
@@ -98,12 +62,13 @@ export function useLighterData() {
       stats: [
         {
           label: t('TVL'),
-          value: lighterUser.reduce(
+          value: lighterUser.data.reduce(
             (r, b) => r + Number(b.total_asset_value),
             0,
           ),
           prefix: '$',
           noAbbreviationBelow: 10000000000000000000,
+          isLoading: lighterUser.isLoading,
         },
         {
           label: t('Position'),
@@ -114,10 +79,16 @@ export function useLighterData() {
       ],
       positionInUSD: 0,
     };
-  }, [t]);
+  }, [lighterUser, t]);
 
   return {
-    lighterProtocol: lighterProtocolData,
-    lighterUser: lighterUserVaultsData,
+    lighterProtocol: {
+      data: lighterProtocolData,
+      isLoading: lighterProtocol.isLoading,
+    },
+    lighterUser: {
+      data: lighterUserVaultsData,
+      isLoading: lighterUser.isLoading,
+    },
   };
 }

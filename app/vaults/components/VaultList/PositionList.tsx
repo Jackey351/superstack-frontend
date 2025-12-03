@@ -22,7 +22,7 @@ const PositionList: FC<{ className?: string }> = ({ className }) => {
   const data = useMemo(() => {
     const data: Array<BaseVaultsData> = [
       ...hyperliquidStakingAndHLPData,
-      ...lighterData.lighterProtocol,
+      ...lighterData.lighterProtocol.data,
       ...nonHlpVaultEquities
         .filter((equity) => Number(equity.equity) > 0)
         .map((equity) => {

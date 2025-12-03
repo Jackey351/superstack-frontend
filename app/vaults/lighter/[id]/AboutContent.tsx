@@ -4,11 +4,11 @@ import {
   Row,
 } from '@/components/TradingPage/components/DetailsInfo/components/Row';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { AccountInfo } from '@/services/lighter/types';
 import { useTranslations } from 'next-intl';
-import { VaultAboutData } from './useVaultOverviewData';
 
 interface AboutContentProps {
-  data: VaultAboutData;
+  data?: AccountInfo;
   isLoading: boolean;
 }
 
@@ -27,11 +27,11 @@ export const AboutContent = ({ data, isLoading }: AboutContentProps) => {
             labelClassName: 'flex-1',
             value: (
               <div className="flex items-center justify-end gap-2 font-mono text-[13px]">
-                {data.vaultAddress
-                  ? `${data.vaultAddress.slice(0, 4)}...${data.vaultAddress.slice(-4)}`
+                {data?.l1_address
+                  ? `${data.l1_address.slice(0, 4)}...${data.l1_address.slice(-4)}`
                   : '-'}
                 <CopyIcon
-                  value={data.vaultAddress ?? ''}
+                  value={data?.l1_address ?? ''}
                   className="text-slate-400"
                 />
               </div>
@@ -40,7 +40,7 @@ export const AboutContent = ({ data, isLoading }: AboutContentProps) => {
           isLoading,
         )}
       />
-      <Row
+      {/* <Row
         className="items-start"
         labelWidth={isMobile ? 'auto' : undefined}
         {...createRowConfig(
@@ -49,11 +49,11 @@ export const AboutContent = ({ data, isLoading }: AboutContentProps) => {
             labelClassName: 'flex-1',
             value: (
               <div className="flex items-center justify-end gap-2 font-mono text-[13px]">
-                {data.leader
-                  ? `${data.leader.slice(0, 4)}...${data.leader.slice(-4)}`
+                {data.l1_address
+                  ? `${data.l1_address.slice(0, 4)}...${data.l1_address.slice(-4)}`
                   : '-'}
                 <CopyIcon
-                  value={data.leader ?? ''}
+                  value={data.l1_address ?? ''}
                   className="text-slate-400"
                 />
               </div>
@@ -61,7 +61,7 @@ export const AboutContent = ({ data, isLoading }: AboutContentProps) => {
           },
           isLoading,
         )}
-      />
+      /> */}
       <Row
         className="h-auto items-start"
         labelWidth={isMobile ? 'auto' : undefined}
@@ -71,7 +71,7 @@ export const AboutContent = ({ data, isLoading }: AboutContentProps) => {
             labelClassName: 'flex-1',
             value: (
               <div className="ml-10 font-sans text-sm break-words">
-                {data.description}
+                {data?.description}
               </div>
             ),
           },

@@ -11,7 +11,7 @@ import HyperbeatVaultPoints from '../HyperbeatVaultPoints';
 
 const VaultsContent: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
   isRootPage,
-  // isLighter = false,
+  isLighter = false,
 }) => {
   const searchParams = useSearchParams();
   const tabQuery = searchParams.get('tab');
@@ -58,6 +58,7 @@ const VaultsContent: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
             />
           ) : (
             <UsersVaultList
+              isLighter={isLighter}
               positionsOnly={false}
               query={query}
               sorter={sorter}
@@ -74,6 +75,7 @@ const VaultsContent: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
             />
           ) : (
             <UsersVaultList
+              isLighter={isLighter}
               positionsOnly={true}
               query={query}
               sorter={sorter}

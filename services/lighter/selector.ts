@@ -3,7 +3,10 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 import { createSelector } from 'reselect';
-import { OrderBookDetail } from './types';
+import { OrderBookDetail, PoolInfo } from './types';
+import mapValues from 'lodash-es/mapValues';
+import mapKeys from 'lodash-es/mapKeys';
+import pickBy from 'lodash-es/pickBy';
 // createNamedSelector - custom selector naming utility
 const createNamedSelector = <T>(name: string, selectorFn: T) => {
   return selectorFn;
@@ -117,7 +120,9 @@ const selectRawPositions = createSelector(
 
 const selectPositions = createSelector(
   [selectRawPositions],
-  createNamedSelector('selectPositions', tQ),
+  createNamedSelector('selectPositions', (e = {}) =>
+    pickBy(e, (t: any) => t.position !== 0),
+  ),
 );
 
 const selectCrossPositions = createSelector(
@@ -259,7 +264,10 @@ const selectTotalVolume = createSelector(
 
 const selectPublicPoolInfo = createSelector(
   [selectAccount],
-  createNamedSelector('selectPublicPoolInfo', (e: any) => e?.poolInfo),
+  createNamedSelector(
+    'selectPublicPoolInfo',
+    (e: any): PoolInfo => e?.poolInfo,
+  ),
 );
 
 const selectPositionsLoading = createSelector(
@@ -970,6 +978,31 @@ const selectMarketHighlightStats = createSelector(
   }),
 );
 
+const KC = (e: any, t: any) => {
+  return mapValues(pickBy(e, t), (n: any) => n.mark_price);
+};
+const Io = (e: any, t: any) => e.position * (t - e.avg_entry_price) * e.sign;
+const Ey = (e: any, t: any) => {
+  return t
+    ? Object.entries(t).reduce((n, [r, i]) => {
+        const s = e[r];
+        return s === void 0 ? n : n + Io(i, s);
+      }, 0)
+    : null;
+};
+
+const selectPositionsMarkPrices = createSelector(
+  [selectPositions, selectPerpsMarketsStats],
+  createNamedSelector('selectPositionsMarkPrices', (e: any, t: any) => {
+    return KC(t, ({ market_id: n }: any) => !!e[n]?.position);
+  }),
+);
+
+const selectTotalUnrealizedPnl = createSelector(
+  [selectPositionsMarkPrices, selectRawPositions],
+  createNamedSelector('selectTotalUnrealizedPnl', Ey),
+);
+
 // ============================================================================
 // EXPORTS
 // ============================================================================
@@ -1089,4 +1122,6 @@ export {
   // Trade selectors
   selectNewTrades,
   selectLiquidationTrades,
+  selectTotalUnrealizedPnl,
+  selectPositionsMarkPrices,
 };

@@ -160,19 +160,44 @@ export class LighterService {
     return json.bridges;
   }
 
-  async getAccountList(l1_address: string): Promise<AccountInfo[]> {
-    l1_address = getAddress(l1_address);
+  async getAccountList(
+    value: string,
+    by = 'l1_address' as 'l1_address' | 'index',
+  ): Promise<AccountInfo[]> {
+    if (by === 'l1_address') {
+      value = getAddress(value);
+    }
     const response = await fetch(
-      `${this.basePath}/api/v1/account?by=l1_address&value=${l1_address}`,
+      `${this.basePath}/api/v1/account?by=${by}&value=${value}`,
     );
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.error || 'Failed to get bridge status');
+      throw new Error(error.error || 'Failed to get account list');
     }
 
     const json = await response.json();
     return json.accounts;
+  }
+
+  async getAccountMetadata(
+    value: string,
+    by = 'l1_address' as 'l1_address' | 'index',
+  ): Promise<AccountMetadata[]> {
+    if (by === 'l1_address') {
+      value = getAddress(value);
+    }
+    const response = await fetch(
+      `${this.basePath}/api/v1/accountMetadata?by=${by}&value=${value}`,
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get account metadata');
+    }
+
+    const json = await response.json();
+    return json.account_metadatas;
   }
 
   async accountMetadata(params: {
