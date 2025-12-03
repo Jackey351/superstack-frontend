@@ -78,7 +78,7 @@ const AnnouncementsPage = () => {
   const filteredAnnouncements = (announcements ?? []).filter((announcement) =>
     announcement.created_at_millis ===
     (IS_PROD_ENV ? 1764792497872 : 1764757257991)
-      ? myWaitList?.[0]?.status === 0
+      ? myWaitList?.[0]?.status === 1
       : true,
   );
 
@@ -86,7 +86,7 @@ const AnnouncementsPage = () => {
     (announcement) =>
       announcement.created_at_millis ===
       (IS_PROD_ENV ? 1764792497872 : 1764757257991)
-        ? myWaitList?.[0]?.status === 0
+        ? myWaitList?.[0]?.status === 1
         : true,
   );
 
