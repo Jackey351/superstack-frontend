@@ -276,7 +276,6 @@ export async function initializeAccountInfo(
               (metadata) => metadata.account_index === account.account_index,
             )?.name ?? account.name),
     }));
-    console.log({ accountList });
     useLighter.setState({
       accountList,
       accountIndex,

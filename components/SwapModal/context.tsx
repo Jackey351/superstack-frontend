@@ -224,13 +224,15 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   const buttonStatus = useButtonStatus({
     form,
     selectedPayToken,
-    selectedReceiveToken,
+    // selectedReceiveToken,
+    targetChain,
     isLoading,
   });
   const swap = useSwap({
     form,
     selectedPayToken,
-    selectedReceiveToken,
+    // selectedReceiveToken,
+    targetChain,
     disabled: buttonStatus.disabled,
     setIsLoading,
   });

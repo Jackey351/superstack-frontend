@@ -308,7 +308,7 @@ export class LighterService {
     }
 
     const json = await response.json();
-    return json.referrals[0].total_points;
+    return json.user_total_points;
   }
 
   async getAuthToken(account_index: number): Promise<
@@ -331,12 +331,6 @@ export class LighterService {
         account_index,
         expires_in_ms: expiresInMs,
       });
-      // const authInfo = {
-      //   expiresInMs: newExpiresInMs,
-      //   token:
-      //     '1764526806:269:0:7f4bfde3ed2e74884c2e60e9b85e7885341fe7d5b4a1def6fa7a03b939e4865f25dfa69cbcc30b1c8a82e203d47715cadcf59c034997f020027547fd56af449c7e24f27003cb3f0911bff97e07e9bc16',
-      // };
-
       this.auth.set(account_index, {
         token: authInfo.auth,
         expiresAt: authInfo.expiresAt,
