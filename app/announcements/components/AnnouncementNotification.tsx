@@ -29,7 +29,8 @@ const AnnouncementNotification = () => {
   });
 
   const filteredCardList = (announcements ?? []).filter((announcement) =>
-    announcement.created_at_millis === (IS_PROD_ENV ? 0 : 1764757257991)
+    announcement.created_at_millis ===
+    (IS_PROD_ENV ? 1764792497872 : 1764757257991)
       ? myWaitList?.[0]?.status === 1 &&
         !extra.dismissAnnouncementNotificationIds?.includes(
           announcement.created_at_millis,
