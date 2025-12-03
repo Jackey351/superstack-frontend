@@ -35,7 +35,7 @@ const Transfer = () => {
 
   const t = useTranslations();
 
-  const [currentEditting, setCurrentEditting] = useState<'usd' | 'native'>(
+  const [currentEditing, setCurrentEditing] = useState<'usd' | 'native'>(
     'native',
   );
 
@@ -60,8 +60,8 @@ const Transfer = () => {
     (option) => option.id === targetChain,
   );
 
-  const handleSwitchEditting = useCallback(() => {
-    setCurrentEditting((prev) => (prev === 'usd' ? 'native' : 'usd'));
+  const handleSwitchEditing = useCallback(() => {
+    setCurrentEditing((prev) => (prev === 'usd' ? 'native' : 'usd'));
   }, []);
 
   // const handleSwitchChain = useCallback(() => {
@@ -96,8 +96,8 @@ const Transfer = () => {
             handlePayInputChange(value);
           }}
           handleClickMax={(e) => handlePayQuickAmountClick(e, 'max')}
-          currentEditting={currentEditting}
-          handleSwitchEditting={handleSwitchEditting}
+          currentEditing={currentEditing}
+          handleSwitchEditing={handleSwitchEditing}
           tokenSymbol={
             (selectedPayToken?.displaySymbol || selectedPayToken?.symbol) ?? ''
           }

@@ -19,8 +19,8 @@ const AmountInput: FC<{
   form: UseFormReturn<TradeCalculatorFormFieldValues>;
   handleChangeAmount: (value: string) => void;
   handleClickMax: (e: React.MouseEvent<HTMLButtonElement>) => void;
-  currentEditting: 'usd' | 'native';
-  handleSwitchEditting: () => void;
+  currentEditing: 'usd' | 'native';
+  handleSwitchEditing: () => void;
   tokenSymbol: string;
   tokenDecimals?: number;
   showSencondLine?: boolean;
@@ -31,8 +31,8 @@ const AmountInput: FC<{
   form,
   handleChangeAmount,
   handleClickMax,
-  currentEditting,
-  handleSwitchEditting,
+  currentEditing,
+  handleSwitchEditing,
   tokenSymbol,
   showSencondLine = true,
   fontSizeCoefficient = 1,
@@ -81,7 +81,7 @@ const AmountInput: FC<{
   const payAmountInNative = form.watch('core.pay.amountInNative');
   const payAmountInUSD = form.watch('core.pay.amountInUSD');
 
-  const value = currentEditting === 'usd' ? payAmountInUSD : payAmountInNative;
+  const value = currentEditing === 'usd' ? payAmountInUSD : payAmountInNative;
 
   const formatNumber = useCallback((value: string | number) => {
     const stringValue = typeof value === 'string' ? value : String(value);
@@ -128,7 +128,7 @@ const AmountInput: FC<{
       >
         <span className="">{formattedAmount || '0'}</span>
         <span className="text-slate-500">
-          {currentEditting === 'usd' ? 'USD' : tokenSymbol}
+          {currentEditing === 'usd' ? 'USD' : tokenSymbol}
         </span>
       </div>
       <div
@@ -144,7 +144,7 @@ const AmountInput: FC<{
           value={value}
           autoFocus={true}
           onValueChange={handleChange}
-          key={currentEditting}
+          key={currentEditing}
           isAllowed={(amount) => {
             if (amount.floatValue === undefined) {
               return true;
@@ -168,17 +168,17 @@ const AmountInput: FC<{
             tokenSymbol === '$' && value ? 'text-slate-50' : 'text-slate-500',
           )}
         >
-          {currentEditting === 'usd' ? 'USD' : tokenSymbol}
+          {currentEditing === 'usd' ? 'USD' : tokenSymbol}
         </span>
       </div>
       {showSencondLine && (
         <div className="text-brand-primary flex items-center gap-2 text-xs">
           <div
             className="group flex cursor-pointer items-center gap-2"
-            onClick={handleSwitchEditting}
+            onClick={handleSwitchEditing}
           >
             <span className="text-sm transition-colors duration-200 group-hover:brightness-120">
-              {currentEditting === 'usd'
+              {currentEditing === 'usd'
                 ? isValidNumber(payAmountInNative)
                   ? `${formatNumber(payAmountInNative)} ${tokenSymbol}`
                   : `0.00 ${tokenSymbol || ''}`
