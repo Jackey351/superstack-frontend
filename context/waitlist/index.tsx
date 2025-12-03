@@ -19,14 +19,15 @@ export type WaitlistForm = {
   assets?: string;
   amount?: string;
   evmAddress?: string;
+  tgUsername?: string;
 };
 export const steps = [
   'Connect Wallet',
   'Portfolio Size',
   'Desired LTV',
   'Assets',
-  'Amount',
-  // 'Telegram',
+  // 'Amount',
+  'Telegram',
   'Completed',
 ];
 export const WaitlistStepAtom = atomWithStorage('waitlist-step', 0);
@@ -36,6 +37,7 @@ export const WaitlistFormAtom = atomWithStorage<WaitlistForm>('waitlist-form', {
   assets: undefined,
   amount: undefined,
   evmAddress: undefined,
+  tgUsername: undefined,
 });
 
 export const WaitlistContextProvider = ({
