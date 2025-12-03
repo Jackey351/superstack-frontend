@@ -27,6 +27,7 @@ interface NavItem {
   onClick?: () => void;
   authRequired: boolean;
   external?: boolean;
+  badge?: string;
 }
 
 const Nav: FC<{
@@ -60,6 +61,7 @@ const Nav: FC<{
         href: '/perps',
         visible: true,
         authRequired: false,
+        highlightWhenExactMatch: true,
       },
       {
         name: t('balance_page_title'),
@@ -75,6 +77,7 @@ const Nav: FC<{
         href: '/credit',
         visible: !wallet || !!wallet?.isHyperliquidMainEthereumAddress,
         authRequired: false,
+        badge: 'New',
       },
       {
         name: t('Vaults'),
@@ -203,6 +206,11 @@ const Nav: FC<{
             )}
           >
             {item.name}
+            {item.badge && (
+              <span className="relative ml-1.5 inline-block -translate-y-0.25 rounded border border-[#35F7FE]/2 bg-[#35F7FE]/12 text-[#35F7FE]/90 py-0 px-1.5 text-xs">
+                {item.badge}
+              </span>
+            )}
           </Link>
         );
       }
