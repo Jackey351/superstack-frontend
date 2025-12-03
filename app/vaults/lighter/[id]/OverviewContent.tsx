@@ -51,13 +51,10 @@ export const OverviewContent = ({ data, isLoading }: OverviewContentProps) => {
       accountIndex: data?.account_index,
     }),
   );
-  // const state = useLighter.getState();
-  console.log('poolInfo', poolInfo);
 
   const maxDrawdown = useMemo(() => {
     return getMaxDrawdown(poolInfo);
   }, [poolInfo]);
-  console.log('maxDrawdown', maxDrawdown);
 
   return (
     <>

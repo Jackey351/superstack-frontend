@@ -13,6 +13,7 @@ import { Overview, OverviewTab } from '../../components/VaultDetail/Overview';
 import { VaultSummary } from '../../components/VaultDetail/VaultSummary';
 import { AboutContent } from './AboutContent';
 import { OverviewContent } from './OverviewContent';
+import { ChartSection } from './ChartSection';
 
 export const VaultPage = ({ accountIndex }: { accountIndex: string }) => {
   const t = useTranslations();
@@ -163,13 +164,7 @@ export const VaultPage = ({ accountIndex }: { accountIndex: string }) => {
         </div>
         <div className="flex-1">
           <div className="border-white-200 bg-card-gradient flex h-full min-h-[400px] w-full flex-col gap-4 rounded-lg border md:min-h-[unset]">
-            {/* <ChartSection
-              type="vault"
-              activeTimeframe={activeTimeframe}
-              setActiveTimeframe={setActiveTimeframe}
-              data={data}
-              isLoading={isLoadingPortfolio}
-            /> */}
+            <ChartSection accountIndex={accountIndex} />
           </div>
         </div>
       </div>

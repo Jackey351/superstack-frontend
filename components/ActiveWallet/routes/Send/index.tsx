@@ -96,8 +96,8 @@ const Send = ({
     showResult,
     handleFinish,
     selectedToken,
-    currentEditting,
-    handleSwitchEditting,
+    currentEditing,
+    handleSwitchEditing,
     sendButtonDisabled,
     buttonText,
     form,
@@ -752,8 +752,8 @@ const Send = ({
             form={form}
             handleChangeAmount={handleChangeAmount}
             handleClickMax={handleClickMax}
-            currentEditting={currentEditting}
-            handleSwitchEditting={handleSwitchEditting}
+            currentEditing={currentEditing}
+            handleSwitchEditing={handleSwitchEditing}
             tokenSymbol={
               (selectedToken?.displaySymbol || selectedToken?.symbol) ?? ''
             }

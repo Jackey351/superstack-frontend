@@ -407,4 +407,49 @@ export class LighterService {
     const json = await response.json();
     return json.transfers;
   }
+
+  async getPnlChartData(params: {
+    by: 'index' | 'l1_address';
+    value: string | number;
+    resolution: string;
+    start_timestamp?: number;
+    end_timestamp?: number;
+    count_back?: number;
+    ignore_transfers?: boolean;
+  }): Promise<{
+    pnl: Array<{
+      timestamp: number;
+      trade_pnl: number;
+      pool_pnl?: number;
+    }>;
+  }> {
+    const query = new URLSearchParams();
+    query.set('by', params.by);
+    query.set('value', String(params.value));
+    query.set('resolution', params.resolution);
+    if (params.start_timestamp !== undefined) {
+      query.set('start_timestamp', String(params.start_timestamp));
+    }
+    if (params.end_timestamp !== undefined) {
+      query.set('end_timestamp', String(params.end_timestamp));
+    }
+    if (params.count_back !== undefined) {
+      query.set('count_back', String(params.count_back));
+    }
+    if (params.ignore_transfers !== undefined) {
+      query.set('ignore_transfers', String(params.ignore_transfers));
+    }
+
+    const response = await fetch(
+      `${this.basePath}/api/v1/pnl?${query.toString()}`,
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get pnl');
+    }
+
+    const json = await response.json();
+    return json;
+  }
 }
