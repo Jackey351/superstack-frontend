@@ -18,7 +18,7 @@ const AnnouncementNotification = () => {
   const [offset, setOffset] = useState(0);
 
   const { data: announcements } = useQuery({
-    queryKey: ['announcements', { limit: pageSize, offset, order: 'asc' }],
+    queryKey: ['announcements', { limit: pageSize, offset, order: 'desc' }],
     queryFn: ({ queryKey: [, params] }) => fetchAnnouncements(params),
     refetchInterval: 5000,
     gcTime: 0,
