@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Superstack from '@/public/superstack.svg';
 import ActiveWallet from '../ActiveWallet';
 import SearchModal from '../Search';
@@ -12,7 +12,6 @@ import { useActiveWallet } from '@/context/wallet';
 import DepositButton from '../ActiveWallet/components/DepositButton';
 import WatchlistModal from '../WatchList/WatchlistModal';
 import ArrowUpDown from '@/public/ArrowUpDown.svg';
-import { useHeaderContext } from './context';
 import { useIsMobile } from '@/hooks/use-mobile';
 import SwapModal from '../SwapModal';
 import { Button } from '../ui/button';
@@ -24,10 +23,24 @@ import { GeoBlockedDialog } from '../GeoBlockedDialog';
 import { useActiveWallet as useCliqueWalletActiveWallet } from 'superstack-wallet-sdk';
 import { useWalletConnectContext } from '../WalletConnect/context';
 import { useCWI } from '@/hooks/use-cwi';
+import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
+import { useHeaderContext } from './context';
 
 const HeaderContainer = () => {
   const query = useSearchParams();
   const { watchlistOpen, setWatchlistOpen } = useHeaderContext();
+
+  // ⌘E to toggle tracker/watchlist
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (matchesShortcut(event, KEYBOARD_SHORTCUTS.TRACKER)) {
+        event.preventDefault();
+        setWatchlistOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [setWatchlistOpen]);
   const { wallet } = useActiveWallet();
   const { wallet: cliqueWallet } = useCliqueWalletActiveWallet();
   const { isOpen } = useWalletConnectContext();

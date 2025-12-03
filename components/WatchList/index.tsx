@@ -3,6 +3,7 @@ import WatchlistModal from './WatchlistModal';
 import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
+import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 
 const Button = ({
   onClick,
@@ -22,6 +23,7 @@ const Button = ({
       onClick={onClick}
     >
       <span>{t('Tracker')}</span>
+      <KeyboardShortcutBadge shortcutKey="TRACKER" className="text-[10px]" />
     </button>
   );
 };

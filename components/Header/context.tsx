@@ -1,8 +1,8 @@
-import { createContext, FC, useContext, useState } from 'react';
+import { createContext, FC, useContext, useState, SetStateAction } from 'react';
 
 export const HeaderContext = createContext<{
   watchlistOpen: boolean;
-  setWatchlistOpen: (open: boolean) => void;
+  setWatchlistOpen: (open: SetStateAction<boolean>) => void;
 }>({
   watchlistOpen: false,
   setWatchlistOpen: () => {},

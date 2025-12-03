@@ -8,6 +8,8 @@ import { useEffect } from 'react';
 import Content from './Content';
 import { IS_PROD_UAT_ENV } from '@/constants';
 import { useSpotInitialQuery } from './hooks/useQuerySpotData';
+import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
+import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
 
 export const isSearchOpenAtom = atom(false);
 
@@ -20,9 +22,7 @@ const SearchModal = () => {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      } else if (event.key === '/') {
+      if (matchesShortcut(event, KEYBOARD_SHORTCUTS.SEARCH)) {
         event.preventDefault();
         setIsOpen((prev) => !prev);
       }
@@ -42,9 +42,10 @@ const SearchModal = () => {
           <div className="hidden overflow-hidden pr-1 text-sm text-ellipsis whitespace-nowrap text-slate-500 xl:hidden">
             {t('Search')}
           </div>
-          <div className="hidden items-center justify-center rounded-md border border-white/10 px-1.5 text-xs text-slate-500 xl:flex">
-            /
-          </div>
+          <KeyboardShortcutBadge
+            shortcutKey="SEARCH"
+            className="hidden xl:flex"
+          />
         </div>
       </DialogTrigger>
       <Content onClose={() => setIsOpen(false)} isOpen={isOpen} />

@@ -22,6 +22,12 @@ import { useActiveWallet } from '@/context/wallet';
 import VaultIcon from '@/public/vault.svg';
 import SubAccountIcon from '@/public/person.svg';
 import AccountSelector from '../AccountSelector';
+import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
+import {
+  KEYBOARD_SHORTCUTS,
+  matchesShortcut,
+  isInputElement,
+} from '@/lib/keyboard-shortcuts';
 
 const ActiveWallet: FC<{
   className?: string;
@@ -74,25 +80,17 @@ const ActiveWallet: FC<{
     });
   }, [handleDisconnect]);
 
+  // / to toggle profile drawer (only when not in input)
   useEffect(() => {
-    const handleKeyPress = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement;
-      if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable
-      ) {
-        return;
-      }
-
-      if (event.key === '.') {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (matchesShortcut(event, KEYBOARD_SHORTCUTS.PROFILE)) {
+        if (isInputElement(event.target)) return;
         event.preventDefault();
         setDrawerOpen((prev) => !prev);
       }
     };
-
-    window.addEventListener('keydown', handleKeyPress);
-    return () => window.removeEventListener('keydown', handleKeyPress);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   if (!wallet?.solanaAddress) {
@@ -129,6 +127,7 @@ const ActiveWallet: FC<{
               )?.name
             : accountName}
       </span>
+      <KeyboardShortcutBadge shortcutKey="PROFILE" className="hidden md:flex" />
       {hasMultipleAccounts && (
         <AccountSelector
           showWalletTrigger
