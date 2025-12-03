@@ -95,7 +95,6 @@ export interface AccountInfo {
   total_asset_value: string;
   cross_asset_value: string;
   shares: LighterPoolShare[];
-
   pool_info?: PoolInfo;
 }
 

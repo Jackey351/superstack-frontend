@@ -4,16 +4,19 @@ import { UseFormReturn } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { isEmptyNumber, isValidNumber } from '@/lib/isValidNumber';
 import { TradeCalculatorFormFieldValues } from '@/services/OrderService/hooks/use-trade-calculator/schema';
+import { ChainType } from '../DepositModal/store';
 
 export function useButtonStatus({
   form,
   selectedPayToken,
-  selectedReceiveToken,
+  // selectedReceiveToken,
+  targetChain,
   isLoading,
 }: {
   form: UseFormReturn<TradeCalculatorFormFieldValues>;
   selectedPayToken: AccountToken | null;
-  selectedReceiveToken: AccountToken | null;
+  // selectedReceiveToken: AccountToken | null;
+  targetChain: ChainType;
   isLoading: boolean;
 }) {
   const t = useTranslations();
@@ -46,13 +49,22 @@ export function useButtonStatus({
     disabled = true;
     payInputHasError = true;
     buttonText = t('Insufficient balance');
-  } else if (selectedPayToken?.id === selectedReceiveToken?.id) {
-    disabled = true;
-    payInputHasError = true;
-    receiveInputHasError = true;
-  } else if (isLoading) {
+  }
+  // else if (selectedPayToken?.id === selectedReceiveToken?.id) {
+  //   disabled = true;
+  //   payInputHasError = true;
+  //   receiveInputHasError = true;
+  // }
+  else if (isLoading) {
     disabled = true;
     buttonText = t('Converting');
+  } else if (
+    (selectedPayToken?.isLighterPerpsUSDC ||
+      targetChain === ChainType.LIGHTER) &&
+    BigNumber(payAmountInNative).isLessThan(1)
+  ) {
+    disabled = true;
+    buttonText = t('Amount Too Small');
   }
 
   return {
