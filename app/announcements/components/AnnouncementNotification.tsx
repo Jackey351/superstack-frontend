@@ -9,6 +9,8 @@ import { useCWI } from '@/hooks/use-cwi';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAnnouncements } from '@/api/announcement';
 import AnnouncementDetailDialog from './AnnouncementDetailDialog';
+import { useWaitlist } from '@/hooks/use-waitlist';
+import { IS_PROD_ENV } from '@/constants';
 
 const pageSize = 1000;
 const AnnouncementNotification = () => {
@@ -16,6 +18,7 @@ const AnnouncementNotification = () => {
   const { setIsOpen, setAnnouncement } = useAnnouncementsContext();
   const { extra, setExtra, updateCWI, isFetchingCWI } = useCWI();
   const [offset, setOffset] = useState(0);
+  const { myWaitList } = useWaitlist();
 
   const { data: announcements } = useQuery({
     queryKey: ['announcements', { limit: pageSize, offset, order: 'desc' }],
@@ -25,11 +28,15 @@ const AnnouncementNotification = () => {
     staleTime: 0,
   });
 
-  const filteredCardList = (announcements ?? []).filter(
-    (announcement) =>
-      !extra.dismissAnnouncementNotificationIds?.includes(
-        announcement.created_at_millis,
-      ),
+  const filteredCardList = (announcements ?? []).filter((announcement) =>
+    announcement.created_at_millis === (IS_PROD_ENV ? 0 : 1764757257991)
+      ? myWaitList?.[0]?.status === 1 &&
+        !extra.dismissAnnouncementNotificationIds?.includes(
+          announcement.created_at_millis,
+        )
+      : !extra.dismissAnnouncementNotificationIds?.includes(
+          announcement.created_at_millis,
+        ),
   );
 
   const announcement = filteredCardList[0];
