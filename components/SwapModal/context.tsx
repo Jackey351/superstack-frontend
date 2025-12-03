@@ -113,10 +113,9 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   const swapableTokenList = useMemo(() => {
     return tokenList.filter(
       (token) =>
-        token.amount !== '0' &&
-        (token.isLighterPerpsUSDC ||
-          token.isHyperPerpsUSDC ||
-          token.isHyperSpotUSDC),
+        token.isLighterPerpsUSDC ||
+        token.isHyperPerpsUSDC ||
+        token.isHyperSpotUSDC,
       // ||
       // token.isSolanaUSDC ||
       // token.isSOL,

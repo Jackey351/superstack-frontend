@@ -272,7 +272,7 @@ const ActivityDetails = () => {
                     ? activity.metadata?.transfer_type ===
                       'sub_account_transfer'
                       ? '(Perps)'
-                      : '(Spot)'
+                      : '(Crypto)'
                     : ''}
                 </div>
               ) : ['vault_create', 'vault_deposit', 'stake'].includes(

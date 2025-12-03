@@ -283,7 +283,7 @@ const ActivityBaseCard: FC<{
             {activity.token_symbol === 'USDC'
               ? activity.metadata?.transfer_type === 'sub_account_transfer'
                 ? '(Perps)'
-                : '(Spot)'
+                : '(Crypto)'
               : ''}
           </div>
         ) : [

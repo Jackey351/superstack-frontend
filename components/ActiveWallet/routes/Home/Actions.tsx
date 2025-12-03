@@ -81,7 +81,7 @@ const Actions = () => {
         <div className="h-5">
           <SwapIcon className="size-5.5" />
         </div>
-        {t('Convert')}
+        {t('Transfer')}
       </div>
     </Button>
   );

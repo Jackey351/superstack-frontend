@@ -93,7 +93,7 @@ const Deposit: FC = () => {
       },
     {
       id: ChainType.HYPERCORE_SPOT,
-      name: 'HyperCore (Spot)',
+      name: 'HyperCore (Crypto)',
       icon: <HyperliquidIcon className="size-4" />,
     },
   ].filter(truthy);

@@ -24,7 +24,7 @@ export function useButtonStatus({
   let disabled = false;
   let payInputHasError = false;
   let receiveInputHasError = false;
-  let buttonText = t('Convert');
+  let buttonText = t('Transfer');
 
   if (isEmptyNumber(payAmountInNative)) {
     payInputHasError = false;
