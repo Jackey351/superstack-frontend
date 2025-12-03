@@ -143,8 +143,8 @@ export default function Points() {
           form={form}
           handleChangeAmount={() => {}}
           handleClickMax={() => {}}
-          currentEditting={'native'}
-          handleSwitchEditting={() => {}}
+          currentEditing={'native'}
+          handleSwitchEditing={() => {}}
           tokenSymbol={''}
           tokenDecimals={0}
           showSencondLine={false}
@@ -198,8 +198,8 @@ export default function Points() {
               form={form}
               handleChangeAmount={() => {}}
               handleClickMax={() => {}}
-              currentEditting={'native'}
-              handleSwitchEditting={() => {}}
+              currentEditing={'native'}
+              handleSwitchEditing={() => {}}
               tokenSymbol={''}
               tokenDecimals={0}
               showSencondLine={false}

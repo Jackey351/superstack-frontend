@@ -58,10 +58,10 @@ const CardDeposit: FC = () => {
 
   const {
     depositAmount,
-    currentEditting,
+    currentEditing,
     form,
     handleChangeAmount,
-    handleSwitchEditting,
+    handleSwitchEditing,
     handleClickMax,
   } = useDeposit();
 
@@ -329,8 +329,8 @@ const CardDeposit: FC = () => {
           form={form}
           handleChangeAmount={handleChangeAmount}
           handleClickMax={handleClickMax}
-          currentEditting={currentEditting}
-          handleSwitchEditting={handleSwitchEditting}
+          currentEditing={currentEditing}
+          handleSwitchEditing={handleSwitchEditing}
           showSencondLine={false}
           tokenSymbol={'USDC'}
         />
