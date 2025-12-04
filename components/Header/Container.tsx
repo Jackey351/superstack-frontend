@@ -24,23 +24,23 @@ import { useActiveWallet as useCliqueWalletActiveWallet } from 'superstack-walle
 import { useWalletConnectContext } from '../WalletConnect/context';
 import { useCWI } from '@/hooks/use-cwi';
 import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
-import { useHeaderContext } from './context';
+import { useTrackerContext } from '@/context/tracker';
 
 const HeaderContainer = () => {
   const query = useSearchParams();
-  const { watchlistOpen, setWatchlistOpen } = useHeaderContext();
+  const { trackerOpen, setTrackerOpen } = useTrackerContext();
 
   // ⌘E to toggle tracker/watchlist
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (matchesShortcut(event, KEYBOARD_SHORTCUTS.TRACKER)) {
         event.preventDefault();
-        setWatchlistOpen((prev) => !prev);
+        setTrackerOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [setWatchlistOpen]);
+  }, [setTrackerOpen]);
   const { wallet } = useActiveWallet();
   const { wallet: cliqueWallet } = useCliqueWalletActiveWallet();
   const { isOpen } = useWalletConnectContext();
@@ -102,7 +102,7 @@ const HeaderContainer = () => {
           {isWalletConnected && <ActiveWallet className="" />}
         </div>
       </header>
-      <WatchlistModal open={watchlistOpen} onOpenChange={setWatchlistOpen} />
+      <WatchlistModal open={trackerOpen} onOpenChange={setTrackerOpen} />
     </>
   );
 };
