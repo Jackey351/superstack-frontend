@@ -13,6 +13,7 @@ interface KeyboardShortcutBadgeProps {
   /** Whether to show the label next to the shortcut badge */
   showLabel?: boolean;
   className?: string;
+  iconClassName?: string;
 }
 
 const KeyboardShortcutBadge: FC<KeyboardShortcutBadgeProps> = ({
@@ -21,6 +22,7 @@ const KeyboardShortcutBadge: FC<KeyboardShortcutBadgeProps> = ({
   label,
   showLabel = false,
   className,
+  iconClassName,
 }) => {
   const config = shortcutKey ? KEYBOARD_SHORTCUTS[shortcutKey] : null;
   const svgPath = config?.svg ?? shortcut;
@@ -39,7 +41,13 @@ const KeyboardShortcutBadge: FC<KeyboardShortcutBadgeProps> = ({
         className,
       )}
     >
-      <Image src={svgPath} alt="" width={20} height={20} />
+      <Image
+        src={svgPath}
+        alt=""
+        width={20}
+        height={20}
+        className={iconClassName}
+      />
       {displayLabel && <span>{displayLabel}</span>}
     </div>
   );

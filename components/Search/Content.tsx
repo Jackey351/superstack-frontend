@@ -49,7 +49,11 @@ const Content: FC<{
               <KeyboardShortcutBadge shortcutKey="SWITCH_TAB_RIGHT" showLabel />
             </div>
             <KeyboardShortcutBadge shortcutKey="SELECT" showLabel />
-            <KeyboardShortcutBadge shortcutKey="WATCHLIST" showLabel />
+            <KeyboardShortcutBadge
+              shortcutKey="WATCHLIST"
+              showLabel
+              iconClassName="scale-135 ml-1"
+            />
           </div>
         </DialogContent>
       </SearchProvider>

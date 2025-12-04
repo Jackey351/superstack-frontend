@@ -17,13 +17,13 @@ const Button = ({
   return (
     <button
       className={cn(
-        'group relative flex cursor-pointer items-center gap-1 text-sm text-slate-500 transition-colors duration-200 hover:text-slate-50',
+        'group relative flex cursor-pointer items-center gap-3 text-sm text-slate-500 transition-colors duration-200 hover:text-slate-50',
         className,
       )}
       onClick={onClick}
     >
       <span>{t('Tracker')}</span>
-      <KeyboardShortcutBadge shortcutKey="TRACKER" className="text-[10px]" />
+      <KeyboardShortcutBadge shortcutKey="TRACKER" className="text-[10px] scale-135" />
     </button>
   );
 };
