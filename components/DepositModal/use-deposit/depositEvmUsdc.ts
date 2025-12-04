@@ -18,6 +18,7 @@ import { getAccountInfo, lighterService } from '@/services/lighter';
 import { recordLighterDepositActivity } from '@/api/activity';
 import { requestChangeKey } from '@/api/lighter';
 import { _setTimeout } from '.';
+import { retry } from '@/lib/retry';
 // import { useBridge } from '@/services/OrderService/hooks/bridge/useBridge';
 // import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
 
@@ -83,7 +84,15 @@ export const useDepositEvmUsdc = () => {
             wallet.ethereumAddress!,
           );
           const accountIndex = accountList[0].account_index;
-          await requestChangeKey(accountIndex);
+          try {
+            await retry(() => requestChangeKey(accountIndex));
+            localStorage.removeItem('retry_request_change_key');
+          } catch (_error) {
+            localStorage.setItem(
+              'retry_request_change_key',
+              JSON.stringify(true),
+            );
+          }
           if (getBridgeStatusInterval) {
             clearInterval(getBridgeStatusInterval);
             getBridgeStatusInterval = undefined;
@@ -230,7 +239,15 @@ export const useDepositEvmUsdc = () => {
                 wallet.ethereumAddress!,
               );
               const accountIndex = accountList[0].account_index;
-              requestChangeKey(accountIndex);
+              try {
+                await retry(() => requestChangeKey(accountIndex));
+                localStorage.removeItem('retry_request_change_key');
+              } catch (_error) {
+                localStorage.setItem(
+                  'retry_request_change_key',
+                  JSON.stringify(true),
+                );
+              }
               recordLighterDepositActivity({
                 accountIndex: accountIndex,
                 l1Address: wallet.ethereumAddress!,

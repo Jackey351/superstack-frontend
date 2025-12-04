@@ -40,11 +40,13 @@ import { useSelectedDepositToken } from '../store/useSelectedDepositToken';
 import { useDepositEvmUsde } from './depositEvmUsde';
 import { useDepositHyperEvmToken } from './depositHyperEvmToken';
 import {
+  getAccountIndex,
   getAccountInfo,
   getForwardAddress,
   lighterService,
 } from '@/services/lighter';
 import { requestChangeKey } from '@/api/lighter';
+import { retry } from '@/lib/retry';
 
 let timeout: NodeJS.Timeout | undefined;
 export function _setTimeout(_timeout: NodeJS.Timeout) {
@@ -104,6 +106,7 @@ export function useDeposit() {
     useWalletTokenList();
   const [, setSelectedTokenId] = useAtom(selectedTokenIdAtom);
   const [, setDepositStatus] = useDepositStatus();
+  const accountIndex = getAccountIndex();
 
   const selectedToken = useMemo(() => {
     return tokenSelectionList?.find(
@@ -187,6 +190,25 @@ export function useDeposit() {
   }, [ethereumAddress]);
 
   useEffect(() => {
+    if (accountIndex === -1) {
+      return;
+    }
+    const retryRequestChangeKeyStr = localStorage.getItem(
+      'retry_request_change_key',
+    );
+    if (retryRequestChangeKeyStr) {
+      const retryRequestChangeKey = JSON.parse(retryRequestChangeKeyStr);
+      if (retryRequestChangeKey) {
+        retry(() => requestChangeKey(accountIndex))
+          .then(() => {
+            localStorage.removeItem('retry_request_change_key');
+          })
+          .catch(() => {});
+      }
+    }
+  }, [accountIndex]);
+
+  useEffect(() => {
     const accountOpening = async () => {
       const lighterFirstDepositBridgeId = localStorage.getItem(
         'lighter_first_deposit_bridge_id',
@@ -208,7 +230,15 @@ export function useDeposit() {
             ethereumAddress!,
           );
           const accountIndex = accountList[0].account_index;
-          await requestChangeKey(accountIndex);
+          try {
+            await retry(() => requestChangeKey(accountIndex));
+            localStorage.removeItem('retry_request_change_key');
+          } catch (_error) {
+            localStorage.setItem(
+              'retry_request_change_key',
+              JSON.stringify(true),
+            );
+          }
           if (getBridgeStatusInterval) {
             clearInterval(getBridgeStatusInterval);
             getBridgeStatusInterval = undefined;
@@ -486,7 +516,15 @@ export function useDeposit() {
                     ethereumAddress!,
                   );
                   const accountIndex = accountList[0].account_index;
-                  requestChangeKey(accountIndex);
+                  try {
+                    await retry(() => requestChangeKey(accountIndex));
+                    localStorage.removeItem('retry_request_change_key');
+                  } catch (_error) {
+                    localStorage.setItem(
+                      'retry_request_change_key',
+                      JSON.stringify(true),
+                    );
+                  }
                   recordLighterDepositActivity({
                     accountIndex: accountIndex,
                     l1Address: ethereumAddress!,
