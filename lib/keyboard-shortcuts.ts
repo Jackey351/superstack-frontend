@@ -1,36 +1,62 @@
 export const KEYBOARD_SHORTCUTS = {
   // Global shortcuts
-  SEARCH: { key: 'k', meta: true, label: '⌘ K', description: 'Search' },
-  PROFILE: { key: '/', meta: false, label: '/', description: 'Profile' },
-  TRACKER: { key: 'e', meta: true, label: '⌘ E', description: 'Tracker' },
+  SEARCH: { key: 'k', meta: true, svg: '/hotkey_k.svg', description: 'Search' },
+  PROFILE: {
+    key: '/',
+    meta: false,
+    svg: '/hotkey_slash.svg',
+    description: 'Profile',
+  },
+  TRACKER: {
+    key: 'e',
+    meta: true,
+    svg: '/hotkey_e.svg',
+    description: 'Tracker',
+  },
+  WATCHLIST: {
+    key: 's',
+    meta: true,
+    svg: '/hotkey_s.svg',
+    description: 'Watchlist',
+  },
 
   // Search modal shortcuts
   NAVIGATE_UP: {
     key: 'ArrowUp',
     meta: false,
-    label: '↑',
+    svg: '/hotkey_up.svg',
     description: 'Navigate',
   },
   NAVIGATE_DOWN: {
     key: 'ArrowDown',
     meta: false,
-    label: '↓',
+    svg: '/hotkey_down.svg',
     description: 'Navigate',
   },
   SWITCH_TAB_LEFT: {
     key: 'ArrowLeft',
     meta: false,
-    label: '←',
+    svg: '/hotkey_left.svg',
     description: 'Switch Tabs',
   },
   SWITCH_TAB_RIGHT: {
     key: 'ArrowRight',
     meta: false,
-    label: '→',
+    svg: '/hotkey_right.svg',
     description: 'Switch Tabs',
   },
-  SELECT: { key: 'Enter', meta: false, label: '↵', description: 'Select' },
-  CLOSE: { key: 'Escape', meta: false, label: 'Esc', description: 'Close' },
+  SELECT: {
+    key: 'Enter',
+    meta: false,
+    svg: '/hotkey_enter.svg',
+    description: 'Select',
+  },
+  CLOSE: {
+    key: 'Escape',
+    meta: false,
+    svg: '/hotkey_esc.svg',
+    description: 'Close',
+  },
 } as const;
 
 export type ShortcutKey = keyof typeof KEYBOARD_SHORTCUTS;

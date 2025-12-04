@@ -1,11 +1,12 @@
 import { FC } from 'react';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { KEYBOARD_SHORTCUTS, ShortcutKey } from '@/lib/keyboard-shortcuts';
 
 interface KeyboardShortcutBadgeProps {
   /** Use a key from KEYBOARD_SHORTCUTS for consistent labels */
   shortcutKey?: ShortcutKey;
-  /** Or provide a custom shortcut string */
+  /** Or provide a custom shortcut SVG path */
   shortcut?: string;
   /** Override the label from KEYBOARD_SHORTCUTS or provide a custom one */
   label?: string;
@@ -22,11 +23,13 @@ const KeyboardShortcutBadge: FC<KeyboardShortcutBadgeProps> = ({
   className,
 }) => {
   const config = shortcutKey ? KEYBOARD_SHORTCUTS[shortcutKey] : null;
-  const displayShortcut = config?.label ?? shortcut ?? '';
+  const svgPath = config?.svg ?? shortcut;
   const displayLabel = showLabel
     ? (label ??
       (config?.description && !shortcut ? config.description : undefined))
     : undefined;
+
+  if (!svgPath) return null;
 
   return (
     <div
@@ -36,9 +39,7 @@ const KeyboardShortcutBadge: FC<KeyboardShortcutBadgeProps> = ({
         className,
       )}
     >
-      <span className="flex items-center justify-center rounded bg-white/5 px-1.5 py-0.5 font-medium text-slate-400">
-        {displayShortcut}
-      </span>
+      <Image src={svgPath} alt="" width={20} height={20} />
       {displayLabel && <span>{displayLabel}</span>}
     </div>
   );

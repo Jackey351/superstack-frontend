@@ -41,19 +41,15 @@ const Content: FC<{
           </Routes>
           <div className="border-white-200 hidden flex-shrink-0 items-center gap-4 border-t px-4 py-3 md:flex">
             <div className="flex items-center gap-1">
-              <KeyboardShortcutBadge shortcut="↑" />
-              <KeyboardShortcutBadge shortcut="↓" label="Navigate" showLabel />
+              <KeyboardShortcutBadge shortcutKey="NAVIGATE_UP" />
+              <KeyboardShortcutBadge shortcutKey="NAVIGATE_DOWN" showLabel />
             </div>
             <div className="flex items-center gap-1">
-              <KeyboardShortcutBadge shortcut="←" />
-              <KeyboardShortcutBadge
-                shortcut="→"
-                label="Switch Tabs"
-                showLabel
-              />
+              <KeyboardShortcutBadge shortcutKey="SWITCH_TAB_LEFT" />
+              <KeyboardShortcutBadge shortcutKey="SWITCH_TAB_RIGHT" showLabel />
             </div>
-            <KeyboardShortcutBadge shortcut="⏎" label="Select" showLabel />
-            <KeyboardShortcutBadge shortcutKey="TRACKER" showLabel />
+            <KeyboardShortcutBadge shortcutKey="SELECT" showLabel />
+            <KeyboardShortcutBadge shortcutKey="WATCHLIST" showLabel />
           </div>
         </DialogContent>
       </SearchProvider>

@@ -47,7 +47,12 @@ export function useWatchlist() {
       params: Omit<
         Parameters<typeof requestUpdateWatchList>[0],
         'wallet_address' | 'account_type'
-      > & { name: string },
+      > & {
+        name: string;
+        symbol?: string;
+        imageUrl?: string;
+        chain?: string;
+      },
     ) => {
       if (!wallet?.solanaAddress) {
         setIsOpen(true);
@@ -71,12 +76,12 @@ export function useWatchlist() {
               ...prev,
               {
                 address: params.watch_id,
-                name: '',
-                symbol: '',
-                image_url: '',
+                name: params.name || '',
+                symbol: params.symbol || '',
+                image_url: params.imageUrl || '',
                 pair_name: '',
                 add_time: 0,
-                chain: '',
+                chain: params.chain || '',
                 twitter: '',
                 telegram: '',
                 website: '',
@@ -102,11 +107,11 @@ export function useWatchlist() {
               {
                 address: params.watch_id,
                 token_mint: '',
-                name: '',
-                symbol: '',
-                image_url: '',
+                name: params.name || '',
+                symbol: params.symbol || '',
+                image_url: params.imageUrl || '',
                 add_time: 0,
-                chain: '',
+                chain: params.chain || '',
                 base_symbol: '',
                 dex: '',
                 pool_type: '',
