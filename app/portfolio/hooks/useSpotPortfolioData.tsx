@@ -53,13 +53,13 @@ export const useSpotPortfolioData = ({
     }
     return {
       totalValue: Number(
-        hyperliquidAccountInfo.marginSummary.accountValue ?? 0,
+        hyperliquidAccountInfo.marginSummary?.accountValue ?? 0,
       ),
       totalPositionPnl,
     };
   }, [
     hyperliquidAccountInfo?.assetPositions,
-    hyperliquidAccountInfo?.marginSummary.accountValue,
+    hyperliquidAccountInfo?.marginSummary?.accountValue,
   ]);
 
   const data = useMemo<PortfolioData | null>(() => {
