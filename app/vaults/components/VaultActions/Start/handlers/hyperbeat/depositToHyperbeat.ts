@@ -104,7 +104,7 @@ export async function depositToHyperbeat({
 
   if (amountInNativeToSend.isGreaterThan(0)) {
     try {
-      const res = await hyperliquidService.exchangeClient?.sendAsset({
+      const res = await hyperliquidService.orders?.sendAsset({
         amount: amountInNativeToSend.toString(),
         destination: getHyperEVMSystemAddress(selectedToken),
         token: `${selectedToken.symbol}:${selectedToken.hypercoreAddress}`,

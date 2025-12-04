@@ -230,8 +230,8 @@ const AccountTable: FC<{
       address: wallet?.ethereumMainAddress ?? '',
       perpsAccountEquity:
         Number(
-          hyperliquidUserData?.clearinghouseState?.marginSummary.accountValue ??
-            0,
+          hyperliquidUserData?.clearinghouseState?.marginSummary
+            ?.accountValue ?? 0,
         ) + Number(lighterMainAccountInfo?.available_balance ?? 0),
       spotAccountEquity,
       accountIndex: lighterMainAccountInfo?.account_index,
@@ -270,7 +270,7 @@ const AccountTable: FC<{
         address: subAccount.subAccountUser ?? '',
         perpsAccountEquity:
           Number(
-            subAccount.clearinghouseState?.marginSummary.accountValue ?? 0,
+            subAccount.clearinghouseState?.marginSummary?.accountValue ?? 0,
           ) + Number(lighterAccount?.available_balance ?? 0),
         spotAccountEquity,
         accountIndex: lighterAccount?.account_index,

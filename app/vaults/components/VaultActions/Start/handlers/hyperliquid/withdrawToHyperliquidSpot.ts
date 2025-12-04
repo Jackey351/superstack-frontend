@@ -7,9 +7,8 @@ export async function withdrawToHyperliquidSpot({
 }: {
   amountInNativeDecimals: string;
 }) {
-  const hyperliquidResponse =
-    await hyperliquidService.exchangeClient?.cWithdraw({
-      wei: BigNumber(amountInNativeDecimals).toNumber(),
-    });
+  const hyperliquidResponse = await hyperliquidService.orders?.cWithdraw({
+    wei: BigNumber(amountInNativeDecimals).toNumber(),
+  });
   processHyperliquidError(hyperliquidResponse);
 }

@@ -28,18 +28,16 @@ export async function stakeToHyperliquidValidator({
     .decimalPlaces(0, BigNumber.ROUND_UP)
     .toNumber();
   if (needToDeposit > 0) {
-    const hyperliquidResponse =
-      await hyperliquidService.exchangeClient?.cDeposit({
-        wei: needToDeposit,
-      });
+    const hyperliquidResponse = await hyperliquidService.orders?.cDeposit({
+      wei: needToDeposit,
+    });
     processHyperliquidError(hyperliquidResponse);
   }
 
-  const hyperliquidResponse =
-    await hyperliquidService.exchangeClient?.tokenDelegate({
-      isUndelegate: false,
-      validator: selectedValidatorAddress as `0x${string}`,
-      wei,
-    });
+  const hyperliquidResponse = await hyperliquidService.orders?.tokenDelegate({
+    isUndelegate: false,
+    validator: selectedValidatorAddress as `0x${string}`,
+    wei,
+  });
   processHyperliquidError(hyperliquidResponse);
 }

@@ -113,12 +113,17 @@ export async function makeHyperTwapOrder({
       console.log('[PlaceOrder Res] ', res);
     }
     let error: string | undefined;
-    if (
-      typeof res.response.data.status === 'object' &&
-      'error' in res.response.data.status
-    ) {
-      error = String(res.response.data.status.error);
+    if (res.status === 'err') {
+      error = res.response;
+    } else {
+      if (
+        typeof res.response.data.status === 'object' &&
+        'error' in res.response.data.status
+      ) {
+        error = String(res.response.data.status.error);
+      }
     }
+
     if (error) {
       throw new Error(error);
     }

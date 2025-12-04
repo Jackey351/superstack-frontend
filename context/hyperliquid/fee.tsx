@@ -52,21 +52,17 @@ export function useHyperliquidFee() {
   useEffect(() => {
     const setFee = async () => {
       if (
-        process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDDER_ADDRESS &&
+        process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS &&
         !isUpdatingBuilderFeeRef.current &&
         wallet?.ethereumMainAddress &&
         hasBalance
       ) {
         isUpdatingBuilderFeeRef.current = true;
-        while (!hyperliquidService.getExchangeClient()) {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
-        hyperliquidService
-          .getExchangeClient()
+        hyperliquidService.orders
           ?.approveBuilderFee({
             maxFeeRate: HYPERLIQUID_MAX_BUILDER_FEE,
             builder: process.env
-              .NEXT_PUBLIC_HYPERLIQUID_BUILDDER_ADDRESS as `0x${string}`,
+              .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
           })
           .finally(() => {
             isUpdatingBuilderFeeRef.current = false;

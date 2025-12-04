@@ -14,7 +14,7 @@ export async function sendHypercoreSpot({
   try {
     // await collectHyperliquidBalance(walletAddress, 'toPerps');
 
-    const res = await hyperliquidService.getExchangeClient()?.spotSend({
+    const res = await hyperliquidService.orders?.spotSend({
       amount: payAmountInNative,
       destination: toAddress as Hex,
       token: `${token.symbol}:${token.address as Hex}`,

@@ -61,7 +61,7 @@ const VaultDetails = () => {
             amount: amountInUSD,
           });
         }
-        const res = await hyperliquidService.getExchangeClient()?.createVault({
+        const res = await hyperliquidService.orders?.createVault({
           name,
           description,
           initialUsd: BigNumber(amountInUSD)

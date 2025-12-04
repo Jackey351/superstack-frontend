@@ -103,8 +103,8 @@ export function useBalance({
   useEffect(() => {
     if (clearinghouseState) {
       let balance = BigNumber(
-        clearinghouseState?.marginSummary.accountValue ?? 0,
-      ).minus(clearinghouseState?.marginSummary.totalMarginUsed ?? 0);
+        clearinghouseState?.marginSummary?.accountValue ?? 0,
+      ).minus(clearinghouseState?.marginSummary?.totalMarginUsed ?? 0);
       if (balance.isNegative()) {
         balance = new BigNumber(0);
       }

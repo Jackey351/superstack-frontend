@@ -23,14 +23,14 @@ export const usePerpsDetails = () => {
 
   useEffect(() => {
     const accountValue = Number(
-      hyperliquidAccountInfo?.marginSummary.accountValue ?? 0,
+      hyperliquidAccountInfo?.marginSummary?.accountValue ?? 0,
     );
     const totalPositionValue = (
       hyperliquidAccountInfo?.assetPositions ?? []
     ).reduce((acc, curr) => acc + Number(curr.position.positionValue ?? 0), 0);
 
     setPerpsDetails({
-      totalCollateral: hyperliquidAccountInfo?.marginSummary.accountValue,
+      totalCollateral: hyperliquidAccountInfo?.marginSummary?.accountValue,
       freeCollateral: hyperliquidAccountInfo?.withdrawable,
       maxLeverage:
         hyperliquidAccountInfo?.assetPositions?.[0]?.position?.maxLeverage ?? 0,
@@ -52,7 +52,7 @@ export const usePerpsDetails = () => {
   }, [
     hyperliquidAccountInfo?.assetPositions,
     hyperliquidAccountInfo?.crossMaintenanceMarginUsed,
-    hyperliquidAccountInfo?.marginSummary.accountValue,
+    hyperliquidAccountInfo?.marginSummary?.accountValue,
     hyperliquidAccountInfo?.marginSummary?.totalNtlPos,
     hyperliquidAccountInfo?.withdrawable,
   ]);

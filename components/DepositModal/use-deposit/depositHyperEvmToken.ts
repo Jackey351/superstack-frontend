@@ -147,7 +147,7 @@ export const useDepositHyperEvmToken = () => {
             isSpotUSDC(token.address),
           )!;
 
-          await superstackHyperliquidService.exchangeClient?.spotSend({
+          await superstackHyperliquidService.orders?.spotSend({
             amount: payAmountInNative,
             destination: activeWalletAddress as Address,
             token: `${spotUSDC.symbol}:${spotUSDC.address as Address}`,

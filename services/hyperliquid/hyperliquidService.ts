@@ -2,7 +2,6 @@ import {
   HttpTransport,
   WebSocketTransport,
   InfoClient,
-  ExchangeClient,
   SubscriptionClient,
   L2BookParameters,
   WsAllMidsEvent,
@@ -21,7 +20,6 @@ import {
 import { TradingViewService } from './tradingViewService';
 import { OrderService } from './orderService';
 import { HyperliquidServiceOptions } from './types';
-import * as clique from 'superstack-wallet-sdk';
 import { toast } from 'sonner';
 import { throttle } from 'lodash-es';
 
@@ -33,7 +31,6 @@ export class HyperliquidService {
   private options: HyperliquidServiceOptions;
 
   public infoClient: InfoClient;
-  public exchangeClient: ExchangeClient | null = null;
   public subscriptionClient: SubscriptionClient;
 
   public tradingView: TradingViewService;
@@ -83,52 +80,17 @@ export class HyperliquidService {
       transport: this.wsTransport,
     });
 
-    // Initialize wallet client if wallet is provided
-    if (this.options.wallet) {
-      this.exchangeClient = new ExchangeClient({
-        wallet: {
-          signTypedData: this.options.wallet.viemSignerAdapter().signTypedData,
-          address: this.options.wallet.ethereumAddress,
-        },
-        transport: this.httpTransport,
-      });
-    }
-
     // Initialize services
     this.tradingView = new TradingViewService(this.infoClient);
-    this.orders = new OrderService(this.infoClient, this.exchangeClient);
+    this.orders = new OrderService(!this.options.isTestnet);
   }
 
   public getInfoClient(): InfoClient {
     return this.infoClient;
   }
 
-  public getExchangeClient(): ExchangeClient | null {
-    return this.exchangeClient;
-  }
-
   public getSubscriptionClient(): SubscriptionClient {
     return this.subscriptionClient;
-  }
-
-  public setWallet(wallet?: clique.WalletClient): void {
-    if (!wallet) {
-      this.options.wallet = undefined;
-      this.exchangeClient = null;
-      this.orders.updateWalletClient(null);
-      return;
-    }
-
-    this.options.wallet = wallet;
-    this.exchangeClient = new ExchangeClient({
-      wallet: {
-        signTypedData: wallet.viemSignerAdapter().signTypedData,
-        address: wallet.ethereumAddress,
-      },
-      transport: this.httpTransport,
-    });
-
-    this.orders.updateWalletClient(this.exchangeClient);
   }
 
   // Subscribe to all mids
@@ -246,17 +208,6 @@ export class HyperliquidService {
   // Get user's portfolio
   public async getUserPortfolio(user: `0x${string}`) {
     return await this.infoClient.portfolio({ user });
-  }
-
-  // Get user account information
-  public async getUserAccountInfo() {
-    const user = this.options.wallet?.ethereumAddress;
-    if (!user) {
-      return null;
-    }
-    return await this.infoClient.clearinghouseState({
-      user: user as `0x${string}`,
-    });
   }
 
   // Get funding rates for a specific coin
