@@ -112,11 +112,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   const { tokenList } = useAccountTokenList();
   const swapableTokenList = useMemo(() => {
     return tokenList.filter(
-      (token) =>
-        token.isHyperPerpsUSDC ||
-        token.isHyperSpotUSDC ||
-        token.isSolanaUSDC ||
-        token.isSOL,
+      (token) => token.isHyperPerpsUSDC || token.isHyperSpotUSDC,
     );
   }, [tokenList]);
   const [selectedPayToken, setSelectedPayToken] = useState<AccountToken | null>(

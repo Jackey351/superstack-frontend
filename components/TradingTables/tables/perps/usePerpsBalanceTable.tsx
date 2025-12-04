@@ -44,7 +44,7 @@ export function usePerpsBalanceTable({
       .filter((t) => t.isHyperPerpsUSDC)
       .map((token) => {
         const balance =
-          token.name !== 'USDC (Spot)'
+          token.name !== 'USDC (Crypto)'
             ? cashBalance?.find(
                 (b) =>
                   b.token_symbol === token.symbol && b.chain === token.chain,

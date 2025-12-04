@@ -21,19 +21,19 @@ const SwapStatusIndicator = () => {
 
     switch (swapStatus.status) {
       case SwapStatus.SWAPPING:
-        return t('Converting_to', {
+        return t('Transferring_to', {
           receiveToken: swapStatus.receiveToken ?? '',
         });
       case SwapStatus.COMPLETED:
-        return t('Convert_completed', {
+        return t('Transfer_completed', {
           amount: swapStatus.amount ?? '',
           payToken: swapStatus.payToken ?? '',
           receiveToken: swapStatus.receiveToken ?? '',
         });
       case SwapStatus.ERROR:
-        return t('Convert_failed');
+        return t('Transfer_failed');
       default:
-        return t('Converting_with_dots');
+        return t('Transferring_with_dots');
     }
   };
 

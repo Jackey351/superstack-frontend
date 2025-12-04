@@ -182,13 +182,13 @@ describe('formatPerpsPriceFixed', () => {
       expect(result).toBe('123.40');
     });
 
-    it('should format with fixed decimal places for szDecimals=0 (spot)', () => {
+    it('should format with fixed decimal places for szDecimals=0 (crypto)', () => {
       // Uses Intl.NumberFormat with 5 significant digits
       const result = formatPerpsPriceFixed(123.4, 0);
       expect(result).toBe('123.40');
     });
 
-    it('should format with fixed decimal places for szDecimals=2 (spot)', () => {
+    it('should format with fixed decimal places for szDecimals=2 (crypto)', () => {
       // Uses Intl.NumberFormat with 5 significant digits
       const result = formatPerpsPriceFixed(123.4, 2);
       expect(result).toBe('123.40');

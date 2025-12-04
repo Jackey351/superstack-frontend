@@ -85,7 +85,7 @@ export function useTokenList({
         tokens.push({
           id: 'hyper-spot-usdc',
           address: (token?.tokenId ?? '') as `0x${string}`,
-          name: 'USDC (Spot)',
+          name: 'USDC (Crypto)',
           symbol: 'USDC',
           displaySymbol: 'USDC',
           amountNative: amount,
