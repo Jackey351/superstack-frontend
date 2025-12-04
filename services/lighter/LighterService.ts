@@ -146,7 +146,7 @@ export class LighterService {
   }
 
   async getBridgeStatus(l1_address: string): Promise<BridgeStatus[]> {
-    l1_address = getAddress(l1_address);
+    // l1_address = getAddress(l1_address);
     const response = await fetch(
       `${this.basePath}/api/v1/bridges?l1_address=${l1_address}`,
     );
@@ -261,12 +261,13 @@ export class LighterService {
   }
 
   async sendTx(params: { tx_type: number; tx_info: string }): Promise<string> {
+    const formData = new FormData();
+    formData.append('tx_type', String(params.tx_type));
+    formData.append('tx_info', params.tx_info);
+
     const response = await fetch(`${this.basePath}/api/v1/sendTx`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(params),
+      body: formData,
     });
 
     if (!response.ok) {

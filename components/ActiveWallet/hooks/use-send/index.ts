@@ -453,8 +453,8 @@ export function useSend(withdrawToType: WithdrawToType) {
                   account_index: accountIndex,
                 });
                 txId = await lighterService.sendTx({
-                  tx_type: res.txType,
-                  tx_info: res.txInfo,
+                  tx_type: res.tx_type,
+                  tx_info: res.tx_info,
                 });
 
                 setWithdrawStatus({

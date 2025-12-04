@@ -72,9 +72,9 @@ export interface LighterCreateSubAccount {
 }
 
 export interface LighterBuildTransactionResponse {
-  txType: number;
-  txInfo: string;
-  txHash: null;
+  tx_type: number;
+  tx_info: string;
+  tx_hash: null;
   hash: string;
 }
 
@@ -108,6 +108,19 @@ export function requestLighterAuth(data: {
     data,
     withCredentials: true,
   });
+}
+
+export function requestChangeKey(account_index: number) {
+  return request.post<RequestLighterAuthResponse>(
+    `${baseURL}/lighter/change_key`,
+    {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      data: { account_index },
+      withCredentials: true,
+    },
+  );
 }
 
 export type LighterPublicPoolMetadata = {

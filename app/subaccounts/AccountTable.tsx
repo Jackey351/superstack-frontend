@@ -24,6 +24,7 @@ import {
   getMainAccountInfo,
   setAccountIndex,
 } from '@/services/lighter';
+import { requestChangeKey } from '@/api/lighter';
 
 interface AccountTableData {
   isMaster: boolean;
@@ -57,6 +58,7 @@ const AccountTable: FC<{
       }
       if (row.accountIndex) {
         setAccountIndex(row.accountIndex);
+        requestChangeKey(row.accountIndex);
       }
       toast.success(
         t('switch_to_account', {
