@@ -14,7 +14,7 @@ export default function RouteQueryInjector() {
   // const [, setIsNoRendering] = useAtom(isNoRenderingAtom);
 
   const isInitialMount = useRef(true);
-  // const { isSettingOpenOnTradingPage } = useCWI();
+  // const { isSettingOpenOnMarketsPage } = useCWI();
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -29,9 +29,9 @@ export default function RouteQueryInjector() {
   }, []);
 
   // useEffect(() => {
-  //   if (pathname === '/' && !isSettingOpenOnTradingPage) {
-  //     const openOnTradingPage = localStorage.getItem('openOnTradingPage');
-  //     if (openOnTradingPage && JSON.parse(openOnTradingPage)) {
+  //   if (pathname === '/' && !isSettingOpenOnMarketsPage) {
+  //     const openOnMarketsPage = localStorage.getItem('openOnMarketsPage');
+  //     if (openOnMarketsPage && JSON.parse(openOnMarketsPage)) {
   //       const lastVisitedMarket = localStorage.getItem('lastVisitedMarket');
   //       if (lastVisitedMarket) {
   //         router.prefetch(lastVisitedMarket);
@@ -47,7 +47,7 @@ export default function RouteQueryInjector() {
   //     setIsNoRendering(false);
   //   }
   //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [router, isSettingOpenOnTradingPage, setIsNoRendering]);
+  // }, [router, isSettingOpenOnMarketsPage, setIsNoRendering]);
 
   // useEffect(() => {
   //   const lastVisitedMarket = localStorage.getItem('lastVisitedMarket');

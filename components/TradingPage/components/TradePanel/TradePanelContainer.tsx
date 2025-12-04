@@ -5,14 +5,14 @@ import { TradeIntent, TradeSide } from '@/services/OrderService/types';
 import { useTradingPageContext } from '../../context';
 import { useResolveTokens } from './useResolveTokens';
 import TradePanelContent from './TradePanelContent';
-import { useOpenOnTradingPage } from '@/hooks/use-open-on-trading-page';
+import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 
 const TradePanelContainer: FC = () => {
   const { token, baseToken } = useResolveTokens();
   const { tradeAction } = useTradingPageContext();
   const isOpenPosition = tradeAction.intent === TradeIntent.Open;
   const pathname = usePathname();
-  const { isLastVisitedMarketPerps } = useOpenOnTradingPage();
+  const { isLastVisitedMarketPerps } = useOpenOnMarketsPage();
 
   let openPositionNode: ReactNode = null;
   let closePositionNode: ReactNode = null;

@@ -21,14 +21,14 @@ import { TradingTablesTabs } from '../TradingTables/context/types';
 import { atom, useAtom, useAtomValue } from 'jotai';
 import { spotUniverseByPairNameAtom } from '@/context/hyperliquid/useWebDataCtxs';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
-import { useOpenOnTradingPage } from '@/hooks/use-open-on-trading-page';
+import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 
 const spotTableTabAtom = atom<TradingTablesTabs>(TradingTablesTabs.Balance);
 
 const SpotTradingPageInner = () => {
   const { tokenId: pairName } = useParsePerpsId();
   const pathname = usePathname();
-  const { isLastVisitedMarketHypercore } = useOpenOnTradingPage();
+  const { isLastVisitedMarketHypercore } = useOpenOnMarketsPage();
 
   const isTradingPage =
     [
