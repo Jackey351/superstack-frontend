@@ -1007,6 +1007,7 @@
   "order_tip_auto_convert_core_to_perps": "部分 USDC 将自动从 Spot 转换为 Perps 账户，在下单前进行转换。",
   "minimum_order_size_error": "订单数量必须大于 {size} {symbol}",
   "size_too_small": "订单数量太小",
+  "Reduce only too large": "仅减仓数量过大",
   "view_1_result": "View <s>results</s>",
   "view_2_results": "View <s1>results</s1> or <s2>results</s2>",
   "Adjust": "Adjust",

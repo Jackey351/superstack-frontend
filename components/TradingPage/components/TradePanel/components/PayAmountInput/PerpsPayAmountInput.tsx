@@ -1,4 +1,4 @@
-import React, { FC, useCallback, useEffect, useState } from 'react';
+import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { FieldPath } from 'react-hook-form';
 import { z } from 'zod';
 import AmountInput from '@/components/AmountInput';
@@ -8,26 +8,81 @@ import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import SizeTypeSelect from './components/SizeTypeSelect';
 import { useTranslations } from 'next-intl';
 import Balance from './components/Balance';
+import { useReduceOnlyCap } from '../ReduceOnly/useReduceOnlyCap';
 
 const PerpsPayAmountInput: FC = () => {
   const t = useTranslations();
   const { calculator, form, tradingToken, isOpenPosition } = useOrderService();
   const [hasMounted, setHasMounted] = useState(false);
   const sizeType = form.watch('sizeType');
+  const reduceOnly = form.watch('hyperliquid.reduceOnly');
+  const { capInUSD, hasOppositePosition } = useReduceOnlyCap(reduceOnly);
+
+  // Use ref to store calculator to avoid it being a dependency
+  const calculatorRef = useRef(calculator);
+  useEffect(() => {
+    calculatorRef.current = calculator;
+  }, [calculator]);
+
+  // Track previous values to avoid infinite updates
+  const prevReduceOnlyRef = useRef(reduceOnly);
+  const prevCapInUSDRef = useRef(capInUSD);
+  const prevHasOppositeRef = useRef(hasOppositePosition);
+
+  // Update calculator's reduce-only mode only when values actually change
+  useEffect(() => {
+    const reduceOnlyChanged = prevReduceOnlyRef.current !== reduceOnly;
+    const capChanged =
+      prevCapInUSDRef.current?.toString() !== capInUSD?.toString();
+    const hasOppositeChanged =
+      prevHasOppositeRef.current !== hasOppositePosition;
+
+    if (reduceOnlyChanged || capChanged || hasOppositeChanged) {
+      prevReduceOnlyRef.current = reduceOnly;
+      prevCapInUSDRef.current = capInUSD;
+      prevHasOppositeRef.current = hasOppositePosition;
+
+      calculatorRef.current.updateReduceOnlyMode?.({
+        enabled: reduceOnly,
+        capInUSD,
+        hasOppositePosition,
+      });
+    }
+  }, [reduceOnly, capInUSD, hasOppositePosition]);
 
   const handleSliderChange = useCallback(
     (value: number[]) => {
+      const sliderPercentage = value[0];
+
+      // Allow slider to move but don't update values when reduce-only is enabled with no opposite position
+      if (reduceOnly && !hasOppositePosition) {
+        // Update slider position without triggering calculator. We directly update the form value
+        // because moving the slider when payment amount is 0 should not trigger the calculator.
+        if (isOpenPosition) {
+          form.setValue(
+            'core.pay.marginInPercentageOfBalance',
+            sliderPercentage.toString(),
+          );
+        } else {
+          form.setValue(
+            'core.pay.amountInPercentageOfBalance',
+            sliderPercentage.toString(),
+          );
+        }
+        return;
+      }
+
       if (isOpenPosition) {
         calculator.handlePayMarginInPercentageOfBalanceChange?.({
-          value: value[0].toString(),
+          value: sliderPercentage.toString(),
         });
       } else {
         calculator.handlePayAmountInPercentageOfBalanceChange?.({
-          value: value[0].toString(),
+          value: sliderPercentage.toString(),
         });
       }
     },
-    [calculator, isOpenPosition],
+    [calculator, isOpenPosition, reduceOnly, hasOppositePosition, form],
   );
   const handleChange = useCallback(
     (value: string) => {
