@@ -7,7 +7,7 @@ import { usePositions } from '@/hooks/use-positions';
 import { TokenParams } from '@/services/OrderService/hooks/useToken/types';
 import { useMemo } from 'react';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
-import { useOpenOnTradingPage } from '@/hooks/use-open-on-trading-page';
+import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 
 export const useResolveTokens = () => {
   const { currentBaseToken } = useTradingPageContext();
@@ -16,7 +16,7 @@ export const useResolveTokens = () => {
   const pathname = usePathname();
   const { spotMetaData, selectedPoolData } = useSpotMetaData();
   const { solanaPositionsData } = usePositions();
-  const { isLastVisitedMarketPerps } = useOpenOnTradingPage();
+  const { isLastVisitedMarketPerps } = useOpenOnMarketsPage();
 
   const tokens = useMemo(() => {
     let token: TokenParams;

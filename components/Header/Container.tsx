@@ -48,7 +48,7 @@ const HeaderContainer = () => {
   const isMobile = useIsMobile();
   const [isExported] = useIsExported();
   const { geoBlocked } = useGeoBlocking();
-  const { setIsResetOpenOnTradingPage } = useCWI();
+  const { setIsResetOpenOnMarketsPage } = useCWI();
 
   if (query.get('hideHeader') === 'true') {
     return null;
@@ -64,7 +64,7 @@ const HeaderContainer = () => {
             href={wallet?.isHyperliquidVaultEthereumAddress ? '/perps' : '/'}
             className="hidden sm:block"
             onClick={() => {
-              setIsResetOpenOnTradingPage(true);
+              setIsResetOpenOnMarketsPage(true);
             }}
           >
             <Superstack className="h-[13px] w-auto lg:ml-1" />

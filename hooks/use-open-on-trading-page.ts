@@ -4,32 +4,32 @@ import { useMemo } from 'react';
 import { useCWI } from './use-cwi';
 import { usePathname } from 'next/navigation';
 
-export function useOpenOnTradingPage() {
+export function useOpenOnMarketsPage() {
   const pathname = usePathname();
-  const { isSettingOpenOnTradingPage, isResetOpenOnTradingPage } = useCWI();
-  const openOnTradingPage = useMemo(
-    () => localStorage.getItem('openOnTradingPage'),
+  const { isResetOpenOnMarketsPage } = useCWI();
+  const openOnMarketsPage = useMemo(
+    () => localStorage.getItem('openOnMarketsPage'),
     [],
   );
   const lastVisitedMarket = useMemo(
     () => localStorage.getItem('lastVisitedMarket'),
     [],
   );
-  const isOpenOnTradingPage =
+  const isOpenOnMarketsPage =
     pathname === '/' &&
-    !isSettingOpenOnTradingPage &&
-    !isResetOpenOnTradingPage &&
-    openOnTradingPage &&
-    JSON.parse(openOnTradingPage);
+    // !isSettingOpenOnMarketsPage &&
+    !isResetOpenOnMarketsPage &&
+    openOnMarketsPage &&
+    JSON.parse(openOnMarketsPage);
 
   const isLastVisitedMarketHypercore =
-    isOpenOnTradingPage && lastVisitedMarket?.includes('hypercore');
+    isOpenOnMarketsPage && lastVisitedMarket?.includes('hypercore');
 
   const isLastVisitedMarketPerps =
-    isOpenOnTradingPage && lastVisitedMarket?.includes('perps');
+    isOpenOnMarketsPage && lastVisitedMarket?.includes('perps');
 
   return {
-    isOpenOnTradingPage,
+    isOpenOnMarketsPage,
     lastVisitedMarket,
     isLastVisitedMarketHypercore,
     isLastVisitedMarketPerps,
