@@ -41,6 +41,7 @@ const SearchHistory = () => {
           height: 16,
         }}
         searchClassName="hidden"
+        hideSubAvatar={true}
       />
     );
   }, []);

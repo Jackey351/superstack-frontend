@@ -8,10 +8,9 @@ import { PerpsTableDataWithExtra } from '@/app/perps/hooks/usePerpsTableData';
 import DisplayNumber, { formatNumber } from '@/components/DisplayNumber';
 import FlashingCell from '@/components/FlashingCell';
 import MobileListSubContentCard from '@/components/MobileListSubContentCard';
-import { getPerpsIconUrl } from '@/components/PerpsIcon';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import { TokenSkeleton } from '@/components/Skeleton/TokenSkeleton';
-import TokenAvatar from '@/components/TokenAvatar';
+import PerpsIcon from '@/components/PerpsIcon';
 import { useWatchlist } from '@/hooks/use-watchlist';
 import { cn, isValidNumber } from '@/lib/utils';
 import AddIcon from '@/public/add.svg';
@@ -84,13 +83,7 @@ const PerpsTable: FC<{
                   onClick={handleUpdateWatchlist(row.perpId)}
                 />
               )}
-              <TokenAvatar
-                tokenMint=""
-                src={getPerpsIconUrl(row.perpId)}
-                chain={row.chain}
-                hideSubAvatar={false}
-                className="size-8 rounded-full"
-              />
+              <PerpsIcon coin={row.perpId} className="size-8 rounded-full" />
               <div className="flex max-w-[240px] flex-col gap-0 pl-1">
                 <div className="flex items-center space-x-2">
                   <span className="text-base text-slate-50">

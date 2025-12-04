@@ -57,7 +57,7 @@ export function useButtonStatus({
   // }
   else if (isLoading) {
     disabled = true;
-    buttonText = t('Converting');
+    buttonText = t('Transferring');
   } else if (
     (selectedPayToken?.isLighterPerpsUSDC ||
       targetChain === ChainType.LIGHTER) &&

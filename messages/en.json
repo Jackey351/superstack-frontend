@@ -821,6 +821,7 @@
   "transaction_hash": "Transaction",
   "transfer": "transfer",
   "Transfer": "Transfer",
+  "Transferring": "Transferring",
   "Transferring_to": "Transferring to {receiveToken}",
   "Transferring_with_dots": "Transferring...",
   "Transfer_completed": "{amount} {payToken} transferred to {receiveToken}",

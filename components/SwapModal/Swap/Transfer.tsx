@@ -179,7 +179,13 @@ const Transfer = () => {
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="border-white-100 backdrop-blur-[50px]">
-                {ChainOptions.map((chain) => (
+                {ChainOptions.filter(
+                  (item) =>
+                    (selectedPayToken?.id === 'hyper-perps-usdc' &&
+                      item.id === ChainType.HYPERCORE) ||
+                    (selectedPayToken?.id === 'hyper-spot-usdc' &&
+                      item.id === ChainType.HYPERCORE_SPOT),
+                ).map((chain) => (
                   <SelectItem
                     key={chain.id}
                     value={chain.id}
@@ -195,7 +201,8 @@ const Transfer = () => {
                 ))}
               </SelectContent>
             </Select>
-          </div>
+
+            </div>
           <div className="flex h-full flex-col gap-2">
             <div className="flex items-center justify-between text-xs text-slate-500">
               <div className="h-4"></div>
@@ -207,6 +214,7 @@ const Transfer = () => {
               />
             </div>
           </div>
+
           <div className="flex flex-1 flex-col gap-2">
             <div className="flex items-center justify-between text-xs text-slate-500">
               <label className="">{t('To')}</label>
@@ -229,22 +237,20 @@ const Transfer = () => {
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="border-white-100 backdrop-blur-[50px]">
-                {ChainOptions.filter((chain) => chain.id !== sourceChain).map(
-                  (chain) => (
-                    <SelectItem
-                      key={chain.id}
-                      value={chain.id}
-                      className="flex h-10! items-center!"
-                    >
-                      <div className="flex items-center gap-2">
-                        {chain.icon}
-                        <div className="flex flex-col items-start">
-                          <span className="text-[15px]">{chain.name}</span>
-                        </div>
+                {ChainOptions.map((chain) => (
+                  <SelectItem
+                    key={chain.id}
+                    value={chain.id}
+                    className="flex h-10! items-center!"
+                  >
+                    <div className="flex items-center gap-2">
+                      {chain.icon}
+                      <div className="flex flex-col items-start">
+                        <span className="text-[15px]">{chain.name}</span>
                       </div>
-                    </SelectItem>
-                  ),
-                )}
+                    </div>
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

@@ -822,6 +822,7 @@
   "transaction_hash": "交易哈希",
   "transfer": "转账",
   "Transfer": "转账",
+  "Transferring": "转移",
   "Transferring_to": "转账至 {receiveToken}",
   "Transferring_with_dots": "转移...",
   "Transfer_completed": "金额 {payToken} 已转至 {receiveToken}",

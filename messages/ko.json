@@ -812,6 +812,7 @@
   "transaction_hash": "트랜잭션 해시",
   "transfer": "이체",
   "Transfer": "전송",
+  "Transferring": "전송",
   "Transferring_to": "{receiveToken}으로 전송 중",
   "Transferring_with_dots": "옮기다...",
   "Transfer_completed": "{amount} {payToken}이 {receiveToken}으로 이체되었습니다.",
