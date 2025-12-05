@@ -72,8 +72,8 @@ export const useSubmit = () => {
             account_index: selectedAccountIndex,
           });
           await lighterService.sendTx({
-            tx_type: res.txType,
-            tx_info: res.txInfo,
+            tx_type: res.tx_type,
+            tx_info: res.tx_info,
           });
           recordLighterTransferActivity(selectedAccountIndex);
         } else if (selectedToken?.isHyperPerpsUSDC) {

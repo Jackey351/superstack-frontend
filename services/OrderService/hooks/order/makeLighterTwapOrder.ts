@@ -118,8 +118,8 @@ export async function makeLighterTwapOrder({
     }
 
     const txHash = await lighterService.sendTx({
-      tx_type: txResponse.txType,
-      tx_info: txResponse.txInfo,
+      tx_type: txResponse.tx_type,
+      tx_info: txResponse.tx_info,
     });
 
     // if (isPerps) {
