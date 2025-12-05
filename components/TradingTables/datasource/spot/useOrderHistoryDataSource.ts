@@ -32,8 +32,9 @@ export function useOrderHistoryDataSource({
     queryKey: ['perps-order-history', wallet?.ethereumAddress as Hex],
     queryFn: ({ queryKey: [, address] }) =>
       hyperliquidService.getHistoricalOrders(address),
-    enabled: !!wallet?.ethereumAddress && isWalletReady,
+    enabled: Boolean(!!wallet?.ethereumAddress && isWalletReady && enabled),
   });
+
   const {
     data: spotOrderHistoryDataRes,
     isLoading: spotOrderHistoryLoading,
@@ -45,10 +46,11 @@ export function useOrderHistoryDataSource({
       { wallet_address: wallet?.solanaAddress as Hex },
     ],
     queryFn: ({ queryKey: [, params] }) => fetchOrderHistory(params),
-    enabled: !!wallet?.solanaAddress && isWalletReady,
+    enabled: Boolean(!!wallet?.solanaAddress && isWalletReady && enabled),
     // refetchInterval: () => (enabled ? 1000 * 20 : false),
     refetchInterval: 1000 * 20,
   });
+
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const router = useRouter();
@@ -89,6 +91,8 @@ export function useOrderHistoryDataSource({
               Number(order.order.origSz)) *
             100,
           status: order.status,
+          orderType: order.order.orderType,
+          side: order.order.side,
         });
       }
       for (const order of spotOrderHistoryDataRes ?? []) {
@@ -108,6 +112,8 @@ export function useOrderHistoryDataSource({
           marketCapInUsd: order.marketCapInUsd,
           filledInPercentage: order.filled * 100,
           status: order.status,
+          side: order.side,
+          orderType: order.order_type,
         });
       }
       if (isEqual(prev, newOrderHistoryData)) {
@@ -126,7 +132,7 @@ export function useOrderHistoryDataSource({
     wallet?.isHyperliquidVaultEthereumAddress,
   ]);
   useEffect(() => {
-    if (!wallet?.ethereumAddress) {
+    if (!wallet?.ethereumAddress || !enabled) {
       subscriptionRef.current?.unsubscribe();
       return;
     }
@@ -140,7 +146,7 @@ export function useOrderHistoryDataSource({
     return () => {
       subscriptionRef.current?.unsubscribe();
     };
-  }, [refetchHypercoreOrderHistory, wallet?.ethereumAddress]);
+  }, [refetchHypercoreOrderHistory, wallet?.ethereumAddress, enabled]);
   useEffect(() => {
     const handler = () => {
       setTimeout(() => {

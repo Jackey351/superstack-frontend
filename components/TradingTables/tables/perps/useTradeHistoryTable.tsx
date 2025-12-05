@@ -205,7 +205,7 @@ export function usePerpsTradeHistoryTable({
         },
       },
       {
-        header: <PnLHeader align="left" title={t('Closed PNL')} />,
+        header: <PnLHeader align="left" title={t('Closed PnL')} />,
         cell: (row: TradeHistoryItem) => {
           return (
             <PnLCell
@@ -224,7 +224,7 @@ export function usePerpsTradeHistoryTable({
             />
           );
         },
-        getRawHeader: () => t('Closed PNL'),
+        getRawHeader: () => t('Closed PnL'),
         getRawData: (row: TradeHistoryItem) => {
           try {
             if (
