@@ -163,16 +163,16 @@ const CardDeposit: FC = () => {
       return;
     }
 
-    if (
-      depositAmount &&
-      Number(depositAmount) >= 2 &&
-      Number(depositAmount) < 20
-    ) {
-      setSelectedProviderName('Coinbase');
-      setUserSelectedProviderName('Coinbase');
-      setShowBestPrice(!!coinbaseOnrampQuote);
-      return;
-    }
+    // if (
+    //   depositAmount &&
+    //   Number(depositAmount) >= 2 &&
+    //   Number(depositAmount) < 20
+    // ) {
+    //   setSelectedProviderName('Coinbase');
+    //   setUserSelectedProviderName('Coinbase');
+    //   setShowBestPrice(!!coinbaseOnrampQuote);
+    //   return;
+    // }
 
     if (
       !userSelectedProviderName &&
@@ -187,13 +187,12 @@ const CardDeposit: FC = () => {
         Number(coinbaseOnrampQuote.purchase_amount.value) >=
         moonpayOnrampQuote.quoteCurrencyAmount
       ) {
-        setSelectedProviderName('Coinbase');
-
-        if (!userSelectedProviderName) {
-          setShowBestPrice(true);
-        } else {
-          setShowBestPrice(userSelectedProviderName === 'Coinbase');
-        }
+        // setSelectedProviderName('Coinbase');
+        // if (!userSelectedProviderName) {
+        //   setShowBestPrice(true);
+        // } else {
+        //   setShowBestPrice(userSelectedProviderName === 'Coinbase');
+        // }
       } else {
         setSelectedProviderName('Moonpay');
         if (!userSelectedProviderName) {

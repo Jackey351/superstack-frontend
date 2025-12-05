@@ -2,7 +2,7 @@ import React, { FC } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useDepositStep, DepositStep } from '../store';
 import { CardProvider } from './SelectProvider';
-import { useTranslations } from 'next-intl';
+// import { useTranslations } from 'next-intl';
 // import { useDeposit } from '../use-deposit';
 
 const SelectedProvider: FC<{
@@ -11,7 +11,7 @@ const SelectedProvider: FC<{
 }> = ({ selectedProvider, showBestPrice }) => {
   const [, setDepositStep] = useDepositStep();
   // const { depositAmount } = useDeposit();
-  const t = useTranslations();
+  // const t = useTranslations();
   const handleClick = () => {
     // if (
     //   !depositAmount ||
@@ -31,11 +31,11 @@ const SelectedProvider: FC<{
           <span className={`text-sm ${!showBestPrice && 'leading-4'}`}>
             {selectedProvider?.name}
           </span>
-          {showBestPrice && (
+          {/* {showBestPrice && (
             <span className="flex items-center gap-1 text-[10px] text-green-100">
               {t('Best Price')}
             </span>
-          )}
+          )} */}
         </div>
         <ChevronRight className="ml-auto size-4 text-slate-500" />
       </div>
