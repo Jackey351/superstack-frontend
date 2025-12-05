@@ -168,7 +168,7 @@ export const usePhantomAddress = () => useAtom(phantomAddressAtom);
 export const metamaskAddressAtom = atom<string>('');
 export const useMetamaskAddress = () => useAtom(metamaskAddressAtom);
 
-export const selectedProviderNameAtom = atom<string | null>('Coinbase');
+export const selectedProviderNameAtom = atom<string | null>('Moonpay');
 export const useSelectedProviderName = () => useAtom(selectedProviderNameAtom);
 
 export const userSelectedProviderNameAtom = atom<string | null>('');

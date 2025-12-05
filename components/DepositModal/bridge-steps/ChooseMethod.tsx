@@ -37,7 +37,7 @@ export default function ChooseMethod({
   const t = useTranslations();
   const [, setBridgeStep] = useBridgeStep();
   const { customerId } = useCWI();
-  console.log({ customerId });
+
   return (
     <div className="max-h-[88vh] space-y-3 px-4 py-3">
       {paymentRailOptions.map((item) => (
