@@ -6,9 +6,9 @@ function useTokenId() {
   const pathname = usePathname();
   const { tokenId } = useParams<{ tokenId: string }>();
 
-  const { isSettingOpenOnTradingPage, isResetOpenOnTradingPage } = useCWI();
-  const openOnTradingPage = useMemo(
-    () => localStorage.getItem('openOnTradingPage'),
+  const { isResetOpenOnMarketsPage } = useCWI();
+  const openOnMarketsPage = useMemo(
+    () => localStorage.getItem('openOnMarketsPage'),
     [],
   );
   const lastVisitedMarket = useMemo(
@@ -18,10 +18,10 @@ function useTokenId() {
 
   if (
     pathname === '/' &&
-    !isSettingOpenOnTradingPage &&
-    !isResetOpenOnTradingPage
+    // !isSettingOpenOnMarketsPage &&
+    !isResetOpenOnMarketsPage
   ) {
-    if (openOnTradingPage && JSON.parse(openOnTradingPage)) {
+    if (!openOnMarketsPage || !JSON.parse(openOnMarketsPage)) {
       if (lastVisitedMarket) {
         const path = lastVisitedMarket.split('/');
         return path[2];

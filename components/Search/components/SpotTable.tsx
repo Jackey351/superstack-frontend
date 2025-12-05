@@ -58,6 +58,7 @@ const SpotTable: FC<{
               showCopyIcon={false}
               showSocial={false}
               infoLayout="horizontal"
+              hideSubAvatar={true}
             />
           );
         },

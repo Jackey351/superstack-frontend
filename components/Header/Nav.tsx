@@ -16,7 +16,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { useCWI } from '@/hooks/use-cwi';
-import { useOpenOnTradingPage } from '@/hooks/use-open-on-trading-page';
+import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 
 interface NavItem {
   name: string;
@@ -35,14 +35,14 @@ const Nav: FC<{
   className?: string;
 }> = ({ onLinkClick, className }) => {
   const pathname = usePathname();
-  const { isOpenOnTradingPage, lastVisitedMarket } = useOpenOnTradingPage();
+  const { isOpenOnMarketsPage, lastVisitedMarket } = useOpenOnMarketsPage();
   const { wallet } = useActiveWallet();
   const t = useTranslations();
   const [dropdownNavOpen, setDropdownNavOpen] = useState(false);
   const { setWatchlistOpen } = useHeaderContext();
   const { setIsOpen } = useWalletConnectContext();
   const isMobile = useIsMobile();
-  const { setIsResetOpenOnTradingPage } = useCWI();
+  const { setIsResetOpenOnMarketsPage } = useCWI();
   const portfolioTab = useAtomValue(portfolioTabAtom);
   const linkClassName =
     'text-left text-slate-500 transition-colors duration-200 hover:text-slate-50 cursor-pointer';
@@ -149,14 +149,14 @@ const Nav: FC<{
         onClick?.();
         setDropdownNavOpen(false);
         if (href === '/') {
-          setIsResetOpenOnTradingPage(true);
+          setIsResetOpenOnMarketsPage(true);
         }
       },
     [
       onLinkClick,
       setIsOpen,
       wallet?.solanaAddress,
-      setIsResetOpenOnTradingPage,
+      setIsResetOpenOnMarketsPage,
     ],
   );
   const renderNavItem = useCallback(
@@ -188,11 +188,11 @@ const Nav: FC<{
             }
             className={cn(
               linkClassName,
-              (isOpenOnTradingPage
+              (isOpenOnMarketsPage
                 ? lastVisitedMarket?.includes(item.href)
                 : pathname.includes(item.href)) &&
                 (item.highlightWhenExactMatch
-                  ? (isOpenOnTradingPage ? lastVisitedMarket : pathname) ===
+                  ? (isOpenOnMarketsPage ? lastVisitedMarket : pathname) ===
                     item.href
                   : true) &&
                 'text-slate-50',
@@ -224,7 +224,7 @@ const Nav: FC<{
         </button>
       );
     },
-    [handleLinkClick, isOpenOnTradingPage, lastVisitedMarket, pathname],
+    [handleLinkClick, isOpenOnMarketsPage, lastVisitedMarket, pathname],
   );
 
   return (

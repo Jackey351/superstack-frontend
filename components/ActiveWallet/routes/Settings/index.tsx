@@ -9,7 +9,7 @@ import HyperliquidFaucet from './HyperliquidFaucet';
 import LogoutButton from './LogoutButton';
 import { UserId } from './UserId';
 import SubAccountName from './SubAccountName';
-import OpenOnTradingPage from './OpenOnTradingPage';
+import OpenOnMarketsPage from './OpenOnMarketsPage';
 
 export default function Settings() {
   const t = useTranslations();
@@ -29,7 +29,7 @@ export default function Settings() {
         <SubAccountName />
         <UserId />
         <LoginMethod />
-        <OpenOnTradingPage />
+        <OpenOnMarketsPage />
         <ExportPrivateKey />
         <HyperliquidEnv />
         <HyperliquidFaucet />

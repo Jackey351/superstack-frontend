@@ -54,6 +54,7 @@ const PoolsTable: FC<{
               chain={row.chain}
               poolAddress={row.address ?? ''}
               baseSymbol={row.baseSymbol}
+              hideSubAvatar={true}
             />
           );
         },
