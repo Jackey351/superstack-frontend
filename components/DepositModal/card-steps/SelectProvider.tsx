@@ -178,6 +178,8 @@ const SelectProvider = () => {
       // } else {
       setProviderList(providerListUpdatedRef.current);
       // }
+    } else {
+      setProviderList(defaultProviderList);
     }
   }, [setProviderList, depositAmount]);
 

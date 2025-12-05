@@ -20,6 +20,7 @@ import {
   useBridgeStep,
   BridgeStep,
   ChainType,
+  useUserSelectedProviderName,
 } from './store';
 import WalletSelection from './WalletSelection';
 import Deposit from './Deposit';
@@ -55,6 +56,7 @@ import {
 import { getBridgeKYCLinks, getTransferDetail } from '@/api/bridge.xyz';
 import { useCWI } from '@/hooks/use-cwi';
 import SelectNetworkV2 from './SelectNetworkV2';
+import { useDeposit } from './use-deposit';
 
 const MoonPayProvider = dynamic(
   () => import('@moonpay/moonpay-react').then((mod) => mod.MoonPayProvider),
@@ -91,6 +93,8 @@ const DepositModal = ({ trigger }: DepositModalProps) => {
   const { step } = useWithdrawStep();
   const { customerId, withdrawId, setCustomerId, setWithdrawId, updateCWI } =
     useCWI();
+  const { depositAmount } = useDeposit();
+  const [, setUserSelectedProviderName] = useUserSelectedProviderName();
 
   const { data: KYCLinks } = useQuery({
     queryKey: ['bridge-KYCLinks', customerId!],
@@ -431,6 +435,10 @@ const DepositModal = ({ trigger }: DepositModalProps) => {
       window.removeEventListener('change-deposit-wallet', handleBack);
     };
   }, [handleBack]);
+
+  useEffect(() => {
+    setUserSelectedProviderName('');
+  }, [depositAmount, setUserSelectedProviderName]);
 
   return (
     <>
