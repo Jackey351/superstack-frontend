@@ -123,14 +123,14 @@ export function useHyperliquidUserData(
             [ethereumAddress.toLowerCase()]: {
               ...prev[ethereumAddress.toLowerCase()],
               userState: data.userState,
-              clearinghouseState: {
-                ...mainPerpDexState.clearinghouseState,
-                assetPositions,
-              },
-              leadingVaults: mainPerpDexState.leadingVaults ?? [],
-              openOrders,
-              twapStates,
-              perpsPositions: assetPositions,
+              // clearinghouseState: {
+              //   ...mainPerpDexState.clearinghouseState,
+              //   assetPositions,
+              // },
+              // leadingVaults: mainPerpDexState.leadingVaults ?? [],
+              // openOrders,
+              // twapStates,
+              // perpsPositions: assetPositions,
             },
           };
         });
@@ -176,6 +176,11 @@ export function useHyperliquidUserData(
                 evmEscrows: data.spotState?.evmEscrows ?? [],
               },
               spotBalances: data.spotState?.balances ?? [],
+              clearinghouseState: data.clearinghouseState,
+              leadingVaults: data.leadingVaults,
+              openOrders: data.openOrders,
+              twapStates: data.twapStates,
+              perpsPositions: data.clearinghouseState?.assetPositions ?? [],
             },
           };
         });

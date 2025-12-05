@@ -175,10 +175,9 @@ export function useAccountTokenList() {
   const hyperUsdcTotal = BigNumber(
     hyperliquidAccountInfo?.marginSummary?.accountValue ?? '0',
   )
-  .minus(hyperliquidAccountInfo?.marginSummary?.totalMarginUsed ?? '0')
-  .decimalPlaces(2, BigNumber.ROUND_DOWN)
-  .toString();
-  console.log('hyperliquidAccountInfo: ', hyperliquidAccountInfo);
+    .minus(hyperliquidAccountInfo?.marginSummary?.totalMarginUsed ?? '0')
+    .decimalPlaces(2, BigNumber.ROUND_DOWN)
+    .toString();
 
   const { solBalance, hypeBalance, refetchSolBalance } = useBalance();
   const [tokenList, setTokenList] = useState<AccountToken[]>([]);

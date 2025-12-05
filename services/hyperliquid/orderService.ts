@@ -85,7 +85,7 @@ export class OrderService {
     }));
 
     const signatureResponse = await requestSignHyperliquidTransaction({
-      action: { ...args, type: 'cancel' },
+      action: { cancels: args, type: 'cancel' },
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
     });
@@ -156,7 +156,11 @@ export class OrderService {
 
   async sendAsset(args: SendAssetParameters) {
     const signatureResponse = await requestSignHyperliquidTransaction({
-      action: { ...args, type: 'sendAsset' },
+      action: {
+        ...args,
+        type: 'sendAsset',
+        fromSubAccount: args.fromSubAccount ?? '',
+      },
       isMainnet: this.isMainnet,
     });
     const res = await requestPostHyperliquidTransaction(
