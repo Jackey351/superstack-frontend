@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 import { Switch } from '@/components/ui/switch';
-import { useCWI } from '@/hooks/use-cwi';
+// import { useCWI } from '@/hooks/use-cwi';
 import { toast } from 'sonner';
 
 const OpenOnMarketsPage = () => {

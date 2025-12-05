@@ -55,7 +55,7 @@ const hyperSpotUsdcPositionsAtom = atom((get) => {
 
 export const SpotTableProvider: FC<{
   children: React.ReactNode;
-  isHyperCore: boolean;
+  isHyperCore?: boolean;
   activeTab: TradingTablesTabs;
   setActiveTab: (tab: TradingTablesTabs) => void;
 }> = ({ children, activeTab, setActiveTab, isHyperCore }) => {
