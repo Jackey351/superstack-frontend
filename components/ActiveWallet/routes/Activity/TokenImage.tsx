@@ -1,8 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 import { cn } from '@/lib/utils';
 import React, { useState } from 'react';
-import { TokenInfoList } from '@/components/DepositModal/store/chainConfig';
 import { getPerpsIconUrl } from '@/components/PerpsIcon';
+import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import { TokenChain } from '@/services/OrderService/types';
+import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 
 const TokenImage = ({
   image,
@@ -13,7 +15,8 @@ const TokenImage = ({
   symbol?: string;
   className?: string;
 }) => {
-  const [failedUrl, setFailedUrl] = useState<string | undefined>();
+  const [failedUrls, setFailedUrls] = useState<Set<string>>(new Set());
+  const { hyperCoreMarketData } = useHyperliquidMarketData();
 
   // edgecases
   image = image?.replace('kBONK', 'BONK');
@@ -25,16 +28,19 @@ const TokenImage = ({
     </div>
   );
 
-  const spotFallbackUrl = TokenInfoList.find(
-    (t) => t.symbol.toUpperCase() === symbol?.toUpperCase(),
-  )?.imageUrl;
+  const spotFallbackUrl = getHyperliquidCoinInfo({
+    chain: TokenChain.HyperCore,
+    pairName: `${symbol}_USDC`,
+    hyperCoreMarketData,
+    spotBalances: [],
+  })?.imageUrl;
   const perpsFallbackUrl = symbol ? getPerpsIconUrl(symbol) : undefined;
 
   const fallbackUrls = [image, spotFallbackUrl, perpsFallbackUrl].filter(
     (url): url is string => Boolean(url),
   );
 
-  const src = fallbackUrls.find((url) => url !== failedUrl);
+  const src = fallbackUrls.find((url) => !failedUrls.has(url));
 
   return (
     <div
@@ -48,7 +54,9 @@ const TokenImage = ({
       ) : (
         <img
           src={src}
-          onError={() => setFailedUrl(src)}
+          onError={() => {
+            setFailedUrls((prev) => new Set(prev).add(src));
+          }}
           alt={symbol}
           className="h-full w-full rounded-full object-cover"
         />
