@@ -23,10 +23,10 @@ export function useOpenOnMarketsPage() {
     JSON.parse(openOnMarketsPage);
 
   const isLastVisitedMarketHypercore =
-    isOpenOnMarketsPage && lastVisitedMarket?.includes('hypercore');
+    !isOpenOnMarketsPage && lastVisitedMarket?.includes('hypercore');
 
   const isLastVisitedMarketPerps =
-    isOpenOnMarketsPage && lastVisitedMarket?.includes('perps');
+    !isOpenOnMarketsPage && lastVisitedMarket?.includes('perps');
 
   return {
     isOpenOnMarketsPage,
