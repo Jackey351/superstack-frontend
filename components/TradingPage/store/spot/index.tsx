@@ -99,12 +99,12 @@ export const SpotProvider = ({ children }: { children: React.ReactNode }) => {
     queryFn: ({ queryKey: [, params] }) => {
       return fetchTokenMetadata(params);
     },
-    enabled: !!id && isSpotPage,
+    enabled: Boolean(!!id && isSpotPage),
   });
   const { data: spotMemeTokenScanInfoRes } = useQuery({
     queryKey: ['meme-token-scan-info', decodeURIComponent(id)],
     queryFn: ({ queryKey: [, params] }) => fetchMemeTokenScanInfo(params),
-    enabled: !!id && isSpotPage && !!spotMetaData?.isTrenchToken,
+    enabled: Boolean(!!id && isSpotPage && !!spotMetaData?.isTrenchToken),
     refetchInterval: 5000,
   });
   // useWebsocket(
