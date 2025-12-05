@@ -1,8 +1,9 @@
 import React, { FC } from 'react';
-import WatchlistModal from './WatchlistModal';
 import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
+import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
+import { useTrackerContext } from '@/context/tracker';
 
 const Button = ({
   onClick,
@@ -16,37 +17,34 @@ const Button = ({
   return (
     <button
       className={cn(
-        'group relative flex cursor-pointer items-center gap-1 text-sm text-slate-500 transition-colors duration-200 hover:text-slate-50',
+        'group relative flex cursor-pointer items-center gap-3 text-sm text-slate-500 transition-colors duration-200 hover:text-slate-50',
         className,
       )}
       onClick={onClick}
     >
       <span>{t('Tracker')}</span>
+      <KeyboardShortcutBadge shortcutKey="TRACKER" className="text-[10px] scale-135" />
     </button>
   );
 };
 
 const Watchlist: FC<{
   triggerClassName?: string;
-  onTriggerClick?: () => void;
-}> = ({ triggerClassName, onTriggerClick }) => {
+}> = ({ triggerClassName }) => {
   const { wallet } = useActiveWallet();
   const isWalletConnected = !!wallet?.solanaAddress;
   const { connect } = useConnect();
+  const { setTrackerOpen } = useTrackerContext();
 
-  return (
-    <>
-      {!isWalletConnected ? (
-        <Button onClick={() => connect()} />
-      ) : (
-        <WatchlistModal
-          trigger={
-            <Button className={triggerClassName} onClick={onTriggerClick} />
-          }
-        />
-      )}
-    </>
-  );
+  const handleClick = () => {
+    if (!isWalletConnected) {
+      connect();
+    } else {
+      setTrackerOpen((prev) => !prev);
+    }
+  };
+
+  return <Button className={triggerClassName} onClick={handleClick} />;
 };
 
 export default Watchlist;
