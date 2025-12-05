@@ -1,6 +1,5 @@
 import { SpotMetaAndAssetCtxsResponse } from '@nktkas/hyperliquid';
-import * as clique from 'superstack-wallet-sdk';
-// TradingView specific types
+
 export interface TradingViewBar {
   time: number;
   open: number;
@@ -49,7 +48,6 @@ export interface OrderFormData {
 // Main service types
 export interface HyperliquidServiceOptions {
   isTestnet?: boolean;
-  wallet?: clique.WalletClient;
 }
 
 export interface GetSpotMarketMetaParams {

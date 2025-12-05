@@ -10,7 +10,8 @@ export const PnLHeader: FC<{
   className?: string;
   style?: React.CSSProperties;
   align?: 'left' | 'right';
-}> = ({ className, style, align = 'right' }) => {
+  title?: string;
+}> = ({ className, style, align = 'right', title }) => {
   const t = useTranslations();
 
   return (
@@ -23,7 +24,7 @@ export const PnLHeader: FC<{
       )}
       style={style}
     >
-      {t('PnL')}
+      {title ?? t('PnL')}
     </span>
   );
 };

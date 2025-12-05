@@ -1,5 +1,5 @@
 import { hyperliquidService } from '@/services/hyperliquid';
-import { ErrorResponse, UpdateLeverageParameters } from '@nktkas/hyperliquid';
+import { UpdateLeverageParameters } from '@nktkas/hyperliquid';
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -36,10 +36,7 @@ export function useUpdateLeverage() {
           },
         );
         if (resLeverage.status !== 'ok') {
-          throw new Error(
-            (resLeverage as unknown as ErrorResponse).response ??
-              'Failed to update leverage',
-          );
+          throw new Error(resLeverage.response ?? 'Failed to update leverage');
         }
         // recordActivity({
         //   wallet_address: wallet?.ethereumAddress ?? '',

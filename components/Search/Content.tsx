@@ -12,6 +12,7 @@ import SearchResultPools from './routes/SearchResultPools';
 import SearchResultSpots from './routes/SearchResultSpots';
 import Spots from './routes/Spots';
 import SearchResultPerps from './routes/SearchResultVault';
+import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 
 const Content: FC<{
   onClose: () => void;
@@ -38,6 +39,22 @@ const Content: FC<{
             <Route path="/search/perps" element={<SearchResultPerps />} />
             <Route path="/search/vaults" element={<SearchResultVault />} />
           </Routes>
+          <div className="border-white-200 hidden flex-shrink-0 items-center gap-4 border-t px-4 py-3 md:flex">
+            <div className="flex items-center gap-1">
+              <KeyboardShortcutBadge shortcutKey="NAVIGATE_UP" />
+              <KeyboardShortcutBadge shortcutKey="NAVIGATE_DOWN" showLabel />
+            </div>
+            <div className="flex items-center gap-1">
+              <KeyboardShortcutBadge shortcutKey="SWITCH_TAB_LEFT" />
+              <KeyboardShortcutBadge shortcutKey="SWITCH_TAB_RIGHT" showLabel />
+            </div>
+            <KeyboardShortcutBadge shortcutKey="SELECT" showLabel />
+            <KeyboardShortcutBadge
+              shortcutKey="WATCHLIST"
+              showLabel
+              iconClassName="scale-135 ml-1"
+            />
+          </div>
         </DialogContent>
       </SearchProvider>
     </MemoryRouter>

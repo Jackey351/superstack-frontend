@@ -22,7 +22,7 @@ const portfolioSpotTableTabAtom = atom<TradingTablesTabs>(
 );
 
 const portfolioUserVaultsTableTabAtom = atom<TradingTablesTabs>(
-  TradingTablesTabs.VaultPositions,
+  TradingTablesTabs.Balance,
 );
 const Table: FC<{
   type: PortfolioTab;

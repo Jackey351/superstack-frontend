@@ -44,7 +44,7 @@ export async function hyperUnitWithdraw({
       throw new Error('Invalid address');
     }
 
-    const res = await hyperliquidService.getExchangeClient()?.spotSend({
+    const res = await hyperliquidService.orders?.spotSend({
       amount: payAmountInNative,
       destination: genAddress.address as Hex,
       token: `${tokenSymbol}:${tokenAddress as Hex}`,

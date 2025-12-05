@@ -78,7 +78,7 @@ export const useSubmit = () => {
           recordLighterTransferActivity(selectedAccountIndex);
         } else if (selectedToken?.isHyperPerpsUSDC) {
           hyperliquidResponse =
-            await hyperliquidService.exchangeClient?.subAccountTransfer({
+            await hyperliquidService.orders?.subAccountTransfer({
               isDeposit: type === SubAccountTransferType.Deposit,
               subAccountUser: selectedAccountAddress,
               usd: BigNumber(amountInUSD)
@@ -88,7 +88,7 @@ export const useSubmit = () => {
             });
         } else {
           hyperliquidResponse =
-            await hyperliquidService.exchangeClient?.subAccountSpotTransfer({
+            await hyperliquidService.orders?.subAccountSpotTransfer({
               isDeposit: type === SubAccountTransferType.Deposit,
               subAccountUser: selectedAccountAddress,
               token: `${selectedToken?.symbol}:${selectedToken?.address}`,

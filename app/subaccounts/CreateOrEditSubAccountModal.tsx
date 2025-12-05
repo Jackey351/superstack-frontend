@@ -86,7 +86,7 @@ const CreateOrEditSubAccountModal: FC<{
         throw t('sub_account_name_length_restriction');
       }
       if (subAccountAddress) {
-        const res = await hyperliquidService.exchangeClient?.subAccountModify({
+        const res = await hyperliquidService.orders?.subAccountModify({
           subAccountUser: subAccountAddress as `0x${string}`,
           name: finalName,
         });
@@ -96,7 +96,7 @@ const CreateOrEditSubAccountModal: FC<{
           id: loadingToast,
         });
       } else {
-        const res = await hyperliquidService.exchangeClient?.createSubAccount({
+        const res = await hyperliquidService.orders?.createSubAccount({
           name: finalName,
         });
         const subAccounts = await refetchHyperliquidSubAccounts();

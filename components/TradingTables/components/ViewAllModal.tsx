@@ -12,18 +12,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TradingTablesColumn, TradingTablesTabs } from '../context/types';
 import { TradingTableInner } from './TradingTableInner';
 import { useTranslations } from 'next-intl';
-
-const useCloseOnEscapeKey = (onClose: () => void) => {
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-};
+import {
+  KEYBOARD_SHORTCUTS,
+  matchesShortcut,
+} from '@/lib/keyboard-shortcuts';
+import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 
 const ITEMS_PER_PAGE = 14;
 
@@ -78,15 +71,34 @@ export const ViewAllModal = ({
     onOpenChange(false);
   }, [onOpenChange]);
 
-  const handlePrevPage = () => {
+  const handlePrevPage = useCallback(() => {
     setCurrentPage((prev) => Math.max(1, prev - 1));
-  };
+  }, []);
 
-  const handleNextPage = () => {
+  const handleNextPage = useCallback(() => {
     setCurrentPage((prev) => Math.min(paginationData.totalPages, prev + 1));
-  };
+  }, [paginationData.totalPages]);
 
-  useCloseOnEscapeKey(handleClose);
+  // Keyboard shortcuts
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (matchesShortcut(event, KEYBOARD_SHORTCUTS.CLOSE)) {
+        event.preventDefault();
+        handleClose();
+      } else if (matchesShortcut(event, KEYBOARD_SHORTCUTS.SWITCH_TAB_LEFT)) {
+        event.preventDefault();
+        handlePrevPage();
+      } else if (matchesShortcut(event, KEYBOARD_SHORTCUTS.SWITCH_TAB_RIGHT)) {
+        event.preventDefault();
+        handleNextPage();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, handleClose, handlePrevPage, handleNextPage]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -146,6 +158,15 @@ export const ViewAllModal = ({
               isViewAllModal={true}
             />
           </div>
+        </div>
+        <div className="border-white-200 hidden h-10 flex-shrink-0 items-center justify-end gap-4 border-t px-5 md:flex">
+          {paginationData.totalPages > 1 && (
+            <div className="flex items-center gap-1">
+              <KeyboardShortcutBadge shortcutKey="SWITCH_TAB_LEFT" />
+              <KeyboardShortcutBadge shortcutKey="SWITCH_TAB_RIGHT" showLabel label="Page" />
+            </div>
+          )}
+          <KeyboardShortcutBadge shortcutKey="CLOSE" showLabel />
         </div>
       </DialogContent>
     </Dialog>

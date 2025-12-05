@@ -11,7 +11,7 @@ export async function sendHyperUSDCToEth({
   try {
     // await collectHyperliquidBalance(walletAddress, 'toPerps');
 
-    const res = await hyperliquidService.getExchangeClient()?.usdSend({
+    const res = await hyperliquidService.orders?.usdSend({
       amount: payAmountInNative,
       destination: toAddress as Hex,
     });
