@@ -25,25 +25,23 @@ export default function MarketsPage({
   const router = useRouter();
   const params = useParams<{ code: string }>();
   const [, setReflinkCode] = useAtom(reflinkCodeAtom);
-  const { isSettingOpenOnTradingPage, isResetOpenOnTradingPage } = useCWI();
-
+  const { isResetOpenOnMarketsPage } = useCWI();
   useEffect(() => {
     if (params?.code) {
       setReflinkCode(params.code);
     }
   }, [params, router, setReflinkCode]);
 
-  const openOnTradingPage = useMemo(
-    () => localStorage.getItem('openOnTradingPage'),
+  const openOnMarketsPage = useMemo(
+    () => localStorage.getItem('openOnMarketsPage'),
     [],
   );
-
   if (
     pathname === '/' &&
-    !isSettingOpenOnTradingPage &&
-    !isResetOpenOnTradingPage
+    // !isSettingOpenOnMarketsPage &&
+    !isResetOpenOnMarketsPage
   ) {
-    if (openOnTradingPage && JSON.parse(openOnTradingPage)) {
+    if (!openOnMarketsPage || !JSON.parse(openOnMarketsPage)) {
       return <TradingPage />;
     }
   }

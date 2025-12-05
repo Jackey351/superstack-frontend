@@ -80,11 +80,12 @@ export default function Waitlist() {
           feature: 'cross_margin',
           bind_wallet: waitlistForm.evmAddress,
           // bind_telegram: telegramInfoData?.telegram_user?.username,
+          bind_telegram: waitlistForm?.tgUsername,
           form_data: [
             ['portfolioSize', waitlistForm.portfolioSize!],
             ['ltv', waitlistForm.ltv!],
             ['assets', waitlistForm.assets!],
-            ['amount', waitlistForm.amount!],
+            // ['amount', waitlistForm.amount!],
           ],
         });
 
@@ -220,16 +221,10 @@ export default function Waitlist() {
 
   return (
     <div className="flex h-full items-center">
-      <div className="mx-4 sm:mx-auto w-[500px]">
+      <div className="mx-4 w-[500px] sm:mx-auto">
         <div className="mb-[14px]">
-          <h1 className="text-2xl font-medium text-slate-100">
-            {t('Credit')}
-          </h1>
-          <p className="mt-2 text-base text-slate-500">
-            {t(
-              'Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!',
-            )}
-          </p>
+          <h1 className="text-2xl font-medium text-slate-100">{t('Credit')}</h1>
+          <p className="mt-2 text-base text-slate-500">{t('credit_bio')}</p>
         </div>
 
         {/* Card */}
@@ -371,12 +366,12 @@ export default function Waitlist() {
                     setWaitlistForm((p) => ({ ...p, assets: e.target.value }))
                   }
                   placeholder={`${t('e_dot_g_dot')} BTC, ETH`}
-                  className="mt-3 w-full rounded-lg border border-white/8 bg-black/40 p-3 text-base text-slate-100 outline-0 transition-colors duration-200 placeholder:text-slate-500 focus-visible:border-white/25 active:border-white/25"
+                  className="mt-3 w-full rounded-lg border border-white/8 bg-black/40 p-3 text-base text-slate-50 outline-0 transition-colors duration-200 placeholder:text-slate-500 focus-visible:border-white/25 active:border-white/25"
                 />
               </motion.div>
             )}
 
-            {step === 4 && (
+            {/* {step === 4 && (
               <motion.div
                 key="s4"
                 layout
@@ -397,26 +392,40 @@ export default function Waitlist() {
                     onChange={(e) =>
                       setWaitlistForm((p) => ({ ...p, amount: e.target.value }))
                     }
-                    className="w-full appearance-none rounded-lg border border-white/8 bg-black/40 p-3 pl-8 text-base text-slate-100 outline-0 transition-colors duration-200 placeholder:text-slate-500 focus-visible:border-white/25 active:border-white/25 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    className="w-full appearance-none rounded-lg border border-white/8 bg-black/40 p-3 pl-8 text-base text-slate-50 outline-0 transition-colors duration-200 placeholder:text-slate-500 focus-visible:border-white/25 active:border-white/25 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   />
                 </div>{' '}
               </motion.div>
-            )}
+            )} */}
 
-            {/* {step === 5 && (
+            {step === 4 && (
               <motion.div
-                key="s5"
+                key="s4"
                 layout
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                <h3 className="text-base text-slate-50">Telegram</h3>
+                <h3 className="text-base text-slate-50">
+                  Telegram{' '}
+                  <span className="text-slate-500">({t('Optional')})</span>
+                </h3>
                 <p className="mt-2 text-sm text-slate-400">
                   {t(`We'll notify you once you're off the waitlist`)}
                 </p>
                 <div className="mt-3 flex items-center gap-3">
-                  {isTGConneted && (
+                  <div className="absolute left-8 text-slate-500">@</div>
+                  <input
+                    value={waitlistForm?.tgUsername ?? ''}
+                    onChange={(e) =>
+                      setWaitlistForm((p) => ({
+                        ...p,
+                        tgUsername: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-lg border border-white/8 bg-black/40 p-3 pl-8 text-base text-slate-50 outline-0 transition-colors duration-200 placeholder:text-slate-500 focus-visible:border-white/25 active:border-white/25"
+                  />
+                  {/* {isTGConneted && (
                     <div className="flex items-center gap-1 text-sm">
                       <span className="text-slate-500">{t(`Connected:`)}</span>
                       <span className="text-sm">
@@ -435,10 +444,10 @@ export default function Waitlist() {
                         {t(`Connect`)}
                       </button>
                     </Link>
-                  )}
+                  )} */}
                 </div>
               </motion.div>
-            )} */}
+            )}
 
             {step === 5 && (
               <motion.div
@@ -612,7 +621,7 @@ function isNextDisabled(state: any) {
     portfolioSize,
     ltv,
     assets,
-    amount,
+    // amount,
     // telegram,
   } = state;
   switch (step) {
@@ -624,8 +633,8 @@ function isNextDisabled(state: any) {
       return !ltv;
     case 3:
       return !assets || assets.trim().length === 0;
-    case 4:
-      return !amount || amount.trim().length === 0;
+    // case 4:
+    //   return !amount || amount.trim().length === 0;
     // case 5:
     //   return !telegram || telegram.trim().length === 0;
     default:

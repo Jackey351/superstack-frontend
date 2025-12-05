@@ -134,7 +134,7 @@ export const BASE_TOKEN_HYPER_SPOT_USDC: TokenView = {
   id: BaseToken.HyperSpotUSDC,
   isTruelyResolved: false,
   symbol: 'USDC',
-  displaySymbol: 'USDC (Spot)',
+  displaySymbol: 'USDC (Crypto)',
   pairNameForHypercore: '',
   universeName: '',
   hyperevmAddress: undefined,

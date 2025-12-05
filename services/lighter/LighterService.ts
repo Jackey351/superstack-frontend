@@ -146,7 +146,7 @@ export class LighterService {
   }
 
   async getBridgeStatus(l1_address: string): Promise<BridgeStatus[]> {
-    l1_address = getAddress(l1_address);
+    // l1_address = getAddress(l1_address);
     const response = await fetch(
       `${this.basePath}/api/v1/bridges?l1_address=${l1_address}`,
     );
@@ -160,19 +160,44 @@ export class LighterService {
     return json.bridges;
   }
 
-  async getAccountList(l1_address: string): Promise<AccountInfo[]> {
-    l1_address = getAddress(l1_address);
+  async getAccountList(
+    value: string,
+    by = 'l1_address' as 'l1_address' | 'index',
+  ): Promise<AccountInfo[]> {
+    if (by === 'l1_address') {
+      value = getAddress(value);
+    }
     const response = await fetch(
-      `${this.basePath}/api/v1/account?by=l1_address&value=${l1_address}`,
+      `${this.basePath}/api/v1/account?by=${by}&value=${value}`,
     );
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.error || 'Failed to get bridge status');
+      throw new Error(error.error || 'Failed to get account list');
     }
 
     const json = await response.json();
     return json.accounts;
+  }
+
+  async getAccountMetadata(
+    value: string,
+    by = 'l1_address' as 'l1_address' | 'index',
+  ): Promise<AccountMetadata[]> {
+    if (by === 'l1_address') {
+      value = getAddress(value);
+    }
+    const response = await fetch(
+      `${this.basePath}/api/v1/accountMetadata?by=${by}&value=${value}`,
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get account metadata');
+    }
+
+    const json = await response.json();
+    return json.account_metadatas;
   }
 
   async accountMetadata(params: {
@@ -236,12 +261,13 @@ export class LighterService {
   }
 
   async sendTx(params: { tx_type: number; tx_info: string }): Promise<string> {
+    const formData = new FormData();
+    formData.append('tx_type', String(params.tx_type));
+    formData.append('tx_info', params.tx_info);
+
     const response = await fetch(`${this.basePath}/api/v1/sendTx`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(params),
+      body: formData,
     });
 
     if (!response.ok) {
@@ -283,7 +309,7 @@ export class LighterService {
     }
 
     const json = await response.json();
-    return json.referrals[0].total_points;
+    return json.user_total_points;
   }
 
   async getAuthToken(account_index: number): Promise<
@@ -306,12 +332,6 @@ export class LighterService {
         account_index,
         expires_in_ms: expiresInMs,
       });
-      // const authInfo = {
-      //   expiresInMs: newExpiresInMs,
-      //   token:
-      //     '1764526806:269:0:7f4bfde3ed2e74884c2e60e9b85e7885341fe7d5b4a1def6fa7a03b939e4865f25dfa69cbcc30b1c8a82e203d47715cadcf59c034997f020027547fd56af449c7e24f27003cb3f0911bff97e07e9bc16',
-      // };
-
       this.auth.set(account_index, {
         token: authInfo.auth,
         expiresAt: authInfo.expiresAt,
@@ -376,7 +396,7 @@ export class LighterService {
   async transferHistory(account_index: number): Promise<Transfer[]> {
     const auth = (await this.getAuthToken(account_index))?.auth ?? '';
     const response = await fetch(
-      `${this.basePath}/api/v1//transfer/history?account_index=${account_index}`,
+      `${this.basePath}/api/v1/transfer/history?account_index=${account_index}`,
       { headers: { authorization: auth, PreferAuthServer: 'true' } },
     );
 
@@ -387,5 +407,50 @@ export class LighterService {
 
     const json = await response.json();
     return json.transfers;
+  }
+
+  async getPnlChartData(params: {
+    by: 'index' | 'l1_address';
+    value: string | number;
+    resolution: string;
+    start_timestamp?: number;
+    end_timestamp?: number;
+    count_back?: number;
+    ignore_transfers?: boolean;
+  }): Promise<{
+    pnl: Array<{
+      timestamp: number;
+      trade_pnl: number;
+      pool_pnl?: number;
+    }>;
+  }> {
+    const query = new URLSearchParams();
+    query.set('by', params.by);
+    query.set('value', String(params.value));
+    query.set('resolution', params.resolution);
+    if (params.start_timestamp !== undefined) {
+      query.set('start_timestamp', String(params.start_timestamp));
+    }
+    if (params.end_timestamp !== undefined) {
+      query.set('end_timestamp', String(params.end_timestamp));
+    }
+    if (params.count_back !== undefined) {
+      query.set('count_back', String(params.count_back));
+    }
+    if (params.ignore_transfers !== undefined) {
+      query.set('ignore_transfers', String(params.ignore_transfers));
+    }
+
+    const response = await fetch(
+      `${this.basePath}/api/v1/pnl?${query.toString()}`,
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get pnl');
+    }
+
+    const json = await response.json();
+    return json;
   }
 }

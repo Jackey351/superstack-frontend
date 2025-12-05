@@ -822,6 +822,11 @@
   "transaction_hash": "交易哈希",
   "transfer": "转账",
   "Transfer": "转账",
+  "Transferring": "转移",
+  "Transferring_to": "转账至 {receiveToken}",
+  "Transferring_with_dots": "转移...",
+  "Transfer_completed": "金额 {payToken} 已转至 {receiveToken}",
+  "Transfer_failed": "转账失败，请重试。",
   "Transfer (initiate transfer of funds)": "转账（发起资金转账）",
   "Transfer_From_Bank": "从您的银行转入资金",
   "Transfer_From_Card": "从 debit/credit card 转入资金",
@@ -990,7 +995,7 @@
   "Deposit Lock Period": "Deposit Lock Period",
   "Contract": "Contract",
   "Vault Capacity": "Vault Capacity",
-  "Open on trading page": "Open on trading page",
+  "Open on markets page": "Open on markets page",
   "Announcements": "Announcements",
   "General": "General",
   "loading_more_with_dots": "Loading more...",
@@ -1003,6 +1008,7 @@
   "order_tip_auto_convert_core_to_perps": "部分 USDC 将自动从 Spot 转换为 Perps 账户，在下单前进行转换。",
   "minimum_order_size_error": "订单数量必须大于 {size} {symbol}",
   "size_too_small": "订单数量太小",
+  "Reduce only too large": "仅减仓数量过大",
   "view_1_result": "View <s>results</s>",
   "view_2_results": "View <s1>results</s1> or <s2>results</s2>",
   "Adjust": "Adjust",
@@ -1074,5 +1080,7 @@
   "price_below_trigger_price": "Price below {triggerPrice}",
   "price_above_trigger_price": "Price above {triggerPrice}",
   "triggered": "Triggered",
-  "sub_account_name_length_restriction": "Sub-Account name must be at least 3 letters long, at most 25 letters long."
+  "sub_account_name_length_restriction": "Sub-Account name must be at least 3 letters long, at most 25 letters long.",
+  "Optional": "Optional",
+  "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!"
 }

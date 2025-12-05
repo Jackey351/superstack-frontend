@@ -41,5 +41,5 @@ export function useHyperPerps(
       balanceInUSD: hyperliquidUSDCBalance.toString(),
       currentPriceInUSD: '1',
     };
-  }, [activeAssetData]);
+  }, [activeAssetData, tradeSide, hyperUsdcBalance, token.chain]);
 }

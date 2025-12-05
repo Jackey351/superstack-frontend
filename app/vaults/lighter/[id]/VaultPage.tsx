@@ -1,97 +1,104 @@
 'use client';
 
-import { TimeRange } from '@/app/portfolio/types';
-import VaultActionsModal from '@/app/vaults/components/VaultActions';
-import { VaultActionsType } from '@/app/vaults/components/VaultActions/context/types';
-import { useQueryVaultPortfolio } from '@/app/vaults/hooks/useQueryVaultPortfolio';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 // import { TradingTablesTabs } from '@/components/TradingTables/context/types';
-import { Button } from '@/components/ui/button';
-import { HLP_VAULT_ADDRESS } from '@/constants';
-import { useQueryVaultDetail } from '@/context/vault/hyperliquid/hooks/useQueryVaultDetail';
-import { useActiveWallet } from '@/context/wallet';
 import { cn } from '@/lib/utils';
+import { lighterService, useLighterWebsocket } from '@/services/lighter';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import { ChartSection } from '../../components/VaultDetail/Chart/ChartSection';
+import { useEffect, useMemo } from 'react';
 import { Overview, OverviewTab } from '../../components/VaultDetail/Overview';
 import { VaultSummary } from '../../components/VaultDetail/VaultSummary';
 import { AboutContent } from './AboutContent';
 import { OverviewContent } from './OverviewContent';
-import { useVaultOverviewData } from './useVaultOverviewData';
+import { ChartSection } from './ChartSection';
 
-export const VaultPage = ({ vaultAddress }: { vaultAddress: string }) => {
+export const VaultPage = ({ accountIndex }: { accountIndex: string }) => {
   const t = useTranslations();
+  const ws = useLighterWebsocket((state) => state.ws);
 
   // const [activeTableTab, setActiveTableTab] = useState(
   //   TradingTablesTabs.Positions,
   // );
 
-  const { wallet } = useActiveWallet();
+  // const { wallet } = useActiveWallet();
   const {
-    data: vaultDetail,
+    data: accountList,
     isLoading,
-    refetch: refetchVaultDetail,
-  } = useQueryVaultDetail(
-    {
-      userAddress: wallet?.ethereumAddress ?? undefined,
-      vaultAddress,
-    },
-    {
-      enabled: Boolean(wallet?.ethereumAddress),
-    },
-  );
-  const [activeTimeframe, setActiveTimeframe] = useState<TimeRange | undefined>(
-    TimeRange.D1,
-  );
-  const { data, isLoading: isLoadingPortfolio } = useQueryVaultPortfolio(
-    vaultAddress as `0x${string}`,
-    activeTimeframe ?? TimeRange.D1,
-  );
-  const { overviewData, aboutData } = useVaultOverviewData(
-    vaultDetail,
-    activeTimeframe,
-  );
+    // refetch: refetchVaultDetail,
+  } = useQuery({
+    queryKey: ['lighter-account-info', accountIndex],
+    queryFn: () => lighterService.getAccountList(accountIndex, 'index'),
+  });
 
   useEffect(() => {
-    const handleRefetchVaultDetail = (
-      event: CustomEvent<{ vaultAddress: string }>,
-    ) => {
-      if (event.detail.vaultAddress !== vaultAddress) {
-        return;
-      }
-      setTimeout(() => {
-        refetchVaultDetail();
-      }, 1000);
-    };
-    window.addEventListener(
-      'refetch-vault-detail',
-      handleRefetchVaultDetail as EventListener,
-    );
+    if (!ws || !accountIndex) return;
+    useLighterWebsocket
+      .getState()
+      .actions.subscribePublicPool(Number(accountIndex));
+
     return () => {
-      window.removeEventListener(
-        'refetch-vault-detail',
-        handleRefetchVaultDetail as EventListener,
-      );
+      useLighterWebsocket
+        .getState()
+        .actions.unsubscribePublicPool(Number(accountIndex));
     };
-  }, [refetchVaultDetail, vaultAddress]);
+  }, [accountIndex, ws]);
+
+  const accountInfo = accountList?.[0];
+  // console.log('accountInfo', accountInfo);
+
+  // const [activeTimeframe, setActiveTimeframe] = useState<TimeRange | undefined>(
+  //   TimeRange.D1,
+  // );
+
+  // const { data, isLoading: isLoadingPortfolio } = useQueryVaultPortfolio(
+  //   vaultAddress as `0x${string}`,
+  //   activeTimeframe ?? TimeRange.D1,
+  // );
+  // const { overviewData, aboutData } = useVaultOverviewData(
+  //   vaultDetail,
+  //   activeTimeframe,
+  // );
+
+  // useEffect(() => {
+  //   const handleRefetchVaultDetail = (
+  //     event: CustomEvent<{ vaultAddress: string }>,
+  //   ) => {
+  //     if (event.detail.vaultAddress !== vaultAddress) {
+  //       return;
+  //     }
+  //     setTimeout(() => {
+  //       refetchVaultDetail();
+  //     }, 1000);
+  //   };
+  //   window.addEventListener(
+  //     'refetch-vault-detail',
+  //     handleRefetchVaultDetail as EventListener,
+  //   );
+  //   return () => {
+  //     window.removeEventListener(
+  //       'refetch-vault-detail',
+  //       handleRefetchVaultDetail as EventListener,
+  //     );
+  //   };
+  // }, [refetchVaultDetail, vaultAddress]);
 
   const tabs = useMemo(
     () => [
       {
         key: OverviewTab.OVERVIEW,
         label: t('Overview'),
-        content: <OverviewContent data={overviewData} isLoading={isLoading} />,
+        content: <OverviewContent data={accountInfo} isLoading={isLoading} />,
       },
       {
         key: OverviewTab.ABOUT,
         label: t('About'),
-        content: <AboutContent data={aboutData} isLoading={isLoading} />,
+        content: <AboutContent data={accountInfo} isLoading={isLoading} />,
       },
     ],
-    [t, overviewData, isLoading, aboutData],
+    [t, accountInfo, isLoading],
   );
 
   return (
@@ -108,7 +115,10 @@ export const VaultPage = ({ vaultAddress }: { vaultAddress: string }) => {
         <div className="flex min-h-9 cursor-pointer items-center gap-2">
           <Link
             href={
-              vaultAddress === HLP_VAULT_ADDRESS ? '/vaults' : '/vaults/users'
+              accountInfo?.l1_address ===
+              '0x0000000000000000000000000000000000000000'
+                ? '/vaults'
+                : '/vaults/lighter/users'
             }
             className="text-slate-500"
           >
@@ -120,11 +130,11 @@ export const VaultPage = ({ vaultAddress }: { vaultAddress: string }) => {
             {isLoading ? (
               <DefaultSkeleton className="h-6 w-24" />
             ) : (
-              vaultDetail?.name
+              accountInfo?.name
             )}
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        {/* <div className="flex items-center gap-2">
           {vaultDetail && vaultDetail.followerState && (
             <VaultActionsModal
               initialVaultAddress={vaultDetail?.vaultAddress}
@@ -145,26 +155,16 @@ export const VaultPage = ({ vaultAddress }: { vaultAddress: string }) => {
               type={VaultActionsType.Deposit}
             />
           )}
-        </div>
+        </div> */}
       </div>
       <div className="mt-4 flex flex-col items-stretch gap-4 md:flex-row">
         <div className="flex flex-1 flex-col gap-4">
-          <VaultSummary
-            isLoading={isLoading}
-            equity={vaultDetail?.followerState?.vaultEquity}
-            pnl={vaultDetail?.followerState?.pnl}
-          />
+          <VaultSummary isLoading={isLoading} equity={0} pnl={0} />
           <Overview tabs={tabs} />
         </div>
         <div className="flex-1">
           <div className="border-white-200 bg-card-gradient flex h-full min-h-[400px] w-full flex-col gap-4 rounded-lg border md:min-h-[unset]">
-            <ChartSection
-              type="vault"
-              activeTimeframe={activeTimeframe}
-              setActiveTimeframe={setActiveTimeframe}
-              data={data}
-              isLoading={isLoadingPortfolio}
-            />
+            <ChartSection accountIndex={accountIndex} />
           </div>
         </div>
       </div>

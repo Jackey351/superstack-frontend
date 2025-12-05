@@ -15,6 +15,7 @@ const PoolTokenCard: FC<{
   tokenMint: string;
   chain: string;
   baseSymbol?: string;
+  hideSubAvatar?: boolean;
 }> = ({
   imageUrl,
   name,
@@ -24,6 +25,7 @@ const PoolTokenCard: FC<{
   tokenMint,
   chain,
   baseSymbol,
+  hideSubAvatar,
 }) => {
   const { updateWatchlist, tokenWatchlist, poolWatchlist } = useWatchlist();
   const isWatching = poolAddress
@@ -66,6 +68,7 @@ const PoolTokenCard: FC<{
           alt={name}
           className="rounded-full"
           chain={chain}
+          hideSubAvatar={hideSubAvatar}
         />
       </div>
       <div className="flex flex-col gap-0.5 pl-1">

@@ -165,6 +165,17 @@ export function useTradeHistoryDataSource({
           perpsMarketData.find((market) => market.name === fill.coin)?.markPx ??
           '0',
         sizeDecimals: tokenInfo.sizeDecimals,
+        side: (() => {
+          const isLiquidation = 'liquidation' in fill && fill.liquidation;
+          const dir = fill.dir;
+          if (isLiquidation) {
+            return `Market Order Liquidation: ${dir}`;
+          }
+          return dir;
+        })(),
+        feeInNative: fill.fee,
+        feeTokenSymbol: fill.feeToken,
+        isTaker: fill.crossed,
       });
     }
     for (const trade of lighterTradeHistoryDataRes?.trades ?? []) {
@@ -197,6 +208,10 @@ export function useTradeHistoryDataSource({
         entryPriceInUSD: trade.price,
         markPriceInUSD: tokenInfo.currentPriceInUSD,
         sizeDecimals: tokenInfo.sizeDecimals,
+        side: trade.type,
+        feeInNative: null,
+        feeTokenSymbol: null,
+        isTaker: trade.is_maker_ask,
       });
     }
     return {

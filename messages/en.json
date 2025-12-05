@@ -821,6 +821,11 @@
   "transaction_hash": "Transaction",
   "transfer": "transfer",
   "Transfer": "Transfer",
+  "Transferring": "Transferring",
+  "Transferring_to": "Transferring to {receiveToken}",
+  "Transferring_with_dots": "Transferring...",
+  "Transfer_completed": "{amount} {payToken} transferred to {receiveToken}",
+  "Transfer_failed": "Transfer failed. Please try again",
   "Transfer (initiate transfer of funds)": "Transfer (initiate transfer of funds)",
   "Transfer_From_Bank": "Transfer funds from your bank",
   "Transfer_From_Card": "Transfer funds from debit/credit card",
@@ -989,7 +994,7 @@
   "Deposit Lock Period": "Deposit Lock Period",
   "Contract": "Contract",
   "Vault Capacity": "Vault Capacity",
-  "Open on trading page": "Open on trading page",
+  "Open on markets page": "Open on markets page",
   "Announcements": "Announcements",
   "General": "General",
   "loading_more_with_dots": "Loading more...",
@@ -1002,6 +1007,7 @@
   "order_tip_auto_convert_core_to_perps": "Some USDC will be automatically converted from Spot to Perps account before placing the order.",
   "minimum_order_size_error": "The order size must be greater than {size} {symbol}",
   "size_too_small": "Order size too small",
+  "Reduce only too large": "Reduce only too large",
   "view_1_result": "View <s>results</s>",
   "view_2_results": "View <s1>results</s1> or <s2>results</s2>",
   "Adjust": "Adjust",
@@ -1074,5 +1080,7 @@
   "price_above_trigger_price": "Price above {triggerPrice}",
   "triggered": "Triggered",
   "sub_account_name_length_restriction": "Sub account name must be at least 3 letters long, at most 25 letters long.",
-  "lighter_sub_account_created_failed": "Lighter Sub account created failed"
+  "lighter_sub_account_created_failed": "Lighter Sub account created failed",
+  "Optional": "Optional",
+  "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!"
 }

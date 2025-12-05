@@ -1,9 +1,4 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from '@/components/ui/select';
+import { ArrowUpDown } from 'lucide-react';
 import React, { FC } from 'react';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 
@@ -11,31 +6,19 @@ const SizeTypeSelect: FC = () => {
   const { tradingToken, form } = useOrderService();
   const sizeType = form.watch('sizeType');
 
-  const trigger = (
-    <span className="bg-transparent text-lg">
-      {sizeType === 'usd' ? 'USD' : tradingToken.symbol}
-    </span>
-  );
+  const handleToggle = () => {
+    form.setValue('sizeType', sizeType === 'usd' ? 'token' : 'usd');
+  };
 
   return (
-    <Select
-      onValueChange={(value) =>
-        form.setValue('sizeType', value as 'usd' | 'token')
-      }
-      value={sizeType}
+    <button
+      type="button"
+      onClick={handleToggle}
+      className="group flex cursor-pointer items-center gap-1 bg-transparent text-lg text-slate-50 ring-0 transition-colors duration-200 hover:text-slate-50 focus-visible:outline-none"
     >
-      <SelectTrigger className="h-5! border-none bg-transparent! p-0! focus-visible:ring-0 focus-visible:outline-none">
-        {trigger}
-      </SelectTrigger>
-      <SelectContent align="end">
-        <SelectItem value="usd" className="flex items-center">
-          <span className="bg-transparent text-sm">USD</span>
-        </SelectItem>
-        <SelectItem value="token">
-          <span className="bg-transparent text-sm">{tradingToken.symbol}</span>
-        </SelectItem>
-      </SelectContent>
-    </Select>
+      <span>{sizeType === 'usd' ? 'USD' : tradingToken.symbol}</span>
+      <ArrowUpDown className="size-3.5 text-slate-500 transition-colors duration-200 group-hover:text-slate-50" />
+    </button>
   );
 };
 

@@ -53,8 +53,14 @@ export interface VaultContext {
     };
   };
   lighter: {
-    lighterProtocol: LighterPublicPoolMetadata[];
-    lighterUser: LighterPublicPoolMetadata[];
+    lighterProtocol: {
+      isLoading: boolean;
+      data: LighterPublicPoolMetadata[];
+    };
+    lighterUser: {
+      isLoading: boolean;
+      data: LighterPublicPoolMetadata[];
+    };
   };
   stake: {
     validatorsList: {
@@ -113,8 +119,14 @@ export const VaultContext = createContext<VaultContext>({
     },
   },
   lighter: {
-    lighterProtocol: [],
-    lighterUser: [],
+    lighterProtocol: {
+      isLoading: true,
+      data: [],
+    },
+    lighterUser: {
+      isLoading: true,
+      data: [],
+    },
   },
   stake: {
     validatorsList: {

@@ -1,6 +1,7 @@
 import TokenCard from '../../components/TokenCard';
 import Header from './Header';
 import Statistics from './Statistics';
+import BigNumber from 'bignumber.js';
 
 import DisplayNumber from '@/components/DisplayNumber';
 import PerpsIcon from '@/components/PerpsIcon';
@@ -37,6 +38,8 @@ import Actions from './Actions';
 import { CreditStatus } from './CreditStatus';
 import VaultList from './VaultList';
 import LighterPoints from './LighterPoints';
+import { getAccountInfo, useLighter } from '@/services/lighter';
+import { TokenChain, TradeSide } from '@/services/OrderService/types';
 
 type AssetPositionWithChange =
   WebData2Response['clearinghouseState']['assetPositions'][number] & {
@@ -159,6 +162,21 @@ const Home = () => {
   const lighterPerpsUsdcToken = useAtomValue(lighterPerpsUsdcAtom);
 
   const creditTokenList = useCollateralTokenList();
+  const lighterState = useLighter();
+
+  const accountInfo = getAccountInfo();
+
+  const lighterPositions = useMemo(() => {
+    return accountInfo?.positions.map((position) => ({
+      ...position,
+      ...lighterState.perpsOrderBookMetas[position.market_id],
+      positionSide: position?.sign === 1 ? TradeSide.Long : TradeSide.Short,
+      leverage: BigNumber(100 / Number(position?.initial_margin_fraction))
+        .dp(0)
+        .toNumber(),
+      chain: TokenChain.LighterPerps,
+    }));
+  }, [accountInfo?.positions, lighterState.perpsOrderBookMetas]);
 
   const totalDayUpnl = useMemo(() => {
     const totalPerpsUpnl = perpsPositions.reduce((acc, position) => {
@@ -260,6 +278,56 @@ const Home = () => {
                         'text-green-400': Number(item.dayUpnlChange) > 0,
                         'text-slate-500': Number(item.dayUpnlChange) === 0,
                         'text-red-400': Number(item.dayUpnlChange) < 0,
+                      })}
+                      showSign
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div>
+              {lighterPositions?.map((item, key) => (
+                <div
+                  key={key}
+                  className="hover:bg-white-200 flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-[10px]"
+                  onClick={() => handlePerpsClick(item.symbol)}
+                >
+                  <div className="flex items-center gap-2">
+                    <PerpsIcon
+                      coin={item.symbol}
+                      chain={item.chain}
+                      className="size-8 rounded-full bg-gray-600"
+                    />
+                    <div className="flex flex-col">
+                      <div>{item.symbol}</div>
+                      <div
+                        className={cn(
+                          Number(item.unrealized_pnl) > 0
+                            ? 'text-green-400'
+                            : 'text-red-400',
+                          'text-sm',
+                        )}
+                      >
+                        {item.positionSide} {item.leverage}x
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-col">
+                    <DisplayNumber
+                      amount={
+                        Number(item.position_value) +
+                        Number(item.unrealized_pnl)
+                      }
+                      prefix="$"
+                      className="text-right text-slate-50"
+                    />
+                    <DisplayNumber
+                      amount={item.unrealized_pnl ?? 0}
+                      prefix="$"
+                      className={cn('text-right text-sm text-slate-50', {
+                        'text-green-400': Number(item.unrealized_pnl) > 0,
+                        'text-slate-500': Number(item.unrealized_pnl) === 0,
+                        'text-red-400': Number(item.unrealized_pnl) < 0,
                       })}
                       showSign
                     />

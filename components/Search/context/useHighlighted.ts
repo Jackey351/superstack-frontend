@@ -1,10 +1,21 @@
 import { SearchPoolsData, SearchSpotData } from '@/api/markets';
+import { WatchListType } from '@/api/watchList';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { PerpsSearchTableData } from '../hooks/usePerpsSearchTableData';
 import { useSearchContext } from './useSearchContext';
 import { SearchMode } from './useSearch';
 import { VaultOrStakeSearchTableData } from './useVaultOrStakeData';
+import { useActiveWallet } from '@/context/wallet';
+import { WatchlistContext } from '@/context/watchlist';
+import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
+
+// Tab order for left/right navigation
+const getTabOrder = (hasVaults: boolean): SearchMode[] => {
+  const tabs = [SearchMode.Spots, SearchMode.Perps];
+  if (hasVaults) tabs.push(SearchMode.Vaults);
+  return tabs;
+};
 
 export function useHighlighted({
   spotsData,
@@ -21,6 +32,8 @@ export function useHighlighted({
 }) {
   const router = useRouter();
   const { onClose } = useSearchContext();
+  const { updateWatchlist, tokenWatchlist, poolWatchlist, perpsWatchlist } =
+    useContext(WatchlistContext);
   const dataRows = useMemo(() => {
     if (mode === SearchMode.Spots) {
       return spotsData.map((i) => ({ type: 'spot', data: i }));
@@ -66,20 +79,61 @@ export function useHighlighted({
     [],
   );
 
+  const { wallet } = useActiveWallet();
+  const { setMode } = useSearchContext();
+  const hasVaults = !wallet || !!wallet?.isHyperliquidMainEthereumAddress;
+
+  // Use refs for values that shouldn't trigger effect re-runs
+  const modeRef = useRef(mode);
+  const setModeRef = useRef(setMode);
+  const hasVaultsRef = useRef(hasVaults);
+
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
+
+  useEffect(() => {
+    setModeRef.current = setMode;
+  }, [setMode]);
+
+  useEffect(() => {
+    hasVaultsRef.current = hasVaults;
+  }, [hasVaults]);
+
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown') {
+      if (matchesShortcut(e, KEYBOARD_SHORTCUTS.NAVIGATE_DOWN)) {
+        e.preventDefault();
         const nextIndex = Math.min(
           dataRows.length - 1,
           (innerHighlightedRowIndex ?? 0) + 1,
         );
         setHighlightedSource('keyboard');
         setInnerHighlightedRowIndex(nextIndex);
-      } else if (e.key === 'ArrowUp') {
+      } else if (matchesShortcut(e, KEYBOARD_SHORTCUTS.NAVIGATE_UP)) {
+        e.preventDefault();
         const nextIndex = Math.max(0, (innerHighlightedRowIndex ?? 0) - 1);
         setHighlightedSource('keyboard');
         setInnerHighlightedRowIndex(nextIndex);
-      } else if (e.key === 'Enter') {
+      } else if (matchesShortcut(e, KEYBOARD_SHORTCUTS.SWITCH_TAB_LEFT)) {
+        e.preventDefault();
+        const tabOrder = getTabOrder(hasVaultsRef.current);
+        const currentIndex = tabOrder.indexOf(
+          modeRef.current ?? SearchMode.Spots,
+        );
+        const prevIndex = Math.max(0, currentIndex - 1);
+        setModeRef.current(tabOrder[prevIndex]);
+        setInnerHighlightedRowIndex(0);
+      } else if (matchesShortcut(e, KEYBOARD_SHORTCUTS.SWITCH_TAB_RIGHT)) {
+        e.preventDefault();
+        const tabOrder = getTabOrder(hasVaultsRef.current);
+        const currentIndex = tabOrder.indexOf(
+          modeRef.current ?? SearchMode.Spots,
+        );
+        const nextIndex = Math.min(tabOrder.length - 1, currentIndex + 1);
+        setModeRef.current(tabOrder[nextIndex]);
+        setInnerHighlightedRowIndex(0);
+      } else if (matchesShortcut(e, KEYBOARD_SHORTCUTS.SELECT)) {
         const row = dataRows[innerHighlightedRowIndex];
         if (row) {
           if (row.type === 'spot') {
@@ -105,13 +159,72 @@ export function useHighlighted({
           }
           onClose();
         }
+      } else if (matchesShortcut(e, KEYBOARD_SHORTCUTS.WATCHLIST)) {
+        e.preventDefault();
+        const row = dataRows[innerHighlightedRowIndex];
+        if (row) {
+          if (row.type === 'spot') {
+            const data = row.data as SearchSpotData;
+            const isWatching = tokenWatchlist.find(
+              (token) => token.address === data.tokenMint,
+            );
+            updateWatchlist({
+              is_add: !isWatching,
+              watch_type:
+                data.chain === 'hypercore'
+                  ? WatchListType.HypercoreToken
+                  : data.chain === 'hyperevm'
+                    ? WatchListType.HyperevmToken
+                    : WatchListType.SolanaToken,
+              watch_id: data.tokenMint,
+              name: data.name,
+              symbol: data.symbol,
+              imageUrl: data.imageUrl,
+              chain: data.chain,
+            });
+          } else if (row.type === 'pools') {
+            const data = row.data as SearchPoolsData;
+            const isWatching = poolWatchlist.find(
+              (pool) => pool.address === data.address,
+            );
+            updateWatchlist({
+              is_add: !isWatching,
+              watch_type: WatchListType.SolanaPool,
+              watch_id: data.address ?? '',
+              name: data.name,
+              symbol: data.symbol,
+              imageUrl: data.imageUrl ?? undefined,
+              chain: data.chain,
+            });
+          } else if (row.type === 'perps') {
+            const data = row.data as PerpsSearchTableData;
+            const isWatching = perpsWatchlist.find(
+              (perps) => perps.coin === data.perpId,
+            );
+            updateWatchlist({
+              is_add: !isWatching,
+              watch_type: WatchListType.HyperliquidPerps,
+              watch_id: data.perpId,
+              name: data.perpId,
+            });
+          }
+        }
       }
     };
     window.addEventListener('keydown', listener);
     return () => {
       window.removeEventListener('keydown', listener);
     };
-  }, [dataRows, innerHighlightedRowIndex, onClose, router]);
+  }, [
+    dataRows,
+    innerHighlightedRowIndex,
+    onClose,
+    router,
+    updateWatchlist,
+    tokenWatchlist,
+    poolWatchlist,
+    perpsWatchlist,
+  ]);
 
   return {
     highlightedRowIndex: (() => {

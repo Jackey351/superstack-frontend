@@ -63,6 +63,17 @@ export interface BridgeStatus {
   is_external_deposit: boolean;
 }
 
+export interface PoolInfo {
+  status: number;
+  operator_fee: string;
+  min_operator_share_rate: string;
+  total_shares: number;
+  annual_percentage_yield: number;
+  daily_returns: { timestamp: number; daily_return: number }[];
+  operator_shares: number;
+  share_prices: { timestamp: number; share_price: number }[];
+}
+
 export interface AccountInfo {
   code: number;
   account_type: number;
@@ -80,10 +91,11 @@ export interface AccountInfo {
   description: string;
   can_invite: true;
   referral_points_percentage: string;
-  positions: [];
+  positions: LighterPosition[];
   total_asset_value: string;
   cross_asset_value: string;
-  shares: [];
+  shares: LighterPoolShare[];
+  pool_info?: PoolInfo;
 }
 
 export interface AccountMetadata {
@@ -235,4 +247,11 @@ export interface LighterAccountData {
       buying_power: string;
     };
   };
+}
+
+export enum LighterAccountType {
+  MAIN = 1,
+  SUB = 2,
+  PUBLIC = 3,
+  LIGHTER_PUBLIC = 4,
 }

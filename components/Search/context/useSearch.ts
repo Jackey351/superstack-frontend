@@ -22,7 +22,7 @@ import {
 } from './useVaultOrStakeData';
 import { useSpotsData } from './useSpotsData';
 import { usePathname } from 'next/navigation';
-import { useOpenOnTradingPage } from '@/hooks/use-open-on-trading-page';
+import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 
 export enum SearchMode {
   All = 'All',
@@ -53,11 +53,11 @@ export function useSearch() {
   const {
     isLastVisitedMarketHypercore,
     isLastVisitedMarketPerps,
-    isOpenOnTradingPage,
-  } = useOpenOnTradingPage();
+    isOpenOnMarketsPage,
+  } = useOpenOnMarketsPage();
   useEffect(() => {
     if (
-      (!isOpenOnTradingPage
+      (!isOpenOnMarketsPage
         ? pathname === '/'
         : isLastVisitedMarketHypercore) ||
       pathname.includes('hypercore')
@@ -71,7 +71,7 @@ export function useSearch() {
   }, [
     isLastVisitedMarketHypercore,
     isLastVisitedMarketPerps,
-    isOpenOnTradingPage,
+    isOpenOnMarketsPage,
     pathname,
     setMode,
   ]);

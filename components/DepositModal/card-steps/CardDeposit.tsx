@@ -52,16 +52,21 @@ const CardDeposit: FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { setIsVisible, setWalletAddress, setBaseCurrencyAmount } =
     useMoonPay();
-  const { coinbaseOnrampQuote, moonpayOnrampQuote } = useCardDeposit();
+  const {
+    coinbaseOnrampQuote,
+    moonpayOnrampQuote,
+    isFetchingCoinbaseOnrampQuote,
+    isFetchingMoonpayOnrampQuote,
+  } = useCardDeposit();
   const finalSelectedProviderName =
     userSelectedProviderName || selectedProviderName;
 
   const {
     depositAmount,
-    currentEditting,
+    currentEditing,
     form,
     handleChangeAmount,
-    handleSwitchEditting,
+    handleSwitchEditing,
     handleClickMax,
   } = useDeposit();
 
@@ -132,19 +137,28 @@ const CardDeposit: FC = () => {
   // });
 
   useEffect(() => {
+    if (isFetchingCoinbaseOnrampQuote || isFetchingMoonpayOnrampQuote) {
+      return;
+    }
+
+    if (!depositAmount) {
+      setSelectedProviderName('Moonpay');
+      setShowBestPrice(false);
+    }
+
     if (
       depositAmount &&
       (Number(depositAmount) > 30000 || Number(depositAmount) < 2)
     ) {
-      setSelectedProviderName('Coinbase');
-      setUserSelectedProviderName('Coinbase');
+      setSelectedProviderName('Moonpay');
+      // setUserSelectedProviderName('Coinbase');
       setShowBestPrice(false);
       return;
     }
 
     if (depositAmount && Number(depositAmount) > 7500) {
       setSelectedProviderName('Moonpay');
-      setUserSelectedProviderName('Moonpay');
+      // setUserSelectedProviderName('Moonpay');
       setShowBestPrice(!!moonpayOnrampQuote);
       return;
     }
@@ -160,10 +174,13 @@ const CardDeposit: FC = () => {
       return;
     }
 
-    setShowBestPrice(
-      userSelectedProviderName === selectedProviderName &&
-        !!(coinbaseOnrampQuote || moonpayOnrampQuote),
-    );
+    if (
+      !userSelectedProviderName &&
+      ((coinbaseOnrampQuote && !moonpayOnrampQuote) ||
+        (!coinbaseOnrampQuote && moonpayOnrampQuote))
+    ) {
+      setShowBestPrice(true);
+    }
 
     if (coinbaseOnrampQuote && moonpayOnrampQuote) {
       if (
@@ -171,15 +188,26 @@ const CardDeposit: FC = () => {
         moonpayOnrampQuote.quoteCurrencyAmount
       ) {
         setSelectedProviderName('Coinbase');
+
+        if (!userSelectedProviderName) {
+          setShowBestPrice(true);
+        } else {
+          setShowBestPrice(userSelectedProviderName === 'Coinbase');
+        }
       } else {
         setSelectedProviderName('Moonpay');
+        if (!userSelectedProviderName) {
+          setShowBestPrice(true);
+        } else {
+          setShowBestPrice(userSelectedProviderName === 'Moonpay');
+        }
       }
-
-      setShowBestPrice(userSelectedProviderName === selectedProviderName);
     }
   }, [
     coinbaseOnrampQuote,
     depositAmount,
+    isFetchingCoinbaseOnrampQuote,
+    isFetchingMoonpayOnrampQuote,
     moonpayOnrampQuote,
     selectedProviderName,
     setSelectedProviderName,
@@ -303,7 +331,7 @@ const CardDeposit: FC = () => {
     },
     {
       id: ChainType.HYPERCORE_SPOT,
-      name: 'HyperCore (Spot)',
+      name: 'HyperCore (Crypto)',
       icon: <HyperliquidIcon className="size-4" />,
     },
   ];
@@ -329,8 +357,8 @@ const CardDeposit: FC = () => {
           form={form}
           handleChangeAmount={handleChangeAmount}
           handleClickMax={handleClickMax}
-          currentEditting={currentEditting}
-          handleSwitchEditting={handleSwitchEditting}
+          currentEditing={currentEditing}
+          handleSwitchEditing={handleSwitchEditing}
           showSencondLine={false}
           tokenSymbol={'USDC'}
         />

@@ -41,11 +41,17 @@ import { useDepositEvmUsde } from './depositEvmUsde';
 import { useDepositHyperEvmToken } from './depositHyperEvmToken';
 import {
   getAccountIndex,
+  getAccountInfo,
   getForwardAddress,
   lighterService,
 } from '@/services/lighter';
+import { requestChangeKey } from '@/api/lighter';
+import { retry } from '@/lib/retry';
 
 let timeout: NodeJS.Timeout | undefined;
+export function _setTimeout(_timeout: NodeJS.Timeout) {
+  timeout = _timeout;
+}
 let getBridgeStatusInterval: NodeJS.Timeout | undefined;
 
 export function useDeposit() {
@@ -57,13 +63,12 @@ export function useDeposit() {
   const [currentStep] = useDepositStep();
   const [networkV2] = useNetworkV2();
   const { solanaForwardAddress, evmForwardAddress } = getForwardAddress();
-
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [currentEditting, setCurrentEditting] = useState<'usd' | 'native'>(
+  const [currentEditing, setCurrentEditing] = useState<'usd' | 'native'>(
     'native',
   );
-  const accountIndex = getAccountIndex();
+  const accountInfo = getAccountInfo();
   const ethereumAddress = receiptWallet?.ethereumAddress;
   const solanaAddress = receiptWallet?.solanaAddress;
 
@@ -101,6 +106,7 @@ export function useDeposit() {
     useWalletTokenList();
   const [, setSelectedTokenId] = useAtom(selectedTokenIdAtom);
   const [, setDepositStatus] = useDepositStatus();
+  const accountIndex = getAccountIndex();
 
   const selectedToken = useMemo(() => {
     return tokenSelectionList?.find(
@@ -183,9 +189,73 @@ export function useDeposit() {
     }
   }, [ethereumAddress]);
 
+  useEffect(() => {
+    if (accountIndex === -1) {
+      return;
+    }
+    const retryRequestChangeKeyStr = localStorage.getItem(
+      'retry_request_change_key',
+    );
+    if (retryRequestChangeKeyStr) {
+      const retryRequestChangeKey = JSON.parse(retryRequestChangeKeyStr);
+      if (retryRequestChangeKey) {
+        retry(() => requestChangeKey(accountIndex))
+          .then(() => {
+            localStorage.removeItem('retry_request_change_key');
+          })
+          .catch(() => {});
+      }
+    }
+  }, [accountIndex]);
+
+  useEffect(() => {
+    const accountOpening = async () => {
+      const lighterFirstDepositBridgeId = localStorage.getItem(
+        'lighter_first_deposit_bridge_id',
+      );
+      if (
+        !getBridgeStatusInterval &&
+        lighterFirstDepositBridgeId &&
+        ethereumAddress
+      ) {
+        const res = await lighterService.getBridgeStatus(ethereumAddress!);
+        if (
+          res?.find(
+            (item) =>
+              String(item.id) === lighterFirstDepositBridgeId &&
+              item.status === 'completed',
+          )
+        ) {
+          const accountList = await lighterService.getAccountList(
+            ethereumAddress!,
+          );
+          const accountIndex = accountList[0].account_index;
+          try {
+            await retry(() => requestChangeKey(accountIndex));
+            localStorage.removeItem('retry_request_change_key');
+          } catch (_error) {
+            localStorage.setItem(
+              'retry_request_change_key',
+              JSON.stringify(true),
+            );
+          }
+          if (getBridgeStatusInterval) {
+            clearInterval(getBridgeStatusInterval);
+            getBridgeStatusInterval = undefined;
+          }
+          localStorage.removeItem('lighter_first_deposit_bridge_id');
+        }
+      }
+    };
+    accountOpening();
+    getBridgeStatusInterval = setInterval(() => {
+      accountOpening();
+    }, 5000);
+  }, [ethereumAddress]);
+
   const handleChangeAmount = useCallback(
     (inputValue: string) => {
-      if (currentEditting === 'usd') {
+      if (currentEditing === 'usd') {
         calculator.handlePayAmountInUSDChange({
           value: inputValue,
         });
@@ -196,21 +266,21 @@ export function useDeposit() {
       }
       setDepositAmount(inputValue);
     },
-    [currentEditting, calculator, setDepositAmount],
+    [currentEditing, calculator, setDepositAmount],
   );
 
-  const handleSwitchEditting = useCallback(() => {
-    setCurrentEditting((prev) => (prev === 'usd' ? 'native' : 'usd'));
+  const handleSwitchEditing = useCallback(() => {
+    setCurrentEditing((prev) => (prev === 'usd' ? 'native' : 'usd'));
   }, []);
 
   const handleClickMax = useCallback(() => {
     const maxAmount =
-      currentEditting === 'usd'
+      currentEditing === 'usd'
         ? (selectedToken?.amountUSD ?? '0')
         : (selectedToken?.displayAmount ?? '0');
     handleChangeAmount(maxAmount);
   }, [
-    currentEditting,
+    currentEditing,
     handleChangeAmount,
     selectedToken?.amountUSD,
     selectedToken?.displayAmount,
@@ -400,6 +470,22 @@ export function useDeposit() {
                   ethereumAddress!,
                 );
                 if (
+                  !accountInfo &&
+                  !localStorage.getItem('lighter_first_deposit_bridge_id')
+                ) {
+                  const pendingDeposit = res?.find(
+                    (item) =>
+                      item.status === 'pending' &&
+                      item.source_chain_id === source_chain_id,
+                  );
+                  if (pendingDeposit) {
+                    localStorage.setItem(
+                      'lighter_first_deposit_bridge_id',
+                      String(pendingDeposit.id),
+                    );
+                  }
+                }
+                if (
                   res?.find(
                     (item) =>
                       item.status === 'completed' &&
@@ -411,13 +497,34 @@ export function useDeposit() {
                       item.source_chain_id === source_chain_id,
                   )
                 ) {
-                  clearInterval(getBridgeStatusInterval);
+                  if (getBridgeStatusInterval) {
+                    clearInterval(getBridgeStatusInterval);
+                    getBridgeStatusInterval = undefined;
+                  }
+                  localStorage.removeItem('lighter_first_deposit_bridge_id');
                   setDepositStatus({
                     status: DepositStatus.COMPLETED,
                     token: selectedToken?.symbol ?? '',
                     amount: value.core.pay.amountInNative,
                   });
-                  lighterService.getAccountList(ethereumAddress!);
+                  timeout = setTimeout(() => {
+                    setDepositStatus({
+                      status: DepositStatus.IDLE,
+                    });
+                  }, 5000);
+                  const accountList = await lighterService.getAccountList(
+                    ethereumAddress!,
+                  );
+                  const accountIndex = accountList[0].account_index;
+                  try {
+                    await retry(() => requestChangeKey(accountIndex));
+                    localStorage.removeItem('retry_request_change_key');
+                  } catch (_error) {
+                    localStorage.setItem(
+                      'retry_request_change_key',
+                      JSON.stringify(true),
+                    );
+                  }
                   recordLighterDepositActivity({
                     accountIndex: accountIndex,
                     l1Address: ethereumAddress!,
@@ -436,6 +543,8 @@ export function useDeposit() {
                   )
                 ) {
                   clearInterval(getBridgeStatusInterval);
+                  getBridgeStatusInterval = undefined;
+                  localStorage.removeItem('lighter_first_deposit_bridge_id');
                   r('');
                   throw new Error(
                     res?.find((item) => item.status === 'error')?.description,
@@ -661,14 +770,14 @@ export function useDeposit() {
     selectedToken,
     selectedTokenInfo,
     tokenSelectionList,
-    currentEditting,
+    currentEditing,
     depositAmount,
     depositButtonDisabled,
     buttonText: depositButtonText,
     payBalance,
     form,
     handleChangeAmount,
-    handleSwitchEditting,
+    handleSwitchEditing,
     handleClickMax,
     handleDeposit,
     handleFinish,

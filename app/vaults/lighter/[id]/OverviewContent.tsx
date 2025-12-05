@@ -4,17 +4,57 @@ import {
   Row,
 } from '@/components/TradingPage/components/DetailsInfo/components/Row';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useLighter } from '@/services/lighter';
+import {
+  selectPublicPoolInfo,
+  selectTotalUnrealizedPnl,
+} from '@/services/lighter/selector';
+import { AccountInfo, PoolInfo } from '@/services/lighter/types';
 import { useTranslations } from 'next-intl';
-import { VaultOverviewData } from './useVaultOverviewData';
+import { useMemo } from 'react';
 
 interface OverviewContentProps {
-  data?: VaultOverviewData;
+  data?: AccountInfo;
   isLoading: boolean;
 }
+
+const getMaxDrawdown = (poolInfo: PoolInfo) => {
+  const Eie = (e: number[], t = !1) => {
+    let n = 0,
+      r = e[0] || 0;
+    for (const i of e) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      i > r ? (r = i) : (n = Math.max(n, t ? (r - i) / r : r - i));
+    }
+    return n;
+  };
+
+  const n = new Array((poolInfo?.daily_returns?.length || 0) + 1).fill(0);
+  n[0] = 1;
+  for (let i = 0; i < (poolInfo?.daily_returns?.length ?? 0); i++)
+    n[i + 1] =
+      (1 + (poolInfo?.daily_returns?.[i]?.daily_return || 0)) * (n[i] ?? 0);
+  const r = Eie(n, !0);
+  return r;
+};
 
 export const OverviewContent = ({ data, isLoading }: OverviewContentProps) => {
   const isMobile = useIsMobile();
   const t = useTranslations();
+  const totalUnrealizedPnl = useLighter((state) =>
+    selectTotalUnrealizedPnl(state, {
+      accountIndex: data?.account_index,
+    }),
+  );
+  const poolInfo = useLighter((state) =>
+    selectPublicPoolInfo(state, {
+      accountIndex: data?.account_index,
+    }),
+  );
+
+  const maxDrawdown = useMemo(() => {
+    return getMaxDrawdown(poolInfo);
+  }, [poolInfo]);
 
   return (
     <>
@@ -25,9 +65,13 @@ export const OverviewContent = ({ data, isLoading }: OverviewContentProps) => {
             label: t('APR'),
             labelClassName: 'flex-1',
             value:
-              data?.apr !== undefined ? (
+              data?.pool_info?.annual_percentage_yield !== undefined ? (
                 <DisplayNumber
-                  amount={data.apr ? Number(data.apr) * 100 : 0}
+                  amount={
+                    data.pool_info.annual_percentage_yield
+                      ? Number(data.pool_info.annual_percentage_yield)
+                      : 0
+                  }
                   suffix="%"
                   colored
                   showSign
@@ -46,10 +90,12 @@ export const OverviewContent = ({ data, isLoading }: OverviewContentProps) => {
             label: t('TVL'),
             labelClassName: 'flex-1',
             value:
-              data?.tvl !== undefined ? (
+              data?.total_asset_value !== undefined ? (
                 <DisplayNumber
+                  amount={
+                    data.total_asset_value ? Number(data.total_asset_value) : 0
+                  }
                   noAbbreviationBelow={10000000000000000000}
-                  amount={data.tvl}
                   output="currency"
                   prefix="$"
                   decimalsCount={0}
@@ -61,6 +107,7 @@ export const OverviewContent = ({ data, isLoading }: OverviewContentProps) => {
           isLoading,
         )}
       />
+
       <Row
         labelWidth={isMobile ? 'auto' : undefined}
         {...createRowConfig(
@@ -68,9 +115,9 @@ export const OverviewContent = ({ data, isLoading }: OverviewContentProps) => {
             label: t('PnL'),
             labelClassName: 'flex-1',
             value:
-              data?.pnl !== undefined ? (
+              totalUnrealizedPnl != null ? (
                 <DisplayNumber
-                  amount={Number(data.pnl)}
+                  amount={totalUnrealizedPnl}
                   output="currency"
                   prefix="$"
                   colored
@@ -84,6 +131,49 @@ export const OverviewContent = ({ data, isLoading }: OverviewContentProps) => {
           isLoading,
         )}
       />
+      <Row
+        labelWidth={isMobile ? 'auto' : undefined}
+        {...createRowConfig(
+          {
+            label: t('Max Drawdown'),
+            labelClassName: 'flex-1',
+            value:
+              maxDrawdown != null ? (
+                <DisplayNumber
+                  amount={maxDrawdown ? Number(maxDrawdown) * 100 : 0}
+                  suffix="%"
+                  decimalsCount={2}
+                />
+              ) : (
+                <div className="text-slate-500">-</div>
+              ),
+          },
+          isLoading,
+        )}
+      />
+      <Row
+        labelWidth={isMobile ? 'auto' : undefined}
+        {...createRowConfig(
+          {
+            label: t('Profit Share'),
+            labelClassName: 'flex-1',
+            value:
+              poolInfo?.operator_fee != null ? (
+                <DisplayNumber
+                  amount={
+                    poolInfo.operator_fee ? Number(poolInfo.operator_fee) : 0
+                  }
+                  suffix="%"
+                  decimalsCount={2}
+                />
+              ) : (
+                <div className="text-slate-500">-</div>
+              ),
+          },
+          isLoading,
+        )}
+      />
+      {/* 
       <Row
         labelWidth={isMobile ? 'auto' : undefined}
         {...createRowConfig(
@@ -105,50 +195,8 @@ export const OverviewContent = ({ data, isLoading }: OverviewContentProps) => {
           isLoading,
         )}
       />
-      <Row
-        labelWidth={isMobile ? 'auto' : undefined}
-        {...createRowConfig(
-          {
-            label: t('Max Drawdown'),
-            labelClassName: 'flex-1',
-            value:
-              data?.maxDrawdown !== undefined ? (
-                <DisplayNumber
-                  amount={data.maxDrawdown ? Number(data.maxDrawdown) * 100 : 0}
-                  suffix="%"
-                  decimalsCount={2}
-                />
-              ) : (
-                <div className="text-slate-500">-</div>
-              ),
-          },
-          isLoading,
-        )}
-      />
-      <Row
-        labelWidth={isMobile ? 'auto' : undefined}
-        {...createRowConfig(
-          {
-            label: t('Profit Share'),
-            labelClassName: 'flex-1',
-            value:
-              data?.leaderCommission !== undefined ? (
-                <DisplayNumber
-                  amount={
-                    data.leaderCommission
-                      ? Number(data.leaderCommission) * 100
-                      : 0
-                  }
-                  suffix="%"
-                  decimalsCount={2}
-                />
-              ) : (
-                <div className="text-slate-500">-</div>
-              ),
-          },
-          isLoading,
-        )}
-      />
+      
+       */}
     </>
   );
 };

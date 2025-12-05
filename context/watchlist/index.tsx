@@ -15,7 +15,12 @@ export const WatchlistContext = createContext<{
     params: Omit<
       Parameters<typeof requestUpdateWatchList>[0],
       'wallet_address' | 'account_type'
-    > & { name: string },
+    > & {
+      name: string;
+      symbol?: string;
+      imageUrl?: string;
+      chain?: string;
+    },
   ) => void;
 }>({
   tokenWatchlist: [],

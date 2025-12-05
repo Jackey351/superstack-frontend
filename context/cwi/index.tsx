@@ -19,18 +19,18 @@ export const TransferIdAtom = atom<string | undefined>();
 
 export const WithdrawIdAtom = atom<string | undefined>();
 
-export const isSettingOpenOnTradingPageAtom = atom<boolean | undefined>();
+export const isSettingOpenOnMarketsPageAtom = atom<boolean | undefined>();
 
-export const resetOpenOnTradingPageAtom = atom<boolean | undefined>();
+export const resetOpenOnMarketsPageAtom = atom<boolean | undefined>();
 
 export type ExtraType = {
-  openOnTradingPage?: boolean | undefined;
+  openOnMarketsPage?: boolean | undefined;
   lastVisitedMarket?: string | undefined;
   dismissAnnouncementNotificationIds?: number[];
 };
 
 export const ExtraAtom = atom<ExtraType>({
-  openOnTradingPage: undefined,
+  openOnMarketsPage: undefined,
   lastVisitedMarket: undefined,
 });
 
@@ -40,10 +40,10 @@ export interface CWIContext {
   isKYCDone: boolean | undefined;
   transferId: string | undefined;
   withdrawId: string | undefined;
-  isSettingOpenOnTradingPage: boolean | undefined;
-  isResetOpenOnTradingPage: boolean | undefined;
+  isSettingOpenOnMarketsPage: boolean | undefined;
+  isResetOpenOnMarketsPage: boolean | undefined;
   extra: {
-    openOnTradingPage?: boolean | undefined;
+    openOnMarketsPage?: boolean | undefined;
     lastVisitedMarket?: string | undefined;
     dismissAnnouncementNotificationIds?: number[];
   };
@@ -51,10 +51,10 @@ export interface CWIContext {
   setIsKYCDone: React.Dispatch<SetStateAction<boolean | undefined>>;
   setTransferId: React.Dispatch<SetStateAction<string | undefined>>;
   setWithdrawId: React.Dispatch<SetStateAction<string | undefined>>;
-  setIsSettingOpenOnTradingPage: React.Dispatch<
+  setIsSettingOpenOnMarketsPage: React.Dispatch<
     SetStateAction<boolean | undefined>
   >;
-  setIsResetOpenOnTradingPage: React.Dispatch<
+  setIsResetOpenOnMarketsPage: React.Dispatch<
     SetStateAction<boolean | undefined>
   >;
   setExtra: React.Dispatch<SetStateAction<ExtraType>>;
@@ -70,18 +70,18 @@ export const CWIContext = createContext<CWIContext>({
   transferId: undefined,
   withdrawId: undefined,
   extra: {
-    openOnTradingPage: undefined,
+    openOnMarketsPage: undefined,
     lastVisitedMarket: undefined,
     dismissAnnouncementNotificationIds: [],
   },
-  isSettingOpenOnTradingPage: undefined,
-  isResetOpenOnTradingPage: undefined,
+  isSettingOpenOnMarketsPage: undefined,
+  isResetOpenOnMarketsPage: undefined,
   setCustomerId: () => {},
   setIsKYCDone: () => {},
   setTransferId: () => {},
   setWithdrawId: () => {},
-  setIsSettingOpenOnTradingPage: () => {},
-  setIsResetOpenOnTradingPage: () => {},
+  setIsSettingOpenOnMarketsPage: () => {},
+  setIsResetOpenOnMarketsPage: () => {},
   setExtra: () => {},
   updateCWI: async () => {},
 });
@@ -96,13 +96,12 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
   const [withdrawId, setWithdrawId] = useAtom(WithdrawIdAtom);
   const [extra, setExtra] = useAtom(ExtraAtom);
   const [accessToken, setAccessToken] = useAtom(accessTokenAtom);
-  const [isSettingOpenOnTradingPage, setIsSettingOpenOnTradingPage] = useAtom(
-    isSettingOpenOnTradingPageAtom,
+  const [isSettingOpenOnMarketsPage, setIsSettingOpenOnMarketsPage] = useAtom(
+    isSettingOpenOnMarketsPageAtom,
   );
-  const [isResetOpenOnTradingPage, setIsResetOpenOnTradingPage] = useAtom(
-    resetOpenOnTradingPageAtom,
+  const [isResetOpenOnMarketsPage, setIsResetOpenOnMarketsPage] = useAtom(
+    resetOpenOnMarketsPageAtom,
   );
-
   const { refetchSession } = useWallet();
 
   const { data: cwiData, isFetching: isFetchingCWI } = useQuery({
@@ -119,12 +118,12 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
       setTransferId(undefined);
       setWithdrawId(undefined);
       setExtra({
-        openOnTradingPage: undefined,
+        openOnMarketsPage: undefined,
         lastVisitedMarket: undefined,
         dismissAnnouncementNotificationIds: [],
       });
-      setIsSettingOpenOnTradingPage(undefined);
-      setIsResetOpenOnTradingPage(undefined);
+      setIsSettingOpenOnMarketsPage(undefined);
+      setIsResetOpenOnMarketsPage(undefined);
     }
   }, [
     wallet,
@@ -133,8 +132,8 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
     setTransferId,
     setWithdrawId,
     setExtra,
-    setIsSettingOpenOnTradingPage,
-    setIsResetOpenOnTradingPage,
+    setIsSettingOpenOnMarketsPage,
+    setIsResetOpenOnMarketsPage,
   ]);
 
   useEffect(() => {
@@ -151,12 +150,12 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
       setTransferId(undefined);
       setWithdrawId(undefined);
       setExtra({
-        openOnTradingPage: undefined,
+        openOnMarketsPage: undefined,
         lastVisitedMarket: undefined,
         dismissAnnouncementNotificationIds: [],
       });
-      setIsSettingOpenOnTradingPage(undefined);
-      setIsResetOpenOnTradingPage(undefined);
+      setIsSettingOpenOnMarketsPage(undefined);
+      setIsResetOpenOnMarketsPage(undefined);
     }
   }, [
     cwiData,
@@ -165,8 +164,8 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
     setExtra,
     setTransferId,
     setWithdrawId,
-    setIsSettingOpenOnTradingPage,
-    setIsResetOpenOnTradingPage,
+    setIsSettingOpenOnMarketsPage,
+    setIsResetOpenOnMarketsPage,
   ]);
 
   const updateCWI = async (
@@ -198,15 +197,15 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
         transferId,
         withdrawId,
         extra,
-        isSettingOpenOnTradingPage,
-        isResetOpenOnTradingPage,
+        isSettingOpenOnMarketsPage,
+        isResetOpenOnMarketsPage,
         setCustomerId,
         setIsKYCDone,
         setTransferId,
         setWithdrawId,
         setExtra,
-        setIsSettingOpenOnTradingPage,
-        setIsResetOpenOnTradingPage,
+        setIsSettingOpenOnMarketsPage,
+        setIsResetOpenOnMarketsPage,
         updateCWI,
       }}
     >

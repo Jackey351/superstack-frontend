@@ -1,23 +1,23 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 import { Switch } from '@/components/ui/switch';
-import { useCWI } from '@/hooks/use-cwi';
+// import { useCWI } from '@/hooks/use-cwi';
 import { toast } from 'sonner';
 
-const OpenOnTradingPage = () => {
+const OpenOnMarketsPage = () => {
   const t = useTranslations();
-  const { setIsSettingOpenOnTradingPage } = useCWI();
+  // const { setIsSettingOpenOnMarketsPage } = useCWI();
 
-  const openOnTradingPage = useMemo(() => {
-    const openOnTradingPage = localStorage.getItem('openOnTradingPage');
-    return openOnTradingPage ? JSON.parse(openOnTradingPage) : false;
+  const openOnMarketsPage = useMemo(() => {
+    const openOnMarketsPage = localStorage.getItem('openOnMarketsPage');
+    return openOnMarketsPage ? JSON.parse(openOnMarketsPage) : false;
   }, []);
 
   const onCheckedChange = useCallback(
     async (checked: boolean) => {
       try {
-        setIsSettingOpenOnTradingPage(true);
-        localStorage.setItem('openOnTradingPage', JSON.stringify(checked));
+        // setIsSettingOpenOnMarketsPage(true);
+        localStorage.setItem('openOnMarketsPage', JSON.stringify(checked));
         if (checked) {
           toast.success(t('Activated'));
         } else {
@@ -32,17 +32,17 @@ const OpenOnTradingPage = () => {
         console.error(error);
       }
     },
-    [t, setIsSettingOpenOnTradingPage],
+    [t],
   );
 
   return (
     <div className="flex h-14 items-center justify-between px-4">
       <span className="text-[15px] text-slate-50">
-        {t('Open on trading page')}
+        {t('Open on markets page')}
       </span>
       <div className="flex items-center gap-1 text-[15px] text-slate-500">
         <Switch
-          defaultChecked={openOnTradingPage}
+          defaultChecked={openOnMarketsPage}
           className="cursor-pointer data-[state=unchecked]:!bg-white/8 [&>span]:bg-slate-100"
           onCheckedChange={(value) => onCheckedChange(value)}
         />
@@ -51,4 +51,4 @@ const OpenOnTradingPage = () => {
   );
 };
 
-export default OpenOnTradingPage;
+export default OpenOnMarketsPage;

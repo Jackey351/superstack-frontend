@@ -14,8 +14,11 @@ import {
   getChainName,
 } from './utils';
 import { useActiveWallet } from 'superstack-wallet-sdk';
-import { getAccountIndex, lighterService } from '@/services/lighter';
+import { getAccountInfo, lighterService } from '@/services/lighter';
 import { recordLighterDepositActivity } from '@/api/activity';
+import { requestChangeKey } from '@/api/lighter';
+import { _setTimeout } from '.';
+import { retry } from '@/lib/retry';
 // import { useBridge } from '@/services/OrderService/hooks/bridge/useBridge';
 // import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
 
@@ -40,7 +43,7 @@ export const useDepositEvmUsdc = () => {
   const { wallet } = useActiveWallet();
   const evmAddress = wallet?.ethereumAddress;
   const chainId = useChainId();
-  const accountIndex = getAccountIndex();
+  const accountInfo = getAccountInfo();
   // const handleBridge = useBridge();
   const [, setDepositStatus] = useDepositStatus();
   const [targetChain] = useTargetChain();
@@ -56,6 +59,53 @@ export const useDepositEvmUsdc = () => {
       getBridgeStatusInterval = undefined;
     }
   }, [evmAddress]);
+
+  useEffect(() => {
+    const accountOpening = async () => {
+      const lighterFirstDepositBridgeId = localStorage.getItem(
+        'lighter_first_deposit_bridge_id',
+      );
+      if (
+        !getBridgeStatusInterval &&
+        lighterFirstDepositBridgeId &&
+        wallet?.ethereumAddress
+      ) {
+        const res = await lighterService.getBridgeStatus(
+          wallet.ethereumAddress!,
+        );
+        if (
+          res?.find(
+            (item) =>
+              String(item.id) === lighterFirstDepositBridgeId &&
+              item.status === 'completed',
+          )
+        ) {
+          const accountList = await lighterService.getAccountList(
+            wallet.ethereumAddress!,
+          );
+          const accountIndex = accountList[0].account_index;
+          try {
+            await retry(() => requestChangeKey(accountIndex));
+            localStorage.removeItem('retry_request_change_key');
+          } catch (_error) {
+            localStorage.setItem(
+              'retry_request_change_key',
+              JSON.stringify(true),
+            );
+          }
+          if (getBridgeStatusInterval) {
+            clearInterval(getBridgeStatusInterval);
+            getBridgeStatusInterval = undefined;
+          }
+          localStorage.removeItem('lighter_first_deposit_bridge_id');
+        }
+      }
+    };
+    accountOpening();
+    getBridgeStatusInterval = setInterval(() => {
+      accountOpening();
+    }, 5000);
+  }, [wallet?.ethereumAddress]);
 
   const transferUsdc = useCallback(
     async (
@@ -141,7 +191,22 @@ export const useDepositEvmUsdc = () => {
             const res = await lighterService.getBridgeStatus(
               wallet.ethereumAddress!,
             );
-
+            if (
+              !accountInfo &&
+              !localStorage.getItem('lighter_first_deposit_bridge_id')
+            ) {
+              const pendingDeposit = res?.find(
+                (item) =>
+                  item.status === 'pending' &&
+                  item.source_chain_id === source_chain_id,
+              );
+              if (pendingDeposit) {
+                localStorage.setItem(
+                  'lighter_first_deposit_bridge_id',
+                  String(pendingDeposit.id),
+                );
+              }
+            }
             if (
               res?.find(
                 (item) =>
@@ -154,13 +219,35 @@ export const useDepositEvmUsdc = () => {
                   item.source_chain_id === source_chain_id,
               )
             ) {
-              clearInterval(getBridgeStatusInterval);
+              if (getBridgeStatusInterval) {
+                clearInterval(getBridgeStatusInterval);
+                getBridgeStatusInterval = undefined;
+              }
+              localStorage.removeItem('lighter_first_deposit_bridge_id');
               setDepositStatus({
                 status: DepositStatus.COMPLETED,
                 token: 'USDC',
                 amount: payAmountInNative,
               });
-              lighterService.getAccountList(wallet.ethereumAddress!);
+              const timeout = setTimeout(() => {
+                setDepositStatus({
+                  status: DepositStatus.IDLE,
+                });
+              }, 5000);
+              _setTimeout(timeout);
+              const accountList = await lighterService.getAccountList(
+                wallet.ethereumAddress!,
+              );
+              const accountIndex = accountList[0].account_index;
+              try {
+                await retry(() => requestChangeKey(accountIndex));
+                localStorage.removeItem('retry_request_change_key');
+              } catch (_error) {
+                localStorage.setItem(
+                  'retry_request_change_key',
+                  JSON.stringify(true),
+                );
+              }
               recordLighterDepositActivity({
                 accountIndex: accountIndex,
                 l1Address: wallet.ethereumAddress!,
@@ -178,7 +265,11 @@ export const useDepositEvmUsdc = () => {
                   item.source_chain_id === source_chain_id,
               )
             ) {
-              clearInterval(getBridgeStatusInterval);
+              if (getBridgeStatusInterval) {
+                clearInterval(getBridgeStatusInterval);
+                getBridgeStatusInterval = undefined;
+              }
+              localStorage.removeItem('lighter_first_deposit_bridge_id');
               r('');
               throw new Error(
                 res?.find((item) => item.status === 'error')?.description,
@@ -213,6 +304,7 @@ export const useDepositEvmUsdc = () => {
       publicClient,
       switchChainAsync,
       wallet?.ethereumAddress,
+      accountInfo,
     ],
   );
   return {

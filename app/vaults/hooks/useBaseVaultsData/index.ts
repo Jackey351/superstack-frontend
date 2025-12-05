@@ -23,9 +23,9 @@ export function useBaseVaultsData() {
     return {
       baseVaultsData: [
         ...hyperliquidStakingAndHLPData,
-        ...lighterData.lighterProtocol,
+        ...lighterData.lighterProtocol.data,
         hyperliquidUserVaultsData,
-        lighterData.lighterUser,
+        lighterData.lighterUser.data,
         ...(!IS_PROD_ENV ? hyperbeatData : []),
       ],
       hyperliquidStakingAndHLPData,

@@ -10,10 +10,10 @@ export enum TradeType {
 
 export const useTradeType = () => {
   const pathname = usePathname();
-  const { isSettingOpenOnTradingPage, isResetOpenOnTradingPage } = useCWI();
+  const { isResetOpenOnMarketsPage } = useCWI();
 
-  const openOnTradingPage = useMemo(
-    () => localStorage.getItem('openOnTradingPage'),
+  const openOnMarketsPage = useMemo(
+    () => localStorage.getItem('openOnMarketsPage'),
     [],
   );
   const lastVisitedMarket = useMemo(
@@ -32,10 +32,10 @@ export const useTradeType = () => {
 
   if (
     pathname === '/' &&
-    !isSettingOpenOnTradingPage &&
-    !isResetOpenOnTradingPage
+    // !isSettingOpenOnMarketsPage &&
+    !isResetOpenOnMarketsPage
   ) {
-    if (openOnTradingPage && JSON.parse(openOnTradingPage)) {
+    if (!openOnMarketsPage || !JSON.parse(openOnMarketsPage)) {
       if (lastVisitedMarket) {
         return getTradeTypeFromPathname(lastVisitedMarket);
       } else {

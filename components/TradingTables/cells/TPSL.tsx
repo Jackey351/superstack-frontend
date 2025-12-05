@@ -17,7 +17,7 @@ export const TPSLHeader: FC<{
   return (
     <span
       className={cn(
-        'inline-flex w-full min-w-[100px]',
+        'inline-flex w-full min-w-[70px]',
         align === 'left' ? 'justify-start' : 'justify-end',
         align === 'left' ? 'text-left' : 'text-right',
         className,
@@ -58,7 +58,7 @@ export const TPSLCell: FC<{
   return (
     <div
       className={cn(
-        'inline-flex w-full min-w-[100px] items-center gap-2 text-right text-xs',
+        'inline-flex w-full min-w-[70px] items-center gap-2 text-right text-xs',
         align === 'left' ? 'justify-start' : 'justify-end',
         align === 'left' ? 'text-left' : 'text-right',
         className,

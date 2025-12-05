@@ -77,7 +77,7 @@ export function useSend(withdrawToType: WithdrawToType) {
     txId: string;
     chain: 'solana' | 'hyperliquid';
   } | null>(null);
-  const [currentEditting, setCurrentEditting] = useState<'usd' | 'native'>(
+  const [currentEditing, setCurrentEditing] = useState<'usd' | 'native'>(
     'native',
   );
   const [showResult, setShowResult] = useState(false);
@@ -160,7 +160,7 @@ export function useSend(withdrawToType: WithdrawToType) {
 
   const handleChangeAmount = useCallback(
     (inputValue: string) => {
-      if (currentEditting === 'usd') {
+      if (currentEditing === 'usd') {
         calculator.handlePayAmountInUSDChange({
           value: inputValue,
         });
@@ -170,10 +170,10 @@ export function useSend(withdrawToType: WithdrawToType) {
         });
       }
     },
-    [currentEditting, calculator],
+    [currentEditing, calculator],
   );
-  const handleSwitchEditting = useCallback(() => {
-    setCurrentEditting((prev) => (prev === 'usd' ? 'native' : 'usd'));
+  const handleSwitchEditing = useCallback(() => {
+    setCurrentEditing((prev) => (prev === 'usd' ? 'native' : 'usd'));
   }, []);
   const handleFinish = useCallback(() => {
     setShowResult(false);
@@ -453,8 +453,8 @@ export function useSend(withdrawToType: WithdrawToType) {
                   account_index: accountIndex,
                 });
                 txId = await lighterService.sendTx({
-                  tx_type: res.txType,
-                  tx_info: res.txInfo,
+                  tx_type: res.tx_type,
+                  tx_info: res.tx_info,
                 });
 
                 setWithdrawStatus({
@@ -597,11 +597,11 @@ export function useSend(withdrawToType: WithdrawToType) {
     handleChangeAmount(
       selectedToken?.withdrawable
         ? selectedToken?.withdrawable
-        : currentEditting === 'usd'
+        : currentEditing === 'usd'
           ? (selectedToken?.amountUSD ?? '0')
           : (selectedToken?.displayAmount ?? '0'),
     );
-  }, [currentEditting, handleChangeAmount, selectedToken]);
+  }, [currentEditing, handleChangeAmount, selectedToken]);
 
   useEffect(() => {
     form.setValue(
@@ -692,8 +692,8 @@ export function useSend(withdrawToType: WithdrawToType) {
     setShowResult,
     handleFinish,
     selectedToken,
-    currentEditting,
-    handleSwitchEditting,
+    currentEditing,
+    handleSwitchEditing,
     isUnitSupportedToken,
     addressValid,
     sendButtonDisabled: Boolean(

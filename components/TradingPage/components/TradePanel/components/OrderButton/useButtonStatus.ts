@@ -6,6 +6,7 @@ import { TokenChain, OrderType } from '@/services/OrderService/types';
 import { calcPerpsScaleTradeOrders } from '@/services/OrderService/utils/calcScaleTradeOrders';
 import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
+import { useReduceOnlyCap } from '../ReduceOnly/useReduceOnlyCap';
 
 export function useButtonStatus() {
   const { wallet } = useActiveWallet();
@@ -27,6 +28,8 @@ export function useButtonStatus() {
   const stopLossPriceInUSD = form.watch('tpsl.sl.priceInUSD');
   const scaleValues = form.watch('hyperliquid.scale');
   const twapValues = form.watch('hyperliquid.twap');
+  const reduceOnly = form.watch('hyperliquid.reduceOnly');
+  const { capInUSD, hasOppositePosition } = useReduceOnlyCap(reduceOnly);
 
   const finalPayAmountInNative =
     tradingToken.chain === TokenChain.HyperPerps
@@ -57,6 +60,23 @@ export function useButtonStatus() {
     !isValidNumber(receiveAmountInNative)
   ) {
     disabled = true;
+  } else if (
+    reduceOnly &&
+    !hasOppositePosition &&
+    isValidNumber(payAmountInUSD) &&
+    BigNumber(payAmountInUSD).gt(0)
+  ) {
+    disabled = true;
+    buttonText = t('Reduce only too large');
+  } else if (
+    reduceOnly &&
+    hasOppositePosition &&
+    capInUSD &&
+    isValidNumber(payAmountInUSD) &&
+    BigNumber(payAmountInUSD).gt(capInUSD)
+  ) {
+    disabled = true;
+    buttonText = t('Reduce only too large');
   } else if (!isOpenPosition && !tradingToken.hasPosition) {
     disabled = true;
     buttonText = t('No Position');

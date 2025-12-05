@@ -276,6 +276,14 @@ declare module '@tanstack/react-query' {
           Parameters<typeof lighterService.getTradeHistory>[0],
         ]
       | ['lighter-protocol', Parameters<typeof fetchLighterProtocolVault>[0]]
-      | ['lighter-user-vaults', Parameters<typeof fetchLighterUserVault>[0]];
+      | ['lighter-user-vaults', Parameters<typeof fetchLighterUserVault>[0]]
+      | [
+          'lighter-account-info',
+          Parameters<typeof lighterService.getAccountList>[0],
+        ]
+      | [
+          'lighter-pnl',
+          Parameters<typeof lighterService.getPnlChartData>[0],
+        ];
   }
 }

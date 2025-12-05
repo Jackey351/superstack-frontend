@@ -63,7 +63,7 @@ export function useHyperliquidTokenList({
           },
           {
             id: 'hyper-spot-usdc',
-            name: 'USDC (Spot)',
+            name: 'USDC (Crypto)',
             symbol: 'USDC',
             hypercoreAddress: '',
             decimals: 2,

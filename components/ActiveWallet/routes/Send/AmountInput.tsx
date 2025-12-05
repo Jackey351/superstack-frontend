@@ -1,6 +1,6 @@
 import { Separator } from '@/components/ui/separator';
 import { ArrowUpDown } from 'lucide-react';
-import React, { FC, useCallback, useState } from 'react';
+import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
 import {
   NumberFormatValues,
   NumericFormat,
@@ -19,8 +19,8 @@ const AmountInput: FC<{
   form: UseFormReturn<TradeCalculatorFormFieldValues>;
   handleChangeAmount: (value: string) => void;
   handleClickMax: (e: React.MouseEvent<HTMLButtonElement>) => void;
-  currentEditting: 'usd' | 'native';
-  handleSwitchEditting: () => void;
+  currentEditing: 'usd' | 'native';
+  handleSwitchEditing: () => void;
   tokenSymbol: string;
   tokenDecimals?: number;
   showSencondLine?: boolean;
@@ -31,8 +31,8 @@ const AmountInput: FC<{
   form,
   handleChangeAmount,
   handleClickMax,
-  currentEditting,
-  handleSwitchEditting,
+  currentEditing,
+  handleSwitchEditing,
   tokenSymbol,
   showSencondLine = true,
   fontSizeCoefficient = 1,
@@ -43,6 +43,8 @@ const AmountInput: FC<{
   const [ref, { width }] = useMeasure<HTMLDivElement>();
   const [isShaking, setIsShaking] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [stopListening, setStopListening] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const getFontSize = useCallback(
     (text: string, coefficient = fontSizeCoefficient) => {
@@ -81,7 +83,7 @@ const AmountInput: FC<{
   const payAmountInNative = form.watch('core.pay.amountInNative');
   const payAmountInUSD = form.watch('core.pay.amountInUSD');
 
-  const value = currentEditting === 'usd' ? payAmountInUSD : payAmountInNative;
+  const value = currentEditing === 'usd' ? payAmountInUSD : payAmountInNative;
 
   const formatNumber = useCallback((value: string | number) => {
     const stringValue = typeof value === 'string' ? value : String(value);
@@ -117,6 +119,22 @@ const AmountInput: FC<{
     [handleChangeAmount],
   );
 
+  useEffect(() => {
+    if (stopListening) {
+      return;
+    }
+    const el = inputRef.current;
+    if (el) {
+      const len = el.value.length;
+      if (len > 0) {
+        setTimeout(() => {
+          el.setSelectionRange(len, len);
+          setStopListening(true);
+        }, 1);
+      }
+    }
+  }, [inputRef.current?.value.length, stopListening]);
+
   const children = (
     <>
       <div
@@ -128,7 +146,7 @@ const AmountInput: FC<{
       >
         <span className="">{formattedAmount || '0'}</span>
         <span className="text-slate-500">
-          {currentEditting === 'usd' ? 'USD' : tokenSymbol}
+          {currentEditing === 'usd' ? 'USD' : tokenSymbol}
         </span>
       </div>
       <div
@@ -142,9 +160,10 @@ const AmountInput: FC<{
         <NumericFormat
           className="w-full text-right placeholder:text-slate-500 focus-visible:ring-0 focus-visible:outline-none"
           value={value}
+          getInputRef={inputRef}
           autoFocus={true}
           onValueChange={handleChange}
-          key={currentEditting}
+          key={currentEditing}
           isAllowed={(amount) => {
             if (amount.floatValue === undefined) {
               return true;
@@ -168,17 +187,17 @@ const AmountInput: FC<{
             tokenSymbol === '$' && value ? 'text-slate-50' : 'text-slate-500',
           )}
         >
-          {currentEditting === 'usd' ? 'USD' : tokenSymbol}
+          {currentEditing === 'usd' ? 'USD' : tokenSymbol}
         </span>
       </div>
       {showSencondLine && (
         <div className="text-brand-primary flex items-center gap-2 text-xs">
           <div
             className="group flex cursor-pointer items-center gap-2"
-            onClick={handleSwitchEditting}
+            onClick={handleSwitchEditing}
           >
             <span className="text-sm transition-colors duration-200 group-hover:brightness-120">
-              {currentEditting === 'usd'
+              {currentEditing === 'usd'
                 ? isValidNumber(payAmountInNative)
                   ? `${formatNumber(payAmountInNative)} ${tokenSymbol}`
                   : `0.00 ${tokenSymbol || ''}`

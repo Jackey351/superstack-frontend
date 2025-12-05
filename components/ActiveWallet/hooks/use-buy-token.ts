@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react';
 export function useBuyToken() {
   const { wallet } = useActiveWallet();
   const { solToUsdc } = useCoinPrice();
-  const [currentEditting, setCurrentEditting] = useState<'usd' | 'native'>(
+  const [currentEditing, setCurrentEditing] = useState<'usd' | 'native'>(
     'usd',
   );
   const [amount, setAmount] = useState('');
@@ -17,7 +17,7 @@ export function useBuyToken() {
 
   const handleChangeAmount = useCallback(
     (inputValue: string) => {
-      if (currentEditting === 'usd') {
+      if (currentEditing === 'usd') {
         setAmountInUsdc(inputValue);
         if (inputValue === '') {
           setAmount('');
@@ -41,10 +41,10 @@ export function useBuyToken() {
         );
       }
     },
-    [currentEditting, solToUsdc],
+    [currentEditing, solToUsdc],
   );
-  const handleSwitchEditting = useCallback(() => {
-    setCurrentEditting((prev) => (prev === 'usd' ? 'native' : 'usd'));
+  const handleSwitchEditing = useCallback(() => {
+    setCurrentEditing((prev) => (prev === 'usd' ? 'native' : 'usd'));
   }, []);
   const handleFinish = useCallback(() => {
     setShowProviders(false);
@@ -65,7 +65,7 @@ export function useBuyToken() {
     btnDisabled,
     showProviders,
     handleFinish,
-    handleSwitchEditting,
-    currentEditting,
+    handleSwitchEditing,
+    currentEditing,
   };
 }

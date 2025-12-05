@@ -113,10 +113,9 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   const swapableTokenList = useMemo(() => {
     return tokenList.filter(
       (token) =>
-        token.amount !== '0' &&
-        (token.isLighterPerpsUSDC ||
-          token.isHyperPerpsUSDC ||
-          token.isHyperSpotUSDC),
+        token.isLighterPerpsUSDC ||
+        token.isHyperPerpsUSDC ||
+        token.isHyperSpotUSDC,
       // ||
       // token.isSolanaUSDC ||
       // token.isSOL,
@@ -225,13 +224,15 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   const buttonStatus = useButtonStatus({
     form,
     selectedPayToken,
-    selectedReceiveToken,
+    // selectedReceiveToken,
+    targetChain,
     isLoading,
   });
   const swap = useSwap({
     form,
     selectedPayToken,
-    selectedReceiveToken,
+    // selectedReceiveToken,
+    targetChain,
     disabled: buttonStatus.disabled,
     setIsLoading,
   });

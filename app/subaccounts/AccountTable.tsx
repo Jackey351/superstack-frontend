@@ -24,6 +24,8 @@ import {
   getMainAccountInfo,
   setAccountIndex,
 } from '@/services/lighter';
+import { requestChangeKey } from '@/api/lighter';
+import { retry } from '@/lib/retry';
 
 interface AccountTableData {
   isMaster: boolean;
@@ -49,7 +51,7 @@ const AccountTable: FC<{
   const lighterMainAccountInfo = getMainAccountInfo();
 
   const handleSetAccount = useCallback(
-    (row: AccountTableData) => () => {
+    (row: AccountTableData) => async () => {
       if (row.address) {
         setWallet({
           ethereumAddress: row.address,
@@ -57,6 +59,15 @@ const AccountTable: FC<{
       }
       if (row.accountIndex) {
         setAccountIndex(row.accountIndex);
+        try {
+          await retry(() => requestChangeKey(row.accountIndex!));
+          localStorage.removeItem('retry_request_change_key');
+        } catch (_error) {
+          localStorage.setItem(
+            'retry_request_change_key',
+            JSON.stringify(true),
+          );
+        }
       }
       toast.success(
         t('switch_to_account', {
@@ -282,7 +293,7 @@ const AccountTable: FC<{
     hyperCoreMarketData,
     hyperliquidSubAccounts,
     hyperliquidUserData,
-    hyperliquidUserData?.clearinghouseState?.marginSummary.accountValue,
+    hyperliquidUserData?.clearinghouseState?.marginSummary?.accountValue,
     hyperliquidUserData?.spotState?.balances,
     lighterAccountList,
     lighterMainAccountInfo?.account_index,

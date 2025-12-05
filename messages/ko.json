@@ -812,6 +812,11 @@
   "transaction_hash": "트랜잭션 해시",
   "transfer": "이체",
   "Transfer": "전송",
+  "Transferring": "전송",
+  "Transferring_to": "{receiveToken}으로 전송 중",
+  "Transferring_with_dots": "옮기다...",
+  "Transfer_completed": "{amount} {payToken}이 {receiveToken}으로 이체되었습니다.",
+  "Transfer_failed": "전송에 실패했습니다. 다시 시도해 주세요.",
   "Transfer (initiate transfer of funds)": "이체 (자금 이체 시작)",
   "Transfer_From_Bank": "은행에서 자금 이체",
   "Transfer_From_Card": "디비트/크레딧 카드에서 자금 이체",
@@ -979,7 +984,7 @@
   "Deposit Lock Period": "Deposit Lock Period",
   "Contract": "Contract",
   "Vault Capacity": "Vault Capacity",
-  "Open on trading page": "Open on trading page",
+  "Open on markets page": "Open on markets page",
   "Announcements": "Announcements",
   "General": "General",
   "loading_more_with_dots": "Loading more...",
@@ -992,6 +997,7 @@
   "order_tip_auto_convert_core_to_perps": "일부 USDC가 현물에서 선물로 자동으로 변환되어 주문을 넣기 전에 변환됩니다.",
   "minimum_order_size_error": "주문 크기는 {size} {symbol}보다 커야 합니다",
   "size_too_small": "주문 크기가 너무 작습니다",
+  "Reduce only too large": "축소 전용이 너무 큽니다",
   "view_1_result": "View <s>results</s>",
   "view_2_results": "View <s1>results</s1> or <s2>results</s2>",
   "Adjust": "Adjust",
@@ -1063,5 +1069,7 @@
   "price_below_trigger_price": "Price below {triggerPrice}",
   "price_above_trigger_price": "Price above {triggerPrice}",
   "triggered": "Triggered",
-  "sub_account_name_length_restriction": "Sub-Account name must be at least 3 letters long, at most 25 letters long."
+  "sub_account_name_length_restriction": "Sub-Account name must be at least 3 letters long, at most 25 letters long.",
+  "Optional": "Optional",
+  "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!"
 }

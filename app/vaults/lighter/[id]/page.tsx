@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page({ params }: VaultPageProps) {
-  const { id: vaultAddress } = await params;
+  const { id: accountIndex } = await params;
 
-  return <VaultPage vaultAddress={vaultAddress} />;
+  return <VaultPage accountIndex={accountIndex} />;
 }

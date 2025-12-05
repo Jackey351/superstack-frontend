@@ -5,7 +5,7 @@ import {
   PoolData,
   TokenMetadata,
 } from '@/api/spotDetail';
-import { useOpenOnTradingPage } from '@/hooks/use-open-on-trading-page';
+import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 import { useTokenMint } from '@/hooks/use-token-mint';
 import { useQuery } from '@tanstack/react-query';
 import { isEqual } from 'lodash-es';
@@ -44,7 +44,7 @@ export const SpotProvider = ({ children }: { children: React.ReactNode }) => {
   const { tokenMint: id } = useTokenMint();
   const router = useRouter();
   const pathname = usePathname();
-  const { isLastVisitedMarketHypercore } = useOpenOnTradingPage();
+  const { isLastVisitedMarketHypercore } = useOpenOnMarketsPage();
   // const isSpotPage = ['/spot/', '/hypercore/', '/hyperevm/'].some((p) =>
   //   pathname.includes(p),
   // );
@@ -99,12 +99,12 @@ export const SpotProvider = ({ children }: { children: React.ReactNode }) => {
     queryFn: ({ queryKey: [, params] }) => {
       return fetchTokenMetadata(params);
     },
-    enabled: !!id && isSpotPage,
+    enabled: Boolean(!!id && isSpotPage),
   });
   const { data: spotMemeTokenScanInfoRes } = useQuery({
     queryKey: ['meme-token-scan-info', decodeURIComponent(id)],
     queryFn: ({ queryKey: [, params] }) => fetchMemeTokenScanInfo(params),
-    enabled: !!id && isSpotPage && !!spotMetaData?.isTrenchToken,
+    enabled: Boolean(!!id && isSpotPage && !!spotMetaData?.isTrenchToken),
     refetchInterval: 5000,
   });
   // useWebsocket(
