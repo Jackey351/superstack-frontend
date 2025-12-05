@@ -42,6 +42,7 @@ import {
 import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
 import { AnnouncementsProvider } from './announcements/components/context';
 import { LighterProvider } from '@/context/lighter';
+import { TrackerProvider } from '@/context/tracker';
 
 import '@solana/wallet-adapter-react-ui/styles.css';
 import { WaitlistContextProvider } from '@/context/waitlist';
@@ -147,7 +148,9 @@ const ContextGroup: FC<{ children: React.ReactNode }> = ({ children }) => {
                                                   <DndContext>
                                                     <AnnouncementsProvider>
                                                       <WaitlistContextProvider>
-                                                        {children}
+                                                        <TrackerProvider>
+                                                          {children}
+                                                        </TrackerProvider>
                                                       </WaitlistContextProvider>
                                                     </AnnouncementsProvider>
                                                   </DndContext>

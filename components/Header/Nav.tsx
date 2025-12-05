@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 import { FC, useCallback, useMemo, useState } from 'react';
 import { useWalletConnectContext } from '../WalletConnect/context';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useHeaderContext } from './context';
+import { useTrackerContext } from '@/context/tracker';
 import { ChevronDown } from 'lucide-react';
 import {
   Popover,
@@ -39,7 +39,7 @@ const Nav: FC<{
   const { wallet } = useActiveWallet();
   const t = useTranslations();
   const [dropdownNavOpen, setDropdownNavOpen] = useState(false);
-  const { setWatchlistOpen } = useHeaderContext();
+  const { setTrackerOpen } = useTrackerContext();
   const { setIsOpen } = useWalletConnectContext();
   const isMobile = useIsMobile();
   const { setIsResetOpenOnTradingPage } = useCWI();
@@ -90,7 +90,7 @@ const Nav: FC<{
         visible: isMobile,
         authRequired: true,
         onClick: () => {
-          setWatchlistOpen(true);
+          setTrackerOpen(true);
         },
       },
       {
@@ -106,7 +106,7 @@ const Nav: FC<{
       //   authRequired: true,
       // },
     ];
-  }, [isMobile, portfolioTab, setWatchlistOpen, t, wallet]);
+  }, [isMobile, portfolioTab, setTrackerOpen, t, wallet]);
   const dropdownNavItems = useMemo<NavItem[]>(() => {
     return [
       {

@@ -76,7 +76,7 @@ export function useColumns(
                   telegram={''}
                   twitter={''}
                   tokenMint={row.watchId}
-                  chain={row.watchType}
+                  chain={row.chain}
                   showSocial={false}
                 />
               )}
