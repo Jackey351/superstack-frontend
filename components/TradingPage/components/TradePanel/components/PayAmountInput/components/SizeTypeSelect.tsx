@@ -13,7 +13,7 @@ const SizeTypeSelect: FC = () => {
 
   const trigger = (
     <span className="bg-transparent text-lg">
-      {sizeType === 'usd' ? 'USD' : tradingToken.symbol}
+      {sizeType === 'usd' ? 'USD' : tradingToken.displaySymbol}
     </span>
   );
 
@@ -32,7 +32,9 @@ const SizeTypeSelect: FC = () => {
           <span className="bg-transparent text-sm">USD</span>
         </SelectItem>
         <SelectItem value="token">
-          <span className="bg-transparent text-sm">{tradingToken.symbol}</span>
+          <span className="bg-transparent text-sm">
+            {tradingToken.displaySymbol}
+          </span>
         </SelectItem>
       </SelectContent>
     </Select>
