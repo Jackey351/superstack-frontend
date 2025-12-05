@@ -22,7 +22,6 @@ import { PnLCell, PnLHeader } from '../../cells/PnL';
 import { useAtom } from 'jotai';
 import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
-import { formatPerpsSizeFixed } from '@/lib/perpsPriceFormatter';
 import { PerpsTradingTablesSource } from '../../context/types';
 import { calculatePnlPercentage } from '@/lib/utils';
 import { useEventCallback } from '@/hooks/use-event-callback';
@@ -120,6 +119,22 @@ export function usePerpsTradeHistoryTable({
     [router],
   );
   const tradeHistoryColumns = useMemo(() => {
+    const getSideLabel = (row: UserFillsResponse[number]) => {
+      const isLiquidation = 'liquidation' in row && row.liquidation;
+      const dir = row.dir;
+      if (isLiquidation) {
+        return `Market Order Liquidation: ${dir}`;
+      }
+      return dir;
+    };
+
+    const getSideColor = (dir: string) => {
+      if (dir.includes('Open Long') || dir.includes('Close Short')) {
+        return 'text-green-400';
+      }
+      return 'text-red-400';
+    };
+
     return [
       {
         header: <DateTimeHeader />,
@@ -157,6 +172,36 @@ export function usePerpsTradeHistoryTable({
         },
       },
       {
+        header: <BasicTextHeader title={t('Side')} align="left" />,
+        cell: (row: UserFillsResponse[number]) => {
+          const label = getSideLabel(row);
+          return (
+            <span
+              className={`inline-flex rounded-sm text-sm font-sans ${getSideColor(label)}`}
+            >
+              {label}
+            </span>
+          );
+        },
+        getRawHeader: () => t('Side'),
+        getRawData: (row: UserFillsResponse[number]) => getSideLabel(row),
+      },
+      {
+        header: <BasicTextHeader title={t('Price')} align="left" />,
+        cell: (row: UserFillsResponse[number]) => {
+          return (
+            <BasicTextCell
+              text={numbro(row.px).format({
+                thousandSeparated: true,
+              })}
+              align="left"
+            />
+          );
+        },
+        getRawHeader: () => t('Price'),
+        getRawData: (row: UserFillsResponse[number]) => row.px,
+      },
+      {
         header: <AmountOrUSDAmountHeader align="left" />,
         cell: (row: UserFillsResponse[number]) => (
           <AmountOrUSDAmountCell
@@ -166,34 +211,52 @@ export function usePerpsTradeHistoryTable({
             align="left"
           />
         ),
-        getRawHeader: () => {
-          return amountColType === 'usd' ? 'USD' : 'Size';
-        },
+        getRawHeader: () => (amountColType === 'usd' ? 'USD' : 'Size'),
         getRawData: (row: UserFillsResponse[number]) => {
-          try {
-            return amountColType === 'usd'
-              ? `$${formatPerpsSizeFixed(BigNumber(Number(row.px)).multipliedBy(Number(row.sz)).toString(), 2)}`
-              : row.sz;
-          } catch {
-            return '';
-          }
+          return amountColType === 'usd'
+            ? `$${BigNumber(row.px).multipliedBy(row.sz).toFixed(2)}`
+            : `${row.sz} ${row.coin}`;
         },
       },
       {
-        header: <BasicTextHeader title={t('Price')} align="left" />,
+        header: <BasicTextHeader title={t('Value')} align="left" />,
         cell: (row: UserFillsResponse[number]) => {
+          const value = BigNumber(row.px).multipliedBy(row.sz);
           return (
             <BasicTextCell
-              text={`$${numbro(row.px).format({
+              text={`${numbro(value.toString()).format({
                 thousandSeparated: true,
-              })}`}
+                mantissa: 2,
+              })} USDC`}
               align="left"
             />
           );
         },
+        getRawHeader: () => t('Value'),
+        getRawData: (row: UserFillsResponse[number]) => {
+          const value = BigNumber(row.px).multipliedBy(row.sz);
+          return `${value.toFixed(2)} USDC`;
+        },
       },
       {
-        header: <PnLHeader align="left" />,
+        header: <BasicTextHeader title={t('Fee')} align="left" />,
+        cell: (row: UserFillsResponse[number]) => {
+          return (
+            <BasicTextCell
+              text={`${numbro(row.fee).format({
+                thousandSeparated: true,
+                mantissa: 2,
+              })} ${row.feeToken}`}
+              align="left"
+            />
+          );
+        },
+        getRawHeader: () => t('Fee'),
+        getRawData: (row: UserFillsResponse[number]) =>
+          `${row.fee} ${row.feeToken}`,
+      },
+      {
+        header: <PnLHeader align="left" title={t('Closed PNL')} />,
         cell: (row: UserFillsResponse[number]) => {
           const pnlUsd = Number(row.closedPnl);
           const pnlPercentage =
@@ -219,7 +282,7 @@ export function usePerpsTradeHistoryTable({
             />
           );
         },
-        getRawHeader: () => t('PnL'),
+        getRawHeader: () => t('Closed PNL'),
         getRawData: (row: UserFillsResponse[number]) => {
           try {
             const pnlUsd = Number(row.closedPnl);
@@ -241,6 +304,16 @@ export function usePerpsTradeHistoryTable({
             return '';
           }
         },
+      },
+      {
+        header: <BasicTextHeader title={t('Type')} align="left" />,
+        cell: (row: UserFillsResponse[number]) => {
+          const type = row.crossed ? 'Taker' : 'Maker';
+          return <BasicTextCell text={type} className="font-sans text-sm!" align="left" />;
+        },
+        getRawHeader: () => t('Type'),
+        getRawData: (row: UserFillsResponse[number]) =>
+          row.crossed ? 'Taker' : 'Maker',
       },
     ];
   }, [
