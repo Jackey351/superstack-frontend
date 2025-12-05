@@ -57,9 +57,7 @@ export function useSearch() {
   } = useOpenOnMarketsPage();
   useEffect(() => {
     if (
-      (!isOpenOnMarketsPage
-        ? pathname === '/'
-        : isLastVisitedMarketHypercore) ||
+      (isOpenOnMarketsPage ? pathname === '/' : isLastVisitedMarketHypercore) ||
       pathname.includes('hypercore')
     ) {
       setMode(SearchMode.Spots);

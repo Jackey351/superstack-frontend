@@ -42,7 +42,7 @@ const Nav: FC<{
   const { setTrackerOpen } = useTrackerContext();
   const { setIsOpen } = useWalletConnectContext();
   const isMobile = useIsMobile();
-  const { setIsResetOpenOnMarketsPage } = useCWI();
+  const { isResetOpenOnMarketsPage, setIsResetOpenOnMarketsPage } = useCWI();
   const portfolioTab = useAtomValue(portfolioTabAtom);
   const linkClassName =
     'text-left text-slate-500 transition-colors duration-200 hover:text-slate-50 cursor-pointer';
@@ -188,12 +188,15 @@ const Nav: FC<{
             }
             className={cn(
               linkClassName,
-              (isOpenOnMarketsPage
+              (pathname === '/' && !isOpenOnMarketsPage
                 ? lastVisitedMarket?.includes(item.href)
                 : pathname.includes(item.href)) &&
                 (item.highlightWhenExactMatch
-                  ? (isOpenOnMarketsPage ? lastVisitedMarket : pathname) ===
-                    item.href
+                  ? (pathname === '/' &&
+                    !isOpenOnMarketsPage &&
+                    !isResetOpenOnMarketsPage
+                      ? lastVisitedMarket
+                      : pathname) === item.href
                   : true) &&
                 'text-slate-50',
               className,
@@ -207,7 +210,7 @@ const Nav: FC<{
           >
             {item.name}
             {item.badge && (
-              <span className="relative ml-1.5 inline-block -translate-y-0.25 rounded border border-[#35F7FE]/2 bg-[#35F7FE]/12 text-[#35F7FE]/90 py-0 px-1.5 text-xs">
+              <span className="relative ml-1.5 inline-block -translate-y-0.25 rounded border border-[#35F7FE]/2 bg-[#35F7FE]/12 px-1.5 py-0 text-xs text-[#35F7FE]/90">
                 {item.badge}
               </span>
             )}
