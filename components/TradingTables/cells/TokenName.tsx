@@ -3,7 +3,9 @@ import PerpsIcon from '@/components/PerpsIcon';
 import SolIcon from '@/components/SolIcon';
 import TokenAvatar from '@/components/TokenAvatar';
 import { IS_SIT_ENV } from '@/constants';
+import { assetDataFamily } from '@/context/hyperliquid/useWebDataCtxs';
 import { cn } from '@/lib/utils';
+import { useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
 import React, { FC, ReactNode } from 'react';
 
@@ -129,5 +131,14 @@ export const TokenNameCell: FC<{
         )}
       </div>
     </div>
+  );
+};
+
+export const TokenNameWithLeverageCell: FC<
+  React.ComponentProps<typeof TokenNameCell>
+> = ({ ...props }) => {
+  const assetData = useAtomValue(assetDataFamily(props.symbol));
+  return (
+    <TokenNameCell leverage={assetData?.universe.maxLeverage} {...props} />
   );
 };

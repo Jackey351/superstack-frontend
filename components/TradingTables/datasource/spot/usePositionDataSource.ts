@@ -7,13 +7,39 @@ import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperli
 import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { PositionItem } from '../../tables/spot/usePositionTableColumns';
 import { HyperSpotBalance } from '@/context/positions/usePositions';
 import { useActiveWallet } from '@/context/wallet';
 import { HyperCoreMarketData } from '@/context/hyperliquid/useQuerySpotData';
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import { formatPerpsSize } from '@/lib/perpsPriceFormatter';
 import BigNumber from 'bignumber.js';
+import { TradingTokenParams } from '@/services/OrderService/hooks/useToken/types';
+import { BaseTokenParams } from '@/services/OrderService/hooks/useToken/types';
+
+export interface PositionItem {
+  address?: string;
+  symbol: string;
+  chain: string;
+  imageUrl: string;
+  tokenMint: string | undefined;
+  onClick: () => void;
+  amountInNative: number;
+  withdrawableAmountInNative: number;
+  amountInUsd: number;
+  boughtInNative: number;
+  boughtInUsd: number;
+  soldInNative: number;
+  soldInUsd: number;
+  remainingInNative: number;
+  remainingInUsd: number;
+  pnlInUsd: number;
+  entryPriceInUSD: number;
+  payTokenForClose: TradingTokenParams;
+  receiveTokenForClose: BaseTokenParams;
+  currentPriceInUSD: number;
+  // for usdc spot
+  isUsdcSpot?: boolean;
+}
 
 export function getSpotPositionItem({
   hypercorePosition,
@@ -66,6 +92,7 @@ export function getSpotPositionItem({
         tokenMint: undefined,
         onClick: () => router.push(`/hypercore/${token.pairNameForHypercore}`),
         amountInNative: Number(hypercorePosition.originalTotal),
+        withdrawableAmountInNative: Number(hypercorePosition.withdrawable),
         amountInUsd:
           Number(hypercorePosition.originalTotal) *
           Number(token.currentPriceInUSD),
@@ -102,6 +129,7 @@ export function getSpotPositionItem({
       tokenMint: solanaPosition.metadata.tokenMint,
       onClick: () => router.push(`/spot/${solanaPosition.metadata.tokenMint}`),
       amountInNative: Number(solanaPosition.amountInNative),
+      withdrawableAmountInNative: Number(solanaPosition.amountInNative),
       amountInUsd: Number(solanaPosition.amountInUsd),
       boughtInNative: Number(solanaPosition.boughtInNative),
       boughtInUsd: Number(solanaPosition.boughtInUsd),
@@ -144,6 +172,7 @@ export function getSpotPositionItem({
       onClick: () =>
         router.push(`/hyperevm/${hyperevmPosition.metadata.tokenMint}`),
       amountInNative: Number(hyperevmPosition.amountInNative),
+      withdrawableAmountInNative: Number(hyperevmPosition.amountInNative),
       amountInUsd: Number(hyperevmPosition.amountInUsd),
       boughtInNative: Number(hyperevmPosition.boughtInNative),
       boughtInUsd: Number(hyperevmPosition.boughtInUsd),

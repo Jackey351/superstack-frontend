@@ -1,7 +1,7 @@
 import { useActiveWallet } from '@/context/wallet';
 import { createContext, FC, useContext } from 'react';
+import { useBalanceTable } from '../tables/balance/useBalanceTable';
 import { useVaultHistoryTable } from '../tables/perps/useVaultHistoryTable';
-import { useVaultPositionsTable } from '../tables/perps/useVaultPositionsTable';
 import {
   ActiveTwapType,
   defaultTradingTablesContext,
@@ -20,12 +20,7 @@ export const UserVaultsTableProvider: FC<{
   setActiveTab: (tab: TradingTablesTabs) => void;
 }> = ({ children, activeTab, setActiveTab }) => {
   const { wallet } = useActiveWallet();
-  const {
-    vaultPositionsColumns,
-    vaultPositionsData,
-    vaultPositionsLoading,
-    vaultPositionsError,
-  } = useVaultPositionsTable();
+  const { balanceColumns, balanceData, balanceLoading } = useBalanceTable();
   const {
     vaultHistoryColumns,
     vaultHistoryData,
@@ -39,11 +34,11 @@ export const UserVaultsTableProvider: FC<{
   let error = null;
 
   switch (activeTab) {
-    case TradingTablesTabs.VaultPositions: {
-      columns = vaultPositionsColumns;
-      data = vaultPositionsData;
-      loading = vaultPositionsLoading;
-      error = vaultPositionsError;
+    case TradingTablesTabs.Balance: {
+      columns = balanceColumns;
+      data = balanceData;
+      loading = balanceLoading;
+      error = null;
       break;
     }
     case TradingTablesTabs.VaultHistory: {
@@ -69,7 +64,7 @@ export const UserVaultsTableProvider: FC<{
         loading,
         error,
         isPaused: false,
-        positionsCount: vaultPositionsData.length,
+        positionsCount: 0,
         openOrdersCount: 0,
         twapCount: 0,
         onMouseLeave: () => {},

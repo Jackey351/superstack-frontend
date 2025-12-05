@@ -10,6 +10,7 @@ import {
   WebData2WsEvent,
 } from '@nktkas/hyperliquid';
 import { atom, useSetAtom } from 'jotai';
+import { atomFamily } from 'jotai/utils';
 import { useEffect } from 'react';
 
 export type AssetData = {
@@ -23,6 +24,10 @@ export const spotMetaAndAssetCtxsAtom = atom<
 
 export const assetDataAtom = atom<Record<string, AssetData | undefined> | null>(
   null,
+);
+
+export const assetDataFamily = atomFamily((symbol: string) =>
+  atom<AssetData | undefined>((get) => get(assetDataAtom)?.[symbol]),
 );
 
 export const spotAssetAtom = atom<Record<

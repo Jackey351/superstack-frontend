@@ -167,6 +167,7 @@
   "Close Position": "포지션 청산",
   "Close position order placed successfully": "포지션 청산 주문이 성공적으로 체결되었습니다",
   "Closed PnL": "확정 손익",
+  "USD Value": "USD 가치",
   "Closes_your_position_at_the_limit_price": "지정가로 포지션을 청산합니다",
   "Closes_your_position_immediately": "즉시 포지션을 청산합니다",
   "Closing PnL": "청산 손익",

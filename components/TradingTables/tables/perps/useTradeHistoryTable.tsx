@@ -26,6 +26,27 @@ import { PerpsTradingTablesSource } from '../../context/types';
 import { calculatePnlPercentage } from '@/lib/utils';
 import { useEventCallback } from '@/hooks/use-event-callback';
 
+export interface TradeHistoryItem {
+  unixTimestamp: number;
+  symbol: string;
+  displayName: string;
+  isLong: boolean;
+  onClick: () => void;
+  chain: TokenChain;
+  amountInNative: string;
+  amountInUsd: string;
+  priceInUsd: string;
+  pnlInUsd: string;
+  pnlPercentage: number;
+  entryPriceInUSD: string;
+  markPriceInUSD: string;
+  sizeDecimals: number;
+  side: string;
+  feeInNative: string | null;
+  feeTokenSymbol: string | null;
+  isTaker: boolean;
+}
+
 const useQueryWalletAndVaultChildTradeHistory = (
   walletAddress?: string,
   vaultChildAddresses?: string[],
@@ -177,7 +198,7 @@ export function usePerpsTradeHistoryTable({
           const label = getSideLabel(row);
           return (
             <span
-              className={`inline-flex rounded-sm text-sm font-sans ${getSideColor(label)}`}
+              className={`inline-flex rounded-sm font-sans text-sm ${getSideColor(label)}`}
             >
               {label}
             </span>
@@ -309,7 +330,13 @@ export function usePerpsTradeHistoryTable({
         header: <BasicTextHeader title={t('Type')} align="left" />,
         cell: (row: UserFillsResponse[number]) => {
           const type = row.crossed ? 'Taker' : 'Maker';
-          return <BasicTextCell text={type} className="font-sans text-sm!" align="left" />;
+          return (
+            <BasicTextCell
+              text={type}
+              className="font-sans text-sm!"
+              align="left"
+            />
+          );
         },
         getRawHeader: () => t('Type'),
         getRawData: (row: UserFillsResponse[number]) =>

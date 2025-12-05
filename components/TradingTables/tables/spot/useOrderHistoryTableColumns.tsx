@@ -27,6 +27,8 @@ export interface OrderHistoryItem {
   marketCapInUsd: number | undefined;
   filledInPercentage: number;
   status: string;
+  side: string;
+  orderType: string;
 }
 
 export function useOrderHistoryTableColumns() {
