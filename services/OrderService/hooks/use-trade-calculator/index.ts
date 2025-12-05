@@ -47,18 +47,20 @@ export function useTradeCalculator<
 
   // Calculate effective balance based on reduce-only mode
   const effectivePayBalanceInNative = useMemo(() => {
-    if (
-      reduceOnlyMode.enabled &&
-      reduceOnlyMode.capInUSD &&
-      reduceOnlyMode.hasOppositePosition
-    ) {
-      // Cap is position size in USD, need to convert to margin (collateral)
-      // effectiveMargin = cap / price / leverage
-      const effectiveMargin = reduceOnlyMode.capInUSD
-        .div(params.payMarketPriceInUSD)
-        .div(params.leverage)
-        .toString();
-      return effectiveMargin;
+    if (reduceOnlyMode.enabled) {
+      if (reduceOnlyMode.hasOppositePosition && reduceOnlyMode.capInUSD) {
+        // Has opposite position: use cap as effective balance
+        // Cap is position size in USD, need to convert to margin (collateral)
+        // effectiveMargin = cap / price / leverage
+        const effectiveMargin = reduceOnlyMode.capInUSD
+          .div(params.payMarketPriceInUSD)
+          .div(params.leverage)
+          .toString();
+        return effectiveMargin;
+      } else {
+        // No opposite position: use very small balance so any input maxes out slider
+        return '0.000001';
+      }
     }
     return params.payBalanceAmountInNative;
   }, [
