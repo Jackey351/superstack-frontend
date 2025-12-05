@@ -102,7 +102,7 @@ export function useHyperliquidUserData(
     hyperliquidService
       .subscribeToWebData3(ethereumAddress as Hex, (data) => {
         setHyperliquidUserData((prev) => {
-          const [mainPerpDexState] = data.perpDexStates;
+          // const [mainPerpDexState] = data.perpDexStates;
           const assetPositions: WsWebData3Event['perpDexStates'][number]['clearinghouseState']['assetPositions'] =
             [];
           const openOrders: WsWebData3Event['perpDexStates'][number]['openOrders'] =
