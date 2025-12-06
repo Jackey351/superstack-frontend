@@ -168,9 +168,10 @@ const CardDeposit: FC = () => {
       Number(depositAmount) >= 2 &&
       Number(depositAmount) < 20
     ) {
-      setSelectedProviderName('Coinbase');
-      // setUserSelectedProviderName('Coinbase');
-      setShowBestPrice(!!coinbaseOnrampQuote);
+      setSelectedProviderName('Moonpay');
+      // setSelectedProviderName('Coinbase');
+      // // setUserSelectedProviderName('Coinbase');
+      // setShowBestPrice(!!coinbaseOnrampQuote);
       return;
     }
 
