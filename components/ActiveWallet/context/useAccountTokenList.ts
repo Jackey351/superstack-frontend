@@ -169,9 +169,9 @@ export function useAccountTokenList() {
     .decimalPlaces(2, BigNumber.ROUND_DOWN)
     .toString();
   const hyperUsdcTotal = BigNumber(
-    hyperliquidAccountInfo?.marginSummary.accountValue ?? '0',
+    hyperliquidAccountInfo?.marginSummary?.accountValue ?? '0',
   )
-    .minus(hyperliquidAccountInfo?.marginSummary.totalMarginUsed ?? '0')
+    .minus(hyperliquidAccountInfo?.marginSummary?.totalMarginUsed ?? '0')
     .decimalPlaces(2, BigNumber.ROUND_DOWN)
     .toString();
 

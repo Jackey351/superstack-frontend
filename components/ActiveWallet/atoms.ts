@@ -127,7 +127,7 @@ export const spotAccountValueAtom = atom((get) => {
 
 export const perpsAccountValueAtom = atom((get) => {
   const webData2 = get(webData2Atom);
-  return webData2?.clearinghouseState?.marginSummary.accountValue ?? 0;
+  return webData2?.clearinghouseState?.marginSummary?.accountValue ?? 0;
 });
 
 export const vaultAccountValueAtom = atom((get) => {

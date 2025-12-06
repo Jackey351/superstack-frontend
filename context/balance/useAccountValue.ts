@@ -34,10 +34,10 @@ export function useAccountValue({
 
   useEffect(() => {
     const perpsTotalValue = BigNumber(
-      hyperliquidAccountInfo?.marginSummary.accountValue ?? 0,
+      hyperliquidAccountInfo?.marginSummary?.accountValue ?? 0,
     );
     let perpsTradableBalance = perpsTotalValue.minus(
-      hyperliquidAccountInfo?.marginSummary.totalMarginUsed ?? 0,
+      hyperliquidAccountInfo?.marginSummary?.totalMarginUsed ?? 0,
     );
     if (perpsTradableBalance.isNegative()) {
       perpsTradableBalance = new BigNumber(0);

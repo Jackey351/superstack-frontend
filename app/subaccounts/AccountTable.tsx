@@ -214,7 +214,7 @@ const AccountTable: FC<{
       name: accountName,
       address: wallet?.ethereumMainAddress ?? '',
       perpsAccountEquity:
-        hyperliquidUserData?.clearinghouseState?.marginSummary.accountValue ??
+        hyperliquidUserData?.clearinghouseState?.marginSummary?.accountValue ??
         0,
       spotAccountEquity,
     });
@@ -248,7 +248,7 @@ const AccountTable: FC<{
         name: subAccount.name,
         address: subAccount.subAccountUser,
         perpsAccountEquity:
-          subAccount.clearinghouseState.marginSummary.accountValue,
+          subAccount.clearinghouseState.marginSummary?.accountValue,
         spotAccountEquity,
       });
     }
@@ -258,7 +258,7 @@ const AccountTable: FC<{
     hyperCoreMarketData,
     hyperliquidSubAccounts,
     hyperliquidUserData,
-    hyperliquidUserData?.clearinghouseState?.marginSummary.accountValue,
+    hyperliquidUserData?.clearinghouseState?.marginSummary?.accountValue,
     hyperliquidUserData?.spotState?.balances,
     wallet?.ethereumMainAddress,
   ]);
