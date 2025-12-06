@@ -8,7 +8,12 @@ import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info'
 import { useRouter } from 'next/navigation';
 import { useActiveWallet } from '@/context/wallet';
 
-export function useOpenOrdersDataSource() {
+export function useOpenOrdersDataSource({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  enabled = true,
+}: {
+  enabled: boolean;
+}) {
   const { wallet } = useActiveWallet();
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();

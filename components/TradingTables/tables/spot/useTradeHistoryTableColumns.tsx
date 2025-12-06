@@ -124,6 +124,7 @@ export function useTradeHistoryTableColumns() {
             return '';
           }
         },
+
       },
       {
         header: <BasicNumberHeader title={t('PnL')} align="left" />,

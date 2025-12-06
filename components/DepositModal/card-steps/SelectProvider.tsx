@@ -20,17 +20,17 @@ export interface CardProvider {
 }
 export const defaultProviderList = [
   {
-    icon: <CoinbaseIcon className="size-8" />,
-    name: 'Coinbase',
-    usdcAmount: '',
-    usdAmount: '',
-  },
-  {
     icon: <MoonpayIcon className="size-8" />,
     name: 'Moonpay',
     usdcAmount: '',
     usdAmount: '',
     quoteCurrencyPrice: 1,
+  },
+  {
+    icon: <CoinbaseIcon className="size-8" />,
+    name: 'Coinbase',
+    usdcAmount: '',
+    usdAmount: '',
   },
 ];
 
@@ -210,12 +210,13 @@ const SelectProvider = () => {
       //   );
       // } else {
       setProviderList(
-        providerListUpdated.filter((item: CardProvider) => {
-          if (item.name === 'Moonpay' && !item.usdcAmount) {
-            return false;
-          }
-          return true;
-        }),
+        providerListUpdated,
+        // .filter((item: CardProvider) => {
+        //   if (item.name === 'Moonpay' && !item.usdcAmount) {
+        //     return false;
+        //   }
+        //   return true;
+        // }),
       );
       // }
     }

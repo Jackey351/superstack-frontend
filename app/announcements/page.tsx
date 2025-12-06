@@ -10,6 +10,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { fetchAnnouncements } from '@/api/announcement';
 import { IS_PROD_ENV } from '@/constants';
 import { useWaitlist } from '@/hooks/use-waitlist';
+import { formatDate } from '../portfolio/components/Performance/utils';
 
 const PAGE_SIZE = 16;
 
@@ -210,7 +211,12 @@ const AnnouncementsPage = () => {
                   setIsOpen(true);
                 }}
               >
-                <div className="pb-2 text-base text-slate-50">{card.title}</div>
+                <div className="flex items-center justify-between pb-2">
+                  <div className="text-base text-slate-50">{card.title}</div>
+                  <div className="text-xs text-slate-500">
+                    {formatDate(card.created_at_millis)}
+                  </div>
+                </div>
                 <div
                   ref={containerRef}
                   className="line-clamp-6 text-sm leading-5 break-words text-slate-200"

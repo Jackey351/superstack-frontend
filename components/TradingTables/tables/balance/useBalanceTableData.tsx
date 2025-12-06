@@ -1,0 +1,253 @@
+import {
+  hyperPerpsUsdcAtom,
+  hyperSpotUsdcAtom,
+} from '@/components/ActiveWallet/atoms';
+import { useAllVaultPositions } from '@/context/vault/useAllVaultPositions';
+import StakingIcon from '@/public/validator.svg';
+import VaultIcon from '@/public/vault.svg';
+import { atom, useAtomValue } from 'jotai';
+import Link from 'next/link';
+import { useMemo } from 'react';
+import { BasicNumberCell } from '../../cells/BasicNumber';
+import { BasicTextCell } from '../../cells/BasicText';
+import { TokenNameCell } from '../../cells/TokenName';
+import { usePositionDataSource } from '../../datasource/spot/usePositionDataSource';
+import Tooltip from '@/components/Tooltip';
+import DisplayNumber from '@/components/DisplayNumber';
+import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
+import { SpotPnlCell } from './SpotPnlCell';
+import { SpotActionCell } from './SpotActionCell';
+import { VaultActionCell } from './VaultActionCell';
+import { useActiveWallet } from '@/context/wallet';
+import { PositionItem } from './useBalanceTable';
+
+const hyperUsdcPositionsAtom = atom((get) => {
+  const usdcSpotToken = get(hyperSpotUsdcAtom);
+  const usdcPerpsToken = get(hyperPerpsUsdcAtom);
+  if (!usdcSpotToken || !usdcPerpsToken) return null;
+  if (usdcSpotToken.amountUSD === '0') return [];
+  return [
+    {
+      coin: (
+        <TokenNameCell
+          symbol={'USDC (Crypto)'}
+          chain={'hypercore'}
+          imageUrl={usdcSpotToken.imageUrl}
+        />
+      ),
+      amountInUsd: usdcSpotToken?.displayAmount,
+      amountInNative: usdcSpotToken?.amountUSD,
+      availableAmountInNative: usdcSpotToken?.withdrawable,
+      withdrawableAmountInNative: usdcSpotToken?.displayAmount,
+      type: 'spot',
+    },
+    {
+      coin: (
+        <TokenNameCell
+          symbol={'USDC (Perps)'}
+          chain={'hypercore'}
+          imageUrl={usdcSpotToken.imageUrl}
+        />
+      ),
+      amountInUsd: usdcPerpsToken?.displayAmount,
+      amountInNative: usdcPerpsToken?.amountUSD,
+      availableAmountInNative: usdcPerpsToken?.displayAmount,
+      withdrawableAmountInNative: usdcPerpsToken?.withdrawable,
+      type: 'perps',
+    },
+  ];
+});
+
+const useHyperUsdcPositionsData = () => {
+  const hyperUsdcPositions = useAtomValue(hyperUsdcPositionsAtom);
+  const t = useTranslations();
+
+  return useMemo(() => {
+    return hyperUsdcPositions?.map((item) => ({
+      ...item,
+      amountInNative: (
+        <BasicNumberCell
+          amount={Number(item.amountInNative ?? 0)}
+          decimalsCount="all"
+          align="left"
+        />
+      ),
+      availableAmountInNative:
+        item.type === 'spot' ? (
+          <BasicNumberCell
+            amount={Number(item.availableAmountInNative ?? 0)}
+            decimalsCount="all"
+            align="left"
+          />
+        ) : (
+          <div>
+            <Tooltip
+              trigger={
+                <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
+                  <DisplayNumber
+                    amount={item.availableAmountInNative ?? 0}
+                    className={cn(
+                      'flex w-full items-center gap-1 text-right text-xs',
+                      'justify-start',
+                    )}
+                  />
+                </div>
+              }
+            >
+              <div>
+                {t('Tradable_amount_tooltip', {
+                  amount: item.withdrawableAmountInNative ?? 0,
+                })}
+              </div>
+            </Tooltip>
+          </div>
+        ),
+      amountInUsd: (
+        <BasicNumberCell
+          amount={Number(item.amountInUsd ?? 0)}
+          prefix="$"
+          decimalsCount={2}
+          align="left"
+        />
+      ),
+      pnl: null,
+      actions: null,
+    })) as PositionItem[];
+  }, [hyperUsdcPositions, t]);
+};
+
+const useSpotPositionsData = () => {
+  const {
+    positionData: spotPositionData,
+    positionLoading: spotPositionsLoading,
+  } = usePositionDataSource();
+
+  const data = useMemo(() => {
+    return spotPositionData.map((position) => ({
+      coin: (
+        <TokenNameCell
+          symbol={position.symbol}
+          chain={position.chain}
+          onClick={position.onClick}
+          imageUrl={position.imageUrl}
+        />
+      ),
+      amountInNative: (
+        <BasicNumberCell
+          amount={position.amountInNative ?? 0}
+          decimalsCount="all"
+          align="left"
+        />
+      ),
+      availableAmountInNative: (
+        <BasicNumberCell
+          amount={position.withdrawableAmountInNative ?? 0}
+          decimalsCount="all"
+          align="left"
+        />
+      ),
+      amountInUsd: (
+        <BasicNumberCell
+          amount={position.amountInUsd ?? 0}
+          prefix="$"
+          decimalsCount={2}
+          align="left"
+        />
+      ),
+      pnl: <SpotPnlCell row={position} />,
+      actions: <SpotActionCell row={position} />,
+    }));
+  }, [spotPositionData]);
+
+  return useMemo(() => {
+    return {
+      data,
+      isLoading: spotPositionsLoading,
+    };
+  }, [data, spotPositionsLoading]);
+};
+
+const useVaultPositionsData = () => {
+  const { data: _vaultPositionsData, isLoading: vaultPositionsLoading } =
+    useAllVaultPositions();
+  const { wallet } = useActiveWallet();
+
+  // remove hype token from the list
+  const data = useMemo(() => {
+    return _vaultPositionsData
+      .filter((item) => item.type !== 'token')
+      .map((item) => ({
+        coin: (
+          <Link href={item.href} className="flex items-center gap-2">
+            <div className="flex size-5 items-center justify-center rounded-full bg-white/10">
+              {item.icon ? (
+                item.icon
+              ) : item.type === 'vault' ? (
+                <VaultIcon className="size-4" />
+              ) : (
+                <StakingIcon className="size-3.5" />
+              )}
+            </div>
+            <BasicTextCell
+              text={item.name}
+              align="left"
+              className="font-sans text-sm!"
+            />
+          </Link>
+        ),
+        amountInNative: null,
+        availableAmountInNative: null,
+        amountInUsd: item.amountInUSD ? (
+          <BasicNumberCell amount={item.amountInUSD} prefix="$" align="left" />
+        ) : (
+          <div className="text-slate-500">-</div>
+        ),
+        pnl:
+          item.pnlAllTime === undefined ? (
+            '-'
+          ) : (
+            <BasicNumberCell
+              amount={item.pnlAllTime ?? 0}
+              prefix="$"
+              colored
+              align="left"
+            />
+          ),
+        actions: <VaultActionCell row={item} wallet={wallet} />,
+      }));
+  }, [_vaultPositionsData, wallet]);
+
+  return useMemo(() => {
+    return {
+      data,
+      isLoading: vaultPositionsLoading,
+    };
+  }, [data, vaultPositionsLoading]);
+};
+
+export const useBalanceTableData = () => {
+  const spotBalanceData = useSpotPositionsData();
+  const vaultPositionsData = useVaultPositionsData();
+  const hyperUsdcPositionsData = useHyperUsdcPositionsData();
+
+  const combinedBalanceData = useMemo(() => {
+    return [
+      ...(hyperUsdcPositionsData || []),
+      ...spotBalanceData.data,
+      ...vaultPositionsData.data,
+    ];
+  }, [hyperUsdcPositionsData, spotBalanceData.data, vaultPositionsData.data]);
+
+  return useMemo(() => {
+    return {
+      balanceData: combinedBalanceData,
+      balanceLoading: spotBalanceData.isLoading || vaultPositionsData.isLoading,
+      // hyperUsdcPositionsData.isLoading,
+    };
+  }, [
+    combinedBalanceData,
+    spotBalanceData.isLoading,
+    vaultPositionsData.isLoading,
+  ]);
+};
