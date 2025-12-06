@@ -1,5 +1,4 @@
 import {
-  HttpTransport,
   WebSocketTransport,
   InfoClient,
   ExchangeClient,
@@ -22,10 +21,7 @@ import { TradingViewService } from './tradingViewService';
 import { OrderService } from './orderService';
 import { HyperliquidServiceOptions } from './types';
 import * as clique from 'superstack-wallet-sdk';
-// import { toast } from 'sonner';
-// import { throttle } from 'lodash-es';
-
-// let rateLimitErrorToastId: string | number | null = null;
+import { HttpTransport } from './HttpTransport';
 
 export class HyperliquidService {
   private httpTransport: HttpTransport;
@@ -48,26 +44,6 @@ export class HyperliquidService {
     // Initialize transports
     this.httpTransport = new HttpTransport({
       isTestnet: this.options.isTestnet,
-      // onResponse: (response) => {
-      //   try {
-      //     function showRateLimitErrorToast(response: Response) {
-      //       if (response.status === 429) {
-      //         if (rateLimitErrorToastId) {
-      //           toast.error('Rate limit reached. Try again in a moment', {
-      //             id: rateLimitErrorToastId,
-      //           });
-      //         } else {
-      //           rateLimitErrorToastId = toast.error(
-      //             'Rate limit reached. Try again in a moment',
-      //           );
-      //         }
-      //       }
-      //     }
-      //     throttle(showRateLimitErrorToast, 1000)(response);
-      //   } catch (error) {
-      //     console.error(error);
-      //   }
-      // },
     });
 
     this.wsTransport = new WebSocketTransport({
