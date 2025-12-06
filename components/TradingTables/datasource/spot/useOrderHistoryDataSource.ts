@@ -6,7 +6,7 @@ import { Hex } from 'viem';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
-import { Subscription } from '@nktkas/hyperliquid';
+import { WebSocketSubscription } from '@nktkas/hyperliquid';
 import { isEqual } from 'lodash-es';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { TokenChain } from '@/services/OrderService/types';
@@ -52,7 +52,7 @@ export function useOrderHistoryDataSource({
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const router = useRouter();
-  const subscriptionRef = useRef<Subscription>(null);
+  const subscriptionRef = useRef<WebSocketSubscription>(null);
 
   useEffect(() => {
     setOrderHistoryData((prev) => {

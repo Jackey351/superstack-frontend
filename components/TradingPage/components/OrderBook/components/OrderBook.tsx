@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 import React, { FC, useEffect, useMemo, useRef } from 'react';
-import { WsL2BookEvent } from '@nktkas/hyperliquid';
+import { L2BookWsEvent } from '@nktkas/hyperliquid';
 import OrderBookRow from './OrderBookRow';
 import { formatPerpsPriceFixed } from '@/lib/perpsPriceFormatter';
 import { useMeasure } from 'react-use';
@@ -11,8 +11,8 @@ const OrderBook: FC<{
   szDecimals?: number;
   className?: string;
   priceType: 'native' | 'usd';
-  asks: WsL2BookEvent['levels'][number];
-  bids: WsL2BookEvent['levels'][number];
+  asks: L2BookWsEvent['levels'][number];
+  bids: L2BookWsEvent['levels'][number];
   wholeSize: [number, number];
   symbol: string;
   displayName?: string;
@@ -70,7 +70,7 @@ const OrderBook: FC<{
   const maxRows = Math.max(sortedAsks.length, sortedBids.length);
 
   const showAsks = useMemo(() => {
-    const result: (WsL2BookEvent['levels'][number][number] | null)[] = [
+    const result: (L2BookWsEvent['levels'][number][number] | null)[] = [
       ...sortedAsks.toReversed(),
     ];
     while (result.length < maxRows) {
@@ -80,7 +80,7 @@ const OrderBook: FC<{
   }, [sortedAsks, maxRows]);
 
   const showBids = useMemo(() => {
-    const result: (WsL2BookEvent['levels'][number][number] | null)[] = [
+    const result: (L2BookWsEvent['levels'][number][number] | null)[] = [
       ...sortedBids,
     ];
     while (result.length < maxRows) {

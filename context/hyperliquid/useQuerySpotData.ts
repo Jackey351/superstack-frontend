@@ -2,8 +2,8 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import {
   SpotMetaAndAssetCtxsResponse,
   SpotMetaResponse,
-  Subscription,
-  WsWebData2Event,
+  WebSocketSubscription,
+  WebData2WsEvent,
 } from '@nktkas/hyperliquid';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
@@ -37,11 +37,11 @@ export const useQuerySpotData = () => {
   }, [initialSpotData, status]);
   useEffect(() => {
     let cancelled = false;
-    let unsub: Subscription | null = null;
+    let unsub: WebSocketSubscription | null = null;
     hyperliquidService.subscriptionClient
       .webData2(
         { user: '0x0000000000000000000000000000000000000000' },
-        throttle((data: WsWebData2Event) => {
+        throttle((data: WebData2WsEvent) => {
           setSpotData((prev) => ({
             ...prev,
             assetCtxs: data.spotAssetCtxs,
@@ -63,7 +63,7 @@ export const useQuerySpotData = () => {
   useEffect(() => {
     setSpotAssetData(
       spotData.assetCtxs.reduce<
-        Record<string, WsWebData2Event['spotAssetCtxs'][number]>
+        Record<string, WebData2WsEvent['spotAssetCtxs'][number]>
       >((acc, curr) => {
         acc[curr.coin] = curr;
         return acc;

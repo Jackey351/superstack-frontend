@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { Hex } from 'viem';
-import { HistoricalOrdersResponse, Subscription } from '@nktkas/hyperliquid';
+import {
+  FrontendOpenOrdersResponse,
+  HistoricalOrdersResponse,
+  WebSocketSubscription,
+} from '@nktkas/hyperliquid';
 import { useRouter } from 'next/navigation';
 import { useQueries, UseQueryResult } from '@tanstack/react-query';
 import { isEqual } from 'lodash-es';
@@ -101,7 +105,7 @@ export function usePerpsOrderHistoryTable({
 
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
-  const subscriptionRef = useRef<Subscription>(null);
+  const subscriptionRef = useRef<WebSocketSubscription>(null);
 
   const handleOrderHistoryRowClick = useCallback(
     (row: HistoricalOrdersResponse[number]) => {
@@ -253,13 +257,22 @@ export function usePerpsOrderHistoryTable({
           <TPSLCell
             symbol={row.order.coin}
             tpUsd={
-              row.order.children.find((i) =>
-                i.orderType.includes('Take Profit'),
+              (
+                row.order.children.find((i) =>
+                  (
+                    i as FrontendOpenOrdersResponse[number]
+                  )?.orderType?.includes('Take Profit'),
+                ) as FrontendOpenOrdersResponse[number] | undefined
               )?.triggerPx
             }
             slUsd={
-              row.order.children.find((i) => i.orderType.includes('Stop'))
-                ?.triggerPx
+              (
+                row.order.children.find((i) =>
+                  (
+                    i as FrontendOpenOrdersResponse[number]
+                  )?.orderType?.includes('Stop'),
+                ) as FrontendOpenOrdersResponse[number] | undefined
+              )?.triggerPx
             }
             editable={false}
             align="left"
@@ -268,11 +281,21 @@ export function usePerpsOrderHistoryTable({
         getRawHeader: () => t('TP/SL'),
         getRawData: (row: HistoricalOrdersResponse[number]) => {
           return `${
-            row.order.children.find((i) => i.orderType.includes('Take Profit'))
-              ?.triggerPx ?? ''
+            (
+              row.order.children.find((i) =>
+                (i as FrontendOpenOrdersResponse[number])?.orderType?.includes(
+                  'Take Profit',
+                ),
+              ) as FrontendOpenOrdersResponse[number] | undefined
+            )?.triggerPx ?? ''
           }/${
-            row.order.children.find((i) => i.orderType.includes('Stop'))
-              ?.triggerPx ?? ''
+            (
+              row.order.children.find((i) =>
+                (i as FrontendOpenOrdersResponse[number])?.orderType?.includes(
+                  'Stop',
+                ),
+              ) as FrontendOpenOrdersResponse[number] | undefined
+            )?.triggerPx ?? ''
           }`;
         },
       },

@@ -31,11 +31,11 @@ import {
   PerpsTradingTablesSource,
   TradingTablesColumn,
 } from '../../context/types';
-import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import {
-  FrontendOpenOrdersResponse,
-  WsWebData2Event,
-} from '@nktkas/hyperliquid';
+  HyperliquidUserData,
+  useHyperliquidUserData,
+} from '@/hooks/use-hyperliquid-user-data';
+import { FrontendOpenOrdersResponse } from '@nktkas/hyperliquid';
 
 export function usePerpsPositionTable({
   walletAddress,
@@ -49,7 +49,7 @@ export function usePerpsPositionTable({
   const t = useTranslations();
   const router = useRouter();
   const [perpsPositionsData, setPerpsPositionsData] = useState<
-    WsWebData2Event['clearinghouseState']['assetPositions']
+    HyperliquidUserData['perpsPositions']
   >([]);
   const [perpsOpenOrdersData, setPerpsOpenOrdersData] =
     useState<FrontendOpenOrdersResponse>([]);
@@ -59,7 +59,7 @@ export function usePerpsPositionTable({
   const closePosition = useClosePosition();
 
   const handlePositionTableRowClick = useCallback(
-    (row: WsWebData2Event['clearinghouseState']['assetPositions'][number]) => {
+    (row: HyperliquidUserData['perpsPositions'][number]) => {
       router.push(`/perps/${row.position.coin}`);
     },
     [router],
@@ -93,9 +93,7 @@ export function usePerpsPositionTable({
     const columns: TradingTablesColumn[] = [
       {
         header: <TokenNameHeader />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => {
           return (
             <TokenNameCell
               symbol={row.position.coin}
@@ -115,9 +113,7 @@ export function usePerpsPositionTable({
       },
       {
         header: <AmountOrUSDAmountHeader align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => (
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => (
           <AmountOrUSDAmountCell
             amountUsd={Number(row.position.positionValue)}
             amountNative={Math.abs(Number(row.position.szi))}
@@ -129,9 +125,7 @@ export function usePerpsPositionTable({
       },
       {
         header: <BasicNumberHeader title={t('Entry Price')} align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => (
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => (
           <BasicNumberCell
             amount={row.position.entryPx}
             decimalsCount="all"
@@ -142,9 +136,7 @@ export function usePerpsPositionTable({
       },
       {
         header: <BasicNumberHeader title={t('Mark Price')} align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => {
           const marketData = perpsMarketData.find(
             (market) => market.name === row.position.coin,
           );
@@ -160,9 +152,7 @@ export function usePerpsPositionTable({
       },
       {
         header: <PnLHeader align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => {
           const marketData = perpsMarketData.find(
             (market) => market.name === row.position.coin,
           );
@@ -191,9 +181,7 @@ export function usePerpsPositionTable({
       },
       {
         header: <BasicNumberHeader title={t('Liq_Price')} align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => {
           return !!row.position.liquidationPx ? (
             <BasicNumberCell
               amount={row.position.liquidationPx}
@@ -208,9 +196,7 @@ export function usePerpsPositionTable({
       },
       {
         header: <BasicTextHeader title={t('Margin')} align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => {
           return (
             <div className="flex flex-wrap items-center justify-start gap-1 sm:flex-nowrap">
               <span className="font-mono break-all">
@@ -232,9 +218,7 @@ export function usePerpsPositionTable({
       },
       {
         header: <PerpsFundingHeader align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => (
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => (
           <PerpsFundingCell
             allTime={row.position.cumFunding.allTime}
             sinceChange={row.position.cumFunding.sinceChange}
@@ -246,9 +230,7 @@ export function usePerpsPositionTable({
       },
       {
         header: <TPSLHeader align="left" />,
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => {
           const tpTriggerPriceInUSD = perpsOpenOrdersData.find(
             (i) =>
               i.coin === row.position.coin &&
@@ -289,9 +271,7 @@ export function usePerpsPositionTable({
             </Button>
           </div>
         ),
-        cell: (
-          row: WsWebData2Event['clearinghouseState']['assetPositions'][number],
-        ) => {
+        cell: (row: HyperliquidUserData['perpsPositions'][number]) => {
           const isLongPosition = Number(row.position.szi) > 0;
           return (
             <div

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { Hex } from 'viem';
-import { Subscription, UserFillsResponse } from '@nktkas/hyperliquid';
+import { WebSocketSubscription, UserFillsResponse } from '@nktkas/hyperliquid';
 import { useRouter } from 'next/navigation';
 import { useQueries, UseQueryResult } from '@tanstack/react-query';
 import { isEqual } from 'lodash-es';
@@ -107,7 +107,7 @@ export function usePerpsTradeHistoryTable({
       enabled,
     },
   );
-  const subscriptionRef = useRef<Subscription>(null);
+  const subscriptionRef = useRef<WebSocketSubscription>(null);
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const [amountColType] = useAtom(amountColTypeAtom);

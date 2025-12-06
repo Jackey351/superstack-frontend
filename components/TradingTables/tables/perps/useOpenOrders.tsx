@@ -230,13 +230,21 @@ export function usePerpsOpenOrdersTable({
             <TPSLCell
               symbol={row.coin}
               tpUsd={
-                row.children.find((i: FrontendOpenOrdersResponse[number]) =>
-                  i.orderType.includes('Take Profit'),
+                (
+                  row.children.find((i) =>
+                    (
+                      i as FrontendOpenOrdersResponse[number]
+                    )?.orderType?.includes('Take Profit'),
+                  ) as FrontendOpenOrdersResponse[number] | undefined
                 )?.triggerPx
               }
               slUsd={
-                row.children.find((i: FrontendOpenOrdersResponse[number]) =>
-                  i.orderType.includes('Stop'),
+                (
+                  row.children.find((i) =>
+                    (
+                      i as FrontendOpenOrdersResponse[number]
+                    )?.orderType?.includes('Stop'),
+                  ) as FrontendOpenOrdersResponse[number] | undefined
                 )?.triggerPx
               }
               amountInUSD={String(Number(row.sz) * Number(row.limitPx))}

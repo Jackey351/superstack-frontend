@@ -3,18 +3,18 @@ import {
   formatPerpsSizeFixed,
 } from '@/lib/perpsPriceFormatter';
 import { cn } from '@/lib/utils';
-import { WsL2BookEvent } from '@nktkas/hyperliquid';
+import { L2BookWsEvent } from '@nktkas/hyperliquid';
 import { useSetAtom } from 'jotai';
 import numbro from 'numbro';
 import { FC, memo } from 'react';
 import { limitPriceAtom } from '../../TradePanel/hooks/useSetLimitPrice';
 
 interface OrderBookRowProps {
-  book: WsL2BookEvent['levels'][number][number];
+  book: L2BookWsEvent['levels'][number][number];
   type: 'ask' | 'bid';
   priceType: 'native' | 'usd';
   totalSize: number;
-  sortedBooks: WsL2BookEvent['levels'][number];
+  sortedBooks: L2BookWsEvent['levels'][number];
   szDecimals?: number;
 }
 

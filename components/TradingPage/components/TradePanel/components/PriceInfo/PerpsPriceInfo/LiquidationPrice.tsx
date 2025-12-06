@@ -18,11 +18,11 @@ import {
 import { useUpdateLeverage } from '@/hooks/use-update-leverage';
 import { Loader2 } from 'lucide-react';
 import {
-  WsL2BookEvent,
-  Subscription,
+  L2BookWsEvent,
+  WebSocketSubscription,
   SubscriptionClient,
   WebSocketTransport,
-  WsAssetCtxsEvent,
+  AssetCtxsWsEvent,
 } from '@nktkas/hyperliquid';
 import numbro from 'numbro';
 import { isHyperliquidTestnet } from '@/constants';
@@ -41,14 +41,14 @@ const LiquidationPrice = () => {
   const { dex } = useParsePerpsId();
   const [liquidationPrice, setLiquidationPrice] = useState<number | null>(null);
   const [orderbook, setOrderbook] = useState<{
-    bids: WsL2BookEvent['levels'][number];
-    asks: WsL2BookEvent['levels'][number];
+    bids: L2BookWsEvent['levels'][number];
+    asks: L2BookWsEvent['levels'][number];
   }>({
     bids: [],
     asks: [],
   });
   const [assetCtx, setAssetCtx] = useState<
-    WsAssetCtxsEvent['ctxs'][number] | null
+    AssetCtxsWsEvent['ctxs'][number] | null
   >(null);
   const { form, isOpenPosition, tradingToken, orderType, isLongOrder } =
     useOrderService();
@@ -71,7 +71,7 @@ const LiquidationPrice = () => {
 
   useEffect(() => {
     let cancelled = false;
-    let sub: Subscription | null = null;
+    let sub: WebSocketSubscription | null = null;
     if (!tradingToken.symbol) return;
     subscriptionClient
       .l2Book({ coin: tradingToken.symbol }, (orderBook) => {
@@ -94,7 +94,7 @@ const LiquidationPrice = () => {
   }, [tradingToken.symbol]);
   useEffect(() => {
     let cancelled = false;
-    let sub: Subscription | null = null;
+    let sub: WebSocketSubscription | null = null;
     subscriptionClient
       .assetCtxs(
         { dex: dex === 'hyperliquid' ? undefined : dex },

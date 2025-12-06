@@ -1,6 +1,6 @@
 import { hyperliquidService } from '@/services/hyperliquid';
 import { useState, useEffect, useCallback } from 'react';
-import { Subscription, WsActiveAssetDataEvent } from '@nktkas/hyperliquid';
+import { WebSocketSubscription, ActiveAssetDataWsEvent } from '@nktkas/hyperliquid';
 import { useActiveWallet } from '@/context/wallet';
 import { usePathname } from 'next/navigation';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
@@ -10,7 +10,7 @@ export function useActiveAssetDataMap() {
   const pathname = usePathname();
   const { tokenId } = useParsePerpsId();
   const [activeAssetDataMap, setActiveAssetDataMap] = useState<
-    Record<string, WsActiveAssetDataEvent>
+    Record<string, ActiveAssetDataWsEvent>
   >({});
 
   const subscribeToActiveAssetData = useCallback(
@@ -19,7 +19,7 @@ export function useActiveAssetDataMap() {
         return;
       }
       let cancelled = false;
-      let unsub: Subscription | null = null;
+      let unsub: WebSocketSubscription | null = null;
       hyperliquidService
         .getSubscriptionClient()
         .activeAssetData(

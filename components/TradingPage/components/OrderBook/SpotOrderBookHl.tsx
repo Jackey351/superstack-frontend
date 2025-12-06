@@ -5,8 +5,8 @@ import { TokenChain } from '@/services/OrderService/types';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import {
   L2BookParameters,
-  Subscription,
-  WsL2BookEvent,
+  WebSocketSubscription,
+  L2BookWsEvent,
 } from '@nktkas/hyperliquid';
 import { useAtomValue } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
@@ -33,8 +33,8 @@ const SpotOrderBook = ({ hidden }: { hidden?: boolean }) => {
   const id = selectedPoolData?.address ?? '';
   const aggDecimals = useAtomValue(aggDecimalsAtom);
   const [books, setBooks] = useState<{
-    bids: WsL2BookEvent['levels'][number];
-    asks: WsL2BookEvent['levels'][number];
+    bids: L2BookWsEvent['levels'][number];
+    asks: L2BookWsEvent['levels'][number];
     wholeSize: [number, number];
   }>({
     bids: [],
@@ -70,7 +70,7 @@ const SpotOrderBook = ({ hidden }: { hidden?: boolean }) => {
       options.mantissa = currentAgg?.mantissa as 2 | 5 | null;
     }
 
-    let sub: Subscription | null = null;
+    let sub: WebSocketSubscription | null = null;
     hyperliquidService
       .subscribeToL2Book(options, (orderBook) => {
         setBooks({

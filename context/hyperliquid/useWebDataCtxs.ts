@@ -5,9 +5,9 @@ import {
   MetaAndAssetCtxsResponse,
   SpotMetaAndAssetCtxsResponse,
   SpotMetaResponse,
-  Subscription,
-  WsAllMidsEvent,
-  WsWebData2Event,
+  WebSocketSubscription,
+  AllMidsWsEvent,
+  WebData2WsEvent,
 } from '@nktkas/hyperliquid';
 import { atom, useSetAtom } from 'jotai';
 import { useEffect } from 'react';
@@ -27,10 +27,10 @@ export const assetDataAtom = atom<Record<string, AssetData | undefined> | null>(
 
 export const spotAssetAtom = atom<Record<
   string,
-  WsWebData2Event['spotAssetCtxs'][number] | undefined
+  WebData2WsEvent['spotAssetCtxs'][number] | undefined
 > | null>(null);
 
-export const allMidsAtom = atom<WsAllMidsEvent['mids'] | null>(null);
+export const allMidsAtom = atom<AllMidsWsEvent['mids'] | null>(null);
 
 export const useSubscribeAllMids = ({
   enabled = true,
@@ -42,7 +42,7 @@ export const useSubscribeAllMids = ({
     if (!enabled) return;
     let canceled = false;
 
-    let sub: Subscription;
+    let sub: WebSocketSubscription;
 
     hyperliquidService
       .subscribeToAllMids((data) => {

@@ -5,7 +5,7 @@ import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { TokenChain } from '@/services/OrderService/types';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
-import { Subscription } from '@nktkas/hyperliquid';
+import { WebSocketSubscription } from '@nktkas/hyperliquid';
 import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '@/context/wallet';
 import { isEqual } from 'lodash-es';
@@ -53,7 +53,7 @@ export function useTradeHistoryDataSource({
     refetchInterval: 1000 * 20,
   });
   const router = useRouter();
-  const subscriptionRef = useRef<Subscription>(null);
+  const subscriptionRef = useRef<WebSocketSubscription>(null);
 
   useEffect(() => {
     setTradeHistoryData((prev) => {

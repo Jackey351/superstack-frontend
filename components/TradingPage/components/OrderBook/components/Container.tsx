@@ -14,13 +14,13 @@ import OrderBook from '../components/OrderBook';
 import { AggConfig, aggDecimalsAtom, priceTypeAtom } from '../PerpsOrderBook';
 import { getAggregatedSizeOptions } from '../utils/getAggregatedSizeOptions';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { WsL2BookEvent } from '@nktkas/hyperliquid';
+import { L2BookWsEvent } from '@nktkas/hyperliquid';
 
 const Container: FC<{
   currentAgg: AggConfig;
   szDecimals?: number;
-  asks: WsL2BookEvent['levels'][number];
-  bids: WsL2BookEvent['levels'][number];
+  asks: L2BookWsEvent['levels'][number];
+  bids: L2BookWsEvent['levels'][number];
   wholeSize: [number, number];
   symbol: string;
   displayName?: string;

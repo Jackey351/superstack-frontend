@@ -1,6 +1,6 @@
 import { cn, formatTimeElapsed } from '@/lib/utils';
 import React, { FC, useCallback } from 'react';
-import { WsTradesEvent } from '@nktkas/hyperliquid';
+import { TradesWsEvent } from '@nktkas/hyperliquid';
 
 import numeral from 'numeral';
 
@@ -8,10 +8,10 @@ const Trade: FC<{
   className?: string;
   priceType: 'native' | 'usd';
   symbol: string;
-  trades: WsTradesEvent;
+  trades: TradesWsEvent;
 }> = ({ className, priceType, symbol, trades }) => {
   const renderOrderRow = useCallback(
-    (_trades: WsTradesEvent, trade: WsTradesEvent[number]) => {
+    (_trades: TradesWsEvent, trade: TradesWsEvent[number]) => {
       return (
         <div
           className={cn(

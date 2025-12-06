@@ -11,7 +11,7 @@ import BasePriceInput from './BasePriceInput';
 import { useTranslations } from 'next-intl';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import { ITradingViewChartSettings } from '@/components/TradingView/TVChart/types';
-import { Subscription } from '@nktkas/hyperliquid';
+import { WebSocketSubscription } from '@nktkas/hyperliquid';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { TokenChain } from '@/services/OrderService/types';
 
@@ -152,7 +152,7 @@ const PriceInput: FC<{
   }, []);
   useEffect(() => {
     let cancelled = false;
-    let unsub: Subscription | null = null;
+    let unsub: WebSocketSubscription | null = null;
     switch (tradingToken.chain) {
       case TokenChain.HyperCore: {
         hyperliquidService.subscriptionClient

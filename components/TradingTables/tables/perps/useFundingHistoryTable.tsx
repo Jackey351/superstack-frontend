@@ -3,10 +3,10 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { TokenChain } from '@/services/OrderService/types';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import {
-  Subscription,
+  WebSocketSubscription,
   UserFundingParameters,
   UserFundingResponse,
-  WsUserFundingsEvent,
+  UserFundingsWsEvent,
 } from '@nktkas/hyperliquid';
 import BigNumber from 'bignumber.js';
 import { useRouter } from 'next/navigation';
@@ -82,13 +82,13 @@ export function useFundingHistoryTable({
       },
     );
   const [fundingHistoryData, setFundingHistoryData] = useState<
-    WsUserFundingsEvent['fundings']
+    UserFundingsWsEvent['fundings']
   >([]);
   const { perpsMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
 
   const handleFundingHistoryRowClick = useCallback(
-    (row: WsUserFundingsEvent['fundings'][0]) => {
+    (row: UserFundingsWsEvent['fundings'][0]) => {
       router.push(`/perps/${row.coin}`);
     },
     [router],
@@ -98,17 +98,17 @@ export function useFundingHistoryTable({
     return [
       {
         header: <DateTimeHeader />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
+        cell: (row: UserFundingsWsEvent['fundings'][0]) => {
           return <DateTimeCell unixTimestamp={row.time / 1000} />;
         },
         getRawHeader: () => t('Date'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
+        getRawData: (row: UserFundingsWsEvent['fundings'][0]) => {
           return new Date(row.time).toISOString();
         },
       },
       {
         header: <TokenNameHeader />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
+        cell: (row: UserFundingsWsEvent['fundings'][0]) => {
           const data = getHyperliquidCoinInfo({
             symbol: row.coin,
             chain: TokenChain.HyperPerps,
@@ -127,14 +127,14 @@ export function useFundingHistoryTable({
           );
         },
         getRawHeader: () => t('Coin'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
+        getRawData: (row: UserFundingsWsEvent['fundings'][0]) => {
           return row.coin ?? '';
         },
       },
       {
         header: () => t('Side'),
         headerClassName: 'min-w-20',
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => (
+        cell: (row: UserFundingsWsEvent['fundings'][0]) => (
           <BasicTextCell
             text={t(Number(row.szi) > 0 ? 'Long' : 'Short')}
             align="left"
@@ -144,7 +144,7 @@ export function useFundingHistoryTable({
       },
       {
         header: <BasicNumberHeader title={t('Size')} align="left" />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
+        cell: (row: UserFundingsWsEvent['fundings'][0]) => {
           return (
             <BasicNumberCell
               amount={Math.abs(Number(row.szi))}
@@ -154,7 +154,7 @@ export function useFundingHistoryTable({
           );
         },
         getRawHeader: () => t('Size'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
+        getRawData: (row: UserFundingsWsEvent['fundings'][0]) => {
           try {
             const size = Math.abs(Number(row.szi));
             return `${size} ${row.coin}`;
@@ -165,7 +165,7 @@ export function useFundingHistoryTable({
       },
       {
         header: <BasicNumberHeader title={t('Payment')} align="left" />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
+        cell: (row: UserFundingsWsEvent['fundings'][0]) => {
           return (
             <BasicNumberCell
               amount={row.usdc}
@@ -176,13 +176,13 @@ export function useFundingHistoryTable({
           );
         },
         getRawHeader: () => t('Payment'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
+        getRawData: (row: UserFundingsWsEvent['fundings'][0]) => {
           return `${Number(row.usdc) < 0 ? '-' : Number(row.usdc) > 0 ? '+' : ''}$${Math.abs(Number(row.usdc))}`;
         },
       },
       {
         header: <BasicNumberHeader title={t('Rate')} align="left" />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
+        cell: (row: UserFundingsWsEvent['fundings'][0]) => {
           return (
             <BasicNumberCell
               amount={Number(row.fundingRate) * 100}
@@ -192,7 +192,7 @@ export function useFundingHistoryTable({
           );
         },
         getRawHeader: () => t('Rate'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
+        getRawData: (row: UserFundingsWsEvent['fundings'][0]) => {
           try {
             return `${BigNumber(Number(row.fundingRate)).multipliedBy(100).toString()}%`;
           } catch {
@@ -227,7 +227,7 @@ export function useFundingHistoryTable({
   useEffect(() => {
     if (!walletAddress) return;
     let cancelled = false;
-    let unsub: Subscription | null = null;
+    let unsub: WebSocketSubscription | null = null;
     hyperliquidService
       .getSubscriptionClient()
       .userFundings({ user: walletAddress as Hex }, (data) => {

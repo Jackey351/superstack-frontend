@@ -5,27 +5,27 @@ import {
   ExchangeClient,
   SubscriptionClient,
   L2BookParameters,
-  WsAllMidsEvent,
-  WsL2BookEvent,
-  WsUserFillsEvent,
-  WsCandleEvent,
-  WsUserNonFundingLedgerUpdatesEvent,
-  WsTradesEvent,
-  WsActiveAssetCtxEvent,
-  WsWebData2Event,
-  WsOrderUpdatesEvent,
+  AllMidsWsEvent,
+  L2BookWsEvent,
+  UserFillsWsEvent,
+  CandleWsEvent,
+  UserNonFundingLedgerUpdatesWsEvent,
+  TradesWsEvent,
+  ActiveAssetCtxWsEvent,
+  WebData2WsEvent,
+  OrderUpdatesWsEvent,
   SpotMetaResponse,
   SpotMetaAndAssetCtxsResponse,
-  WsWebData3Event,
+  WebData3WsEvent,
 } from '@nktkas/hyperliquid';
 import { TradingViewService } from './tradingViewService';
 import { OrderService } from './orderService';
 import { HyperliquidServiceOptions } from './types';
 import * as clique from 'superstack-wallet-sdk';
-import { toast } from 'sonner';
-import { throttle } from 'lodash-es';
+// import { toast } from 'sonner';
+// import { throttle } from 'lodash-es';
 
-let rateLimitErrorToastId: string | number | null = null;
+// let rateLimitErrorToastId: string | number | null = null;
 
 export class HyperliquidService {
   private httpTransport: HttpTransport;
@@ -48,26 +48,26 @@ export class HyperliquidService {
     // Initialize transports
     this.httpTransport = new HttpTransport({
       isTestnet: this.options.isTestnet,
-      onResponse: (response) => {
-        try {
-          function showRateLimitErrorToast(response: Response) {
-            if (response.status === 429) {
-              if (rateLimitErrorToastId) {
-                toast.error('Rate limit reached. Try again in a moment', {
-                  id: rateLimitErrorToastId,
-                });
-              } else {
-                rateLimitErrorToastId = toast.error(
-                  'Rate limit reached. Try again in a moment',
-                );
-              }
-            }
-          }
-          throttle(showRateLimitErrorToast, 1000)(response);
-        } catch (error) {
-          console.error(error);
-        }
-      },
+      // onResponse: (response) => {
+      //   try {
+      //     function showRateLimitErrorToast(response: Response) {
+      //       if (response.status === 429) {
+      //         if (rateLimitErrorToastId) {
+      //           toast.error('Rate limit reached. Try again in a moment', {
+      //             id: rateLimitErrorToastId,
+      //           });
+      //         } else {
+      //           rateLimitErrorToastId = toast.error(
+      //             'Rate limit reached. Try again in a moment',
+      //           );
+      //         }
+      //       }
+      //     }
+      //     throttle(showRateLimitErrorToast, 1000)(response);
+      //   } catch (error) {
+      //     console.error(error);
+      //   }
+      // },
     });
 
     this.wsTransport = new WebSocketTransport({
@@ -88,7 +88,7 @@ export class HyperliquidService {
       this.exchangeClient = new ExchangeClient({
         wallet: {
           signTypedData: this.options.wallet.viemSignerAdapter().signTypedData,
-          address: this.options.wallet.ethereumAddress,
+          address: this.options.wallet.ethereumAddress! as `0x${string}`,
         },
         transport: this.httpTransport,
       });
@@ -123,7 +123,7 @@ export class HyperliquidService {
     this.exchangeClient = new ExchangeClient({
       wallet: {
         signTypedData: wallet.viemSignerAdapter().signTypedData,
-        address: wallet.ethereumAddress,
+        address: wallet.ethereumAddress! as `0x${string}`,
       },
       transport: this.httpTransport,
     });
@@ -132,14 +132,14 @@ export class HyperliquidService {
   }
 
   // Subscribe to all mids
-  public async subscribeToAllMids(callback: (data: WsAllMidsEvent) => void) {
+  public async subscribeToAllMids(callback: (data: AllMidsWsEvent) => void) {
     return await this.subscriptionClient.allMids(callback);
   }
 
   // Subscribe to market data updates
   public async subscribeToL2Book(
     params: L2BookParameters,
-    callback: (data: WsL2BookEvent) => void,
+    callback: (data: L2BookWsEvent) => void,
   ) {
     return await this.subscriptionClient.l2Book(params, callback);
   }
@@ -147,7 +147,7 @@ export class HyperliquidService {
   // Subscribe to user fills
   public async subscribeToUserFills(
     user: `0x${string}`,
-    callback: (data: WsUserFillsEvent) => void,
+    callback: (data: UserFillsWsEvent) => void,
   ) {
     return await this.subscriptionClient.userFills({ user }, callback);
   }
@@ -170,7 +170,7 @@ export class HyperliquidService {
       | '3d'
       | '1w'
       | '1M',
-    callback: (data: WsCandleEvent) => void,
+    callback: (data: CandleWsEvent) => void,
   ) {
     return await this.subscriptionClient.candle({ coin, interval }, callback);
   }
@@ -178,7 +178,7 @@ export class HyperliquidService {
   // Subscribe to user's non-funding ledger updates
   public async subscribeToUserNonFundingLedgerUpdates(
     user: `0x${string}`,
-    callback: (data: WsUserNonFundingLedgerUpdatesEvent) => void,
+    callback: (data: UserNonFundingLedgerUpdatesWsEvent) => void,
   ) {
     return await this.subscriptionClient.userNonFundingLedgerUpdates(
       { user },
@@ -189,7 +189,7 @@ export class HyperliquidService {
   // Subscribe to trades
   public async subscribeToTrades(
     coin: string,
-    callback: (data: WsTradesEvent) => void,
+    callback: (data: TradesWsEvent) => void,
   ) {
     return await this.subscriptionClient.trades({ coin }, callback);
   }
@@ -197,7 +197,7 @@ export class HyperliquidService {
   // Subscribe to active asset context
   public async subscribeToActiveAssetCtx(
     coin: string,
-    callback: (data: WsActiveAssetCtxEvent) => void,
+    callback: (data: ActiveAssetCtxWsEvent) => void,
   ) {
     return await this.subscriptionClient.activeAssetCtx({ coin }, callback);
   }
@@ -205,14 +205,14 @@ export class HyperliquidService {
   // Subscribe to web data 2 (meta info) for a user
   public async subscribeToWebData2(
     user: `0x${string}`,
-    callback: (data: WsWebData2Event) => void,
+    callback: (data: WebData2WsEvent) => void,
   ) {
     return await this.subscriptionClient.webData2({ user }, callback);
   }
 
   public async subscribeToWebData3(
     user: `0x${string}`,
-    callback: (data: WsWebData3Event) => void,
+    callback: (data: WebData3WsEvent) => void,
   ) {
     return await this.subscriptionClient.webData3({ user }, callback);
   }
@@ -229,7 +229,7 @@ export class HyperliquidService {
 
   public async subscribeToOrderUpdates(
     user: `0x${string}`,
-    callback: (data: WsOrderUpdatesEvent) => void,
+    callback: (data: OrderUpdatesWsEvent) => void,
   ) {
     return await this.subscriptionClient.orderUpdates({ user }, callback);
   }

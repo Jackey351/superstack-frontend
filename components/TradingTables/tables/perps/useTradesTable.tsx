@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Subscription, WsTradesEvent } from '@nktkas/hyperliquid';
+import { WebSocketSubscription, TradesWsEvent } from '@nktkas/hyperliquid';
 import { hyperliquidService } from '@/services/hyperliquid';
 import {
   TradeSideCell,
@@ -35,13 +35,13 @@ export function usePerpsTradesTable() {
   const t = useTranslations();
   const pathname = usePathname();
   const { tokenId } = useParsePerpsId();
-  const subscription = useRef<Subscription | null>(null);
-  const [tradesData, setTradesData] = useState<WsTradesEvent>([]);
+  const subscription = useRef<WebSocketSubscription | null>(null);
+  const [tradesData, setTradesData] = useState<TradesWsEvent>([]);
   const [tradesLoading, setTradesLoading] = useState(false);
   const [tradesError, setTradesError] = useState<string | null>(null);
   const [isTradesPaused, setIsTradesPaused] = useState(false);
   const isPausedRef = useRef(false);
-  const pendingUpdatedTrades = useRef<WsTradesEvent>([]);
+  const pendingUpdatedTrades = useRef<TradesWsEvent>([]);
   const { filterData } = useTradeFilter();
   const filteredTradesData = useMemo(() => {
     return tradesData.filter((trade) => {
@@ -86,21 +86,21 @@ export function usePerpsTradesTable() {
     return [
       {
         header: <DateTimeHeader title={t('Time')} />,
-        cell: (row: WsTradesEvent[number]) => (
+        cell: (row: TradesWsEvent[number]) => (
           <DateTimeCell unixTimestamp={row.time / 1000} format="HH:mm:ss" />
         ),
         getRawHeader: () => t('Time'),
       },
       {
         header: <TradeSideHeader />,
-        cell: (row: WsTradesEvent[number]) => (
+        cell: (row: TradesWsEvent[number]) => (
           <TradeSideCell useLongShort isBuy={row.side === 'B'} />
         ),
         getRawHeader: () => t('Side'),
       },
       {
         header: <AmountOrUSDAmountHeader align="left" />,
-        cell: (row: WsTradesEvent[number]) => (
+        cell: (row: TradesWsEvent[number]) => (
           <AmountOrUSDAmountCell
             amountUsd={Number(row.px) * Number(row.sz)}
             amountNative={Number(row.sz)}
@@ -116,7 +116,7 @@ export function usePerpsTradesTable() {
         header: (
           <PriceOrMarketCapHeader marketCapAvailable={false} align="left" />
         ),
-        cell: (row: WsTradesEvent[number]) => (
+        cell: (row: TradesWsEvent[number]) => (
           <PriceOrMarketCapCell
             priceUsd={Number(row.px)}
             isBuy={row.side === 'B'}
@@ -127,7 +127,7 @@ export function usePerpsTradesTable() {
       },
       {
         header: <WalletAddressHeader title={t('Maker')} align="left" />,
-        cell: (row: WsTradesEvent[number]) => (
+        cell: (row: TradesWsEvent[number]) => (
           <WalletAddressCell
             filterKey="makerAddress"
             address={row.side === 'B' ? row.users[1] : row.users[0]}
@@ -138,7 +138,7 @@ export function usePerpsTradesTable() {
       },
       {
         header: <WalletAddressHeader title={t('Taker')} align="left" />,
-        cell: (row: WsTradesEvent[number]) => (
+        cell: (row: TradesWsEvent[number]) => (
           <WalletAddressCell
             filterKey="takerAddress"
             address={row.side === 'B' ? row.users[0] : row.users[1]}
@@ -149,7 +149,7 @@ export function usePerpsTradesTable() {
       },
       {
         header: <TransactionHashHeader align="left" />,
-        cell: (row: WsTradesEvent[number]) => (
+        cell: (row: TradesWsEvent[number]) => (
           <TransactionHashCell
             hash={row.hash}
             href={`https://app.hyperliquid.xyz/explorer/tx/${row.hash}`}

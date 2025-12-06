@@ -1,8 +1,8 @@
 import { hyperliquidService } from '@/services/hyperliquid';
-import { WsActiveAssetCtxEvent } from '@nktkas/hyperliquid';
+import { ActiveAssetCtxWsEvent } from '@nktkas/hyperliquid';
 import { useEffect, useRef } from 'react';
 
-type Listener = (data: WsActiveAssetCtxEvent) => void;
+type Listener = (data: ActiveAssetCtxWsEvent) => void;
 
 export function useSubscribeActiveAssetCtx(
   coin: string | undefined,

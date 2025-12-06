@@ -1,33 +1,32 @@
 import { hyperliquidService } from '@/services/hyperliquid';
 import {
-  Subscription,
-  WsWebData2Event,
-  WsWebData3Event,
+  AllDexsClearinghouseStateWsEvent,
+  OpenOrdersWsEvent,
+  WebSocketSubscription,
+  WebData3WsEvent,
+  WebData2WsEvent,
+  SpotStateWsEvent,
 } from '@nktkas/hyperliquid';
 import { atom, useAtom } from 'jotai';
 import { useEffect, useMemo, useRef } from 'react';
 import { Hex } from 'viem';
 
 export interface HyperliquidUserData {
-  userState: WsWebData3Event['userState'];
+  userState: WebData3WsEvent['userState'];
   spotState: {
-    balances: NonNullable<WsWebData2Event['spotState']>['balances'];
+    balances: NonNullable<SpotStateWsEvent['spotState']>['balances'];
     evmEscrows: NonNullable<
-      NonNullable<WsWebData2Event['spotState']>['evmEscrows']
+      NonNullable<SpotStateWsEvent['spotState']>['evmEscrows']
     >;
   };
-  clearinghouseState: WsWebData3Event['perpDexStates'][number]['clearinghouseState'];
+  clearinghouseState: AllDexsClearinghouseStateWsEvent['clearinghouseStates'][number][1];
   leadingVaults: NonNullable<
-    WsWebData3Event['perpDexStates'][number]['leadingVaults']
+    WebData3WsEvent['perpDexStates'][number]['leadingVaults']
   >;
-  openOrders: NonNullable<
-    WsWebData3Event['perpDexStates'][number]['openOrders']
-  >;
-  twapStates: NonNullable<WsWebData2Event['twapStates']>;
-  spotBalances: NonNullable<WsWebData2Event['spotState']>['balances'];
-  perpsPositions: NonNullable<
-    WsWebData3Event['perpDexStates'][number]['clearinghouseState']['assetPositions']
-  >;
+  openOrders: OpenOrdersWsEvent['orders'];
+  twapStates: NonNullable<WebData2WsEvent['twapStates']>;
+  spotBalances: NonNullable<SpotStateWsEvent['spotState']>['balances'];
+  perpsPositions: AllDexsClearinghouseStateWsEvent['clearinghouseStates'][number][1]['assetPositions'];
 }
 
 const multiAddressWebDataAtom = atom<Record<string, HyperliquidUserData>>({});
@@ -87,7 +86,7 @@ export function useHyperliquidUserData(
     if (!ethereumAddress || hyperliquidUserDataRef.current[ethereumAddress]) {
       return;
     }
-    let sub: Subscription | null = null;
+    let sub: WebSocketSubscription | null = null;
     let cancelled = false;
 
     if (!hyperliquidUserDataRef.current[ethereumAddress]) {
@@ -103,33 +102,64 @@ export function useHyperliquidUserData(
       .subscribeToWebData3(ethereumAddress as Hex, (data) => {
         setHyperliquidUserData((prev) => {
           const [mainPerpDexState] = data.perpDexStates;
-          const assetPositions: WsWebData3Event['perpDexStates'][number]['clearinghouseState']['assetPositions'] =
+          return {
+            ...prev,
+            [ethereumAddress.toLowerCase()]: {
+              ...prev[ethereumAddress.toLowerCase()],
+              userState: data.userState,
+              leadingVaults: mainPerpDexState.leadingVaults ?? [],
+            },
+          };
+        });
+      })
+      .then((result) => {
+        if (cancelled) {
+          result.unsubscribe();
+        } else {
+          sub = result;
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      sub?.unsubscribe();
+    };
+  }, [ethereumAddress, setHyperliquidUserData]);
+  useEffect(() => {
+    if (!ethereumAddress || hyperliquidUserDataRef.current[ethereumAddress]) {
+      return;
+    }
+    let sub: WebSocketSubscription | null = null;
+    let cancelled = false;
+
+    if (!hyperliquidUserDataRef.current[ethereumAddress]) {
+      setHyperliquidUserData((prev) => {
+        return {
+          ...prev,
+          [ethereumAddress.toLowerCase()]: defaultHyperliquidUserData,
+        };
+      });
+    }
+
+    hyperliquidService.subscriptionClient
+      .allDexsClearinghouseState({ user: ethereumAddress as Hex }, (data) => {
+        setHyperliquidUserData((prev) => {
+          const assetPositions: AllDexsClearinghouseStateWsEvent['clearinghouseStates'][number][1]['assetPositions'] =
             [];
-          const openOrders: WsWebData3Event['perpDexStates'][number]['openOrders'] =
-            [];
-          const twapStates: WsWebData2Event['twapStates'] = [];
-          for (const perpDexState of data.perpDexStates) {
+          for (const [_, dexClearinghouseStates] of data.clearinghouseStates) {
             assetPositions.push(
-              ...(perpDexState.clearinghouseState?.assetPositions ?? []),
-            );
-            openOrders.push(...(perpDexState?.openOrders ?? []));
-            twapStates.push(
-              ...((perpDexState as unknown as WsWebData2Event)?.twapStates ??
-                []),
+              ...(dexClearinghouseStates?.assetPositions ?? []),
             );
           }
           return {
             ...prev,
             [ethereumAddress.toLowerCase()]: {
               ...prev[ethereumAddress.toLowerCase()],
-              userState: data.userState,
               clearinghouseState: {
-                ...mainPerpDexState.clearinghouseState,
+                ...(data?.clearinghouseStates?.[0]?.[1] ??
+                  defaultHyperliquidUserData.clearinghouseState),
                 assetPositions,
               },
-              leadingVaults: mainPerpDexState.leadingVaults ?? [],
-              openOrders,
-              twapStates,
               perpsPositions: assetPositions,
             },
           };
@@ -152,7 +182,96 @@ export function useHyperliquidUserData(
     if (!ethereumAddress || hyperliquidUserDataRef.current[ethereumAddress]) {
       return;
     }
-    let sub: Subscription | null = null;
+    let sub: WebSocketSubscription | null = null;
+    let cancelled = false;
+
+    if (!hyperliquidUserDataRef.current[ethereumAddress]) {
+      setHyperliquidUserData((prev) => {
+        return {
+          ...prev,
+          [ethereumAddress.toLowerCase()]: defaultHyperliquidUserData,
+        };
+      });
+    }
+
+    hyperliquidService.subscriptionClient
+      .openOrders({ user: ethereumAddress as Hex, dex: 'ALL_DEXS' }, (data) => {
+        setHyperliquidUserData((prev) => {
+          return {
+            ...prev,
+            [ethereumAddress.toLowerCase()]: {
+              ...prev[ethereumAddress.toLowerCase()],
+              openOrders: data.orders,
+            },
+          };
+        });
+      })
+      .then((result) => {
+        if (cancelled) {
+          result.unsubscribe();
+        } else {
+          sub = result;
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      sub?.unsubscribe();
+    };
+  }, [ethereumAddress, setHyperliquidUserData]);
+  useEffect(() => {
+    if (!ethereumAddress || hyperliquidUserDataRef.current[ethereumAddress]) {
+      return;
+    }
+    let sub: WebSocketSubscription | null = null;
+    let cancelled = false;
+
+    if (!hyperliquidUserDataRef.current[ethereumAddress]) {
+      setHyperliquidUserData((prev) => {
+        return {
+          ...prev,
+          [ethereumAddress.toLowerCase()]: defaultHyperliquidUserData,
+        };
+      });
+    }
+
+    hyperliquidService.subscriptionClient
+      .spotState(
+        { user: ethereumAddress as Hex, ignorePortfolioMargin: false },
+        (data) => {
+          setHyperliquidUserData((prev) => {
+            return {
+              ...prev,
+              [ethereumAddress.toLowerCase()]: {
+                ...prev[ethereumAddress.toLowerCase()],
+                spotState: {
+                  balances: data.spotState?.balances ?? [],
+                  evmEscrows: data.spotState?.evmEscrows ?? [],
+                },
+                spotBalances: data.spotState?.balances ?? [],
+              },
+            };
+          });
+        },
+      )
+      .then((result) => {
+        if (cancelled) {
+          result.unsubscribe();
+        } else {
+          sub = result;
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      sub?.unsubscribe();
+    };
+  }, [ethereumAddress, setHyperliquidUserData]);
+  useEffect(() => {
+    if (!ethereumAddress || hyperliquidUserDataRef.current[ethereumAddress]) {
+      return;
+    }
+    let sub: WebSocketSubscription | null = null;
     let cancelled = false;
 
     if (!hyperliquidUserDataRef.current[ethereumAddress]) {
@@ -171,11 +290,7 @@ export function useHyperliquidUserData(
             ...prev,
             [ethereumAddress.toLowerCase()]: {
               ...prev[ethereumAddress.toLowerCase()],
-              spotState: {
-                balances: data.spotState?.balances ?? [],
-                evmEscrows: data.spotState?.evmEscrows ?? [],
-              },
-              spotBalances: data.spotState?.balances ?? [],
+              twapStates: data.twapStates ?? [],
             },
           };
         });

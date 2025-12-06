@@ -1,6 +1,6 @@
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
 import { createOrderbookWebSocket } from '@/lib/websocket/subscribes';
-import { L2BookParameters, WsL2BookEvent } from '@nktkas/hyperliquid';
+import { L2BookParameters, L2BookWsEvent } from '@nktkas/hyperliquid';
 import { useAtomValue } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { useContext, useEffect, useMemo, useState } from 'react';
@@ -34,8 +34,8 @@ const PerpsOrderBook = ({ hidden }: { hidden?: boolean }) => {
   const { universe } = useContext(PerpsContext);
   const aggDecimals = useAtomValue(aggDecimalsAtom);
   const [books, setBooks] = useState<{
-    bids: WsL2BookEvent['levels'][number];
-    asks: WsL2BookEvent['levels'][number];
+    bids: L2BookWsEvent['levels'][number];
+    asks: L2BookWsEvent['levels'][number];
     wholeSize: [number, number];
   }>({
     bids: [],

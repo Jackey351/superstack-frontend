@@ -1,5 +1,5 @@
 import { hyperliquidService } from '@/services/hyperliquid';
-import { ErrorResponse, UpdateLeverageParameters } from '@nktkas/hyperliquid';
+import { UpdateLeverageParameters } from '@nktkas/hyperliquid';
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -37,7 +37,7 @@ export function useUpdateLeverage() {
         );
         if (resLeverage.status !== 'ok') {
           throw new Error(
-            (resLeverage as unknown as ErrorResponse).response ??
+            (resLeverage as unknown as { response: string }).response ??
               'Failed to update leverage',
           );
         }

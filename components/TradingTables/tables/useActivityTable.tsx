@@ -6,13 +6,12 @@ import {
 import AddressDropDownMenu from '@/components/AddressDropDownMenu';
 import { formatNumber } from '@/components/DisplayNumber';
 import { useIsWalletReady } from '@/context/misc/useIsWalletReady';
-import { useSubscribeUserData } from '@/hooks/use-subscribe-user-data';
 import { isValidEvmTxHash, isValidSolanaTxSig } from '@/lib/utils';
 // import HyperliquidIcon from '@/public/hyperliquid.webp';
 // import SolIcon from '@/public/sol_black_bg.webp';
 // import ETH from '@/public/eth.svg';
 import { isAddress as isSolanaAddress } from '@solana/kit';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '@/context/wallet';
 import { isEqual } from 'lodash-es';
 import { useTranslations } from 'next-intl';
@@ -34,7 +33,7 @@ import { useMisc } from '@/hooks/use-misc';
 export function useActivityTable({
   enabled = true,
 }: { enabled?: boolean } = {}) {
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
   const t = useTranslations();
   const { accountName } = useMisc();
   const { wallet } = useActiveWallet();
@@ -84,7 +83,7 @@ export function useActivityTable({
   const {
     data: activityDataRes,
     isLoading: activityLoading,
-    isEnabled: isActivityEnabled,
+    // isEnabled: isActivityEnabled,
     error: activityError,
   } = useQuery({
     queryKey: queryKey,
@@ -105,19 +104,19 @@ export function useActivityTable({
     ),
   });
 
-  useSubscribeUserData(() => {
-    if (isActivityEnabled && !activityLoading) {
-      const state = queryClient.getQueryState(queryKey);
-      const lastFetch = state?.dataUpdatedAt ?? 0;
-      const now = Date.now();
-      // if the last fetch is less than 3 seconds, skip the refetch
-      if (now - lastFetch >= 1000 * 2) {
-        setTimeout(() => {
-          queryClient.refetchQueries({ queryKey });
-        }, 2000);
-      }
-    }
-  }, [queryClient, isActivityEnabled, activityLoading]);
+  // useSubscribeUserData(() => {
+  //   if (isActivityEnabled && !activityLoading) {
+  //     const state = queryClient.getQueryState(queryKey);
+  //     const lastFetch = state?.dataUpdatedAt ?? 0;
+  //     const now = Date.now();
+  //     // if the last fetch is less than 3 seconds, skip the refetch
+  //     if (now - lastFetch >= 1000 * 2) {
+  //       setTimeout(() => {
+  //         queryClient.refetchQueries({ queryKey });
+  //       }, 2000);
+  //     }
+  //   }
+  // }, [queryClient, isActivityEnabled, activityLoading]);
 
   const activityColumns = useMemo(() => {
     return [
