@@ -4,6 +4,7 @@ import {
   AccountMetadata,
   BridgeStatus,
   CreateIntentAddressParams,
+  LighterFunding,
   LighterOrder,
   LighterTrade,
   OrderBookDetail,
@@ -106,6 +107,39 @@ export class LighterService {
     if (!response.ok) {
       const error = await response.json();
       throw new Error(error.error || 'Failed to get trade history');
+    }
+
+    const json = await response.json();
+    return json;
+  }
+
+  async getFundingHistory(params: {
+    account_index: number;
+    limit: number;
+    cursor?: string;
+  }): Promise<{
+    position_fundings: LighterFunding[];
+    next_cursor?: string;
+    code: number;
+  }> {
+    const query = new URLSearchParams();
+    query.set('account_index', String(params.account_index));
+    query.set('limit', String(params.limit));
+    query.set('side', 'all');
+    query.set(
+      'auth',
+      (await this.getAuthToken(params.account_index))?.auth ?? '',
+    );
+    if (params.cursor) {
+      query.set('cursor', params.cursor);
+    }
+    const response = await fetch(
+      `${this.basePath}/api/v1/positionFunding?${query.toString()}`,
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to get funding history');
     }
 
     const json = await response.json();

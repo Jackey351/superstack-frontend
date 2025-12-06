@@ -205,6 +205,16 @@ export interface LighterOrder {
   time_in_force: string;
 }
 
+export interface LighterFunding {
+  timestamp: number;
+  market_id: number;
+  funding_id: number;
+  change: string;
+  rate: string;
+  position_size: string;
+  position_side: 'long' | 'short';
+}
+
 export interface LighterPoolShare {
   public_pool_index: number;
   shares_amount: number;

@@ -281,9 +281,10 @@ declare module '@tanstack/react-query' {
           'lighter-account-info',
           Parameters<typeof lighterService.getAccountList>[0],
         ]
+      | ['lighter-pnl', Parameters<typeof lighterService.getPnlChartData>[0]]
       | [
-          'lighter-pnl',
-          Parameters<typeof lighterService.getPnlChartData>[0],
+          'lighter-perps-funding-history',
+          Parameters<typeof lighterService.getFundingHistory>[0],
         ];
   }
 }

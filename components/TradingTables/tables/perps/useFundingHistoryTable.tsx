@@ -1,64 +1,23 @@
-import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
-import { hyperliquidService } from '@/services/hyperliquid';
 import { TokenChain } from '@/services/OrderService/types';
-import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
-import {
-  Subscription,
-  UserFundingParameters,
-  UserFundingResponse,
-  WsUserFundingsEvent,
-} from '@nktkas/hyperliquid';
-import BigNumber from 'bignumber.js';
-import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Hex } from 'viem';
+import { useEffect, useMemo, useState } from 'react';
 import { BasicNumberCell, BasicNumberHeader } from '../../cells/BasicNumber';
 import { DateTimeCell, DateTimeHeader } from '../../cells/DateTime';
 import { TokenNameCell, TokenNameHeader } from '../../cells/TokenName';
 import { useTranslations } from 'next-intl';
-import { useQueries, UseQueryResult } from '@tanstack/react-query';
 import { BasicTextCell } from '../../cells/BasicText';
-import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
+import { useFundingHistoryDataSource } from '../../datasource/perps/useFundingHistoryDataSource';
 
-const useQueryWalletAndVaultChildFundingHistory = (
-  walletAddress?: string,
-  vaultChildAddresses?: string[],
-  {
-    enabled,
-  }: {
-    enabled?: boolean;
-  } = {},
-) => {
-  return useQueries({
-    queries: [walletAddress, ...(vaultChildAddresses ?? [])].map((address) => ({
-      queryKey: [
-        'user-funding',
-        { user: (address ?? '') as Hex, startTime: 0 },
-      ],
-      queryFn: ({ queryKey: [_, params] }) =>
-        hyperliquidService
-          .getInfoClient()
-          .userFunding(params as UserFundingParameters),
-      enabled: !!address && enabled,
-      refetchOnWindowFocus: false,
-    })),
-    combine: useCallback(
-      (data: UseQueryResult<UserFundingResponse, Error>[]) => {
-        return {
-          data: data
-            .reduce(
-              (acc, item) => acc.concat(item.data ?? []),
-              [] as UserFundingResponse,
-            )
-            .toSorted((a, b) => b.time - a.time),
-          isLoading: data.some((item) => item.isLoading),
-          error: data.find((item) => item.error)?.error,
-        };
-      },
-      [],
-    ),
-  });
-};
+export interface FundingHistoryItem {
+  unixTimestamp: number;
+  symbol: string;
+  displayName: string;
+  chain: TokenChain;
+  isLong: boolean;
+  onClick: () => void;
+  amountInNative: string;
+  paymentInUsd: number;
+  ratePercentage: number;
+}
 
 export function useFundingHistoryTable({
   walletAddress,
@@ -70,94 +29,70 @@ export function useFundingHistoryTable({
   initialEnabled: boolean;
 }) {
   const t = useTranslations();
-  const router = useRouter();
   const [enabled, setEnabled] = useState(false);
-  const enabledRef = useRef(false);
-  const { data: fundingHistoryInitialData } =
-    useQueryWalletAndVaultChildFundingHistory(
-      walletAddress,
-      vaultChildAddresses,
-      {
-        enabled,
-      },
-    );
-  const [fundingHistoryData, setFundingHistoryData] = useState<
-    WsUserFundingsEvent['fundings']
-  >([]);
-  const { perpsMarketData } = useHyperliquidMarketData();
-  const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
-
-  const handleFundingHistoryRowClick = useCallback(
-    (row: WsUserFundingsEvent['fundings'][0]) => {
-      router.push(`/perps/${row.coin}`);
-    },
-    [router],
-  );
+  const { fundingHistoryData, isLoading, error } = useFundingHistoryDataSource({
+    walletAddress,
+    vaultChildAddresses,
+    enabled,
+  });
 
   const fundingHistoryColumns = useMemo(() => {
     return [
       {
         header: <DateTimeHeader />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
-          return <DateTimeCell unixTimestamp={row.time / 1000} />;
+        cell: (row: FundingHistoryItem) => {
+          return <DateTimeCell unixTimestamp={row.unixTimestamp} />;
         },
         getRawHeader: () => t('Date'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
-          return new Date(row.time).toISOString();
+        getRawData: (row: FundingHistoryItem) => {
+          return new Date(row.unixTimestamp * 1000).toISOString();
         },
       },
       {
         header: <TokenNameHeader />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
-          const data = getHyperliquidCoinInfo({
-            symbol: row.coin,
-            chain: TokenChain.HyperPerps,
-            perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
-            perpsMarketDataList: perpsMarketData,
-            activeAssetData: undefined,
-          });
+        cell: (row: FundingHistoryItem) => {
           return (
             <TokenNameCell
-              symbol={data?.symbol ?? ''}
-              displayName={data?.displaySymbol ?? ''}
+              symbol={row.symbol}
+              displayName={row.displayName}
+              chain={row.chain}
               usePerpsIcon
-              isBuy={Number(row.szi) > 0}
-              onClick={() => handleFundingHistoryRowClick(row)}
+              isBuy={row.isLong}
+              onClick={row.onClick}
             />
           );
         },
         getRawHeader: () => t('Coin'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
-          return row.coin ?? '';
+        getRawData: (row: FundingHistoryItem) => {
+          return row.symbol ?? '';
         },
       },
       {
         header: () => t('Side'),
         headerClassName: 'min-w-20',
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => (
+        cell: (row: FundingHistoryItem) => (
           <BasicTextCell
-            text={t(Number(row.szi) > 0 ? 'Long' : 'Short')}
+            text={t(row.isLong ? 'Long' : 'Short')}
             align="left"
-            className={`min-w-20 font-sans text-sm! ${Number(row.szi) > 0 ? 'text-green-100' : 'text-red-100'}`}
+            className={`min-w-20 font-sans text-sm! ${row.isLong ? 'text-green-100' : 'text-red-100'}`}
           />
         ),
       },
       {
         header: <BasicNumberHeader title={t('Size')} align="left" />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
+        cell: (row: FundingHistoryItem) => {
           return (
             <BasicNumberCell
-              amount={Math.abs(Number(row.szi))}
-              suffix={` ${row.coin}`}
+              amount={row.amountInNative}
+              suffix={` ${row.displayName}`}
               align="left"
             />
           );
         },
         getRawHeader: () => t('Size'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
+        getRawData: (row: FundingHistoryItem) => {
           try {
-            const size = Math.abs(Number(row.szi));
-            return `${size} ${row.coin}`;
+            return `${row.amountInNative} ${row.displayName}`;
           } catch {
             return '';
           }
@@ -165,10 +100,10 @@ export function useFundingHistoryTable({
       },
       {
         header: <BasicNumberHeader title={t('Payment')} align="left" />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
+        cell: (row: FundingHistoryItem) => {
           return (
             <BasicNumberCell
-              amount={row.usdc}
+              amount={row.paymentInUsd}
               prefix="$"
               colored
               align="left"
@@ -176,92 +111,43 @@ export function useFundingHistoryTable({
           );
         },
         getRawHeader: () => t('Payment'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
-          return `${Number(row.usdc) < 0 ? '-' : Number(row.usdc) > 0 ? '+' : ''}$${Math.abs(Number(row.usdc))}`;
+        getRawData: (row: FundingHistoryItem) => {
+          return `$${Math.abs(Number(row.paymentInUsd))}`;
         },
       },
       {
         header: <BasicNumberHeader title={t('Rate')} align="left" />,
-        cell: (row: WsUserFundingsEvent['fundings'][0]) => {
+        cell: (row: FundingHistoryItem) => {
           return (
             <BasicNumberCell
-              amount={Number(row.fundingRate) * 100}
+              amount={row.ratePercentage}
               suffix="%"
               align="left"
             />
           );
         },
         getRawHeader: () => t('Rate'),
-        getRawData: (row: WsUserFundingsEvent['fundings'][0]) => {
+        getRawData: (row: FundingHistoryItem) => {
           try {
-            return `${BigNumber(Number(row.fundingRate)).multipliedBy(100).toString()}%`;
+            return `${row.ratePercentage}%`;
           } catch {
             return '';
           }
         },
       },
     ];
-  }, [handleFundingHistoryRowClick, hyperliquidUserData, perpsMarketData, t]);
+  }, [t]);
 
   useEffect(() => {
     if (initialEnabled) {
       setEnabled(true);
     }
   }, [initialEnabled]);
-  useEffect(() => {
-    enabledRef.current = enabled;
-  }, [enabled]);
-  useEffect(() => {
-    if (fundingHistoryInitialData) {
-      setFundingHistoryData(
-        fundingHistoryInitialData
-          .map((item) => ({
-            ...item.delta,
-            time: item.time,
-          }))
-          .toSorted((a, b) => b.time - a.time),
-      );
-    }
-  }, [fundingHistoryInitialData]);
-
-  useEffect(() => {
-    if (!walletAddress) return;
-    let cancelled = false;
-    let unsub: Subscription | null = null;
-    hyperliquidService
-      .getSubscriptionClient()
-      .userFundings({ user: walletAddress as Hex }, (data) => {
-        if (enabledRef.current) {
-          setFundingHistoryData((prev) => {
-            const newData = [...prev];
-            data.fundings.forEach((i) => {
-              if (
-                !newData.find((j) => j.coin === i.coin && j.time === i.time)
-              ) {
-                newData.push(i);
-              }
-            });
-            return newData.toSorted((a, b) => b.time - a.time);
-          });
-        }
-      })
-      .then((sub) => {
-        if (cancelled) {
-          sub.unsubscribe();
-        } else {
-          unsub = sub;
-        }
-      });
-    return () => {
-      cancelled = true;
-      unsub?.unsubscribe();
-    };
-  }, [walletAddress]);
 
   return {
     fundingHistoryColumns,
     fundingHistoryData,
-    fundingHistoryLoading: false,
-    fundingHistoryError: null,
+    fundingHistoryLoading: isLoading,
+    fundingHistoryError: error,
   };
 }
