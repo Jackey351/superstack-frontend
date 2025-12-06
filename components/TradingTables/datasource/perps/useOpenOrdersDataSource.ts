@@ -15,6 +15,7 @@ import {
   getLighterOrderType,
   isLighterTPSLOrder,
 } from '@/lib/lighterOrders';
+import { FrontendOpenOrdersResponse } from '@nktkas/hyperliquid';
 
 export function useOpenOrdersDataSource({
   walletAddress,
@@ -63,11 +64,20 @@ export function useOpenOrdersDataSource({
         triggerCondition: order.triggerCondition,
         tpsl: {
           symbol: tokenInfo.symbol,
-          tpPriceInUSD: order.children.find((i) =>
-            i.orderType.includes('Take Profit'),
+          tpPriceInUSD: (
+            order.children.find((i) =>
+              (i as FrontendOpenOrdersResponse[number]).orderType.includes(
+                'Take Profit',
+              ),
+            ) as FrontendOpenOrdersResponse[number] | undefined
           )?.triggerPx,
-          slPriceInUSD: order.children.find((i) => i.orderType.includes('Stop'))
-            ?.triggerPx,
+          slPriceInUSD: (
+            order.children.find((i) =>
+              (i as FrontendOpenOrdersResponse[number]).orderType.includes(
+                'Stop',
+              ),
+            ) as FrontendOpenOrdersResponse[number] | undefined
+          )?.triggerPx,
           amountInUSD: String(Number(order.sz) * Number(order.limitPx)),
           entryPriceInUSD: order.limitPx,
           positionSide: order.side === 'B' ? TradeSide.Long : TradeSide.Short,

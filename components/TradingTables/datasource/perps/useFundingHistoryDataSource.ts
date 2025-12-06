@@ -3,10 +3,10 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { TokenChain } from '@/services/OrderService/types';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import {
-  Subscription,
+  WebSocketSubscription,
   UserFundingParameters,
   UserFundingResponse,
-  WsUserFundingsEvent,
+  UserFundingsWsEvent,
 } from '@nktkas/hyperliquid';
 import BigNumber from 'bignumber.js';
 import { useRouter } from 'next/navigation';
@@ -82,7 +82,7 @@ export function useFundingHistoryDataSource({
   });
   const enabledRef = useRef(false);
   const [hyperliquidFundingHistoryData, setHyperliquidFundingHistoryData] =
-    useState<WsUserFundingsEvent['fundings'][0][]>([]);
+    useState<UserFundingsWsEvent['fundings'][0][]>([]);
   const { perpsMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
 
@@ -102,7 +102,7 @@ export function useFundingHistoryDataSource({
   useEffect(() => {
     if (!walletAddress) return;
     let cancelled = false;
-    let unsub: Subscription | null = null;
+    let unsub: WebSocketSubscription | null = null;
     hyperliquidService.subscriptionClient
       .userFundings({ user: walletAddress as Hex }, (data) => {
         if (enabledRef.current) {

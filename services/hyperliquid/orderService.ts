@@ -16,7 +16,7 @@ import {
   TokenDelegateParameters,
   CWithdrawParameters,
   SpotSendParameters,
-  UserDexAbstractionExchangeParameters,
+  UserDexAbstractionParameters,
   CreateVaultParameters,
   UsdSendParameters,
   ApproveBuilderFeeParameters,
@@ -224,7 +224,7 @@ export class OrderService {
     return res;
   }
 
-  async userDexAbstraction(args: UserDexAbstractionExchangeParameters) {
+  async userDexAbstraction(args: UserDexAbstractionParameters) {
     const signatureResponse = await requestSignHyperliquidTransaction({
       action: { ...args, type: 'userDexAbstraction' },
       isMainnet: this.isMainnet,

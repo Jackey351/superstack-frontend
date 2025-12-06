@@ -4,11 +4,11 @@ import { isEqual, pickBy } from 'lodash-es';
 import { TokenChain } from '@/services/OrderService/types';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
-import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import {
-  FrontendOpenOrdersResponse,
-  WsWebData2Event,
-} from '@nktkas/hyperliquid';
+  HyperliquidUserData,
+  useHyperliquidUserData,
+} from '@/hooks/use-hyperliquid-user-data';
+import { FrontendOpenOrdersResponse } from '@nktkas/hyperliquid';
 import { LighterMarginMode, useLighter } from '@/services/lighter';
 import { PositionItem } from '../../tables/perps/usePositionTable';
 import { getLighterCoinInfo } from '@/services/OrderService/utils/getLighterCoinInfo';
@@ -34,7 +34,7 @@ export function usePerpsPositionDataSource({
   const router = useRouter();
   const lighterState = useLighter();
   const [perpsPositionsData, setPerpsPositionsData] = useState<
-    WsWebData2Event['clearinghouseState']['assetPositions']
+    HyperliquidUserData['perpsPositions']
   >([]);
   const [perpsOpenOrdersData, setPerpsOpenOrdersData] =
     useState<FrontendOpenOrdersResponse>([]);

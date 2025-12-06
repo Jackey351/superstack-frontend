@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { Hex } from 'viem';
-import { HistoricalOrdersResponse, Subscription } from '@nktkas/hyperliquid';
+import {
+  FrontendOpenOrdersResponse,
+  HistoricalOrdersResponse,
+  WebSocketSubscription,
+} from '@nktkas/hyperliquid';
 import { useRouter } from 'next/navigation';
 import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
@@ -111,7 +115,7 @@ export function useOrderHistoryDataSource({
       return;
     }
     let cancelled = false;
-    let unsub: Subscription | null = null;
+    let unsub: WebSocketSubscription | null = null;
     hyperliquidService
       .subscribeToOrderUpdates(walletAddress as Hex, () => {
         if (enabledRef.current) {
@@ -185,11 +189,19 @@ export function useOrderHistoryDataSource({
         })(),
         reduceOnly: order.order.reduceOnly,
         triggerCondition: order.order.triggerCondition,
-        tpPriceInUSD: order.order.children.find((i) =>
-          i.orderType.includes('Take Profit'),
+        tpPriceInUSD: (
+          order.order.children.find((i) =>
+            (i as FrontendOpenOrdersResponse[number]).orderType.includes(
+              'Take Profit',
+            ),
+          ) as FrontendOpenOrdersResponse[number] | undefined
         )?.triggerPx,
-        slPriceInUSD: order.order.children.find((i) =>
-          i.orderType.includes('Stop Loss'),
+        slPriceInUSD: (
+          order.order.children.find((i) =>
+            (i as FrontendOpenOrdersResponse[number]).orderType.includes(
+              'Stop Loss',
+            ),
+          ) as FrontendOpenOrdersResponse[number] | undefined
         )?.triggerPx,
         status: order.status,
       });

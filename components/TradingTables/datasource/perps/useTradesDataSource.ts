@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Subscription } from '@nktkas/hyperliquid';
+import { WebSocketSubscription } from '@nktkas/hyperliquid';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { useTradeFilter } from '../../hooks/useTradeFilter';
 import { uniqBy } from 'lodash-es';
@@ -111,7 +111,7 @@ export function useTradesDataSource() {
     if (!tokenId || !pathname.includes('/perps/')) return;
     setTradesLoading(true);
     let cancelled = false;
-    let unsub: Subscription | undefined = undefined;
+    let unsub: WebSocketSubscription | undefined = undefined;
     hyperliquidService
       .subscribeToTrades(decodeURIComponent(tokenId ?? ''), (orderBook) => {
         if (selectedMarketRef.current !== 'Hyperliquid') {

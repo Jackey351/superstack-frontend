@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { Hex } from 'viem';
-import { Subscription, UserFillsResponse } from '@nktkas/hyperliquid';
+import { WebSocketSubscription, UserFillsResponse } from '@nktkas/hyperliquid';
 import { useRouter } from 'next/navigation';
 import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
@@ -107,7 +107,7 @@ export function useTradeHistoryDataSource({
       return;
     }
     let cancelled = false;
-    let unsub: Subscription | null = null;
+    let unsub: WebSocketSubscription | null = null;
     hyperliquidService
       .subscribeToOrderUpdates(walletAddress as Hex, () => {
         if (enabledRef.current) {
