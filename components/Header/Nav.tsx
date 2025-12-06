@@ -73,8 +73,8 @@ const Nav: FC<{
         authRequired: true,
       },
       {
-        name: t('Credit'),
-        href: '/credit',
+        name: t('Margin'),
+        href: '/margin',
         visible: !wallet || !!wallet?.isHyperliquidMainEthereumAddress,
         authRequired: false,
         badge: 'New',
