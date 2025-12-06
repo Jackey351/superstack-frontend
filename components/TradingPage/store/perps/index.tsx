@@ -6,7 +6,7 @@ import { useSubscribeActiveAssetCtx } from '@/hooks/use-subscribe-active-asset-c
 import { hyperliquidService } from '@/services/hyperliquid';
 import {
   FundingHistoryResponse,
-  WsActiveAssetCtxEvent,
+  ActiveAssetCtxWsEvent,
 } from '@nktkas/hyperliquid';
 import { useQuery } from '@tanstack/react-query';
 import { isEqual } from 'lodash-es';
@@ -14,7 +14,7 @@ import { createContext, useEffect, useMemo, useState } from 'react';
 
 export const PerpsContext = createContext<{
   universe: PerpData | null;
-  assetCtxs: WsActiveAssetCtxEvent['ctx'] | null;
+  assetCtxs: ActiveAssetCtxWsEvent['ctx'] | null;
   fundingHistory: FundingHistoryResponse;
   selectedMarket: string;
   handleSelectMarket: (market: string) => void;
@@ -38,7 +38,7 @@ export const PerpsProvider = ({ children }: { children: React.ReactNode }) => {
   });
   const [universe, setUniverse] = useState<PerpData | null>(null);
   const [assetCtxs, setAssetCtxs] = useState<
-    WsActiveAssetCtxEvent['ctx'] | null
+    ActiveAssetCtxWsEvent['ctx'] | null
   >(null);
   const [fundingHistory, setFundingHistory] = useState<FundingHistoryResponse>(
     [],

@@ -8,7 +8,7 @@ import { TradeBook } from '../../tables/spot/useTradesTableColumns';
 import { usePathname } from 'next/navigation';
 import { uniqBy } from 'lodash-es';
 import { hyperliquidService } from '@/services/hyperliquid';
-import { Subscription } from '@nktkas/hyperliquid';
+import { WebSocketSubscription } from '@nktkas/hyperliquid';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
@@ -103,7 +103,7 @@ export function useTradesDataSource({
     if (!hypercoreUniverseName || !displaySymbol || !enabled) return;
     setHyperliquidTradesLoading(true);
     let cancelled = false;
-    let unsub: Subscription | null = null;
+    let unsub: WebSocketSubscription | null = null;
 
     hyperliquidService
       .subscribeToTrades(hypercoreUniverseName, (orderBook) => {

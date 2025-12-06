@@ -4,9 +4,9 @@ import { formatPerpsPrice } from '@/lib/perpsPriceFormatter';
 import { LeverageType, TokenView } from '@/services/OrderService/types';
 import {
   MetaAndAssetCtxsResponse,
-  WsAssetCtxsEvent,
-  WsL2BookEvent,
-  WsWebData2Event,
+  AssetCtxsWsEvent,
+  L2BookWsEvent,
+  WebData2WsEvent,
 } from '@nktkas/hyperliquid';
 import BigNumber from 'bignumber.js';
 
@@ -216,7 +216,7 @@ function _getAssetIndex(_coin: string, _universe: unknown[]): number {
 
 function _getCurrentPosition(
   _coin: string,
-  _assetPositions: WsWebData2Event['clearinghouseState']['assetPositions'],
+  _assetPositions: WebData2WsEvent['clearinghouseState']['assetPositions'],
 ) {
   return _assetPositions.find((position) => position.position.coin === _coin)
     ?.position;
@@ -470,8 +470,8 @@ function _getSzDecimals(_coin: string, _universe: unknown[]): number {
 }
 
 function _buildOrderBook(bookLevels: {
-  bids: WsL2BookEvent['levels'][number];
-  asks: WsL2BookEvent['levels'][number];
+  bids: L2BookWsEvent['levels'][number];
+  asks: L2BookWsEvent['levels'][number];
 }): OrderBook {
   let cumulativeSize = 0;
   let cumulativeNotional = 0;
@@ -520,7 +520,7 @@ function calculateLiquidationPrice({
 }: {
   token: TokenView;
   clearinghouseState: HyperliquidUserData['clearinghouseState'];
-  assetCtx: WsAssetCtxsEvent['ctxs'][number] | null;
+  assetCtx: AssetCtxsWsEvent['ctxs'][number] | null;
   marginTableId: number;
   marginTables: MetaAndAssetCtxsResponse['0']['marginTables'];
   leverage: {
@@ -532,8 +532,8 @@ function calculateLiquidationPrice({
   userLimitPx: number | null;
   isBuyOrder: boolean;
   book: {
-    bids: WsL2BookEvent['levels'][number];
-    asks: WsL2BookEvent['levels'][number];
+    bids: L2BookWsEvent['levels'][number];
+    asks: L2BookWsEvent['levels'][number];
   };
   isReduceOnly: boolean;
   slippagePercent: number;

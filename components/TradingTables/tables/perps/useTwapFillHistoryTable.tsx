@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Subscription, WsUserTwapSliceFillsEvent } from '@nktkas/hyperliquid';
+import {
+  WebSocketSubscription,
+  UserTwapSliceFillsWsEvent,
+} from '@nktkas/hyperliquid';
 import { useRouter } from 'next/navigation';
 import {
   DateTimeCell,
@@ -39,11 +42,11 @@ export function useTwapFillHistoryTable({
   const t = useTranslations();
   const router = useRouter();
   const [twapFillHistoryData, setTwapFillHistoryData] = useState<
-    WsUserTwapSliceFillsEvent['twapSliceFills']
+    UserTwapSliceFillsWsEvent['twapSliceFills']
   >([]);
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
-  const subscriptionRef = useRef<Subscription | null>(null);
+  const subscriptionRef = useRef<WebSocketSubscription | null>(null);
   const twapCreatedToastRef = useRef<string | number | null>(null);
 
   const getSymbol = useCallback(
@@ -81,7 +84,7 @@ export function useTwapFillHistoryTable({
   );
 
   const handleTwapFillHistoryRowClick = useCallback(
-    (row: WsUserTwapSliceFillsEvent['twapSliceFills'][number]) => {
+    (row: UserTwapSliceFillsWsEvent['twapSliceFills'][number]) => {
       if (isPerps) {
         router.push(`/perps/${row.fill.coin}`);
       } else {
@@ -96,14 +99,14 @@ export function useTwapFillHistoryTable({
     return [
       {
         header: <DateTimeHeader />,
-        cell: (row: WsUserTwapSliceFillsEvent['twapSliceFills'][number]) => (
+        cell: (row: UserTwapSliceFillsWsEvent['twapSliceFills'][number]) => (
           <DateTimeCell unixTimestamp={row.fill.time / 1000} />
         ),
         getRawHeader: () => t('Date'),
       },
       {
         header: <TokenNameHeader />,
-        cell: (row: WsUserTwapSliceFillsEvent['twapSliceFills'][number]) => {
+        cell: (row: UserTwapSliceFillsWsEvent['twapSliceFills'][number]) => {
           const { symbol, displaySymbol, imageUrl } = getSymbol(row.fill.coin);
           return (
             <TokenNameCell
@@ -120,7 +123,7 @@ export function useTwapFillHistoryTable({
       },
       {
         header: <AmountOrUSDAmountHeader align="left" />,
-        cell: (row: WsUserTwapSliceFillsEvent['twapSliceFills'][number]) => {
+        cell: (row: UserTwapSliceFillsWsEvent['twapSliceFills'][number]) => {
           const { symbol } = getSymbol(row.fill.coin);
           return (
             <AmountOrUSDAmountCell
@@ -137,7 +140,7 @@ export function useTwapFillHistoryTable({
         header: (
           <PriceOrMarketCapHeader marketCapAvailable={false} align="left" />
         ),
-        cell: (row: WsUserTwapSliceFillsEvent['twapSliceFills'][number]) => (
+        cell: (row: UserTwapSliceFillsWsEvent['twapSliceFills'][number]) => (
           <PriceOrMarketCapCell
             priceUsd={Number(row.fill.px)}
             isBuy={row.fill.side === 'B'}
@@ -148,7 +151,7 @@ export function useTwapFillHistoryTable({
       },
       {
         header: <BasicNumberHeader title={t('Closed PnL')} align="left" />,
-        cell: (row: WsUserTwapSliceFillsEvent['twapSliceFills'][number]) => {
+        cell: (row: UserTwapSliceFillsWsEvent['twapSliceFills'][number]) => {
           return (
             <BasicNumberCell
               amount={row.fill.closedPnl}
@@ -163,7 +166,7 @@ export function useTwapFillHistoryTable({
   }, [getSymbol, isPerps, t]);
 
   const updateNewTwapFillHistoryData = useEventCallback(
-    (data: WsUserTwapSliceFillsEvent) => {
+    (data: UserTwapSliceFillsWsEvent) => {
       if (data.isSnapshot) {
         setTwapFillHistoryData(
           data.twapSliceFills

@@ -1,6 +1,6 @@
 import {
   UpdateLeverageParameters,
-  WsActiveAssetDataEvent,
+  ActiveAssetDataWsEvent,
   WebData2Response,
 } from '@nktkas/hyperliquid';
 import { createContext, FC, useMemo } from 'react';
@@ -19,7 +19,7 @@ export const HyperliquidContext = createContext<{
   hyperliquidUserData: HyperliquidUserData | null;
   perpsMarketData: PerpData[];
   hyperCoreMarketData: HyperCoreMarketData;
-  activeAssetDataMap: Record<string, WsActiveAssetDataEvent>;
+  activeAssetDataMap: Record<string, ActiveAssetDataWsEvent>;
   perpsFee: {
     isLoading: boolean;
     stakingDiscountInPercentage: number;

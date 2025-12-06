@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Subscription } from '@nktkas/hyperliquid';
+import { WebSocketSubscription } from '@nktkas/hyperliquid';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { TokenChain } from '@/services/OrderService/types';
 import { hyperliquidService } from '@/services/hyperliquid';
@@ -16,7 +16,7 @@ export function useCoinPrice(
 
   useEffect(() => {
     let cancelled = false;
-    let _sub: Subscription | null = null;
+    let _sub: WebSocketSubscription | null = null;
     hyperliquidService
       .subscribeToActiveAssetCtx('SOL', (data) => {
         setSolToUsdc(String(data.ctx.markPx));

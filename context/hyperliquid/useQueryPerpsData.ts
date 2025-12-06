@@ -3,8 +3,8 @@ import { HYPERLIQUID_EXTRA_DEX_MAP } from '@/constants';
 import { hyperliquidService } from '@/services/hyperliquid';
 import {
   MetaAndAssetCtxsResponse,
-  Subscription,
-  WsAssetCtxsEvent,
+  WebSocketSubscription,
+  AssetCtxsWsEvent,
 } from '@nktkas/hyperliquid';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
@@ -115,10 +115,10 @@ export const useQueryPerpsData = () => {
   }, [initialPerpsMetaDataByDex, status]);
   useEffect(() => {
     let cancelled = false;
-    let unsub: Subscription | null = null;
+    let unsub: WebSocketSubscription | null = null;
     hyperliquidService.subscriptionClient
       .assetCtxs(
-        throttle((data: WsAssetCtxsEvent) => {
+        throttle((data: AssetCtxsWsEvent) => {
           setPerpsMetaDataByDex((prev) => {
             const newMap = new Map(prev);
             newMap.set('hyperliquid', {
@@ -147,7 +147,7 @@ export const useQueryPerpsData = () => {
   }, []);
   useEffect(() => {
     let cancelled = false;
-    let unsub: Subscription | null = null;
+    let unsub: WebSocketSubscription | null = null;
     hyperliquidService.subscriptionClient
       .assetCtxs({ dex: HYPERLIQUID_EXTRA_DEX_MAP.xyz.name }, (data) => {
         setPerpsMetaDataByDex((prev) => {

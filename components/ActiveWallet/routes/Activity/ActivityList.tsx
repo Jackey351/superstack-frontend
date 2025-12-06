@@ -1,16 +1,11 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from 'react';
-import {
-  InfiniteData,
-  useInfiniteQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { ActivityItem, fetchActivity } from '@/api/activity';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useActiveWallet } from '@/context/wallet';
 import Skeleton from './Skeleton';
 import ActivityCard from './ActivityCard';
-import { useSubscribeUserData } from '@/hooks/use-subscribe-user-data';
 import { isValidEvmTxHash, isValidSolanaTxSig } from '@/lib/utils';
 import numeral from 'numeral';
 
@@ -49,7 +44,7 @@ const ActivityList = () => {
     // '0x9e02aca9865e1859bb7865f6f64801e804a173df' ??
     wallet?.ethereumAddress ?? '';
 
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
   const queryKey = [
     'activity',
     {
@@ -85,58 +80,58 @@ const ActivityList = () => {
       enabled: !!(wallet?.solanaAddress && wallet?.ethereumMainAddress),
     });
 
-  const updateLatestData = async () => {
-    const latestPage = await fetchActivity({
-      wallet_address: address,
-      cursor: undefined,
-    });
-    const currentData =
-      queryClient.getQueryData<InfiniteData<{ data: ActivityItem[] }>>(
-        queryKey,
-      );
-    const allTxSignatures = (currentData?.pages ?? [])
-      .flatMap((d) => d.data)
-      .map((item) => item.tx_signature);
+  // const updateLatestData = async () => {
+  //   const latestPage = await fetchActivity({
+  //     wallet_address: address,
+  //     cursor: undefined,
+  //   });
+  //   const currentData =
+  //     queryClient.getQueryData<InfiniteData<{ data: ActivityItem[] }>>(
+  //       queryKey,
+  //     );
+  //   const allTxSignatures = (currentData?.pages ?? [])
+  //     .flatMap((d) => d.data)
+  //     .map((item) => item.tx_signature);
 
-    const newItems = latestPage.data.filter(
-      (item) => !allTxSignatures.includes(item.tx_signature),
-    );
+  //   const newItems = latestPage.data.filter(
+  //     (item) => !allTxSignatures.includes(item.tx_signature),
+  //   );
 
-    if (newItems.length > 0) {
-      queryClient.setQueryData(
-        queryKey,
-        (old?: { pages: { data: ActivityItem[] }[]; pageParams: number[] }) => {
-          if (!old) {
-            return {
-              pages: [{ ...latestPage, data: newItems }],
-              pageParams: [undefined],
-            };
-          }
-          const firstPage = old.pages[0];
-          return {
-            ...old,
-            pages: [
-              { ...firstPage, data: [...newItems, ...firstPage.data] },
-              ...old.pages.slice(1),
-            ],
-            pageParams: old.pageParams,
-          };
-        },
-      );
-      if (interval) {
-        clearInterval(interval);
-        interval = undefined;
-      }
-    }
-  };
+  //   if (newItems.length > 0) {
+  //     queryClient.setQueryData(
+  //       queryKey,
+  //       (old?: { pages: { data: ActivityItem[] }[]; pageParams: number[] }) => {
+  //         if (!old) {
+  //           return {
+  //             pages: [{ ...latestPage, data: newItems }],
+  //             pageParams: [undefined],
+  //           };
+  //         }
+  //         const firstPage = old.pages[0];
+  //         return {
+  //           ...old,
+  //           pages: [
+  //             { ...firstPage, data: [...newItems, ...firstPage.data] },
+  //             ...old.pages.slice(1),
+  //           ],
+  //           pageParams: old.pageParams,
+  //         };
+  //       },
+  //     );
+  //     if (interval) {
+  //       clearInterval(interval);
+  //       interval = undefined;
+  //     }
+  //   }
+  // };
 
-  useSubscribeUserData(() => {
-    if (!interval) {
-      interval = setInterval(() => {
-        updateLatestData();
-      }, 1000);
-    }
-  });
+  // useSubscribeUserData(() => {
+  //   if (!interval) {
+  //     interval = setInterval(() => {
+  //       updateLatestData();
+  //     }, 1000);
+  //   }
+  // });
 
   useEffect(() => {
     return () => {

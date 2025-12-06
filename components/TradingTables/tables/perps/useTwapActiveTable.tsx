@@ -39,11 +39,13 @@ import {
 } from '../../cells/TWAPAveragePrice';
 import { useTranslations } from 'next-intl';
 import { TradingTablesColumn } from '../../context/types';
-import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { WsWebData2Event } from '@nktkas/hyperliquid';
+import {
+  HyperliquidUserData,
+  useHyperliquidUserData,
+} from '@/hooks/use-hyperliquid-user-data';
 import { useIsMobile } from '@/hooks/use-mobile';
 
-type TwapStateWithId = WsWebData2Event['twapStates'][number][1] & {
+type TwapStateWithId = HyperliquidUserData['twapStates'][number][1] & {
   twapId: number;
 };
 

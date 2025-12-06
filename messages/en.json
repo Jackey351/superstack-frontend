@@ -1083,5 +1083,6 @@
   "sub_account_name_length_restriction": "Sub account name must be at least 3 letters long, at most 25 letters long.",
   "lighter_sub_account_created_failed": "Lighter Sub account created failed",
   "Optional": "Optional",
-  "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!"
+  "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!",
+  "Closed PNL": "Closed PNL"
 }

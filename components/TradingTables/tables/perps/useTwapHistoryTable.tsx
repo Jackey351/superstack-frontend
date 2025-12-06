@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Subscription,
+  WebSocketSubscription,
   TwapHistoryResponse,
-  WsUserTwapHistoryEvent,
+  UserTwapHistoryWsEvent,
 } from '@nktkas/hyperliquid';
 import { useRouter } from 'next/navigation';
 import {
@@ -51,7 +51,7 @@ export function useTwapHistoryTable({
   );
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
-  const subscriptionRef = useRef<Subscription | null>(null);
+  const subscriptionRef = useRef<WebSocketSubscription | null>(null);
 
   const getSymbol = useCallback(
     (coin: string) => {
@@ -216,7 +216,7 @@ export function useTwapHistoryTable({
   }, [getSymbol, isPerps, t]);
 
   const updateNewTwapHistoryData = useEventCallback(
-    (data: WsUserTwapHistoryEvent) => {
+    (data: UserTwapHistoryWsEvent) => {
       if (data.isSnapshot) {
         setTwapHistoryData(
           data.history
