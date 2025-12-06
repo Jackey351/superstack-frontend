@@ -79,7 +79,11 @@ export function useMobilePerpsTable(options: UseMobilePerpsTableOptions = {}) {
         position: 'topLeft',
         render: (row: PerpsTableDataWithExtra) => {
           return (
-            <PerpsTokenCard name={row.perpId} maxLeverage={row.maxLeverage} />
+            <PerpsTokenCard
+              name={row.perpId}
+              displaySymbol={row.displaySymbol}
+              maxLeverage={row.maxLeverage}
+            />
           );
         },
       },

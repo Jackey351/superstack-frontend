@@ -34,6 +34,7 @@ export function useMarketSelectTable({
           return (
             <PerpsTokenCard
               name={row.name}
+              displaySymbol={row.displaySymbol}
               maxLeverage={row.maxLeverage}
               selectable={selectable}
               isSuperstack={isSuperstack?.(row)}

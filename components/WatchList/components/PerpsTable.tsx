@@ -23,7 +23,7 @@ const PerpsTable: FC<{
   const { updateWatchlist, perpsWatchlist } = useWatchlist();
 
   const handleUpdateWatchlist = useCallback(
-    (coin: string) => (e: MouseEvent) => {
+    (coin: string, displaySymbol?: string) => (e: MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
       updateWatchlist({
@@ -31,6 +31,7 @@ const PerpsTable: FC<{
         watch_type: WatchListType.HyperliquidPerps,
         watch_id: coin,
         name: coin,
+        displaySymbol: displaySymbol,
       });
     },
     [updateWatchlist, perpsWatchlist],
@@ -53,7 +54,7 @@ const PerpsTable: FC<{
               {perpsWatchlist.find((perps) => perps.coin === row.name) ? (
                 <CheckIcon
                   className="text-brand-primary size-3 cursor-pointer transition-colors duration-200"
-                  onClick={handleUpdateWatchlist(row.name)}
+                  onClick={handleUpdateWatchlist(row.name, row.displaySymbol)}
                 />
               ) : (
                 <AddIcon className="size-3 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
@@ -61,7 +62,9 @@ const PerpsTable: FC<{
               <PerpsIcon coin={row.name} className="size-8 rounded-full" />
               <div className="flex flex-col gap-0 pl-1">
                 <div className="flex items-center space-x-2">
-                  <span className="text-[15px] text-slate-50">{row.name}</span>
+                  <span className="text-[15px] text-slate-50">
+                    {row.displaySymbol}
+                  </span>
                   {row.maxLeverage && (
                     <span className="text-sm text-[#FFBF00]">
                       {row.maxLeverage}x

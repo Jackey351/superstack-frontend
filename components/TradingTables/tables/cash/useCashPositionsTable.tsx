@@ -39,7 +39,7 @@ export function useCashPositionsTable() {
     return cashList
       .map((token) => {
         const balance =
-          token.name !== 'USDC (Crypto)'
+          token.name !== 'USDC (Spot)'
             ? cashBalance?.find(
                 (b) =>
                   b.token_symbol === token.symbol && b.chain === token.chain,

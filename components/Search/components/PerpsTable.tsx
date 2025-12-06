@@ -47,7 +47,7 @@ const PerpsTable: FC<{
   const { addHistory } = useSearchHistory();
   const timeframe = useAtomValue(selectedTimeframeAtom);
   const handleUpdateWatchlist = useCallback(
-    (coin: string) => (e: MouseEvent) => {
+    (coin: string, displaySymbol?: string) => (e: MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
       updateWatchlist({
@@ -55,6 +55,7 @@ const PerpsTable: FC<{
         watch_type: WatchListType.HyperliquidPerps,
         watch_id: coin,
         name: coin,
+        displaySymbol: displaySymbol,
       });
     },
     [updateWatchlist, perpsWatchlist],
@@ -75,12 +76,12 @@ const PerpsTable: FC<{
               {perpsWatchlist.find((perps) => perps.coin === row.perpId) ? (
                 <CheckIcon
                   className="text-brand-primary size-3 shrink-0 cursor-pointer transition-colors duration-200"
-                  onClick={handleUpdateWatchlist(row.perpId)}
+                  onClick={handleUpdateWatchlist(row.perpId, row.displaySymbol)}
                 />
               ) : (
                 <AddIcon
                   className="size-3 shrink-0 cursor-pointer text-slate-500/50 transition-colors duration-200 hover:text-slate-300"
-                  onClick={handleUpdateWatchlist(row.perpId)}
+                  onClick={handleUpdateWatchlist(row.perpId, row.displaySymbol)}
                 />
               )}
               <PerpsIcon coin={row.perpId} className="size-8 rounded-full" />

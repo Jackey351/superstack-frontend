@@ -206,6 +206,7 @@ export function useHighlighted({
               watch_type: WatchListType.HyperliquidPerps,
               watch_id: data.perpId,
               name: data.perpId,
+              displaySymbol: data.displaySymbol,
             });
           }
         }

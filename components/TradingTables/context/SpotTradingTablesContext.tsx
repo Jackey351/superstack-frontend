@@ -43,7 +43,7 @@ const hyperSpotUsdcPositionsAtom = atom((get) => {
     {
       isUsdcSpot: true,
       chain: 'hypercore',
-      symbol: 'USDC (Crypto)',
+      symbol: 'USDC (Spot)',
       imageUrl: usdcSpotToken.imageUrl,
       amountInUsd: usdcSpotToken?.displayAmount,
       amountInNative: usdcSpotToken?.amountUSD,

@@ -23,7 +23,7 @@ export function useColumns(
   const { updateWatchlist, perpsWatchlist } = useWatchlist();
 
   const handleUpdatePerpsWatchlist = useCallback(
-    (coin: string) => (e: MouseEvent) => {
+    (coin: string, displaySymbol?: string) => (e: MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
       updateWatchlist({
@@ -31,6 +31,7 @@ export function useColumns(
         watch_type: WatchListType.HyperliquidPerps,
         watch_id: coin,
         name: coin,
+        displaySymbol: displaySymbol,
       });
     },
     [updateWatchlist, perpsWatchlist],
@@ -55,7 +56,10 @@ export function useColumns(
                   {watchingTokens.find((token) => token.id === row.id) ? (
                     <CheckIcon
                       className="text-brand-primary size-3 cursor-pointer transition-colors duration-200"
-                      onClick={handleUpdatePerpsWatchlist(row.watchId)}
+                      onClick={handleUpdatePerpsWatchlist(
+                        row.watchId,
+                        row.displaySymbol,
+                      )}
                     />
                   ) : (
                     <AddIcon className="size-3 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
@@ -84,7 +88,7 @@ export function useColumns(
               {row.watchType === WatchListType.HyperliquidPerps && (
                 <div className="flex items-center space-x-2">
                   <span className="text-[15px] text-slate-50">
-                    {row.symbol}
+                    {row.displaySymbol || row.symbol}
                   </span>
                   <span className="text-sm text-[#FFBF00]">
                     {row.maxLeverage}x

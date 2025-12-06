@@ -49,6 +49,7 @@ export function useWatchlist() {
         'wallet_address' | 'account_type'
       > & {
         name: string;
+        displaySymbol?: string;
         symbol?: string;
         imageUrl?: string;
         chain?: string;
@@ -146,10 +147,11 @@ export function useWatchlist() {
           break;
         }
       }
+      const displayName = params.displaySymbol || params.name;
       if (params.is_add) {
-        toast.success(`${params.name} added to watchlist`);
+        toast.success(`${displayName} added to watchlist`);
       } else {
-        toast.success(`${params.name} removed from watchlist`);
+        toast.success(`${displayName} removed from watchlist`);
       }
       watchlistResOutdatedRef.current = true;
       const newParams: Parameters<typeof requestUpdateWatchList>[0] = {
