@@ -44,8 +44,8 @@ export function useTradesTableColumns({
   showMaker,
 }: {
   showTrader: boolean;
-  showTaker: boolean;
-  showMaker: boolean;
+  showTaker?: boolean;
+  showMaker?: boolean;
 }) {
   const t = useTranslations();
 

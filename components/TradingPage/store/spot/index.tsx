@@ -28,7 +28,7 @@ export const SpotContext = createContext<{
   selectedPoolData: PoolData | undefined;
   updatePriceUSD: Dispatch<SetStateAction<number | null>>;
   handleSelectPool: (pool: string) => void;
-  isSpotPage: boolean;
+  isSpotPage?: boolean;
 }>({
   spotMetaData: undefined,
   spotMemeTokenScanInfo: undefined,

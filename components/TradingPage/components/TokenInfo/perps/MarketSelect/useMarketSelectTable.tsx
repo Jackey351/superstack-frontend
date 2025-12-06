@@ -33,6 +33,7 @@ export function useMarketSelectTable({
             <PerpsTokenCard
               chain={row.chain}
               name={row.name}
+              displaySymbol={row.displaySymbol}
               maxLeverage={row.maxLeverage}
               marketName={row.marketName}
             />

@@ -223,7 +223,7 @@ export default function Waitlist() {
     <div className="flex h-full items-center">
       <div className="mx-4 w-[500px] sm:mx-auto">
         <div className="mb-[14px]">
-          <h1 className="text-2xl font-medium text-slate-100">{t('Credit')}</h1>
+          <h1 className="text-2xl font-medium text-slate-100">{t('Margin')}</h1>
           <p className="mt-2 text-base text-slate-500">{t('credit_bio')}</p>
         </div>
 

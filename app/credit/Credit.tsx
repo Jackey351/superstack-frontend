@@ -45,7 +45,7 @@ const Credit: FC = () => {
       <div className="flex w-full items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-medium">{t('Credit')}</h1>
+            <h1 className="text-2xl font-medium">{t('Margin')}</h1>
             <span className="flex h-6 items-center justify-center rounded-md border border-[#35F7FE]/4 bg-[#35F7FE]/12 p-2 text-sm leading-none font-medium text-[#35F7FE]/90">
               Beta
             </span>

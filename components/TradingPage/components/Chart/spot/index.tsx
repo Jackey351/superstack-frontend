@@ -9,7 +9,7 @@ const SpotChart = ({
   szDecimals,
 }: {
   universeName?: string;
-  isHyperCore: boolean;
+  isHyperCore?: boolean;
   szDecimals?: number;
 }) => {
   return (

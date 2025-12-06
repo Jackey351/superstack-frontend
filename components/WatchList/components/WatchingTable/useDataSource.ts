@@ -17,6 +17,7 @@ import { PerpsTimeframe } from '@/api/perps';
 export interface WatchingTokenItem {
   id: string;
   symbol: string;
+  displaySymbol?: string;
   maxLeverage: number;
   imageUrl: string;
   watchId: string;
@@ -127,6 +128,7 @@ export function useDataSource({ enabled = true }: { enabled?: boolean } = {}) {
       watchingTokens.push({
         id,
         symbol: tokenName,
+        displaySymbol: perpsData?.displaySymbol,
         imageUrl: '',
         watchId: tokenName,
         watchType: WatchListType.HyperliquidPerps,

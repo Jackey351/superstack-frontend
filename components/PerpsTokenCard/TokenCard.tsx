@@ -26,9 +26,10 @@ const TokenCard: FC<{
         watch_type: WatchListType.HyperliquidPerps,
         watch_id: coin,
         name: coin,
+        displaySymbol: displaySymbol,
       });
     },
-    [updateWatchlist, perpsWatchlist],
+    [updateWatchlist, perpsWatchlist, displaySymbol],
   );
 
   if (!name) return null;
@@ -60,7 +61,7 @@ const TokenCard: FC<{
         <div className="flex flex-col">
           <div className="flex max-w-[240px] items-center gap-2">
             <span className="text-base text-slate-50">
-              {displaySymbol || name}
+              {displaySymbol}
             </span>
             {maxLeverage !== undefined && (
               <span className="text-sm text-[#FFBF00]">{maxLeverage}x</span>

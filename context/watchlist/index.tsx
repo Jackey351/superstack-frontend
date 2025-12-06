@@ -17,6 +17,7 @@ export const WatchlistContext = createContext<{
       'wallet_address' | 'account_type'
     > & {
       name: string;
+      displaySymbol?: string;
       symbol?: string;
       imageUrl?: string;
       chain?: string;

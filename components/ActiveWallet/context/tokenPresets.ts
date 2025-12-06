@@ -113,7 +113,7 @@ export const HYPER_PERPS_USDC = {
 export const HYPER_SPOT_USDC = {
   id: 'hyper-spot-usdc',
   address: HYPERLIQUID_SPOT_USDC_MINT,
-  name: 'USDC (Crypto)',
+  name: 'USDC (Spot)',
   symbol: 'USDC',
   chain: AccountTokenChain.HYPERCORE,
   decimals: USD_DECIMALS,
