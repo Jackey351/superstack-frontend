@@ -26,7 +26,7 @@ import { useWalletConnectContext } from './context';
 import isMobile from 'is-mobile';
 import { SolanaMobileWalletAdapter } from '@solana-mobile/wallet-adapter-mobile';
 import { useWalletModal } from '@solana/wallet-adapter-react-ui';
-import { getAddress } from 'viem';
+// import { getAddress } from 'viem';
 
 const RECENT_LOGIN_WALLET_STORAGE_KEY = 'recent_login_wallet';
 const recentLoginWalletAtom = atomWithStorage<LoginTypeAll | null>(
@@ -85,7 +85,7 @@ export const useLoginWallets = (isBackup?: boolean) => {
 
   const { connectors, connectAsync } = useConnect();
   const { address: evmAddress } = useAccount();
-  const [, setPhantomEVMAddress] = useAtom(phantomEVMAddressAtom);
+  // const [, setPhantomEVMAddress] = useAtom(phantomEVMAddressAtom);
   const { signMessageAsync: evmSignMessage } = useSignMessage();
   const { disconnect: disconnectWagmi } = useDisconnect();
   const phantom = useMemo(
@@ -235,13 +235,12 @@ export const useLoginWallets = (isBackup?: boolean) => {
             await disconnectSolana();
           }
           if (phantom) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const ethProvider = (window as any).phantom?.ethereum;
-            const accounts = await ethProvider.request({
-              method: 'eth_requestAccounts',
-            });
-            const address = getAddress(accounts[0]);
-            setPhantomEVMAddress(address);
+            // const ethProvider = (window as any).phantom?.ethereum;
+            // const accounts = await ethProvider.request({
+            //   method: 'eth_requestAccounts',
+            // });
+            // const address = getAddress(accounts[0]);
+            // setPhantomEVMAddress(address);
           }
           if (phantom || okxWallet) {
             setLoginIng(true);
@@ -323,7 +322,6 @@ export const useLoginWallets = (isBackup?: boolean) => {
       phantom,
       okxWallet,
       disconnectSolana,
-      setPhantomEVMAddress,
       wallets,
       select,
       setWalletModalVisible,
