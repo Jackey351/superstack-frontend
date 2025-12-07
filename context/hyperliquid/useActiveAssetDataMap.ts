@@ -20,6 +20,25 @@ export function useActiveAssetDataMap() {
       }
       let cancelled = false;
       let unsub: WebSocketSubscription | null = null;
+
+      hyperliquidService
+        .getInfoClient()
+        .activeAssetData({
+          coin: tokenId,
+          user: wallet.ethereumAddress as `0x${string}`,
+        })
+        .then((initialData) => {
+          if (!cancelled) {
+            setActiveAssetDataMap((prev) => ({
+              ...prev,
+              [tokenId]: initialData,
+            }));
+          }
+        })
+        .catch((err) => {
+          console.error('Failed to fetch initial activeAssetData:', err);
+        });
+
       hyperliquidService
         .getSubscriptionClient()
         .activeAssetData(

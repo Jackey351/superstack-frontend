@@ -24,7 +24,7 @@
     "@microsoft/applicationinsights-web": "^3.3.9",
     "@moonpay/moonpay-js": "^0.7.5",
     "@moonpay/moonpay-react": "^1.10.5",
-    "@nktkas/hyperliquid": "^0.29.0",
+    "@nktkas/hyperliquid": "^0.29.1",
     "@noble/ciphers": "^2.0.0",
     "@number-flow/react": "^0.5.10",
     "@radix-ui/react-accordion": "^1.2.12",

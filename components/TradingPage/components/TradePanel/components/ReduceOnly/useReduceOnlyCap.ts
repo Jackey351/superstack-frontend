@@ -7,7 +7,7 @@ import BigNumber from 'bignumber.js';
  * Calculates the maximum allowed order size in USD when reduce-only is enabled.
  * Returns the opposite position size if order side is opposite to position side.
  * Returns null if no opposite position exists or reduce-only is not applicable.
- * 
+ *
  * Only recalculates when:
  * - reduceOnly changes
  * - tradingToken.symbol changes (different market)
@@ -63,4 +63,3 @@ export function useReduceOnlyCap(reduceOnly: boolean): {
     };
   }, [reduceOnly, isLongOrder, position, positionValue, positionSize]);
 }
-
