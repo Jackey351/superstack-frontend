@@ -14,10 +14,11 @@ export function usePayValuesChangeCallback(params: UseTradeCalculatorParams) {
     ({ value }: { value: string }) => {
       form.setValue('core.pay.amountInUSD', value);
 
-      // if (value === '' || Number(value) === 0) {
-      //   setValue('core.pay.marginInPercentOfBalance', '0');
-      //   return;
-      // }
+      if (value === '' || Number(value) === 0) {
+        form.setValue('core.pay.amountInPercentageOfBalance', '0');
+        form.setValue('core.pay.marginInPercentageOfBalance', '0');
+        return;
+      }
 
       const payAmountInNative = new BigNumber(value)
         .div(getPayPriceInUSD())
@@ -34,6 +35,13 @@ export function usePayValuesChangeCallback(params: UseTradeCalculatorParams) {
   const handlePayAmountInNativeChange = useCallback(
     ({ value }: { value: string }) => {
       form.setValue('core.pay.amountInNative', value);
+
+      if (value === '' || Number(value) === 0) {
+        form.setValue('core.pay.amountInPercentageOfBalance', '0');
+        form.setValue('core.pay.marginInPercentageOfBalance', '0');
+        return;
+      }
+
       const values = getValuesByPayAmountInUSD({
         payAmountInNative: value,
         trigger: 'handlePayAmountInNativeChange',
@@ -46,6 +54,13 @@ export function usePayValuesChangeCallback(params: UseTradeCalculatorParams) {
   const handlePayMarginInNativeChange = useCallback(
     ({ value }: { value: string }) => {
       form.setValue('core.pay.marginInNative', value);
+
+      if (value === '' || Number(value) === 0) {
+        form.setValue('core.pay.amountInPercentageOfBalance', '0');
+        form.setValue('core.pay.marginInPercentageOfBalance', '0');
+        return;
+      }
+      
       const values = getValuesByPayAmountInUSD({
         payAmountInNative: BigNumber(value).times(params.leverage).toString(),
         trigger: 'handlePayMarginInNativeChange',

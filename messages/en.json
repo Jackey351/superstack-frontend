@@ -1005,6 +1005,7 @@
   "order_tip_auto_convert_core_to_perps": "Some USDC will be automatically converted from Spot to Perps account before placing the order.",
   "minimum_order_size_error": "The order size must be greater than {size} {symbol}",
   "size_too_small": "Order size too small",
+  "Reduce only too large": "Reduce only too large",
   "view_1_result": "View <s>results</s>",
   "view_2_results": "View <s1>results</s1> or <s2>results</s2>",
   "Adjust": "Adjust",

@@ -16,29 +16,31 @@ const ReduceOnly: FC<{
     <FormField
       control={form.control}
       name={`hyperliquid.reduceOnly`}
-      render={({ field }) => (
-        <FormItem>
-          <FormControl>
-            <div className="flex w-fit items-center gap-2">
-              <Checkbox
-                checked={field.value}
-                id="reduceOnly"
-                onCheckedChange={field.onChange}
-                className="size-3! cursor-pointer rounded-xs!"
-              />
-              <label
-                className={cn(
-                  'cursor-pointer text-sm',
-                  field.value ? 'text-slate-50' : 'text-slate-500',
-                )}
-                htmlFor="reduceOnly"
-              >
-                {t('Reduce Only')}
-              </label>
-            </div>
-          </FormControl>
-        </FormItem>
-      )}
+      render={({ field }) => {
+        return (
+          <FormItem>
+            <FormControl>
+              <div className="flex w-fit items-center gap-2">
+                <Checkbox
+                  checked={field.value}
+                  id="reduceOnly"
+                  onCheckedChange={field.onChange}
+                  className="size-3! cursor-pointer rounded-xs!"
+                />
+                <label
+                  className={cn(
+                    'cursor-pointer text-sm',
+                    field.value ? 'text-slate-50' : 'text-slate-500',
+                  )}
+                  htmlFor="reduceOnly"
+                >
+                  {t('Reduce Only')}
+                </label>
+              </div>
+            </FormControl>
+          </FormItem>
+        );
+      }}
     />
   );
 };

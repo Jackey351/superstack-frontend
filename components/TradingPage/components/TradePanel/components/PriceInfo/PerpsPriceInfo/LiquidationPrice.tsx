@@ -28,6 +28,7 @@ import numbro from 'numbro';
 import { isHyperliquidTestnet } from '@/constants';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
+import { useReduceOnlyCap } from '../../ReduceOnly/useReduceOnlyCap';
 
 const subscriptionClient = new SubscriptionClient({
   transport: new WebSocketTransport({
@@ -66,6 +67,7 @@ const LiquidationPrice = () => {
   const receiveAmountInNative = form.watch('core.receive.amountInNative');
   const reduceOnly = form.watch('hyperliquid.reduceOnly');
   const receivePriceInUSD = form.watch('core.receive.priceInUSD');
+  const { hasOppositePosition } = useReduceOnlyCap(reduceOnly);
 
   const leverageInfo = activeAssetDataMap?.[tradingToken.symbol]?.leverage;
 
@@ -220,6 +222,8 @@ const LiquidationPrice = () => {
       value={
         isCommittingLeverage ? (
           <Loader2 className="text-brand-primary size-3 animate-spin" />
+        ) : reduceOnly && !hasOppositePosition ? (
+          '—'
         ) : liquidationPrice !== null && !Number.isNaN(liquidationPrice) ? (
           `$${numbro(
             formatPerpsPrice(

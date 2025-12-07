@@ -995,6 +995,7 @@
   "order_tip_auto_convert_core_to_perps": "일부 USDC가 현물에서 선물로 자동으로 변환되어 주문을 넣기 전에 변환됩니다.",
   "minimum_order_size_error": "주문 크기는 {size} {symbol}보다 커야 합니다",
   "size_too_small": "주문 크기가 너무 작습니다",
+  "Reduce only too large": "축소 전용이 너무 큽니다",
   "view_1_result": "View <s>results</s>",
   "view_2_results": "View <s1>results</s1> or <s2>results</s2>",
   "Adjust": "Adjust",
