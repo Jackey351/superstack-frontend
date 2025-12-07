@@ -285,7 +285,7 @@ const SelectProvider = () => {
                 {provider.icon}
                 <div className="text-sm text-slate-50">{provider.name}</div>
               </div>
-              {provider.usdcAmount && provider.usdAmount && (
+              {provider.usdcAmount && provider.usdAmount ? (
                 <div>
                   <div className="text-sm leading-4 text-slate-50">
                     {provider.usdcAmount} USDC
@@ -294,6 +294,8 @@ const SelectProvider = () => {
                     ~${provider.usdAmount}
                   </div>
                 </div>
+              ) : (
+                <span className="text-sm text-slate-500">–</span>
               )}
             </div>
           ))}
