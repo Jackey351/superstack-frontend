@@ -44,8 +44,8 @@ importers:
         specifier: ^1.10.5
         version: 1.10.5(react@19.1.1)
       '@nktkas/hyperliquid':
-        specifier: ^0.29.0
-        version: 0.29.0(typescript@5.9.2)
+        specifier: ^0.29.1
+        version: 0.29.1(typescript@5.9.2)
       '@noble/ciphers':
         specifier: ^2.0.0
         version: 2.0.0
@@ -2132,8 +2132,8 @@ packages:
   '@ngraveio/bc-ur@1.1.13':
     resolution: {integrity: sha512-j73akJMV4+vLR2yQ4AphPIT5HZmxVjn/LxpL7YHoINnXoH6ccc90Zzck6/n6a3bCXOVZwBxq+YHwbAKRV+P8Zg==}
 
-  '@nktkas/hyperliquid@0.29.0':
-    resolution: {integrity: sha512-XUBL7xXH3dRqjwaWs9sj4iMopbmL24S0gAGHrIiBZ9i3hQcPTeliGj+6L0FgIjbCFlLmdYEk8BCqiimgf1EvVQ==}
+  '@nktkas/hyperliquid@0.29.1':
+    resolution: {integrity: sha512-VA8ofr6yv26BPOOvGcjtC2snGwmQHEKB4Xd4oFvFbF8DZyVduWaGatXwgoJv+nggZmE5UVV9iqbLIOchQTe8vg==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -11794,7 +11794,7 @@ snapshots:
       jsbi: 3.2.5
       sha.js: 2.4.12
 
-  '@nktkas/hyperliquid@0.29.0(typescript@5.9.2)':
+  '@nktkas/hyperliquid@0.29.1(typescript@5.9.2)':
     dependencies:
       '@nktkas/rews': 1.2.2
       '@noble/hashes': 2.0.1

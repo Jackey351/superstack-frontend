@@ -20,7 +20,7 @@ export function useActiveAssetDataMap() {
       }
       let cancelled = false;
       let unsub: WebSocketSubscription | null = null;
-      
+
       hyperliquidService
         .getInfoClient()
         .activeAssetData({
