@@ -448,7 +448,7 @@ const CardDeposit: FC = () => {
       >
         {isLoading && <Loader2 className="size-4 animate-spin text-white" />}
         {t(
-          Number(depositAmount) > 0 && Number(depositAmount) < 2
+          Number(depositAmount) > 0 && Number(depositAmount) < 20
             ? 'Amount too small'
             : Number(depositAmount) > 30000
               ? 'Amount too big'
