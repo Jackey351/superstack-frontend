@@ -8,13 +8,11 @@ import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
 import { TokenChain } from '@/services/OrderService/types';
 import { TradeItem } from '../../tables/perps/useTradesTable';
 import { useSelectedMarket } from '@/components/TradingPage/store/perps/useSelectedMarket';
-import { useLighter } from '@/services/lighter';
 
 export function useTradesDataSource({ enabled = true }: { enabled: boolean }) {
   const pathname = usePathname();
   const { selectedMarket } = useSelectedMarket();
   const selectedMarketRef = useRef(selectedMarket);
-  const lighterState = useLighter();
   const { tokenId } = useParsePerpsId();
   const [tradesData, setTradesData] = useState<TradeItem[]>([]);
   const [tradesLoading, setTradesLoading] = useState(false);
@@ -74,29 +72,7 @@ export function useTradesDataSource({ enabled = true }: { enabled: boolean }) {
       return;
     }
     setTradesData((prev) => {
-      let newTrades = [
-        ...prev,
-        ...pendingUpdatedTrades.current,
-        ...(lighterState.trades ?? []).map((trade) => {
-          return {
-            id: trade.trade_id,
-            unixTimestamp: trade.timestamp / 1000,
-            symbol: tokenId ?? '',
-            displayName: tokenId ?? '',
-            isLong: trade.is_maker_ask,
-            chain: TokenChain.HyperPerps,
-            amountInNative: Number(trade.size),
-            amountInUsd: Number(trade.size) * Number(trade.price),
-            priceInUsd: Number(trade.price),
-            makerAddress: null,
-            takerAddress: null,
-            makerUrl: null,
-            takerUrl: null,
-            txHash: trade.tx_hash,
-            txUrl: `https://app.lighter.xyz/explorer/logs/${trade.tx_hash}`,
-          };
-        }),
-      ];
+      let newTrades = [...prev, ...pendingUpdatedTrades.current];
       newTrades = uniqBy(newTrades, 'id');
       newTrades = newTrades.sort((a, b) => b.unixTimestamp - a.unixTimestamp);
       if (isPausedRef.current) {
@@ -106,7 +82,7 @@ export function useTradesDataSource({ enabled = true }: { enabled: boolean }) {
       pendingUpdatedTrades.current = [];
       return newTrades.slice(0, 30);
     });
-  }, [lighterState.trades, pathname, selectedMarket, tokenId]);
+  }, [pathname, selectedMarket, tokenId]);
   useEffect(() => {
     if (!tokenId || !pathname.includes('/perps/') || !enabled) return;
     setTradesLoading(true);

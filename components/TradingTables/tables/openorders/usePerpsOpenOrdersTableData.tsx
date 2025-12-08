@@ -33,6 +33,7 @@ export function usePerpsOpenOrdersTableData({
   const isMobile = useIsMobile();
 
   const handleCancelOrder = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     (orderId: string, chain: TokenChain, symbol: string) =>
       async (e: React.MouseEvent<Element>) => {
         e.stopPropagation();
