@@ -65,8 +65,8 @@ const PerpsTradingTables: FC<{
     switch (source) {
       case PerpsTradingTablesSource.SpotTradingPage: {
         return [
-          TradingTablesTabs.Balance,
           TradingTablesTabs.Trades,
+          TradingTablesTabs.Balance,
           TradingTablesTabs.Positions,
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
@@ -78,9 +78,9 @@ const PerpsTradingTables: FC<{
       }
       case PerpsTradingTablesSource.TradingPage: {
         return [
-          TradingTablesTabs.Balance,
           TradingTablesTabs.Trades,
           TradingTablesTabs.Holders,
+          TradingTablesTabs.Balance,
           TradingTablesTabs.Positions,
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
