@@ -104,7 +104,6 @@ export function useTradesDataSource({
     setHyperliquidTradesLoading(true);
     let cancelled = false;
     let unsub: WebSocketSubscription | null = null;
-    console.log('subscribeToTrades: ', enabled);
     hyperliquidService
       .subscribeToTrades(hypercoreUniverseName, (orderBook) => {
         setTradesData((prev) => {
