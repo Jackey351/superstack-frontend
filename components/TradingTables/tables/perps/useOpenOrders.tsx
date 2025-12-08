@@ -40,6 +40,31 @@ export interface OpenOrderItem {
   };
 }
 
+export interface OpenOrderItem {
+  orderId: string;
+  chain: TokenChain;
+  filled: number;
+  unixTimestamp: number;
+  orderType: string;
+  symbol: string;
+  displayName: string;
+  isLong: boolean;
+  onClick: () => void;
+  amountInNative: string | null;
+  limitPriceInUSD: string | null;
+  reduceOnly: boolean;
+  triggerCondition: string;
+  tpsl: {
+    symbol: string;
+    tpPriceInUSD: string | undefined;
+    slPriceInUSD: string | undefined;
+    amountInUSD: string | undefined;
+    entryPriceInUSD: string | undefined;
+    positionSide: TradeSide | undefined;
+    isPositionTPSL: boolean;
+  };
+}
+
 export function usePerpsOpenOrdersTable({
   walletAddress,
   tradable,
