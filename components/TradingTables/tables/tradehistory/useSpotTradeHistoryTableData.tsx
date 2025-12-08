@@ -25,7 +25,7 @@ export function useSpotTradeHistoryTableData({
         symbol: row.symbol,
         isBuy: row.isBuy,
         useLongShort: false,
-        time: <DateTimeCell unixTimestamp={row.timestamp * 1000} />,
+        time: <DateTimeCell unixTimestamp={row.timestamp} />,
         coin: (
           <TokenNameCell
             imageUrl={row.imageUrl}
@@ -42,6 +42,14 @@ export function useSpotTradeHistoryTableData({
             amount={row.priceInUsd}
             noAbbreviationBelow={1000000000000000000}
             prefix="$"
+          />
+        ),
+        size: (
+          <BasicTextCell
+            text={`${numbro(row.amountInNative).format({
+              thousandSeparated: true,
+            })}`}
+            align="left"
           />
         ),
         value: (
@@ -66,6 +74,7 @@ export function useSpotTradeHistoryTableData({
             align="left"
           />
         ),
+        pnlInUsd: row.pnlInUsd,
       })),
     [tradeHistoryData],
   );

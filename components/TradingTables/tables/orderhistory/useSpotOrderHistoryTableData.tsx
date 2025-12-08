@@ -3,11 +3,11 @@ import { useMemo } from 'react';
 import { BasicNumberCell } from '../../cells/BasicNumber';
 import { BasicTextCell } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
-import { FilledInPercentageCell } from '../../cells/FilledInPercentage';
 import { TokenNameCell } from '../../cells/TokenName';
 import { TradeSideCell } from '../../cells/TradeSide';
 import { useOrderHistoryDataSource } from '../../datasource/spot/useOrderHistoryDataSource';
 import { OrderHistoryItem } from '../spot/useOrderHistoryTableColumns';
+import { cn } from '@/lib/utils';
 
 export function useSpotOrderHistoryTableData({
   isCurrentWallet,
@@ -43,7 +43,7 @@ export function useSpotOrderHistoryTableData({
           const size = numbro(row.amountInNative).format({
             thousandSeparated: true,
           });
-          return <BasicTextCell text={`${size} ${row.symbol}`} align="left" />;
+          return <BasicTextCell text={`${size}`} align="left" />;
         })(row),
         price: ((row: OrderHistoryItem) => {
           if (row.isMarketOrder) {
@@ -64,12 +64,20 @@ export function useSpotOrderHistoryTableData({
             />
           );
         })(row),
-        filled: ((row: OrderHistoryItem) => (
-          <FilledInPercentageCell
-            filledInPercentage={row.filledInPercentage}
-            align="left"
-          />
-        ))(row),
+        filledSize: ((row: OrderHistoryItem) => {
+          const size = numbro(row.filledSize).format({
+            thousandSeparated: true,
+          });
+          return (
+            <BasicTextCell
+              className={cn({
+                'text-slate-500': row.filledSize === 0,
+              })}
+              text={`${size}`}
+              align="left"
+            />
+          );
+        })(row),
         status: ((row: OrderHistoryItem) => (
           <BasicTextCell
             text={row.status}

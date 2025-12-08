@@ -2,7 +2,6 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeHeader } from '../../cells/DateTime';
-import { FilledInPercentageHeader } from '../../cells/FilledInPercentage';
 import { TokenNameHeader } from '../../cells/TokenName';
 import { TPSLHeader } from '../../cells/TPSL';
 import { usePerpsOrderHistoryTableData } from './usePerpsOrderHistoryTableData';
@@ -21,7 +20,7 @@ export type OrderHistoryItem = {
   direction: React.ReactNode;
   coin: React.ReactNode;
   size: React.ReactNode;
-  filled: React.ReactNode;
+  filledSize: React.ReactNode;
   price: React.ReactNode;
   reduceOnly: React.ReactNode;
   triggerCondition: React.ReactNode;
@@ -72,12 +71,8 @@ export function useOrderHistoryTableColumns() {
         cell: (row: OrderHistoryItem) => row.size,
       },
       {
-        header: <FilledInPercentageHeader align="left" />,
-        cell: (row: OrderHistoryItem) => row.filled,
-        getRawHeader: () => t('Filled'),
-        getRawData: (row: OrderHistoryItem) => {
-          return row.filledInPercentage + '%';
-        },
+        header: <BasicTextHeader title={t('Filled Size')} align="left" />,
+        cell: (row: OrderHistoryItem) => row.filledSize,
       },
       {
         header: <BasicTextHeader title={t('Price')} align="left" />,

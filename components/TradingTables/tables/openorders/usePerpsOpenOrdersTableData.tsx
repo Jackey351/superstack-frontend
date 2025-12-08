@@ -13,6 +13,8 @@ import { DateTimeCell } from '../../cells/DateTime';
 import { TokenNameWithLeverageCell } from '../../cells/TokenName';
 import { TPSLCell } from '../../cells/TPSL';
 import { useOpenOrdersDataSource } from '../../datasource/perps/useOpenOrdersDataSource';
+import { TradeSideCell } from '../../cells/TradeSide';
+import { FilledInPercentageCell } from '../../cells/FilledInPercentage';
 
 export function usePerpsOpenOrdersTableData({
   walletAddress,
@@ -128,6 +130,7 @@ export function usePerpsOpenOrdersTableData({
             chain={row.chain}
           />
         ),
+        direction: <TradeSideCell isBuy={row.isLong} useLongShort />,
         size:
           row.amountInNative === null ? (
             <BasicTextCell text="-" align="left" className="text-slate-500" />
@@ -139,6 +142,12 @@ export function usePerpsOpenOrdersTableData({
               align="left"
             />
           ),
+        filled: (
+          <FilledInPercentageCell
+            filledInPercentage={row.filled * 100}
+            align="left"
+          />
+        ),
         price: (
           <BasicTextCell
             text={

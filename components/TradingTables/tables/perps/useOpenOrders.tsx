@@ -18,6 +18,7 @@ import { useOpenOrdersDataSource } from '../../datasource/perps/useOpenOrdersDat
 export interface OpenOrderItem {
   orderId: string;
   chain: TokenChain;
+  filled: number;
   unixTimestamp: number;
   orderType: string;
   symbol: string;

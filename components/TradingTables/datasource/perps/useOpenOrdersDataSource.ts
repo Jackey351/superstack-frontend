@@ -53,6 +53,8 @@ export function useOpenOrdersDataSource({
         onClick: () => {
           router.push(`/perps/${order.coin}`);
         },
+        filled:
+          (Number(order.origSz) - Number(order.sz)) / Number(order.origSz),
         amountInNative:
           order.isPositionTpsl && BigNumber(order.sz).eq(0)
             ? null
@@ -119,6 +121,9 @@ export function useOpenOrdersDataSource({
           onClick: () => {
             router.push(`/perps/${tokenInfo.symbol}?provider=lighter`);
           },
+          filled:
+            Number(order.remaining_base_amount) /
+            Number(order.initial_base_amount),
           amountInNative: isTPSL ? null : order.initial_base_amount,
           limitPriceInUSD: order.price,
           reduceOnly: order.reduce_only,

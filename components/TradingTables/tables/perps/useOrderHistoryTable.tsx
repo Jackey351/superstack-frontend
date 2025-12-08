@@ -20,6 +20,7 @@ export interface OrderHistoryItem {
   isLong: boolean;
   onClick: () => void;
   amountInNative: string;
+  filledSize: string;
   filledInPercentage: number;
   limitPriceInUSD: string;
   reduceOnly: boolean;

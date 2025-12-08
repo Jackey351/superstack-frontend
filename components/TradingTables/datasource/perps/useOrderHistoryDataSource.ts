@@ -176,6 +176,13 @@ export function useOrderHistoryDataSource({
           }
           return size;
         })(),
+        filledSize: (() => {
+          return numbro(
+            Number(order.order.origSz) - Number(order.order.sz),
+          ).format({
+            thousandSeparated: true,
+          });
+        })(),
         filledInPercentage:
           ((Number(order.order.origSz) - Number(order.order.sz)) /
             Number(order.order.origSz)) *
@@ -232,6 +239,7 @@ export function useOrderHistoryDataSource({
         amountInNative: order.initial_base_amount,
         limitPriceInUSD: order.price,
         reduceOnly: order.reduce_only,
+        filledSize: order.filled_base_amount,
         filledInPercentage:
           (Number(order.filled_base_amount) /
             Number(order.initial_base_amount)) *

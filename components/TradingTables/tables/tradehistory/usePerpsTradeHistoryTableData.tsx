@@ -61,6 +61,14 @@ export function usePerpsTradeHistoryTableData({
             align="left"
           />
         ),
+        size: (
+          <BasicTextCell
+            text={`${numbro(row.amountInNative).format({
+              thousandSeparated: true,
+            })}`}
+            align="left"
+          />
+        ),
         value: (
           <BasicTextCell
             text={`${numbro(row.amountInUsd).format({
@@ -100,6 +108,7 @@ export function usePerpsTradeHistoryTableData({
             align="left"
           />
         ),
+        pnlInUsd: row.pnlInUsd,
       })),
     [tradeHistoryData],
   );

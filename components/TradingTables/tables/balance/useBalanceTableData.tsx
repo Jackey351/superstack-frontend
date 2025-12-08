@@ -21,6 +21,7 @@ import { SpotActionCell } from './SpotActionCell';
 import { VaultActionCell } from './VaultActionCell';
 import { useActiveWallet } from '@/context/wallet';
 import { PositionItem } from './useBalanceTable';
+import dayjs from 'dayjs';
 
 const hyperUsdcPositionsAtom = atom((get) => {
   const usdcSpotToken = get(hyperSpotUsdcAtom);
@@ -111,7 +112,7 @@ const useHyperUsdcPositionsData = () => {
           align="left"
         />
       ),
-      pnl: null,
+      pnl: <div className="text-slate-500">-</div>,
       actions: null,
     })) as PositionItem[];
   }, [hyperUsdcPositions, t]);
@@ -169,15 +170,20 @@ const useSpotPositionsData = () => {
 };
 
 const useVaultPositionsData = () => {
+  const t = useTranslations();
   const { data: _vaultPositionsData, isLoading: vaultPositionsLoading } =
     useAllVaultPositions();
   const { wallet } = useActiveWallet();
 
   // remove hype token from the list
   const data = useMemo(() => {
-    return _vaultPositionsData
-      .filter((item) => item.type !== 'token')
-      .map((item) => ({
+    return _vaultPositionsData.map((item) => {
+      const days = item?.lockedUntilTimestamp
+        ? Math.round(
+            dayjs(item?.lockedUntilTimestamp).diff(dayjs(), 'day', true),
+          )
+        : null;
+      return {
         coin: (
           <Link href={item.href} className="flex items-center gap-2">
             <div className="flex size-5 items-center justify-center rounded-full bg-white/10">
@@ -196,8 +202,40 @@ const useVaultPositionsData = () => {
             />
           </Link>
         ),
-        amountInNative: null,
-        availableAmountInNative: null,
+        amountInNative: item.amount ? (
+          <BasicNumberCell amount={item.amount} align="left" />
+        ) : (
+          <div className="text-slate-500">-</div>
+        ),
+        availableAmountInNative:
+          item.lockedUntilTimestamp &&
+          Date.now() < item.lockedUntilTimestamp ? (
+            <Tooltip
+              trigger={
+                <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
+                  <BasicNumberCell amount={item.availableAmount} align="left" />
+                </div>
+              }
+            >
+              <div>
+                {t(
+                  item.type === 'validator'
+                    ? 'unstake_info'
+                    : 'vault_withdraw_info',
+                  {
+                    datetime: dayjs(item.lockedUntilTimestamp).format(
+                      'MM/DD/YYYY HH:mm:ss',
+                    ),
+                    days: days ?? 0,
+                  },
+                )}
+              </div>
+            </Tooltip>
+          ) : item.amount ? (
+            <BasicNumberCell amount={item.availableAmount} align="left" />
+          ) : (
+            <div className="text-slate-500">-</div>
+          ),
         amountInUsd: item.amountInUSD ? (
           <BasicNumberCell amount={item.amountInUSD} prefix="$" align="left" />
         ) : (
@@ -205,18 +243,23 @@ const useVaultPositionsData = () => {
         ),
         pnl:
           item.pnlAllTime === undefined ? (
-            '-'
+            <div className="text-slate-500">-</div>
           ) : (
             <BasicNumberCell
               amount={item.pnlAllTime ?? 0}
               prefix="$"
               colored
+              showSign={true}
               align="left"
             />
           ),
-        actions: <VaultActionCell row={item} wallet={wallet} />,
-      }));
-  }, [_vaultPositionsData, wallet]);
+        actions:
+          item.type !== 'token' ? (
+            <VaultActionCell row={item} wallet={wallet} />
+          ) : null,
+      };
+    });
+  }, [_vaultPositionsData, wallet, t]);
 
   return useMemo(() => {
     return {
