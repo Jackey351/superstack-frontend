@@ -76,7 +76,13 @@ export function useSpotOpenOrdersTableData({
         isBuy: row.isBuy,
         useLongShort: false,
         time: <DateTimeCell unixTimestamp={row.timestamp} />,
-        type: <BasicTextCell text="Limit" align="left" />,
+        type: (
+          <BasicTextCell
+            align="left"
+            className="font-sans text-sm!"
+            text={row.orderType}
+          />
+        ),
         coin: (
           <TokenNameCell
             imageUrl={row.imageUrl}
