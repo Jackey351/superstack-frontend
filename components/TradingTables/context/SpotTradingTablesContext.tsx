@@ -179,14 +179,14 @@ export const SpotTableProvider: FC<{
       columns = orderHistoryColumns;
       data = orderHistoryData;
       loading = orderHistoryLoading;
-      error = orderHistoryError;
+      error = orderHistoryError ?? null;
       break;
     }
     case TradingTablesTabs.TradeHistory: {
       columns = tradeHistoryColumns;
       data = tradeHistoryData;
       loading = tradeHistoryLoading;
-      error = tradeHistoryError;
+      error = tradeHistoryError ?? null;
       break;
     }
     case TradingTablesTabs.Activity: {
