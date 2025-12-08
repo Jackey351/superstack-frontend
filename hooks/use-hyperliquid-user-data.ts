@@ -143,6 +143,8 @@ export function useHyperliquidUserData(
 
     hyperliquidService.subscriptionClient
       .allDexsClearinghouseState({ user: ethereumAddress as Hex }, (data) => {
+        if (data.user.toLowerCase() !== (ethereumAddress as Hex).toLowerCase())
+          return;
         setHyperliquidUserData((prev) => {
           const assetPositions: AllDexsClearinghouseStateWsEvent['clearinghouseStates'][number][1]['assetPositions'] =
             [];
