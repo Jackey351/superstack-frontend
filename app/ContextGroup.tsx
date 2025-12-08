@@ -43,6 +43,7 @@ import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
 import { AnnouncementsProvider } from './announcements/components/context';
 import { LighterProvider } from '@/context/lighter';
 import { TrackerProvider } from '@/context/tracker';
+import { PostHogProvider } from '@/context/posthog';
 
 import '@solana/wallet-adapter-react-ui/styles.css';
 import { WaitlistContextProvider } from '@/context/waitlist';
@@ -97,7 +98,8 @@ const solanaWallets = [
 
 const ContextGroup: FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <WagmiProvider>
+    <PostHogProvider>
+      <WagmiProvider>
       <SolanaConnectionProvider
         endpoint={process.env.NEXT_PUBLIC_SOLANA_RPC_URL!}
       >
@@ -176,7 +178,8 @@ const ContextGroup: FC<{ children: React.ReactNode }> = ({ children }) => {
           </WalletModalProvider>
         </SolanaWalletProvider>
       </SolanaConnectionProvider>
-    </WagmiProvider>
+      </WagmiProvider>
+    </PostHogProvider>
   );
 };
 

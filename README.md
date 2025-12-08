@@ -64,6 +64,8 @@
 | `NEXT_PUBLIC_MIN_BRIDGE_AMOUNT` | 最小桥接金额 (USD) | `1` |
 | `NEXT_PUBLIC_MIN_SOL_BALANCE_FOR_AUTO_BRIDGE` | 自动桥接最低 SOL 余额 | `0.05` |
 | `NEXT_PUBLIC_ALLOW_DISABLE_BLOCKING` | 允许用户关闭地理限制 | `false` |
+| `NEXT_PUBLIC_POSTHOG_KEY` | PostHog 项目 API Key，用于产品分析 | `phc_xxxx` |
+| `NEXT_PUBLIC_POSTHOG_HOST` | PostHog 实例地址 | `https://us.i.posthog.com` |
 
 ### 服务端变量
 | 变量 | 说明 |
