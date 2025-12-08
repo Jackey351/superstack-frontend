@@ -46,7 +46,7 @@ export interface TradeItem {
   txUrl: string;
 }
 
-export function usePerpsTradesTable() {
+export function usePerpsTradesTable({ enabled = true }: { enabled: boolean }) {
   const t = useTranslations();
   const { tokenId } = useParsePerpsId();
   const {
@@ -56,7 +56,7 @@ export function usePerpsTradesTable() {
     isTradesPaused,
     handleTradesMouseEnter,
     handleTradesMouseLeave,
-  } = useTradesDataSource();
+  } = useTradesDataSource({ enabled });
 
   const tradesColumns = useMemo(() => {
     return [

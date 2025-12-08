@@ -10,7 +10,7 @@ import { TradeItem } from '../../tables/perps/useTradesTable';
 import { useSelectedMarket } from '@/components/TradingPage/store/perps/useSelectedMarket';
 import { useLighter } from '@/services/lighter';
 
-export function useTradesDataSource() {
+export function useTradesDataSource({ enabled = true }: { enabled: boolean }) {
   const pathname = usePathname();
   const { selectedMarket } = useSelectedMarket();
   const selectedMarketRef = useRef(selectedMarket);
@@ -108,7 +108,7 @@ export function useTradesDataSource() {
     });
   }, [lighterState.trades, pathname, selectedMarket, tokenId]);
   useEffect(() => {
-    if (!tokenId || !pathname.includes('/perps/')) return;
+    if (!tokenId || !pathname.includes('/perps/') || !enabled) return;
     setTradesLoading(true);
     let cancelled = false;
     let unsub: WebSocketSubscription | undefined = undefined;
@@ -175,7 +175,7 @@ export function useTradesDataSource() {
       cancelled = true;
       unsub?.unsubscribe();
     };
-  }, [tokenId, pathname]);
+  }, [tokenId, pathname, enabled]);
 
   return useMemo(() => {
     return {

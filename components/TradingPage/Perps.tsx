@@ -31,7 +31,7 @@ import {
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
 import { useSearchParams } from 'next/navigation';
 
-const tradingPerpsTableTabAtom = atom<TradingTablesTabs>(
+export const tradingPerpsTableTabAtom = atom<TradingTablesTabs>(
   TradingTablesTabs.Positions,
 );
 
