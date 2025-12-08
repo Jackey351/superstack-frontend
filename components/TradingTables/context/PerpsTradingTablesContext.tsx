@@ -7,12 +7,13 @@ import { useFundingHistoryTable } from '../tables/perps/useFundingHistoryTable';
 import { usePerpsLeaderboardTable } from '../tables/perps/usePerpsLeaderboardTable';
 import { usePerpsPositionTable } from '../tables/perps/usePositionTable';
 // import { usePerpsTradeHistoryTable } from '../tables/perps/useTradeHistoryTable';
-import { usePerpsTradesTable } from '../tables/perps/useTradesTable';
 import { useTwapActiveTable } from '../tables/perps/useTwapActiveTable';
 import { useTwapFillHistoryTable } from '../tables/perps/useTwapFillHistoryTable';
 import { useTwapHistoryTable } from '../tables/perps/useTwapHistoryTable';
 import { useVaultDepositorsTable } from '../tables/perps/useVaultDepositorsTable';
 import { useVaultHistoryTable } from '../tables/perps/useVaultHistoryTable';
+import { useTradeHistoryTable } from '../tables/tradehistory/useTradeHistoryTable';
+import { useTradesTable } from '../tables/trades/useTradesTable';
 import { useActivityTable } from '../tables/useActivityTable';
 import {
   ActiveTwapType,
@@ -22,7 +23,6 @@ import {
   TradingTablesColumn,
   TradingTablesTabs,
 } from './types';
-import { useTradeHistoryTable } from '../tables/tradehistory/useTradeHistoryTable';
 import { useOpenOrdersTable } from '../tables/openorders/useOpenOrdersTable';
 
 export const PerpsTradingTablesContext = createContext<ITradingTablesContext>(
@@ -36,6 +36,7 @@ export const PerpsTableProvider: FC<{
   setActiveTab: (tab: TradingTablesTabs) => void;
   walletAddress: string | undefined;
   vaultChildAddresses?: string[];
+  isSpotTrades?: boolean;
 }> = ({
   children,
   source,
@@ -56,7 +57,9 @@ export const PerpsTableProvider: FC<{
     isTradesPaused,
     handleTradesMouseLeave,
     handleTradesMouseEnter,
-  } = usePerpsTradesTable();
+  } = useTradesTable({
+    isPerps: source === PerpsTradingTablesSource.TradingPage,
+  });
   const {
     leaderboardColumns,
     leaderboardData,

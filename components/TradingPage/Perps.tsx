@@ -23,7 +23,7 @@ import {
 } from '../TradingTables/context/types';
 import { useActiveWallet } from '@/context/wallet';
 
-const tradingPerpsTableTabAtom = atom<TradingTablesTabs>(
+export const tradingPerpsTableTabAtom = atom<TradingTablesTabs>(
   TradingTablesTabs.Positions,
 );
 

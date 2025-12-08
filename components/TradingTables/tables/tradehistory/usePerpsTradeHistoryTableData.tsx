@@ -40,7 +40,6 @@ export function usePerpsTradeHistoryTableData({
           <TokenNameWithLeverageCell
             symbol={row.symbol}
             displayName={row.displayName}
-            isBuy={row.isLong}
             usePerpsIcon
             onClick={row.onClick}
             chain={row.chain}
