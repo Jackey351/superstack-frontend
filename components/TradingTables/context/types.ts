@@ -26,6 +26,7 @@ export enum ActiveTwapType {
 
 export enum PerpsTradingTablesSource {
   TradingPage = 'TradingPage',
+  SpotTradingPage = 'SpotTradingPage',
   VaultDetail = 'VaultDetail',
   Portfolio = 'Portfolio',
 }

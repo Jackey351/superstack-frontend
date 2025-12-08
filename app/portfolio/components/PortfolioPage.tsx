@@ -160,7 +160,7 @@ export const PortfolioPage = () => {
           />
         </div>
       </div>
-      <Table type={type} />
+      <Table />
     </div>
   );
 };

@@ -8,7 +8,12 @@ import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info'
 import { useRouter } from 'next/navigation';
 import { useActiveWallet } from '@/context/wallet';
 
-export function useOpenOrdersDataSource() {
+export function useOpenOrdersDataSource({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  enabled = true,
+}: {
+  enabled: boolean;
+}) {
   const { wallet } = useActiveWallet();
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
@@ -43,6 +48,8 @@ export function useOpenOrdersDataSource() {
         onClick: () => {
           router.push(`/hypercore/${tokenInfo.pairNameForHypercore}`);
         },
+        filled:
+          (Number(order.origSz) - Number(order.sz)) / Number(order.origSz),
         amountInNative: Number(order.sz),
         priceInUsd: Number(order.limitPx),
         marketCapInUsd: undefined,
@@ -65,6 +72,7 @@ export function useOpenOrdersDataSource() {
         onClick: () => {
           router.push(`/spot/${order.token_mint}`);
         },
+        filled: order.filled,
         amountInNative: Number(order.token_ui_amount),
         priceInUsd: Number(order.price),
         marketCapInUsd: order.marketCapInUsd,

@@ -26,6 +26,7 @@ export interface OpenOrderItem {
   isBuy: boolean;
   onClick: () => void;
   amountInNative: number;
+  filled: number;
   priceInUsd: number;
   marketCapInUsd: number | undefined;
   cancelOrderParams: IterableElement<ICancelOrderParams>;

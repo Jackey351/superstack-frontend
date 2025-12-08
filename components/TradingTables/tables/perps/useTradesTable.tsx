@@ -1,7 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { WebSocketSubscription, TradesWsEvent } from '@nktkas/hyperliquid';
-import { hyperliquidService } from '@/services/hyperliquid';
+import { useMemo } from 'react';
 import {
   TradeSideCell,
   TradeSideHeader,
@@ -26,85 +23,64 @@ import {
   TransactionHashCell,
   TransactionHashHeader,
 } from '../../cells/TransactionHash';
-import { useTradeFilter } from '../../hooks/useTradeFilter';
 import { useTranslations } from 'next-intl';
-import { uniqBy } from 'lodash-es';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
+import { TokenChain } from '@/services/OrderService/types';
+import { useTradesDataSource } from '../../datasource/perps/useTradesDataSource';
 
-export function usePerpsTradesTable() {
+export interface TradeItem {
+  id: string | number;
+  unixTimestamp: number;
+  symbol: string;
+  displayName: string;
+  isLong: boolean;
+  chain: TokenChain;
+  amountInNative: number;
+  amountInUsd: number;
+  priceInUsd: number;
+  makerAddress: string | null;
+  makerUrl: string | null;
+  takerAddress: string | null;
+  takerUrl: string | null;
+  txHash: string;
+  txUrl: string;
+}
+
+export function usePerpsTradesTable({ enabled = true }: { enabled: boolean }) {
   const t = useTranslations();
-  const pathname = usePathname();
   const { tokenId } = useParsePerpsId();
-  const subscription = useRef<WebSocketSubscription | null>(null);
-  const [tradesData, setTradesData] = useState<TradesWsEvent>([]);
-  const [tradesLoading, setTradesLoading] = useState(false);
-  const [tradesError, setTradesError] = useState<string | null>(null);
-  const [isTradesPaused, setIsTradesPaused] = useState(false);
-  const isPausedRef = useRef(false);
-  const pendingUpdatedTrades = useRef<TradesWsEvent>([]);
-  const { filterData } = useTradeFilter();
-  const filteredTradesData = useMemo(() => {
-    return tradesData.filter((trade) => {
-      if (filterData.makerAddress) {
-        const maker = trade.side === 'B' ? trade.users[1] : trade.users[0];
-        if (maker !== filterData.makerAddress) {
-          return false;
-        }
-      }
-      if (filterData.takerAddress) {
-        const taker = trade.side === 'B' ? trade.users[0] : trade.users[1];
-        if (taker !== filterData.takerAddress) {
-          return false;
-        }
-      }
-      if (filterData.minUsdAmount) {
-        const amountUsd = Number(trade.px) * Number(trade.sz);
-        if (amountUsd < Number(filterData.minUsdAmount)) {
-          return false;
-        }
-      }
-      if (filterData.maxUsdAmount) {
-        const amountUsd = Number(trade.px) * Number(trade.sz);
-        if (amountUsd > Number(filterData.maxUsdAmount)) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [tradesData, filterData]);
-
-  const handleTradesMouseEnter = useCallback(() => {
-    isPausedRef.current = true;
-    setIsTradesPaused(true);
-  }, []);
-  const handleTradesMouseLeave = useCallback(() => {
-    isPausedRef.current = false;
-    setIsTradesPaused(false);
-  }, []);
+  const {
+    tradesData,
+    tradesLoading,
+    tradesError,
+    isTradesPaused,
+    handleTradesMouseEnter,
+    handleTradesMouseLeave,
+  } = useTradesDataSource({ enabled });
 
   const tradesColumns = useMemo(() => {
     return [
       {
         header: <DateTimeHeader title={t('Time')} />,
-        cell: (row: TradesWsEvent[number]) => (
-          <DateTimeCell unixTimestamp={row.time / 1000} format="HH:mm:ss" />
+        cell: (row: TradeItem) => (
+          <DateTimeCell unixTimestamp={row.unixTimestamp} format="HH:mm:ss" />
         ),
         getRawHeader: () => t('Time'),
       },
       {
         header: <TradeSideHeader />,
-        cell: (row: TradesWsEvent[number]) => (
-          <TradeSideCell useLongShort isBuy={row.side === 'B'} />
+        cell: (row: TradeItem) => (
+          <TradeSideCell useLongShort isBuy={row.isLong} />
         ),
         getRawHeader: () => t('Side'),
       },
       {
         header: <AmountOrUSDAmountHeader align="left" />,
-        cell: (row: TradesWsEvent[number]) => (
+        cell: (row: TradeItem) => (
           <AmountOrUSDAmountCell
-            amountUsd={Number(row.px) * Number(row.sz)}
-            amountNative={Number(row.sz)}
-            isBuy={row.side === 'B'}
+            amountUsd={row.amountInUsd}
+            amountNative={row.amountInNative}
+            isBuy={row.isLong}
             symbol={tokenId ?? ''}
             showProgress
             align="left"
@@ -116,10 +92,10 @@ export function usePerpsTradesTable() {
         header: (
           <PriceOrMarketCapHeader marketCapAvailable={false} align="left" />
         ),
-        cell: (row: TradesWsEvent[number]) => (
+        cell: (row: TradeItem) => (
           <PriceOrMarketCapCell
-            priceUsd={Number(row.px)}
-            isBuy={row.side === 'B'}
+            priceUsd={row.priceInUsd}
+            isBuy={row.isLong}
             align="left"
           />
         ),
@@ -127,32 +103,32 @@ export function usePerpsTradesTable() {
       },
       {
         header: <WalletAddressHeader title={t('Maker')} align="left" />,
-        cell: (row: TradesWsEvent[number]) => (
+        cell: (row: TradeItem) => (
           <WalletAddressCell
             filterKey="makerAddress"
-            address={row.side === 'B' ? row.users[1] : row.users[0]}
-            href={`https://app.hyperliquid.xyz/explorer/address/${row.side === 'B' ? row.users[1] : row.users[0]}`}
+            address={row.makerAddress}
+            href={row.makerUrl}
             align="left"
           />
         ),
       },
       {
         header: <WalletAddressHeader title={t('Taker')} align="left" />,
-        cell: (row: TradesWsEvent[number]) => (
+        cell: (row: TradeItem) => (
           <WalletAddressCell
             filterKey="takerAddress"
-            address={row.side === 'B' ? row.users[0] : row.users[1]}
-            href={`https://app.hyperliquid.xyz/explorer/address/${row.side === 'B' ? row.users[0] : row.users[1]}`}
+            address={row.takerAddress}
+            href={row.takerUrl}
             align="left"
           />
         ),
       },
       {
         header: <TransactionHashHeader align="left" />,
-        cell: (row: TradesWsEvent[number]) => (
+        cell: (row: TradeItem) => (
           <TransactionHashCell
-            hash={row.hash}
-            href={`https://app.hyperliquid.xyz/explorer/tx/${row.hash}`}
+            hash={row.txHash}
+            href={row.txUrl}
             align="left"
           />
         ),
@@ -161,45 +137,9 @@ export function usePerpsTradesTable() {
     ];
   }, [tokenId, t]);
 
-  useEffect(() => {
-    if (!tokenId || !pathname.includes('/perps/')) return;
-    setTradesLoading(true);
-    hyperliquidService
-      .subscribeToTrades(decodeURIComponent(tokenId ?? ''), (orderBook) => {
-        setTradesData((prev) => {
-          let newTrades = [
-            ...prev,
-            ...pendingUpdatedTrades.current,
-            ...orderBook,
-          ];
-          newTrades = uniqBy(newTrades, 'tid');
-          newTrades = newTrades.sort((a, b) => b.time - a.time);
-          if (isPausedRef.current) {
-            pendingUpdatedTrades.current = newTrades;
-            return prev;
-          }
-          pendingUpdatedTrades.current = [];
-          return newTrades.slice(0, 100);
-        });
-      })
-      .then((sub) => {
-        subscription.current = sub;
-        setTradesLoading(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        setTradesError(err);
-        setTradesLoading(false);
-      });
-
-    return () => {
-      subscription.current?.unsubscribe();
-    };
-  }, [tokenId, pathname]);
-
   return {
     tradesColumns,
-    tradesData: filteredTradesData,
+    tradesData,
     tradesLoading,
     tradesError,
     isTradesPaused,

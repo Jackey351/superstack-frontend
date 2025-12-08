@@ -1,8 +1,8 @@
 import { createContext, FC, useState } from 'react';
-import { useOpenOrdersDataSource } from '../datasource/spot/useOpenOrdersDataSource';
+// import { useOpenOrdersDataSource } from '../datasource/spot/useOpenOrdersDataSource';
 import { usePositionDataSource } from '../datasource/spot/usePositionDataSource';
 import { useTradesDataSource } from '../datasource/spot/useTradesDataSource';
-import { useOpenOrdersTableColumns } from '../tables/spot/useOpenOrdersTableColumns';
+// import { useOpenOrdersTableColumns } from '../tables/spot/useOpenOrdersTableColumns';
 import {
   PositionItem,
   usePositionTableColumns,
@@ -15,43 +15,23 @@ import {
   TradingTablesColumn,
   TradingTablesTabs,
 } from './types';
-// import { useHoldersDataSource } from '../datasource/spot/useHoldersDataSource';
-// import { useHoldersTableColumns } from '../tables/spot/useHoldersTableColumns';
-// import { useTopTradersDataSource } from '../datasource/spot/useTopTradersDataSource';
-// import { useTopTradersTableColumns } from '../tables/spot/useTopTradersTableColumns';
-import { hyperSpotUsdcAtom } from '@/components/ActiveWallet/atoms';
-import { atom, useAtomValue } from 'jotai';
-import { useOrderHistoryDataSource } from '../datasource/spot/useOrderHistoryDataSource';
-import { useTradeHistoryDataSource } from '../datasource/spot/useTradeHistoryDataSource';
+import { useActiveWallet } from '@/context/wallet';
+// import { useOrderHistoryDataSource } from '../datasource/spot/useOrderHistoryDataSource';
+// import { useTradeHistoryDataSource } from '../datasource/spot/useTradeHistoryDataSource';
+import { useBalanceTable } from '../tables/balance/useBalanceTable';
 import { useTwapActiveTable } from '../tables/perps/useTwapActiveTable';
 import { useTwapFillHistoryTable } from '../tables/perps/useTwapFillHistoryTable';
 import { useTwapHistoryTable } from '../tables/perps/useTwapHistoryTable';
-import { useOrderHistoryTableColumns } from '../tables/spot/useOrderHistoryTableColumns';
-import { useTradeHistoryTableColumns } from '../tables/spot/useTradeHistoryTableColumns';
+// import { useOrderHistoryTableColumns } from '../tables/spot/useOrderHistoryTableColumns';
+// import { useTradeHistoryTableColumns } from '../tables/spot/useTradeHistoryTableColumns';
 import { useActivityTable } from '../tables/useActivityTable';
-import { useActiveWallet } from '@/context/wallet';
+import { useOrderHistoryTable } from '../tables/orderhistory/useOrderHistoryTable';
+import { useTradeHistoryTable } from '../tables/tradehistory/useTradeHistoryTable';
+import { useOpenOrdersTable } from '../tables/openorders/useOpenOrdersTable';
 
 export const SpotTradingTablesContext = createContext<ITradingTablesContext>(
   defaultTradingTablesContext,
 );
-
-const hyperSpotUsdcPositionsAtom = atom((get) => {
-  const usdcSpotToken = get(hyperSpotUsdcAtom);
-  if (!usdcSpotToken) return null;
-  if (usdcSpotToken.amountUSD === '0') return [];
-  return [
-    {
-      isUsdcSpot: true,
-      chain: 'hypercore',
-      symbol: 'USDC (Spot)',
-      imageUrl: usdcSpotToken.imageUrl,
-      amountInUsd: usdcSpotToken?.displayAmount,
-      amountInNative: usdcSpotToken?.amountUSD,
-      onClick: () => {},
-    },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ] as any as PositionItem[];
-});
 
 export const SpotTableProvider: FC<{
   children: React.ReactNode;
@@ -80,19 +60,46 @@ export const SpotTableProvider: FC<{
   const positionColumns = usePositionTableColumns(
     positionData as PositionItem[],
   );
-  const { openOrdersData, openOrdersLoading, openOrdersError } =
-    useOpenOrdersDataSource();
-  const openOrdersColumns = useOpenOrdersTableColumns(openOrdersData);
-  const { orderHistoryData, orderHistoryLoading, orderHistoryError } =
-    useOrderHistoryDataSource({
+
+  const { balanceColumns, balanceData, balanceLoading } = useBalanceTable();
+
+  const { openOrdersColumns, openOrdersData, openOrdersLoading } =
+    useOpenOrdersTable({
+      isCurrentWallet: true,
+      walletAddress: wallet?.ethereumAddress,
       enabled: activeTab === TradingTablesTabs.OrderHistory,
     });
-  const orderHistoryColumns = useOrderHistoryTableColumns();
-  const { tradeHistoryData, tradeHistoryLoading, tradeHistoryError } =
-    useTradeHistoryDataSource({
-      enabled: activeTab === TradingTablesTabs.TradeHistory,
-    });
-  const tradeHistoryColumns = useTradeHistoryTableColumns();
+  // const openOrdersColumns = useOpenOrdersTableColumns(openOrdersData);
+  // const { orderHistoryData, orderHistoryLoading, orderHistoryError } =
+  //   useOrderHistoryDataSource({
+  //     enabled: activeTab === TradingTablesTabs.OrderHistory,
+  //   });
+  // const orderHistoryColumns = useOrderHistoryTableColumns();
+
+  const {
+    orderHistoryColumns,
+    orderHistoryData,
+    orderHistoryLoading,
+    orderHistoryError,
+  } = useOrderHistoryTable({
+    isCurrentWallet: true,
+    walletAddress: wallet?.ethereumAddress,
+    vaultChildAddresses: undefined,
+    enabled: activeTab === TradingTablesTabs.OrderHistory,
+  });
+
+  const {
+    tradeHistoryColumns,
+    tradeHistoryData,
+    tradeHistoryLoading,
+    tradeHistoryError,
+  } = useTradeHistoryTable({
+    isCurrentWallet: true,
+    walletAddress: wallet?.ethereumAddress,
+    vaultChildAddresses: undefined,
+    enabled: activeTab === TradingTablesTabs.TradeHistory,
+  });
+  // const tradeHistoryColumns = useTradeHistoryTableColumns();
   const { twapActiveColumns, twapActiveData } = useTwapActiveTable({
     walletAddress: wallet?.ethereumAddress,
     isPerps: false,
@@ -107,7 +114,6 @@ export const SpotTableProvider: FC<{
       walletAddress: wallet?.ethereumAddress,
       isPerps: false,
     });
-  const hyperUsdcPositions = useAtomValue(hyperSpotUsdcPositionsAtom);
 
   const { activityColumns, activityData, activityLoading, activityError } =
     useActivityTable({
@@ -155,32 +161,32 @@ export const SpotTableProvider: FC<{
       break;
     }
     case TradingTablesTabs.Balance: {
-      columns = positionColumns;
-
-      data = (hyperUsdcPositions || []).concat(positionData);
-      loading = positionLoading;
-      error = positionError;
+      columns = balanceColumns;
+      loading = balanceLoading;
+      data = balanceData;
+      loading = false;
+      error = null;
       break;
     }
     case TradingTablesTabs.OpenOrders: {
       columns = openOrdersColumns;
       data = openOrdersData;
       loading = openOrdersLoading;
-      error = openOrdersError;
+      error = null;
       break;
     }
     case TradingTablesTabs.OrderHistory: {
       columns = orderHistoryColumns;
       data = orderHistoryData;
       loading = orderHistoryLoading;
-      error = orderHistoryError;
+      error = orderHistoryError ?? null;
       break;
     }
     case TradingTablesTabs.TradeHistory: {
       columns = tradeHistoryColumns;
       data = tradeHistoryData;
       loading = tradeHistoryLoading;
-      error = tradeHistoryError;
+      error = tradeHistoryError ?? null;
       break;
     }
     case TradingTablesTabs.Activity: {
