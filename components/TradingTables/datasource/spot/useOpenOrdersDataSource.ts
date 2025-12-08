@@ -37,6 +37,7 @@ export function useOpenOrdersDataSource({
       if (!tokenInfo) {
         continue;
       }
+
       openOrders.push({
         orderId: order.oid,
         symbol: tokenInfo.displaySymbol,
@@ -53,6 +54,7 @@ export function useOpenOrdersDataSource({
         amountInNative: Number(order.sz),
         priceInUsd: Number(order.limitPx),
         marketCapInUsd: undefined,
+        orderType: order.orderType,
         cancelOrderParams: {
           orderId: order.oid,
           orderMethod: TokenChain.HyperCore,
@@ -76,6 +78,7 @@ export function useOpenOrdersDataSource({
         amountInNative: Number(order.token_ui_amount),
         priceInUsd: Number(order.price),
         marketCapInUsd: order.marketCapInUsd,
+        orderType: order.order_type,
         cancelOrderParams: {
           orderId: order.order_id,
           orderMethod: TokenChain.Solana,
