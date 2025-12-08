@@ -22,6 +22,7 @@ export interface OrderHistoryItem {
   isBuy: boolean;
   onClick: () => void;
   amountInNative: number;
+  filledSize: number;
   isMarketOrder: boolean;
   priceInUsd: number;
   marketCapInUsd: number | undefined;

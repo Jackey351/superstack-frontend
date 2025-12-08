@@ -1,8 +1,10 @@
+import { useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeHeader } from '../../cells/DateTime';
 import { PnLHeader } from '../../cells/PnL';
+import { sizeColTypeAtom, SizeOrVauleHeader } from '../../cells/SizeOrVaule';
 import { TokenNameHeader } from '../../cells/TokenName';
 import { usePerpsTradeHistoryTableData } from './usePerpsTradeHistoryTableData';
 import { useSpotTradeHistoryTableData } from './useSpotTradeHistoryTableData';
@@ -15,15 +17,17 @@ export type TradeHistoryItem = {
   time: React.ReactNode;
   coin: React.ReactNode;
   direction: React.ReactNode;
+  size: React.ReactNode;
   price: React.ReactNode;
   value: React.ReactNode;
   fee: React.ReactNode;
   closePnl: React.ReactNode;
+  pnlInUsd: number;
 };
 
 export function useTradeHistoryTableColumns() {
   const t = useTranslations();
-
+  const sizeColType = useAtomValue(sizeColTypeAtom);
   const tradeHistoryColumns = useMemo(() => {
     return [
       {
@@ -60,8 +64,13 @@ export function useTradeHistoryTableColumns() {
         cell: (row: TradeHistoryItem) => row.price,
       },
       {
-        header: <BasicTextHeader title={t('Value')} align="left" />,
-        cell: (row: TradeHistoryItem) => row.value,
+        header: <SizeOrVauleHeader align="left" />,
+        getRawHeader: () => {
+          return sizeColType === 'size' ? 'Size' : 'Value';
+        },
+        cell: (row: TradeHistoryItem) => {
+          return sizeColType === 'size' ? row.size : row.value;
+        },
       },
       {
         header: <BasicTextHeader title={t('Fee')} align="left" />,
@@ -71,9 +80,12 @@ export function useTradeHistoryTableColumns() {
         header: <PnLHeader align="left" title={t('Closed PnL')} />,
         cell: (row: TradeHistoryItem) => row.closePnl,
         getRawHeader: () => t('Closed PnL'),
+        getRawData: (row: TradeHistoryItem) => {
+          return `${row.pnlInUsd < 0 ? '-' : row.pnlInUsd > 0 ? '+' : ''}$${Math.abs(row.pnlInUsd)}`;
+        },
       },
     ];
-  }, [t]);
+  }, [sizeColType, t]);
 
   return tradeHistoryColumns;
 }

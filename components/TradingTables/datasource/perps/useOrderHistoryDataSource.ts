@@ -176,7 +176,6 @@ export function useOrderHistoryDataSource({
         status: order.status,
       });
     }
-
     return {
       orderHistoryData: orderHistoryData.sort(
         (a, b) => b.unixTimestamp - a.unixTimestamp,

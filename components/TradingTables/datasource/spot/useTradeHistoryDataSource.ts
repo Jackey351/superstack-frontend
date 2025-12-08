@@ -37,6 +37,7 @@ export function useTradeHistoryDataSource({
       hyperliquidService.getUserFillsByTime(address, 0),
     enabled: !!wallet?.ethereumAddress && isWalletReady,
   });
+
   const {
     data: spotTradeHistoryDataRes,
     isLoading: spotTradeHistoryLoading,

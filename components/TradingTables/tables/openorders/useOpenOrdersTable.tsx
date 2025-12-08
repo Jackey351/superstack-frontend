@@ -17,7 +17,9 @@ export type OpenOrderItem = {
   time: React.ReactNode;
   type: React.ReactNode;
   coin: React.ReactNode;
+  direction: React.ReactNode;
   size: React.ReactNode;
+  filled: React.ReactNode;
   price: React.ReactNode;
   reduceOnly: React.ReactNode;
   triggerCondition: React.ReactNode;
@@ -53,8 +55,16 @@ export function useOpenOrdersTableColumns(
         },
       },
       {
+        header: <BasicTextHeader title={t('Direction')} align="left" />,
+        cell: (row: OpenOrderItem) => row.direction,
+      },
+      {
         header: <BasicTextHeader title={t('Size')} align="left" />,
         cell: (row: OpenOrderItem) => row.size,
+      },
+      {
+        header: <BasicTextHeader title={t('% Filled')} align="left" />,
+        cell: (row: OpenOrderItem) => row.filled,
       },
       {
         header: <BasicTextHeader title={t('Price')} align="left" />,
@@ -130,7 +140,6 @@ export const useOpenOrdersTable = ({
   });
 
   const handleCancelAllOrders = useCallback(async () => {
-    console.log('handleCancelAllOrders');
     const isPerpsSuccess = await perpsHandleCancelAllOrders();
     if (isPerpsSuccess) {
       const isSpotSuccess = await spotHandleCancelAllOrders();

@@ -10,6 +10,8 @@ import { Loader2 } from 'lucide-react';
 import { useCancelOrder } from '@/services/OrderService/hooks/order/useCancelOrder';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
+import { TradeSideCell } from '../../cells/TradeSide';
+import { FilledInPercentageCell } from '../../cells/FilledInPercentage';
 
 export function useSpotOpenOrdersTableData({
   isCurrentWallet,
@@ -84,12 +86,19 @@ export function useSpotOpenOrdersTableData({
             tokenMint={row.tokenMint}
           />
         ),
+        direction: <TradeSideCell isBuy={row.isBuy} />,
         size: (
           <BasicNumberCell
             amount={row.amountInNative}
             suffix={` ${row.symbol}`}
             align="left"
             decimalsCount="all"
+          />
+        ),
+        filled: (
+          <FilledInPercentageCell
+            filledInPercentage={row.filled * 100}
+            align="left"
           />
         ),
         price: (

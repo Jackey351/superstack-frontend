@@ -1082,5 +1082,6 @@
   "lighter_sub_account_created_failed": "Lighter Sub account created failed",
   "Optional": "Optional",
   "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!",
-  "Closed PNL": "Closed PNL"
+  "Closed PNL": "Closed PNL",
+  "Filled Size": "Filled Size"
 }

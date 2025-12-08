@@ -86,6 +86,7 @@ export function useOrderHistoryDataSource({
           isMarketOrder: order.order.orderType === 'Market',
           priceInUsd: Number(order.order.limitPx),
           marketCapInUsd: undefined,
+          filledSize: Number(order.order.origSz) - Number(order.order.sz),
           filledInPercentage:
             ((Number(order.order.origSz) - Number(order.order.sz)) /
               Number(order.order.origSz)) *
@@ -110,6 +111,7 @@ export function useOrderHistoryDataSource({
           isMarketOrder: order.order_type === 'Market',
           priceInUsd: Number(order.price),
           marketCapInUsd: order.marketCapInUsd,
+          filledSize: Number(order.token_ui_amount) * Number(order.filled),
           filledInPercentage: order.filled * 100,
           status: order.status,
           side: order.side,
