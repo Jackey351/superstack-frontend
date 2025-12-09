@@ -178,15 +178,12 @@ function DataTable<T>({
                   {data.map((row, index) => (
                     <TableRow
                       key={index}
-                      className={cn(
-                        'cursor-pointer border-none',
-                        {
-                          'w-[30%]': index === 0,
-                          'w-[14%]': [1, 2, 3, 4, 5].includes(index),
-                          'bg-white-300': highlightedRowIndex === index,
-                          'search-data-row': true,
-                        },
-                      )}
+                      className={cn('cursor-pointer border-none', {
+                        'w-[30%]': index === 0,
+                        'w-[14%]': [1, 2, 3, 4, 5].includes(index),
+                        'bg-white-300': highlightedRowIndex === index,
+                        'search-data-row': true,
+                      })}
                       onClick={() => handleRowClick(row)}
                       onMouseEnter={handleMouseEnter(index)}
                     >

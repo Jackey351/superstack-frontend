@@ -52,9 +52,7 @@ const TokenCard: FC<{
         <PerpsIcon coin={name} className="size-8 shrink-0 rounded-full" />
         <div className="flex flex-col">
           <div className="flex max-w-[240px] items-center gap-2">
-            <span className="text-base text-slate-50">
-              {displaySymbol}
-            </span>
+            <span className="text-base text-slate-50">{displaySymbol}</span>
             {maxLeverage !== undefined && (
               <span className="text-sm text-[#FFBF00]">{maxLeverage}x</span>
             )}

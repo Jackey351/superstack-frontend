@@ -6,9 +6,7 @@ import { useCallback, useState } from 'react';
 export function useBuyToken() {
   const { wallet } = useActiveWallet();
   const { solToUsdc } = useCoinPrice();
-  const [currentEditing, setCurrentEditing] = useState<'usd' | 'native'>(
-    'usd',
-  );
+  const [currentEditing, setCurrentEditing] = useState<'usd' | 'native'>('usd');
   const [amount, setAmount] = useState('');
   const [amountInUsdc, setAmountInUsdc] = useState('');
   const [showProviders, setShowProviders] = useState(false);

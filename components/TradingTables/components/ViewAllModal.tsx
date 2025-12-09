@@ -12,10 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TradingTablesColumn, TradingTablesTabs } from '../context/types';
 import { TradingTableInner } from './TradingTableInner';
 import { useTranslations } from 'next-intl';
-import {
-  KEYBOARD_SHORTCUTS,
-  matchesShortcut,
-} from '@/lib/keyboard-shortcuts';
+import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 
 const ITEMS_PER_PAGE = 14;
@@ -163,7 +160,11 @@ export const ViewAllModal = ({
           {paginationData.totalPages > 1 && (
             <div className="flex items-center gap-1">
               <KeyboardShortcutBadge shortcutKey="SWITCH_TAB_LEFT" />
-              <KeyboardShortcutBadge shortcutKey="SWITCH_TAB_RIGHT" showLabel label="Page" />
+              <KeyboardShortcutBadge
+                shortcutKey="SWITCH_TAB_RIGHT"
+                showLabel
+                label="Page"
+              />
             </div>
           )}
           <KeyboardShortcutBadge shortcutKey="CLOSE" showLabel />
