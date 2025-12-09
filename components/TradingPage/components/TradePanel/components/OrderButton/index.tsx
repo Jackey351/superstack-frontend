@@ -29,6 +29,8 @@ const OrderButton: FC<{
     placeTwapOrder,
     orderType,
     tradingToken,
+    isOpenPosition,
+    calculator,
   } = useOrderService();
 
   const { disabled, buttonText, buttonVariant } = useButtonStatus();
@@ -74,6 +76,11 @@ const OrderButton: FC<{
           }
         }
 
+        // Reset input after successful close
+        if (!isOpenPosition) {
+          calculator.handlePayAmountInUSDChange?.({ value: '0' });
+        }
+
         // form.reset({
         //   ...form.getValues(),
         //   ...resetableDefaultValues,
@@ -104,6 +111,8 @@ const OrderButton: FC<{
       tradingToken.availableBasePayTokens,
       tradingToken.chain,
       wallet?.solanaAddress,
+      isOpenPosition,
+      calculator,
     ],
   );
 
