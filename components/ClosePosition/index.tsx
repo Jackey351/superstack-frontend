@@ -25,6 +25,7 @@ const ClosePosition: FC<{
 }) => {
   return (
     <OrderServiceProvider
+      source="Close Position Button"
       active
       payToken={payToken}
       receiveToken={receiveToken}

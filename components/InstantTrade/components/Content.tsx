@@ -16,6 +16,7 @@ const InstantTradeContent: FC<{
   return (
     <>
       <OrderServiceProvider
+        source="Instant Trade Open Section"
         active
         payToken={baseToken}
         receiveToken={token}
@@ -27,6 +28,7 @@ const InstantTradeContent: FC<{
         />
       </OrderServiceProvider>
       <OrderServiceProvider
+        source="Instant Trade Close Section"
         active
         payToken={token}
         receiveToken={baseToken}

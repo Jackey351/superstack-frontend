@@ -87,7 +87,6 @@ export function usePayValuesChangeCallback(params: UseTradeCalculatorParams) {
   );
   const handlePayAmountInPercentageOfBalanceChange = useCallback(
     ({ value }: { value: string }) => {
-      form.setValue('core.pay.amountInPercentageOfBalance', value);
       const payAmountInNative = new BigNumber(value)
         .div(100)
         .times(params.payBalanceAmountInNative)

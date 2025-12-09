@@ -80,6 +80,8 @@ export const SubAccountTransferProvider: FC<{
   });
   const calculatorParams = useMemo<UseTradeCalculatorParams>(() => {
     return {
+      tokenId: selectedToken?.symbol ?? '',
+      source: 'SubAccountTransferModal',
       isOpenPosition: true,
       orderType: OrderType.LIMIT,
       form: form as unknown as UseFormReturn<TradeCalculatorFormFieldValues>,
@@ -99,6 +101,7 @@ export const SubAccountTransferProvider: FC<{
     selectedToken?.amountNative,
     selectedToken?.decimals,
     selectedToken?.usdPrice,
+    selectedToken?.symbol,
   ]);
   const calculator = useTradeCalculator(calculatorParams);
   const buttonStatus = useButtonStatus({

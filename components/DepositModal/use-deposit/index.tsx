@@ -135,6 +135,8 @@ export function useDeposit() {
   }, [currentStep, depositAmount, form]);
 
   const calculator = useTradeCalculator({
+    tokenId: selectedToken?.symbol ?? '',
+    source: 'DepositModal',
     isOpenPosition: true,
     orderType: OrderType.MARKET,
     leverage: 1,

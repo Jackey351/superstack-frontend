@@ -133,6 +133,8 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   });
   const useTradeCalculatorParams = useMemo<UseTradeCalculatorParams>(() => {
     return {
+      tokenId: `${selectedPayToken?.symbol ?? ''}:${selectedReceiveToken?.symbol ?? ''}`,
+      source: 'SwapModal',
       isOpenPosition: true,
       orderType: OrderType.MARKET,
       leverage: 1,
@@ -155,6 +157,8 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
     selectedReceiveToken?.decimals,
     selectedReceiveToken?.displayAmount,
     selectedReceiveToken?.usdPrice,
+    selectedPayToken?.symbol,
+    selectedReceiveToken?.symbol,
   ]);
   const calculator = useTradeCalculator(useTradeCalculatorParams);
   const calculatorRef = useRef(calculator);
