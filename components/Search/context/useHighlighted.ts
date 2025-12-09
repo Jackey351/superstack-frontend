@@ -78,7 +78,7 @@ export function useHighlighted({
   }, []);
 
   const handleHoverOnRow = useCallback(
-    (type: 'spot' | 'pools' | 'perps' | 'vaults') => (index: number) => {
+    (_type: 'spot' | 'pools' | 'perps' | 'vaults') => (index: number) => {
       if (isKeyboardNavRef.current) return;
       setInnerHighlightedRowIndex(index);
       setHighlightedSource('hover');

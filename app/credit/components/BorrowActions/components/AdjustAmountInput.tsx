@@ -43,6 +43,7 @@ const AdjustAmountInput = () => {
         key="core.pay.amountInNative"
         suffix={
           <div className="flex items-center gap-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={selectedCollateralToken?.imageUrl}
               alt={selectedCollateralToken?.displaySymbol}

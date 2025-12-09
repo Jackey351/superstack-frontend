@@ -15,7 +15,6 @@ import { fetchOrderHistory } from '@/api/tradeTable';
 import { useIsWalletReady } from '@/context/misc/useIsWalletReady';
 
 export function useOrderHistoryDataSource({
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   enabled = true,
 }: { enabled?: boolean } = {}) {
   const { wallet } = useActiveWallet();

@@ -59,6 +59,7 @@ const BorrowAmountInput = () => {
         }
         suffix={
           <div className="flex items-center gap-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={selectedBorrowToken?.imageUrl}
               alt={selectedBorrowToken?.displaySymbol}

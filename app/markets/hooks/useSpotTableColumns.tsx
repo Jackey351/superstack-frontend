@@ -164,7 +164,7 @@ export const LastPriceCell = ({
 };
 
 export function useSpotTableColumns({
-  showAction = true,
+  showAction: _showAction = true,
   columnStates,
 }: {
   showAction?: boolean;
@@ -550,7 +550,7 @@ export function useSpotTableColumns({
     ];
 
     return filteredColumns;
-  }, [columnStates, filterPeriod, isMobile, selectedChain, showAction, t]);
+  }, [columnStates, filterPeriod, isMobile, selectedChain, t]);
 
   return useMemo(() => {
     return {
