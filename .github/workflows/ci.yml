@@ -27,3 +27,7 @@ jobs:
         run: pnpm run build
         env:
           NODE_OPTIONS: "--max-old-space-size=6144"
+          BRIDGE_API_KEY: "placeholder-for-build"
+          NOAH_PRIVATE_KEY: "placeholder-for-build"
+          COINBASE_CLIENT_KEY: "placeholder-for-build"
+          COINGLASS_API_KEY: "placeholder-for-build"
