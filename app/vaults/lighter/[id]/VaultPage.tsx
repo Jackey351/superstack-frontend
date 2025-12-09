@@ -19,11 +19,6 @@ export const VaultPage = ({ accountIndex }: { accountIndex: string }) => {
   const t = useTranslations();
   const ws = useLighterWebsocket((state) => state.ws);
 
-  // const [activeTableTab, setActiveTableTab] = useState(
-  //   TradingTablesTabs.Positions,
-  // );
-
-  // const { wallet } = useActiveWallet();
   const {
     data: accountList,
     isLoading,

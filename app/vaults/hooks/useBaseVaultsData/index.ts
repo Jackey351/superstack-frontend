@@ -2,7 +2,7 @@ import VaultBaseCard from '../../components/VaultBaseCard';
 import { ComponentProps, useMemo } from 'react';
 import { useHyperbeatData } from './useHyperbeatData';
 import { useHyperliquidData } from './useHyperliquidData';
-import { IS_PROD_ENV } from '@/constants';
+import { IS_PROD_ENV, IS_PROD_UAT_ENV } from '@/constants';
 import { useLighterData } from './useLighterData';
 
 export interface BaseVaultsData extends ComponentProps<typeof VaultBaseCard> {
@@ -23,9 +23,9 @@ export function useBaseVaultsData() {
     return {
       baseVaultsData: [
         ...hyperliquidStakingAndHLPData,
-        ...lighterData.lighterProtocol.data,
+        ...(!IS_PROD_UAT_ENV ? lighterData.lighterProtocol.data : []),
         hyperliquidUserVaultsData,
-        lighterData.lighterUser.data,
+        ...(!IS_PROD_UAT_ENV ? [lighterData.lighterUser.data] : []),
         ...(!IS_PROD_ENV ? hyperbeatData : []),
       ],
       hyperliquidStakingAndHLPData,
