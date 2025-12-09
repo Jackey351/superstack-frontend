@@ -336,7 +336,7 @@ export function useAccountTokenList() {
     const list = [
       hyperPerpsUsdcToken,
       hyperSpotUsdcToken,
-      lighterPerpsUsdcToken,
+      !IS_PROD_ENV && lighterPerpsUsdcToken,
       !IS_PROD_ENV &&
         !IS_UAT_ENV &&
         !wallet?.isHyperliquidVaultEthereumAddress &&

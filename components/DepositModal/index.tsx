@@ -57,6 +57,7 @@ import { getBridgeKYCLinks, getTransferDetail } from '@/api/bridge.xyz';
 import { useCWI } from '@/hooks/use-cwi';
 import SelectNetworkV2 from './SelectNetworkV2';
 import { useDeposit } from './use-deposit';
+import { IS_PROD_ENV } from '@/constants';
 
 const MoonPayProvider = dynamic(
   () => import('@moonpay/moonpay-react').then((mod) => mod.MoonPayProvider),
@@ -356,7 +357,11 @@ const DepositModal = ({ trigger }: DepositModalProps) => {
 
     switch (currentStep) {
       case DepositStep.WALLET_SELECTION:
-        setDepositStep(DepositStep.SELECT_NETWORK_V2);
+        setDepositStep(
+          IS_PROD_ENV
+            ? DepositStep.DEPOSIT_FROM
+            : DepositStep.SELECT_NETWORK_V2,
+        );
         setActiveWalletAddress('');
         setConnectedWalletType(null);
         break;

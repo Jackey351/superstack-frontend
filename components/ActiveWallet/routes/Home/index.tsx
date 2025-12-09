@@ -9,6 +9,7 @@ import {
   HYPERLIQUID_EXTRA_DEX_MAP,
   HYPERLIQUID_SPOT_USDC_MINT,
   HYPERLIQUID_USDC_MINT,
+  IS_PROD_ENV,
   SOLANA_MINT,
 } from '@/constants';
 import {
@@ -386,7 +387,7 @@ const Home = () => {
             </div>
           )}
           <VaultList />
-          <LighterPoints />
+          {!IS_PROD_ENV && <LighterPoints />}
         </div>
       </div>
     </div>

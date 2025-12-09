@@ -17,6 +17,7 @@ import { truthy } from '@/lib/utils';
 import ArrowUpDown from '@/public/ArrowUpDown.svg';
 import TokenSelect from '../TokenSelect/TokenSelect';
 import LighterIcon from '@/components/LighterIcon';
+import { IS_PROD_ENV } from '@/constants';
 
 const Transfer = () => {
   const {
@@ -58,12 +59,16 @@ const Transfer = () => {
       icon: <HyperliquidIcon className="size-4" />,
       tokenId: 'hyper-spot-usdc',
     },
-    {
-      id: ChainType.LIGHTER,
-      name: 'Lighter Perps',
-      icon: <LighterIcon className="size-4" />,
-      tokenId: 'lighter-perps-usdc',
-    },
+    ...(!IS_PROD_ENV
+      ? [
+          {
+            id: ChainType.LIGHTER,
+            name: 'Lighter Perps',
+            icon: <LighterIcon className="size-4" />,
+            tokenId: 'lighter-perps-usdc',
+          },
+        ]
+      : []),
   ].filter(truthy);
 
   const selectedFromChain = ChainOptions.find(
@@ -201,8 +206,7 @@ const Transfer = () => {
                 ))}
               </SelectContent>
             </Select>
-
-            </div>
+          </div>
           <div className="flex h-full flex-col gap-2">
             <div className="flex items-center justify-between text-xs text-slate-500">
               <div className="h-4"></div>

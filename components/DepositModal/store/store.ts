@@ -98,7 +98,7 @@ export enum NoahIdType {
 export const depositStepAtom = atom<DepositStep>(DepositStep.DEPOSIT_FROM);
 export const useDepositStep = () => useAtom(depositStepAtom);
 
-export const networkV2Atom = atom<NetworkV2>();
+export const networkV2Atom = atom<NetworkV2>(NetworkV2.Hypercore);
 export const useNetworkV2 = () => useAtom(networkV2Atom);
 
 export const noahStepAtom = atom<NoahStep | null>(null);
