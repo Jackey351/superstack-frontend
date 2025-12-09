@@ -1,6 +1,6 @@
 import { Separator } from '@/components/ui/separator';
 import { ArrowUpDown } from 'lucide-react';
-import React, { FC, useCallback, useState } from 'react';
+import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
 import {
   NumberFormatValues,
   NumericFormat,
@@ -43,6 +43,8 @@ const AmountInput: FC<{
   const [ref, { width }] = useMeasure<HTMLDivElement>();
   const [isShaking, setIsShaking] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [stopListening, setStopListening] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const getFontSize = useCallback(
     (text: string, coefficient = fontSizeCoefficient) => {
@@ -117,6 +119,22 @@ const AmountInput: FC<{
     [handleChangeAmount],
   );
 
+  useEffect(() => {
+    if (stopListening) {
+      return;
+    }
+    const el = inputRef.current;
+    if (el) {
+      const len = el.value.length;
+      if (len > 0) {
+        setTimeout(() => {
+          el.setSelectionRange(len, len);
+          setStopListening(true);
+        }, 1);
+      }
+    }
+  }, [inputRef.current?.value.length, stopListening]);
+
   const children = (
     <>
       <div
@@ -142,6 +160,7 @@ const AmountInput: FC<{
         <NumericFormat
           className="w-full text-right placeholder:text-slate-500 focus-visible:ring-0 focus-visible:outline-none"
           value={value}
+          getInputRef={inputRef}
           autoFocus={true}
           onValueChange={handleChange}
           key={currentEditing}

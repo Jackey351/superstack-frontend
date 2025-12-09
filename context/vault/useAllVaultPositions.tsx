@@ -13,7 +13,9 @@ export interface VaultOrStakeItem {
   provider: 'hyperliquid' | 'hyperbeat';
   icon?: React.ReactNode;
   amount: number;
+  availableAmount: number;
   amountInUSD: number | undefined;
+  lockedUntilTimestamp?: number;
   pnl24h: number | undefined;
   pnlPercentage24h: number | undefined;
   pnlAllTime: number | undefined;
@@ -36,6 +38,7 @@ export const useAllVaultPositions = () => {
     const totalUnStakedAmount =
       Number(delegatorSummary.data.undelegated) +
       Number(delegatorSummary.data.totalPendingWithdrawal);
+
     if (totalUnStakedAmount > 0) {
       const pnl =
         totalUnStakedAmount *
@@ -48,9 +51,11 @@ export const useAllVaultPositions = () => {
         icon: <HypeIcon />,
         provider: 'hyperliquid',
         amount: totalUnStakedAmount,
+        availableAmount: Number(delegatorSummary.data.undelegated),
         amountInUSD: hypeAssetCtx?.midPx
           ? totalUnStakedAmount * Number(hypeAssetCtx?.midPx)
           : undefined,
+        lockedUntilTimestamp: undefined,
         pnl24h: pnl,
         pnlPercentage24h: undefined,
         pnlAllTime: undefined,
@@ -64,6 +69,9 @@ export const useAllVaultPositions = () => {
       const details = userVaultsDetails.data.find(
         (detail) => detail?.vaultAddress === userVaultEquity.vaultAddress,
       );
+      const isLocked =
+        userVaultEquity.lockedUntilTimestamp &&
+        Date.now() < userVaultEquity.lockedUntilTimestamp;
       if (!vault || !details) return;
       vaulrOrStakeData.push({
         name: vault.summary.name,
@@ -71,7 +79,9 @@ export const useAllVaultPositions = () => {
         type: 'vault',
         provider: 'hyperliquid',
         amount: Number(userVaultEquity.equity),
+        availableAmount: isLocked ? 0 : Number(userVaultEquity.equity),
         amountInUSD: Number(userVaultEquity.equity),
+        lockedUntilTimestamp: userVaultEquity.lockedUntilTimestamp,
         pnl24h: undefined,
         pnlPercentage24h: undefined,
         pnlAllTime:
@@ -84,15 +94,20 @@ export const useAllVaultPositions = () => {
     validatorsList.data
       .filter((i) => Number(i.userStake) > 0)
       .forEach((validator) => {
+        const isLocked =
+          validator.lockedUntilTimestamp &&
+          Date.now() < validator.lockedUntilTimestamp;
         vaulrOrStakeData.push({
           name: validator.name,
           address: validator.validator,
           type: 'validator',
           provider: 'hyperliquid',
           amount: Number(validator.userStake),
+          availableAmount: isLocked ? 0 : Number(validator.userStake),
           amountInUSD: hypeAssetCtx?.midPx
             ? Number(validator.userStake) * Number(hypeAssetCtx?.midPx)
             : undefined,
+          lockedUntilTimestamp: validator.lockedUntilTimestamp,
           pnl24h: undefined,
           pnlPercentage24h: undefined,
           pnlAllTime: undefined,
@@ -109,7 +124,9 @@ export const useAllVaultPositions = () => {
           type: 'vault',
           provider: 'hyperbeat',
           amount: Number(vault.currentPositions),
+          availableAmount: Number(vault.currentPositions),
           amountInUSD: Number(vault.balance.usd),
+          lockedUntilTimestamp: undefined,
           pnl24h: undefined,
           pnlPercentage24h: undefined,
           pnlAllTime:

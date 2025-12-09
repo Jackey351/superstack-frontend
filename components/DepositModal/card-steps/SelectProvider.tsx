@@ -20,17 +20,17 @@ export interface CardProvider {
 }
 export const defaultProviderList = [
   {
-    icon: <CoinbaseIcon className="size-8" />,
-    name: 'Coinbase',
-    usdcAmount: '',
-    usdAmount: '',
-  },
-  {
     icon: <MoonpayIcon className="size-8" />,
     name: 'Moonpay',
     usdcAmount: '',
     usdAmount: '',
     quoteCurrencyPrice: 1,
+  },
+  {
+    icon: <CoinbaseIcon className="size-8" />,
+    name: 'Coinbase',
+    usdcAmount: '',
+    usdAmount: '',
   },
 ];
 
@@ -178,6 +178,8 @@ const SelectProvider = () => {
       // } else {
       setProviderList(providerListUpdatedRef.current);
       // }
+    } else {
+      setProviderList(defaultProviderList);
     }
   }, [setProviderList, depositAmount]);
 
@@ -208,12 +210,13 @@ const SelectProvider = () => {
       //   );
       // } else {
       setProviderList(
-        providerListUpdated.filter((item: CardProvider) => {
-          if (item.name === 'Moonpay' && !item.usdcAmount) {
-            return false;
-          }
-          return true;
-        }),
+        providerListUpdated,
+        // .filter((item: CardProvider) => {
+        //   if (item.name === 'Moonpay' && !item.usdcAmount) {
+        //     return false;
+        //   }
+        //   return true;
+        // }),
       );
       // }
     }
@@ -282,7 +285,7 @@ const SelectProvider = () => {
                 {provider.icon}
                 <div className="text-sm text-slate-50">{provider.name}</div>
               </div>
-              {provider.usdcAmount && provider.usdAmount && (
+              {provider.usdcAmount && provider.usdAmount ? (
                 <div>
                   <div className="text-sm leading-4 text-slate-50">
                     {provider.usdcAmount} USDC
@@ -291,6 +294,8 @@ const SelectProvider = () => {
                     ~${provider.usdAmount}
                   </div>
                 </div>
+              ) : (
+                <span className="text-sm text-slate-500">–</span>
               )}
             </div>
           ))}

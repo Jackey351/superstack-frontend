@@ -25,6 +25,26 @@ import { TPSLCell, TPSLHeader } from '../../cells/TPSL';
 import { useTranslations } from 'next-intl';
 import { useEventCallback } from '@/hooks/use-event-callback';
 
+export interface OrderHistoryItem {
+  orderId: string;
+  chain: string;
+  unixTimestamp: number;
+  orderType: string;
+  symbol: string;
+  displayName: string;
+  isLong: boolean;
+  onClick: () => void;
+  amountInNative: string;
+  filledSize: string;
+  filledInPercentage: number;
+  limitPriceInUSD: string;
+  reduceOnly: boolean;
+  triggerCondition: string;
+  tpPriceInUSD: string | undefined;
+  slPriceInUSD: string | undefined;
+  status: string;
+}
+
 const useQueryWalletAndVaultChildOrderHistory = (
   walletAddress?: string,
   vaultChildAddresses?: string[],

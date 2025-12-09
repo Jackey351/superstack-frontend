@@ -63,10 +63,24 @@ const PerpsTradingTables: FC<{
 
   const tabList = useMemo(() => {
     switch (source) {
+      case PerpsTradingTablesSource.SpotTradingPage: {
+        return [
+          TradingTablesTabs.Trades,
+          TradingTablesTabs.Balance,
+          TradingTablesTabs.Positions,
+          TradingTablesTabs.OpenOrders,
+          TradingTablesTabs.TWAP,
+          TradingTablesTabs.TradeHistory,
+          TradingTablesTabs.OrderHistory,
+          TradingTablesTabs.FundingHistory,
+          TradingTablesTabs.Activity,
+        ];
+      }
       case PerpsTradingTablesSource.TradingPage: {
         return [
           TradingTablesTabs.Trades,
           TradingTablesTabs.Holders,
+          TradingTablesTabs.Balance,
           TradingTablesTabs.Positions,
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,

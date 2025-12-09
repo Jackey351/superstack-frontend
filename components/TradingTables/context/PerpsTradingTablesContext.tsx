@@ -1,15 +1,19 @@
+import { useActiveWallet } from '@/context/wallet';
 import { createContext, FC, useContext, useState } from 'react';
+import { useBalanceTable } from '../tables/balance/useBalanceTable';
+import { useOrderHistoryTable } from '../tables/orderhistory/useOrderHistoryTable';
 import { useFundingHistoryTable } from '../tables/perps/useFundingHistoryTable';
-import { usePerpsOpenOrdersTable } from '../tables/perps/useOpenOrders';
-import { usePerpsOrderHistoryTable } from '../tables/perps/useOrderHistoryTable';
-import { usePerpsBalanceTable } from '../tables/perps/usePerpsBalanceTable';
+// import { usePerpsOpenOrdersTable } from '../tables/perps/useOpenOrders';
 import { usePerpsLeaderboardTable } from '../tables/perps/usePerpsLeaderboardTable';
 import { usePerpsPositionTable } from '../tables/perps/usePositionTable';
-import { usePerpsTradeHistoryTable } from '../tables/perps/useTradeHistoryTable';
-import { usePerpsTradesTable } from '../tables/perps/useTradesTable';
+// import { usePerpsTradeHistoryTable } from '../tables/perps/useTradeHistoryTable';
 import { useTwapActiveTable } from '../tables/perps/useTwapActiveTable';
 import { useTwapFillHistoryTable } from '../tables/perps/useTwapFillHistoryTable';
 import { useTwapHistoryTable } from '../tables/perps/useTwapHistoryTable';
+import { useVaultDepositorsTable } from '../tables/perps/useVaultDepositorsTable';
+import { useVaultHistoryTable } from '../tables/perps/useVaultHistoryTable';
+import { useTradeHistoryTable } from '../tables/tradehistory/useTradeHistoryTable';
+import { useTradesTable } from '../tables/trades/useTradesTable';
 import { useActivityTable } from '../tables/useActivityTable';
 import {
   ActiveTwapType,
@@ -19,9 +23,7 @@ import {
   TradingTablesColumn,
   TradingTablesTabs,
 } from './types';
-import { useActiveWallet } from '@/context/wallet';
-import { useVaultDepositorsTable } from '../tables/perps/useVaultDepositorsTable';
-import { useVaultHistoryTable } from '../tables/perps/useVaultHistoryTable';
+import { useOpenOrdersTable } from '../tables/openorders/useOpenOrdersTable';
 
 export const PerpsTradingTablesContext = createContext<ITradingTablesContext>(
   defaultTradingTablesContext,
@@ -34,6 +36,7 @@ export const PerpsTableProvider: FC<{
   setActiveTab: (tab: TradingTablesTabs) => void;
   walletAddress: string | undefined;
   vaultChildAddresses?: string[];
+  isSpotTrades?: boolean;
 }> = ({
   children,
   source,
@@ -45,10 +48,7 @@ export const PerpsTableProvider: FC<{
   const { wallet } = useActiveWallet();
   const tradable = wallet?.ethereumAddress === walletAddress;
   const [activeTwapType, setActiveTwapType] = useState(ActiveTwapType.Active);
-  const { balanceColumns, balanceData, balanceLoading, balanceError } =
-    usePerpsBalanceTable({
-      walletAddress,
-    });
+  const { balanceColumns, balanceData, balanceLoading } = useBalanceTable();
   const {
     tradesColumns,
     tradesData,
@@ -57,33 +57,47 @@ export const PerpsTableProvider: FC<{
     isTradesPaused,
     handleTradesMouseLeave,
     handleTradesMouseEnter,
-  } = usePerpsTradesTable();
+  } = useTradesTable({
+    isPerps: source === PerpsTradingTablesSource.TradingPage,
+  });
   const {
     leaderboardColumns,
     leaderboardData,
     leaderboardLoading,
     leaderboardError,
   } = usePerpsLeaderboardTable(source === PerpsTradingTablesSource.TradingPage);
+  // const {
+  //   tradeHistoryColumns,
+  //   tradeHistoryData,
+  //   tradeHistoryLoading,
+  //   tradeHistoryError,
+  // } = usePerpsTradeHistoryTable({
+  //   walletAddress,
+  //   vaultChildAddresses,
+  //   source,
+  //   initialEnabled: activeTab === TradingTablesTabs.TradeHistory,
+  // });
   const {
     tradeHistoryColumns,
     tradeHistoryData,
     tradeHistoryLoading,
     tradeHistoryError,
-  } = usePerpsTradeHistoryTable({
+  } = useTradeHistoryTable({
+    isCurrentWallet: tradable,
     walletAddress,
     vaultChildAddresses,
-    source,
-    initialEnabled: activeTab === TradingTablesTabs.TradeHistory,
+    enabled: activeTab === TradingTablesTabs.TradeHistory,
   });
   const {
     orderHistoryColumns,
     orderHistoryData,
     orderHistoryLoading,
     orderHistoryError,
-  } = usePerpsOrderHistoryTable({
+  } = useOrderHistoryTable({
+    isCurrentWallet: tradable,
     walletAddress,
     vaultChildAddresses,
-    initialEnabled: activeTab === TradingTablesTabs.OrderHistory,
+    enabled: activeTab === TradingTablesTabs.OrderHistory,
   });
   const { positionColumns, positionsData, positionsLoading, positionsError } =
     usePerpsPositionTable({
@@ -91,15 +105,11 @@ export const PerpsTableProvider: FC<{
       tradable,
       source,
     });
-  const {
-    openOrdersColumns,
-    openOrdersData,
-    openOrdersLoading,
-    openOrdersError,
-  } = usePerpsOpenOrdersTable({
-    walletAddress,
-    tradable,
-  });
+  const { openOrdersColumns, openOrdersData, openOrdersLoading } =
+    useOpenOrdersTable({
+      walletAddress,
+      isCurrentWallet: tradable,
+    });
   const { twapActiveColumns, twapActiveData } = useTwapActiveTable({
     isPerps: true,
     walletAddress,
@@ -158,7 +168,7 @@ export const PerpsTableProvider: FC<{
       columns = balanceColumns;
       data = balanceData;
       loading = balanceLoading;
-      error = balanceError;
+      error = null;
       break;
     }
     case TradingTablesTabs.Trades: {
@@ -189,7 +199,7 @@ export const PerpsTableProvider: FC<{
       columns = openOrdersColumns;
       data = openOrdersData;
       loading = openOrdersLoading;
-      error = openOrdersError;
+      error = null;
       break;
     }
     case TradingTablesTabs.OrderHistory: {

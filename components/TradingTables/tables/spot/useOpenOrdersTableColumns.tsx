@@ -26,9 +26,17 @@ export interface OpenOrderItem {
   isBuy: boolean;
   onClick: () => void;
   amountInNative: number;
+  filled: number;
   priceInUsd: number;
   marketCapInUsd: number | undefined;
   cancelOrderParams: IterableElement<ICancelOrderParams>;
+  orderType:
+    | 'Market'
+    | 'Limit'
+    | 'Stop Market'
+    | 'Stop Limit'
+    | 'Take Profit Market'
+    | 'Take Profit Limit';
 }
 
 export function useOpenOrdersTableColumns(orders: OpenOrderItem[]) {

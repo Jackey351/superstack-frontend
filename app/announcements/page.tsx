@@ -10,6 +10,8 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { fetchAnnouncements } from '@/api/announcement';
 import { IS_PROD_ENV } from '@/constants';
 import { useWaitlist } from '@/hooks/use-waitlist';
+import { formatDate } from '../portfolio/components/Performance/utils';
+import { motion } from 'framer-motion';
 
 const PAGE_SIZE = 16;
 
@@ -188,10 +190,26 @@ const AnnouncementsPage = () => {
               onClick={() => setSelectedTag(tag.title)}
               role="button"
               className={cn(
-                'cursor-pointer rounded-[100px] border border-transparent px-3 py-1 text-sm text-slate-500',
-                isActive && 'border-white-100 bg-white/8 text-slate-50',
+                'relative cursor-pointer rounded-[100px] border border-transparent bg-transparent px-3 py-1 text-sm text-slate-500 transition-colors duration-200 ease-out',
+                isActive && 'border-white-100 text-slate-50',
               )}
             >
+              {isActive && (
+                <motion.div
+                  layoutId="announcement-tag-background"
+                  className="absolute inset-[-1px] rounded-[100px] bg-white/8"
+                  initial={false}
+                  style={{
+                    originY: '0px',
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 400,
+                    damping: 30,
+                    mass: 0.5,
+                  }}
+                />
+              )}
               {tag.title}
             </div>
           );
@@ -210,7 +228,12 @@ const AnnouncementsPage = () => {
                   setIsOpen(true);
                 }}
               >
-                <div className="pb-2 text-base text-slate-50">{card.title}</div>
+                <div className="flex items-center justify-between pb-2">
+                  <div className="text-base text-slate-50">{card.title}</div>
+                  <div className="text-xs text-slate-500">
+                    {formatDate(card.created_at_millis)}
+                  </div>
+                </div>
                 <div
                   ref={containerRef}
                   className="line-clamp-6 text-sm leading-5 break-words text-slate-200"

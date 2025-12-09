@@ -170,6 +170,7 @@
   "Close Position": "Close Position",
   "Close position order placed successfully": "Close position order placed successfully",
   "Closed PnL": "Closed PnL",
+  "USD Value": "USD Value",
   "Closes_your_position_at_the_limit_price": "Closes your position at the limit price",
   "Closes_your_position_immediately": "Closes your position immediately",
   "Closing PnL": "Closing PnL",
@@ -1081,5 +1082,6 @@
   "lighter_sub_account_created_failed": "Lighter Sub account created failed",
   "Optional": "Optional",
   "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!",
-  "Closed PNL": "Closed PNL"
+  "Closed PNL": "Closed PNL",
+  "Filled Size": "Filled Size"
 }

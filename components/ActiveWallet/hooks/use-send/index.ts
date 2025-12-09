@@ -128,6 +128,8 @@ export function useSend(withdrawToType: WithdrawToType) {
   });
   const useTradeCalculatorParams = useMemo<UseTradeCalculatorParams>(() => {
     return {
+      tokenId: selectedToken?.symbol ?? '',
+      source: 'Send',
       isOpenPosition: true,
       orderType: OrderType.MARKET,
       leverage: 1,
@@ -142,7 +144,13 @@ export function useSend(withdrawToType: WithdrawToType) {
       receiveDecimals: 9,
       customFormatter: {},
     };
-  }, [form, payBalance, selectedToken?.decimals, selectedToken?.usdPrice]);
+  }, [
+    form,
+    payBalance,
+    selectedToken?.decimals,
+    selectedToken?.symbol,
+    selectedToken?.usdPrice,
+  ]);
   const calculator = useTradeCalculator(useTradeCalculatorParams);
   const { disabled: sendButtonDisabled, buttonText } = useButtonStatus({
     type: 'withdraw',
@@ -528,25 +536,25 @@ export function useSend(withdrawToType: WithdrawToType) {
       }
     },
     [
+      address,
       wallet,
       selectedToken,
       form,
+      setWithdrawValue,
+      timeout2,
       networkType,
       withdrawToType,
       handleFinish,
-      t,
+      setTimeout2,
       setWithdrawStatus,
-      address,
       handleBridge,
       evmBridgeTargets,
       networkDisplayNames,
+      t,
+      handleGas,
       setBankWithdrawStatus,
-      setError,
       setWithdrawId,
-      setWithdrawValue,
       updateCWI,
-      setTimeout2,
-      timeout2,
     ],
   );
   const handleClickMax = useCallback(() => {

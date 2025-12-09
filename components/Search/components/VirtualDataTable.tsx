@@ -255,7 +255,7 @@ function VirtualDataTable<T>({
               return (
                 <div
                   key={virtualItem.key}
-                  className={cn('grid cursor-pointer gap-0 hover:bg-white/3', {
+                  className={cn('grid cursor-pointer gap-0', {
                     'bg-white/3': highlightedRowIndex === dataIndex,
                     'search-data-row': true,
                   })}

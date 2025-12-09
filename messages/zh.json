@@ -170,6 +170,7 @@
   "Close Position": "平仓",
   "Close position order placed successfully": "平仓委托成功下单",
   "Closed PnL": "平仓盈亏",
+  "USD Value": "USD 价值",
   "Closes_your_position_at_the_limit_price": "按限价平仓",
   "Closes_your_position_immediately": "立即平仓",
   "Closing PnL": "平仓盈亏",
@@ -1081,5 +1082,6 @@
   "sub_account_name_length_restriction": "Sub-Account name must be at least 3 letters long, at most 25 letters long.",
   "Optional": "Optional",
   "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!",
-  "Closed PNL": "Closed PNL"
+  "Closed PNL": "Closed PNL",
+  "Filled Size": "Filled Size"
 }

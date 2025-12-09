@@ -58,31 +58,18 @@ const PerpsPayAmountInput: FC = () => {
       if (reduceOnly && !hasOppositePosition) {
         // Update slider position without triggering calculator. We directly update the form value
         // because moving the slider when payment amount is 0 should not trigger the calculator.
-        if (isOpenPosition) {
-          form.setValue(
-            'core.pay.marginInPercentageOfBalance',
-            sliderPercentage.toString(),
-          );
-        } else {
-          form.setValue(
-            'core.pay.amountInPercentageOfBalance',
-            sliderPercentage.toString(),
-          );
-        }
+        form.setValue(
+          'core.pay.marginInPercentageOfBalance',
+          sliderPercentage.toString(),
+        );
         return;
       }
 
-      if (isOpenPosition) {
-        calculator.handlePayMarginInPercentageOfBalanceChange?.({
-          value: sliderPercentage.toString(),
-        });
-      } else {
-        calculator.handlePayAmountInPercentageOfBalanceChange?.({
-          value: sliderPercentage.toString(),
-        });
-      }
+      calculator.handlePayMarginInPercentageOfBalanceChange?.({
+        value: sliderPercentage.toString(),
+      });
     },
-    [calculator, isOpenPosition, reduceOnly, hasOppositePosition, form],
+    [calculator, reduceOnly, hasOppositePosition, form],
   );
   const handleChange = useCallback(
     (value: string) => {
@@ -112,16 +99,10 @@ const PerpsPayAmountInput: FC = () => {
   );
 
   const handleMaxClick = useCallback(() => {
-    if (isOpenPosition) {
-      calculator.handlePayMarginInPercentageOfBalanceChange?.({
-        value: '100',
-      });
-    } else {
-      calculator.handlePayAmountInPercentageOfBalanceChange?.({
-        value: '100',
-      });
-    }
-  }, [calculator, isOpenPosition]);
+    calculator.handlePayMarginInPercentageOfBalanceChange?.({
+      value: '100',
+    });
+  }, [calculator]);
 
   useEffect(() => {
     setHasMounted(true);
@@ -176,11 +157,7 @@ const PerpsPayAmountInput: FC = () => {
         /> */}
         <Slider
           form={form}
-          name={
-            isOpenPosition
-              ? 'core.pay.marginInPercentageOfBalance'
-              : 'core.pay.amountInPercentageOfBalance'
-          }
+          name="core.pay.marginInPercentageOfBalance"
           className="mb-6"
           min={0}
           max={100}

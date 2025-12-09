@@ -130,20 +130,26 @@ export function useGetValues(config: UseTradeCalculatorParams) {
       if (isDev || isDryRun) {
         const styles = 'color: white; background-color: gray; padding: 5px;';
         console.group();
-        console.log('%cConfig', styles);
+        console.log(`%cConfig [${config.source}] [${config.tokenId}]`, styles);
         console.table(omit(config, ['customFormatter', 'form']));
-        console.log('%cParams', styles);
+        console.log(`%cParams [${config.source}] [${config.tokenId}]`, styles);
         console.table(params);
-        console.log('%cPrices', styles);
+        console.log(`%cPrices [${config.source}] [${config.tokenId}]`, styles);
         console.table({
           getPayPriceInUSD: getPayPriceInUSD().toString(),
           getPayMarketCapInUSD: getPayMarketCapInUSD().toString(),
           getReceivePriceInUSD: getReceivePriceInUSD().toString(),
           getReceiveMarketCapInUSD: getReceiveMarketCapInUSD().toString(),
         });
-        console.log('%cPay Values', styles);
+        console.log(
+          `%cPay Values [${config.source}] [${config.tokenId}]`,
+          styles,
+        );
         console.table(result.core.pay);
-        console.log('%cReceive Values', styles);
+        console.log(
+          `%cReceive Values [${config.source}] [${config.tokenId}]`,
+          styles,
+        );
         console.table(result.core.receive);
         console.groupEnd();
       }

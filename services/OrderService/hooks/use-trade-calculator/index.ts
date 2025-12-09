@@ -10,6 +10,8 @@ import { OrderType } from '@/services/OrderService/types';
 export interface UseTradeCalculatorParams<
   T extends TradeCalculatorFormFieldValues = TradeCalculatorFormFieldValues,
 > {
+  tokenId: string;
+  source: string;
   isOpenPosition: boolean;
   orderType: OrderType;
   form: UseFormReturn<T>;
@@ -63,12 +65,7 @@ export function useTradeCalculator<
       }
     }
     return params.payBalanceAmountInNative;
-  }, [
-    reduceOnlyMode,
-    params.payBalanceAmountInNative,
-    params.payMarketPriceInUSD,
-    params.leverage,
-  ]);
+  }, [reduceOnlyMode, params]);
 
   // Create params with effective balance
   const effectiveParams = useMemo(() => {

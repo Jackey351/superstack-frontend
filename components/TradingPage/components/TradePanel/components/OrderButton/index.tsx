@@ -29,6 +29,8 @@ const OrderButton: FC<{
     placeTwapOrder,
     orderType,
     tradingToken,
+    isOpenPosition,
+    calculator,
   } = useOrderService();
 
   const { disabled, buttonText, buttonVariant } = useButtonStatus();
@@ -74,15 +76,22 @@ const OrderButton: FC<{
           }
         }
 
+        // Reset input after successful close
+        if (!isOpenPosition) {
+          calculator.handlePayAmountInUSDChange?.({ value: '0' });
+        }
+
         // form.reset({
         //   ...form.getValues(),
         //   ...resetableDefaultValues,
         // });
       } catch (error) {
-        toast.dismiss();
-        toast.error(
-          (error as Error)?.message || String(error) || 'Transaction failed',
-        );
+        setTimeout(() => {
+          toast.dismiss();
+          toast.error(
+            (error as Error)?.message || String(error) || 'Transaction failed',
+          );
+        }, 0);
         setCurrentBaseToken(
           tradingToken.chain,
           tradingToken.availableBasePayTokens[0],
@@ -104,6 +113,8 @@ const OrderButton: FC<{
       tradingToken.availableBasePayTokens,
       tradingToken.chain,
       wallet?.solanaAddress,
+      isOpenPosition,
+      calculator,
     ],
   );
 
