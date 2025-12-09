@@ -2,15 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const COINBASE_API_BASE_URL = 'https://api.developer.coinbase.com';
 
-const COINBASE_CLIENT_KEY = process.env.COINBASE_CLIENT_KEY;
-
-if (!COINBASE_CLIENT_KEY) {
-  process.loadEnvFile('/app/.env');
-  if (!COINBASE_CLIENT_KEY) {
-    throw new Error('COINBASE_CLIENT_KEY (for API key auth) is required');
-  }
-}
-
 export interface OnrampQuoteRequestBody {
   purchase_currency: string;
   purchase_network?: string;
@@ -24,6 +15,15 @@ export interface OnrampQuoteRequestBody {
 
 export async function POST(request: NextRequest) {
   try {
+    const COINBASE_CLIENT_KEY = process.env.COINBASE_CLIENT_KEY;
+    if (!COINBASE_CLIENT_KEY) {
+      console.error('COINBASE_CLIENT_KEY is not configured');
+      return NextResponse.json(
+        { error: 'Service not configured' },
+        { status: 503 },
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const action = searchParams.get('action');
 
