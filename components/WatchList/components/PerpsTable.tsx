@@ -23,17 +23,18 @@ const PerpsTable: FC<{
   const { updateWatchlist, perpsWatchlist } = useWatchlist();
 
   const handleUpdateWatchlist = useCallback(
-    (coin: string, displaySymbol?: string) => (e: MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      updateWatchlist({
-        is_add: !perpsWatchlist.find((perps) => perps.coin === coin),
-        watch_type: WatchListType.HyperliquidPerps,
-        watch_id: coin,
-        name: coin,
-        displaySymbol: displaySymbol,
-      });
-    },
+    (coin: string, displaySymbol?: string) =>
+      (e: React.MouseEvent<Element>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        updateWatchlist({
+          is_add: !perpsWatchlist.find((perps) => perps.coin === coin),
+          watch_type: WatchListType.HyperliquidPerps,
+          watch_id: coin,
+          name: coin,
+          displaySymbol: displaySymbol,
+        });
+      },
     [updateWatchlist, perpsWatchlist],
   );
 
