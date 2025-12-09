@@ -49,7 +49,6 @@ export function useTradeCalculator<
 
   // Calculate effective balance based on reduce-only mode
   const effectivePayBalanceInNative = useMemo(() => {
-    console.log('reduceOnlyMode: ', reduceOnlyMode, params);
     if (reduceOnlyMode.enabled) {
       if (reduceOnlyMode.hasOppositePosition && reduceOnlyMode.capInUSD) {
         // Has opposite position: use cap as effective balance
@@ -66,13 +65,7 @@ export function useTradeCalculator<
       }
     }
     return params.payBalanceAmountInNative;
-  }, [
-    reduceOnlyMode,
-    params.payBalanceAmountInNative,
-    params.payMarketPriceInUSD,
-    params.leverage,
-    params,
-  ]);
+  }, [reduceOnlyMode, params]);
 
   // Create params with effective balance
   const effectiveParams = useMemo(() => {
