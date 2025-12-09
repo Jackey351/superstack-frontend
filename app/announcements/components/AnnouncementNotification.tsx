@@ -11,6 +11,7 @@ import { fetchAnnouncements } from '@/api/announcement';
 import AnnouncementDetailDialog from './AnnouncementDetailDialog';
 import { useWaitlist } from '@/hooks/use-waitlist';
 import { IS_PROD_ENV } from '@/constants';
+import { formatDate } from '@/app/portfolio/components/Performance/utils';
 
 const pageSize = 1000;
 const AnnouncementNotification = () => {
@@ -87,7 +88,7 @@ const AnnouncementNotification = () => {
   }
 
   return (
-    <div className="fixed right-[16px] bottom-[40px] z-10">
+    <div className="fixed right-[16px] bottom-[40px] z-100">
       {filteredCardList.length > 1 && (
         <div className="absolute inset-0 -top-2 -z-1 rounded-xl border border-white/5 bg-white/2 backdrop-blur-[20px]" />
       )}
@@ -165,6 +166,9 @@ const AnnouncementNotification = () => {
             )}
           </div>
         )}
+        <div className="pt-2 text-xs text-slate-500">
+          {formatDate(announcement.created_at_millis)}
+        </div>
       </div>
       <AnnouncementDetailDialog />
     </div>
