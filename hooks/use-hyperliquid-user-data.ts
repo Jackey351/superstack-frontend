@@ -100,6 +100,11 @@ export function useHyperliquidUserData(
 
     hyperliquidService
       .subscribeToWebData3(ethereumAddress as Hex, (data) => {
+        if (
+          data.userState.user.toLowerCase() !==
+          (ethereumAddress as Hex).toLowerCase()
+        )
+          return;
         setHyperliquidUserData((prev) => {
           const [mainPerpDexState] = data.perpDexStates;
           return {
@@ -198,6 +203,8 @@ export function useHyperliquidUserData(
 
     hyperliquidService.subscriptionClient
       .openOrders({ user: ethereumAddress as Hex, dex: 'ALL_DEXS' }, (data) => {
+        if (data.user.toLowerCase() !== (ethereumAddress as Hex).toLowerCase())
+          return;
         setHyperliquidUserData((prev) => {
           return {
             ...prev,
@@ -241,6 +248,10 @@ export function useHyperliquidUserData(
       .spotState(
         { user: ethereumAddress as Hex, ignorePortfolioMargin: false },
         (data) => {
+          if (
+            data.user.toLowerCase() !== (ethereumAddress as Hex).toLowerCase()
+          )
+            return;
           setHyperliquidUserData((prev) => {
             return {
               ...prev,
@@ -287,6 +298,8 @@ export function useHyperliquidUserData(
 
     hyperliquidService
       .subscribeToWebData2(ethereumAddress as Hex, (data) => {
+        if (data.user.toLowerCase() !== (ethereumAddress as Hex).toLowerCase())
+          return;
         setHyperliquidUserData((prev) => {
           return {
             ...prev,

@@ -92,11 +92,10 @@ export const useResolveTokens = () => {
         }
         default: {
           token = {
-            baseToken: BaseToken.HyperPerpsUSDC,
+            baseToken: BaseToken.SOL,
           };
           baseToken = {
-            symbol: BaseToken.HyperPerpsUSDC,
-            chain: TokenChain.HyperPerps,
+            baseToken: BaseToken.SOL,
           };
           break;
         }

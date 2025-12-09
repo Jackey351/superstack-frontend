@@ -5,7 +5,11 @@ import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import { cn } from '@/lib/utils';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { calculateLiquidationPrice } from './liquidationPrice/calcLiquidationPrice';
-import { LeverageType, OrderType } from '@/services/OrderService/types';
+import {
+  LeverageType,
+  OrderType,
+  TokenChain,
+} from '@/services/OrderService/types';
 import { useSettings } from '@/hooks/use-settings';
 import { usePerpsActiveAssetData } from '@/hooks/use-perps-active-asset-data';
 import { formatPerpsPrice } from '@/lib/perpsPriceFormatter';
@@ -74,7 +78,9 @@ const LiquidationPrice = () => {
   useEffect(() => {
     let cancelled = false;
     let sub: WebSocketSubscription | null = null;
-    if (!tradingToken.symbol) return;
+    if (tradingToken.chain !== TokenChain.HyperPerps || !tradingToken.symbol) {
+      return;
+    }
     subscriptionClient
       .l2Book({ coin: tradingToken.symbol }, (orderBook) => {
         setOrderbook({
@@ -93,10 +99,13 @@ const LiquidationPrice = () => {
       cancelled = true;
       sub?.unsubscribe();
     };
-  }, [tradingToken.symbol]);
+  }, [tradingToken.chain, tradingToken.symbol]);
   useEffect(() => {
     let cancelled = false;
     let sub: WebSocketSubscription | null = null;
+    if (tradingToken.chain !== TokenChain.HyperPerps || !tradingToken.symbol) {
+      return;
+    }
     subscriptionClient
       .assetCtxs(
         { dex: dex === 'hyperliquid' ? undefined : dex },
@@ -115,7 +124,12 @@ const LiquidationPrice = () => {
       cancelled = true;
       sub?.unsubscribe();
     };
-  }, [dex, tradingToken.hyperliquidMetaIndex]);
+  }, [
+    dex,
+    tradingToken.chain,
+    tradingToken.hyperliquidMetaIndex,
+    tradingToken.symbol,
+  ]);
   useEffect(() => {
     if (
       !hyperliquidUserData ||

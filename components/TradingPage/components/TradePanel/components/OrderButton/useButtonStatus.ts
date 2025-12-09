@@ -61,6 +61,7 @@ export function useButtonStatus() {
   ) {
     disabled = true;
   } else if (
+    isOpenPosition &&
     reduceOnly &&
     !hasOppositePosition &&
     isValidNumber(payAmountInUSD) &&
@@ -69,6 +70,7 @@ export function useButtonStatus() {
     disabled = true;
     buttonText = t('Reduce only too large');
   } else if (
+    isOpenPosition &&
     reduceOnly &&
     hasOppositePosition &&
     capInUSD &&
@@ -121,7 +123,11 @@ export function useButtonStatus() {
       case TokenChain.HyperPerps: {
         let size: BigNumber | null = null;
         if ([OrderType.MARKET, OrderType.LIMIT].includes(orderType)) {
-          size = BigNumber(receiveAmountInNative);
+          // For close positions, size is in payAmountInNative (the position size being closed)
+          // For open positions, size is in receiveAmountInNative (the position size being opened)
+          size = isOpenPosition
+            ? BigNumber(receiveAmountInNative)
+            : BigNumber(payAmountInNative);
         } else if (orderType === OrderType.TWAP) {
           size = BigNumber(receiveAmountInNative);
         } else if (orderType === OrderType.SCALE) {
