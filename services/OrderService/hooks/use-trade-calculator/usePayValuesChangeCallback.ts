@@ -60,7 +60,7 @@ export function usePayValuesChangeCallback(params: UseTradeCalculatorParams) {
         form.setValue('core.pay.marginInPercentageOfBalance', '0');
         return;
       }
-      
+
       const values = getValuesByPayAmountInUSD({
         payAmountInNative: BigNumber(value).times(params.leverage).toString(),
         trigger: 'handlePayMarginInNativeChange',
@@ -87,7 +87,6 @@ export function usePayValuesChangeCallback(params: UseTradeCalculatorParams) {
   );
   const handlePayAmountInPercentageOfBalanceChange = useCallback(
     ({ value }: { value: string }) => {
-      form.setValue('core.pay.amountInPercentageOfBalance', value);
       const payAmountInNative = new BigNumber(value)
         .div(100)
         .times(params.payBalanceAmountInNative)

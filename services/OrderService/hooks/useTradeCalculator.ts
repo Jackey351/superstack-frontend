@@ -18,6 +18,7 @@ import {
 } from '@/services/OrderService/hooks/use-trade-tpsl-calculator';
 
 export function useTradeCalculator({
+  source,
   orderType,
   tradeAction,
   payToken,
@@ -25,6 +26,7 @@ export function useTradeCalculator({
   form,
   tpsl,
 }: {
+  source: string;
   orderType: OrderType;
   tradeAction: TradeAction;
   payToken: TokenView;
@@ -41,6 +43,8 @@ export function useTradeCalculator({
 
   const useTradeCalculatorParams = useMemo<UseTradeCalculatorParams>(() => {
     const params: Omit<UseTradeCalculatorParams, 'form'> = {
+      tokenId: `${payToken.symbol}(${payToken.chain}):${receiveToken.symbol}(${receiveToken.chain})`,
+      source,
       isOpenPosition,
       orderType,
       leverage: isOpenPosition ? receiveToken.leverage : payToken.leverage,
@@ -131,12 +135,15 @@ export function useTradeCalculator({
     payToken.currentPriceInUSD,
     payToken.leverage,
     payToken.sizeDecimals,
+    payToken.symbol,
     receiveToken.balanceInNative,
     receiveToken.chain,
     receiveToken.currentMarketCapInUSD,
     receiveToken.currentPriceInUSD,
     receiveToken.leverage,
     receiveToken.sizeDecimals,
+    receiveToken.symbol,
+    source,
   ]);
   const calculator = useTradeCalculatorHook(useTradeCalculatorParams);
 

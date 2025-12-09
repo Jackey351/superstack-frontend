@@ -6,12 +6,14 @@ import { useTradeCalculator } from './useTradeCalculator';
 import { TokenView, TradeAction, OrderType } from '../types';
 
 export function useFormAndCalculator({
+  source,
   payToken,
   receiveToken,
   tradeAction,
   orderType,
   tpsl,
 }: {
+  source: string;
   payToken: TokenView;
   receiveToken: TokenView;
   tradeAction: TradeAction;
@@ -29,6 +31,7 @@ export function useFormAndCalculator({
   // const isDefaultTPSLPriceSetRef = useRef(false);
 
   const calculator = useTradeCalculator({
+    source,
     orderType,
     tradeAction,
     payToken,

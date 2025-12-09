@@ -10,6 +10,8 @@ import { OrderType } from '@/services/OrderService/types';
 export interface UseTradeCalculatorParams<
   T extends TradeCalculatorFormFieldValues = TradeCalculatorFormFieldValues,
 > {
+  tokenId: string;
+  source: string;
   isOpenPosition: boolean;
   orderType: OrderType;
   form: UseFormReturn<T>;
@@ -47,6 +49,7 @@ export function useTradeCalculator<
 
   // Calculate effective balance based on reduce-only mode
   const effectivePayBalanceInNative = useMemo(() => {
+    console.log('reduceOnlyMode: ', reduceOnlyMode, params);
     if (reduceOnlyMode.enabled) {
       if (reduceOnlyMode.hasOppositePosition && reduceOnlyMode.capInUSD) {
         // Has opposite position: use cap as effective balance
@@ -68,6 +71,7 @@ export function useTradeCalculator<
     params.payBalanceAmountInNative,
     params.payMarketPriceInUSD,
     params.leverage,
+    params,
   ]);
 
   // Create params with effective balance

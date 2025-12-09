@@ -19,6 +19,7 @@ const TradePanelContainer: FC = () => {
   if (pathname.includes('/perps/') || isLastVisitedMarketPerps) {
     openPositionNode = (
       <OrderServiceProvider
+        source="Perps Trade Panel Open Position"
         active={isOpenPosition}
         payToken={baseToken}
         receiveToken={token}
@@ -32,6 +33,7 @@ const TradePanelContainer: FC = () => {
     );
     closePositionNode = (
       <OrderServiceProvider
+        source="Perps Trade Panel Close Position"
         active={!isOpenPosition}
         payToken={token}
         receiveToken={baseToken}
@@ -46,6 +48,7 @@ const TradePanelContainer: FC = () => {
   } else {
     openPositionNode = (
       <OrderServiceProvider
+        source="Spot Trade Panel Open Position"
         active={isOpenPosition}
         payToken={baseToken}
         receiveToken={token}
@@ -59,6 +62,7 @@ const TradePanelContainer: FC = () => {
     );
     closePositionNode = (
       <OrderServiceProvider
+        source="Spot Trade Panel Close Position"
         active={!isOpenPosition}
         payToken={token}
         receiveToken={baseToken}
