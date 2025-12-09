@@ -86,10 +86,12 @@ const OrderButton: FC<{
         //   ...resetableDefaultValues,
         // });
       } catch (error) {
-        toast.dismiss();
-        toast.error(
-          (error as Error)?.message || String(error) || 'Transaction failed',
-        );
+        setTimeout(() => {
+          toast.dismiss();
+          toast.error(
+            (error as Error)?.message || String(error) || 'Transaction failed',
+          );
+        }, 0);
         setCurrentBaseToken(
           tradingToken.chain,
           tradingToken.availableBasePayTokens[0],
