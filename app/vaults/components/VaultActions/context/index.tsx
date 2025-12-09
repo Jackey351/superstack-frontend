@@ -78,6 +78,8 @@ export const VaultActionsProvider: FC<{
   });
   const calculatorParams = useMemo<UseTradeCalculatorParams>(() => {
     return {
+      tokenId: selectedToken?.symbol ?? '',
+      source: 'VaultActions',
       isOpenPosition: true,
       orderType: OrderType.LIMIT,
       form: form as unknown as UseFormReturn<TradeCalculatorFormFieldValues>,
@@ -97,6 +99,7 @@ export const VaultActionsProvider: FC<{
     selectedToken?.amountNative,
     selectedToken?.decimals,
     selectedToken?.usdPrice,
+    selectedToken?.symbol,
   ]);
   const calculator = useTradeCalculator(calculatorParams);
 

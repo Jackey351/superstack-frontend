@@ -30,6 +30,7 @@ const EditTPSL: FC<{
 }) => {
   return (
     <OrderServiceProvider
+      source="Edit TPSL Button"
       active
       payToken={payToken}
       receiveToken={receiveToken}
