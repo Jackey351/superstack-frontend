@@ -57,13 +57,6 @@ const Nav: FC<{
         highlightWhenExactMatch: true,
       },
       {
-        name: t('Perps'),
-        href: '/perps',
-        visible: true,
-        authRequired: false,
-        highlightWhenExactMatch: true,
-      },
-      {
         name: t('balance_page_title'),
         href: `/portfolio`,
         query: {
@@ -227,7 +220,13 @@ const Nav: FC<{
         </button>
       );
     },
-    [handleLinkClick, isOpenOnMarketsPage, lastVisitedMarket, pathname],
+    [
+      handleLinkClick,
+      isOpenOnMarketsPage,
+      isResetOpenOnMarketsPage,
+      lastVisitedMarket,
+      pathname,
+    ],
   );
 
   return (
