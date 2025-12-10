@@ -10,7 +10,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { BasicTextCell } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
-import { TokenNameWithLeverageCell } from '../../cells/TokenName';
+import { TokenNameCell } from '../../cells/TokenName';
 import { TPSLCell } from '../../cells/TPSL';
 import { useOpenOrdersDataSource } from '../../datasource/perps/useOpenOrdersDataSource';
 import { TradeSideCell } from '../../cells/TradeSide';
@@ -104,7 +104,7 @@ export function usePerpsOpenOrdersTableData({
           />
         ),
         coin: (
-          <TokenNameWithLeverageCell
+          <TokenNameCell
             symbol={row.symbol}
             displayName={row.displayName}
             usePerpsIcon
