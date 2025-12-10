@@ -1,5 +1,5 @@
 import { hyperliquidService } from '@/services/hyperliquid';
-import { VaultActionsToken } from '../../../context/useTokenList';
+import { VaultActionsToken } from '@/app/vaults/components/VaultActions/context/useTokenList';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import BigNumber from 'bignumber.js';

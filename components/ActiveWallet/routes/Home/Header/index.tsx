@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import WalletAvatar from '../../../components/WalletAvatar';
+import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
 import { X, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import AccountName from './AccountName';

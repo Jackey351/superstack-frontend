@@ -1,4 +1,4 @@
-import { VaultActionsToken } from '../../../context/useTokenList';
+import { VaultActionsToken } from '@/app/vaults/components/VaultActions/context/useTokenList';
 
 export function getHyperEVMSystemAddress(
   selectedToken: VaultActionsToken,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '../../../ui/button';
+import { Button } from '@/components/ui/button';
 import SendIcon from '@/public/wallet/send.svg';
 import BuyIcon from '@/public/wallet/attach_money.svg';
 import SwapIcon from '@/public/wallet/swap.svg';
