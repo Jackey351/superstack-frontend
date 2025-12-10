@@ -3,7 +3,7 @@ import LighterIcon from '@/components/LighterIcon';
 import PerpsIcon from '@/components/PerpsIcon';
 import TokenAvatar from '@/components/TokenAvatar';
 import { assetDataFamily } from '@/context/hyperliquid/useWebDataCtxs';
-import { cn } from '@/lib/utils';
+import { cn, getDisplaySymbolAndName } from '@/lib/utils';
 import { TokenChain } from '@/services/OrderService/types';
 import { useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
@@ -67,12 +67,8 @@ export const TokenNameCell: FC<{
   };
 
   let finalSymbol = symbol;
-  if (
-    chain === 'hypercore' &&
-    name?.startsWith('Unit ') &&
-    symbol.startsWith('U')
-  ) {
-    finalSymbol = symbol.slice(1);
+  if (chain === 'hypercore') {
+    [finalSymbol] = getDisplaySymbolAndName(symbol, name ?? '');
   }
 
   let subAvatar: ReactNode = null;

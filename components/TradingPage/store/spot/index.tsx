@@ -7,6 +7,7 @@ import {
 } from '@/api/spotDetail';
 import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 import { useTokenMint } from '@/hooks/use-token-mint';
+import { getDisplaySymbolAndName } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { isEqual } from 'lodash-es';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -183,13 +184,8 @@ export const SpotProvider = ({ children }: { children: React.ReactNode }) => {
       let name = spotMetaDataRes?.name ?? '';
       const chain = spotMetaDataRes?.chain ?? '';
       let symbol = spotMetaDataRes?.symbol ?? '';
-      if (
-        chain === 'hypercore' &&
-        name.startsWith('Unit ') &&
-        symbol.startsWith('U')
-      ) {
-        symbol = symbol.slice(1);
-        name = name.slice(4);
+      if (chain === 'hypercore') {
+        [symbol, name] = getDisplaySymbolAndName(symbol, name ?? '');
       }
       const newData = {
         ...spotMetaDataRes,
