@@ -6,7 +6,7 @@ import TableHeaderExtraContent from './components/TableHeaderExtraContent';
 import { ViewAllModal } from './components/ViewAllModal';
 import { useExportCSV } from './hooks/useExportCsv';
 import { useTranslations } from 'next-intl';
-import { isHyperliquidTestnet } from '@/constants';
+import { IS_PROD_UAT_ENV, isHyperliquidTestnet } from '@/constants';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const PerpsTradingTables: FC<{
@@ -84,11 +84,12 @@ const PerpsTradingTables: FC<{
           TradingTablesTabs.Positions,
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
+          !IS_PROD_UAT_ENV && TradingTablesTabs.PositionHistory,
           TradingTablesTabs.TradeHistory,
           TradingTablesTabs.OrderHistory,
           TradingTablesTabs.FundingHistory,
           TradingTablesTabs.Activity,
-        ];
+        ].filter(Boolean) as TradingTablesTabs[];
       }
       case PerpsTradingTablesSource.VaultDetail: {
         const isTestnet = isHyperliquidTestnet();
@@ -129,11 +130,12 @@ const PerpsTradingTables: FC<{
           TradingTablesTabs.Positions,
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
+          !IS_PROD_UAT_ENV && TradingTablesTabs.PositionHistory,
           TradingTablesTabs.TradeHistory,
           TradingTablesTabs.OrderHistory,
           TradingTablesTabs.FundingHistory,
           TradingTablesTabs.Activity,
-        ];
+        ].filter(Boolean) as TradingTablesTabs[];
       }
       default:
         return [];
