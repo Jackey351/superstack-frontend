@@ -1,7 +1,14 @@
 import { SearchPoolsData, SearchSpotData } from '@/api/markets';
 import { WatchListType } from '@/api/watchList';
 import { useRouter } from 'next/navigation';
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { PerpsSearchTableData } from '../hooks/usePerpsSearchTableData';
 import { useSearchContext } from './useSearchContext';
 import { SearchMode } from './useSearch';
@@ -71,7 +78,7 @@ export function useHighlighted({
   }, []);
 
   const handleHoverOnRow = useCallback(
-    (type: 'spot' | 'pools' | 'perps' | 'vaults') => (index: number) => {
+    (_type: 'spot' | 'pools' | 'perps' | 'vaults') => (index: number) => {
       if (isKeyboardNavRef.current) return;
       setInnerHighlightedRowIndex(index);
       setHighlightedSource('hover');

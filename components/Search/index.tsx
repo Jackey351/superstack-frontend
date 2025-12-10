@@ -44,7 +44,7 @@ const SearchModal = () => {
           </div>
           <KeyboardShortcutBadge
             shortcutKey="SEARCH"
-            className="hidden xl:flex scale-135"
+            className="hidden scale-135 xl:flex"
           />
         </div>
       </DialogTrigger>

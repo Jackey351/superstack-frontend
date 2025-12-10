@@ -284,6 +284,7 @@ export const EvmWalletSelector = ({
     },
     [
       connectAsync,
+      disconnectAsync,
       evmAddress,
       evmChainId,
       onConnectError,

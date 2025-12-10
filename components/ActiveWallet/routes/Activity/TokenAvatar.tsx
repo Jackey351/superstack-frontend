@@ -44,8 +44,10 @@ const TokenAvatar = ({
               );
             }
             return (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={vault.imageUrl}
+                alt={vault.key ?? 'Vault'}
                 className={cn(
                   mainSize,
                   'flex size-8 items-center justify-center rounded-full bg-black',

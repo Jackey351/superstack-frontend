@@ -163,7 +163,7 @@ export function useTwapFillHistoryTable({
         },
       },
     ];
-  }, [getSymbol, isPerps, t]);
+  }, [getSymbol, handleTwapFillHistoryRowClick, isPerps, t]);
 
   const updateNewTwapFillHistoryData = useEventCallback(
     (data: UserTwapSliceFillsWsEvent) => {

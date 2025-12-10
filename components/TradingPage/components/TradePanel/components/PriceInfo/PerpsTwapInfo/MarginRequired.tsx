@@ -12,7 +12,7 @@ export const MarginRequired = () => {
 
   const payMarginInUSD = form.watch('core.pay.marginInUSD');
   const marginRequired = BigNumber(payMarginInUSD);
-  
+
   // Show '-' when reduce-only is enabled (closing a position doesn't require new margin)
   const shouldShowDash = reduceOnly;
 
@@ -24,7 +24,7 @@ export const MarginRequired = () => {
         'text-slate-500': marginRequired.isNaN() || shouldShowDash,
       })}
       value={
-        marginRequired.isNaN()  || shouldShowDash
+        marginRequired.isNaN() || shouldShowDash
           ? '-'
           : `$${numbro(marginRequired.toString()).format({
               thousandSeparated: true,

@@ -23,7 +23,10 @@ const Button = ({
       onClick={onClick}
     >
       <span>{t('Tracker')}</span>
-      <KeyboardShortcutBadge shortcutKey="TRACKER" className="text-[10px] scale-135" />
+      <KeyboardShortcutBadge
+        shortcutKey="TRACKER"
+        className="scale-135 text-[10px]"
+      />
     </button>
   );
 };

@@ -119,7 +119,7 @@ export default function Waitlist() {
     setErrorType(/^[A-Za-z0-9]+$/.test(value) ? -1 : 0);
   };
 
-  const handleEdit = (e: React.MouseEvent<HTMLElement>) => {
+  const handleEdit = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!wallet?.solanaAddress) {
       connect();
