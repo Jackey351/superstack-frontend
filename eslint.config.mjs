@@ -43,6 +43,18 @@ const eslintConfig = [
           ignoreRestSiblings: true,
         },
       ],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['../../../*', '**/../../..*'],
+              message:
+                'Deep relative imports (3+ levels) are not allowed. Use @/ path alias instead.',
+            },
+          ],
+        },
+      ],
     },
   }),
   ...pluginQuery.configs['flat/recommended'],

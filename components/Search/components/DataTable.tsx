@@ -179,7 +179,7 @@ function DataTable<T>({
                     <TableRow
                       key={index}
                       className={cn(
-                        'hover:bg-white-200 cursor-pointer border-none',
+                        'cursor-pointer border-none',
                         {
                           'w-[30%]': index === 0,
                           'w-[14%]': [1, 2, 3, 4, 5].includes(index),

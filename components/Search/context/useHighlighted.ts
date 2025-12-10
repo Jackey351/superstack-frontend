@@ -65,22 +65,22 @@ export function useHighlighted({
     'hover' | 'keyboard'
   >('hover');
 
+  // Track keyboard navigation - ignore hover until mouse actually moves
+  // Needed because virtualization recycles DOM elements, triggering onMouseEnter during scroll
+  const isKeyboardNavRef = useRef(false);
+
+  useEffect(() => {
+    const onMouseMove = () => {
+      isKeyboardNavRef.current = false;
+    };
+    document.addEventListener('mousemove', onMouseMove);
+    return () => document.removeEventListener('mousemove', onMouseMove);
+  }, []);
+
   const handleHoverOnRow = useCallback(
     (type: 'spot' | 'pools' | 'perps' | 'vaults') => (index: number) => {
-      switch (type) {
-        case 'spot':
-          setInnerHighlightedRowIndex(index);
-          break;
-        case 'pools':
-          setInnerHighlightedRowIndex(index);
-          break;
-        case 'perps':
-          setInnerHighlightedRowIndex(index);
-          break;
-        case 'vaults':
-          setInnerHighlightedRowIndex(index);
-          break;
-      }
+      if (isKeyboardNavRef.current) return;
+      setInnerHighlightedRowIndex(index);
       setHighlightedSource('hover');
     },
     [],
@@ -111,6 +111,7 @@ export function useHighlighted({
     const listener = (e: KeyboardEvent) => {
       if (matchesShortcut(e, KEYBOARD_SHORTCUTS.NAVIGATE_DOWN)) {
         e.preventDefault();
+        isKeyboardNavRef.current = true;
         const nextIndex = Math.min(
           dataRows.length - 1,
           (innerHighlightedRowIndex ?? 0) + 1,
@@ -119,6 +120,7 @@ export function useHighlighted({
         setInnerHighlightedRowIndex(nextIndex);
       } else if (matchesShortcut(e, KEYBOARD_SHORTCUTS.NAVIGATE_UP)) {
         e.preventDefault();
+        isKeyboardNavRef.current = true;
         const nextIndex = Math.max(0, (innerHighlightedRowIndex ?? 0) - 1);
         setHighlightedSource('keyboard');
         setInnerHighlightedRowIndex(nextIndex);

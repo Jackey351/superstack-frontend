@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { CheckIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { useSpotTableColumns } from '../../../hooks/useSpotTableColumns';
+import { useSpotTableColumns } from '@/app/markets/hooks/useSpotTableColumns';
 
 export const Columns = ({
   columnStates,
