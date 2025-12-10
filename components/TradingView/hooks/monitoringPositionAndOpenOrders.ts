@@ -10,13 +10,17 @@ import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
 import { useOpenOrders } from '@/hooks/use-open-orders';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
+import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import { TokenChain } from '@/services/OrderService/types';
+import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 
 export function useMonitoringPositionAndOpenOrders() {
   const t = useTranslations();
   const { tokenId } = useParsePerpsId();
   const { widget } = useTradingViewChartContext();
   const { perpsPositionsData } = usePositions();
-  const { perpsOpenOrdersData } = useOpenOrders();
+  const { perpsOpenOrdersData, hypercoreOpenOrdersData } = useOpenOrders();
+  const { hyperCoreMarketData } = useHyperliquidMarketData();
 
   useEffect(() => {
     if (!tokenId || !widget) return;
@@ -60,11 +64,25 @@ export function useMonitoringPositionAndOpenOrders() {
   useEffect(() => {
     if (!tokenId || !widget) return;
     widget.onChartReady(() => {
-      const limitOrderList = perpsOpenOrdersData.filter(
+      const perpsLimitOrderList = perpsOpenOrdersData.filter(
         (order) =>
           order.coin === tokenId &&
           !order.isPositionTpsl &&
           order.orderType === 'Limit',
+      );
+      const hypercoreLimitOrderList = hypercoreOpenOrdersData.filter(
+        (order) => {
+          const tokenInfo = getHyperliquidCoinInfo({
+            universeName: order.coin,
+            chain: TokenChain.HyperCore,
+            hyperCoreMarketData: hyperCoreMarketData,
+            spotBalances: [],
+          });
+          return (
+            order.coin === tokenInfo?.universeName &&
+            order.orderType === 'Limit'
+          );
+        },
       );
       dispatchEvent(
         new CustomEvent(TVHideLineEvent.type, {
@@ -74,12 +92,33 @@ export function useMonitoringPositionAndOpenOrders() {
           }),
         }),
       );
-      limitOrderList.forEach((limitOrder) => {
+      perpsLimitOrderList.forEach((limitOrder) => {
         const side = limitOrder.side === 'B' ? 'Long' : 'Short';
         const event = new TVShowLineEvent({
           priceUSD: Number(limitOrder.limitPx),
           kind: TVLineKind.OpenOrder,
           text: `${side} ${limitOrder.side === 'B' ? 'below' : 'above'} $${limitOrder.limitPx} | ${limitOrder.origSz} ${limitOrder.coin}`,
+          draggable: false,
+          orderId: limitOrder.oid,
+        });
+        dispatchEvent(
+          new CustomEvent(TVShowLineEvent.type, {
+            detail: event,
+          }),
+        );
+      });
+      hypercoreLimitOrderList.forEach((limitOrder) => {
+        const tokenInfo = getHyperliquidCoinInfo({
+          universeName: limitOrder.coin,
+          chain: TokenChain.HyperCore,
+          hyperCoreMarketData: hyperCoreMarketData,
+          spotBalances: [],
+        });
+        const side = limitOrder.side === 'B' ? 'Buy' : 'Sell';
+        const event = new TVShowLineEvent({
+          priceUSD: Number(limitOrder.limitPx),
+          kind: TVLineKind.OpenOrder,
+          text: `${side} ${limitOrder.side === 'B' ? 'below' : 'above'} $${limitOrder.limitPx} | ${limitOrder.origSz} ${tokenInfo?.displaySymbol}`,
           draggable: false,
           orderId: limitOrder.oid,
         });
@@ -150,7 +189,14 @@ export function useMonitoringPositionAndOpenOrders() {
         },
       );
     });
-  }, [tokenId, perpsOpenOrdersData, widget, t]);
+  }, [
+    tokenId,
+    perpsOpenOrdersData,
+    widget,
+    t,
+    hypercoreOpenOrdersData,
+    hyperCoreMarketData,
+  ]);
   useEffect(() => {
     if (!tokenId || !widget) return;
     const position = perpsPositionsData.find(
