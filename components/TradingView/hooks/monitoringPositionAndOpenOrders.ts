@@ -14,7 +14,7 @@ import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperli
 import { TokenChain } from '@/services/OrderService/types';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 
-export function useMonitoringPositionAndOpenOrders() {
+export function useMonitoringPositionAndOpenOrders(isPerps: boolean) {
   const t = useTranslations();
   const { tokenId } = useParsePerpsId();
   const { widget } = useTradingViewChartContext();
@@ -68,7 +68,8 @@ export function useMonitoringPositionAndOpenOrders() {
         (order) =>
           order.coin === tokenId &&
           !order.isPositionTpsl &&
-          order.orderType === 'Limit',
+          order.orderType === 'Limit' &&
+          isPerps,
       );
       const hypercoreLimitOrderList = hypercoreOpenOrdersData.filter(
         (order) => {
@@ -80,7 +81,8 @@ export function useMonitoringPositionAndOpenOrders() {
           });
           return (
             order.coin === tokenInfo?.universeName &&
-            order.orderType === 'Limit'
+            order.orderType === 'Limit' &&
+            !isPerps
           );
         },
       );
@@ -133,7 +135,8 @@ export function useMonitoringPositionAndOpenOrders() {
         (order) =>
           order.coin === tokenId &&
           !order.isPositionTpsl &&
-          ['Stop Limit', 'Stop Market'].includes(order.orderType),
+          ['Stop Limit', 'Stop Market'].includes(order.orderType) &&
+          isPerps,
       );
       dispatchEvent(
         new CustomEvent(TVHideLineEvent.type, {
@@ -162,7 +165,10 @@ export function useMonitoringPositionAndOpenOrders() {
         (order) =>
           order.coin === tokenId &&
           !order.isPositionTpsl &&
-          ['Take Profit Market', 'Take Profit Limit'].includes(order.orderType),
+          ['Take Profit Market', 'Take Profit Limit'].includes(
+            order.orderType,
+          ) &&
+          isPerps,
       );
       dispatchEvent(
         new CustomEvent(TVHideLineEvent.type, {
@@ -196,6 +202,7 @@ export function useMonitoringPositionAndOpenOrders() {
     t,
     hypercoreOpenOrdersData,
     hyperCoreMarketData,
+    isPerps,
   ]);
   useEffect(() => {
     if (!tokenId || !widget) return;

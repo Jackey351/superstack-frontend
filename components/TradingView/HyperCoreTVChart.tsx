@@ -84,7 +84,7 @@ const HyperCoreTVChart = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setDatafeed, settingsRef, datafeedConfig, universeName]);
-  useMonitoringPositionAndOpenOrders();
+  useMonitoringPositionAndOpenOrders(false);
 
   return (
     <BaseTVChart datafeed={datafeed} settingsResolved={settingsResolved} />
