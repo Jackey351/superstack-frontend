@@ -40,7 +40,7 @@ const PerpsTVChart = () => {
     setDatafeed,
     wallet?.ethereumAddress,
   ]);
-  useMonitoringPositionAndOpenOrders();
+  useMonitoringPositionAndOpenOrders(true);
 
   return <BaseTVChart datafeed={datafeed} />;
 };
