@@ -24,6 +24,7 @@ import {
   TradingTablesTabs,
 } from './types';
 import { useOpenOrdersTable } from '../tables/openorders/useOpenOrdersTable';
+import { usePositionHistoryTable } from '../tables/positionshistory/usePositionHistoryTable';
 
 export const PerpsTradingTablesContext = createContext<ITradingTablesContext>(
   defaultTradingTablesContext,
@@ -152,6 +153,16 @@ export const PerpsTableProvider: FC<{
     vaultHistoryError,
     handleVaultHistoryRowClick,
   } = useVaultHistoryTable();
+  const {
+    positionHistoryColumns,
+    positionHistoryData,
+    positionHistoryLoading,
+    positionHistoryError,
+  } = usePositionHistoryTable({
+    walletAddress,
+    vaultChildAddresses,
+    enabled: activeTab === TradingTablesTabs.PositionHistory,
+  });
 
   let columns: TradingTablesColumn[] = [];
   let data: unknown[] = [];
@@ -240,6 +251,13 @@ export const PerpsTableProvider: FC<{
           break;
         }
       }
+      break;
+    }
+    case TradingTablesTabs.PositionHistory: {
+      columns = positionHistoryColumns;
+      data = positionHistoryData;
+      loading = positionHistoryLoading;
+      error = positionHistoryError;
       break;
     }
     case TradingTablesTabs.FundingHistory: {
