@@ -24,6 +24,7 @@ import {
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import { HyperCoreMarketData } from '@/context/hyperliquid/useQuerySpotData';
 import { USD_DECIMALS } from '@/constants';
+import { getDisplaySymbolAndName } from '@/lib/utils';
 
 interface HyperCoreParams {
   pairName?: string;
@@ -103,14 +104,18 @@ export function getHyperliquidCoinInfo(
       );
 
       if (token && universe) {
-        let displaySymbol = token.name;
-        if (token.name.startsWith('U') && token.fullName?.startsWith('Unit ')) {
-          displaySymbol = displaySymbol.slice(1);
-        }
+        const [displaySymbol] = getDisplaySymbolAndName(
+          token.name,
+          token.fullName ?? '',
+        );
         let imageUrl = `https://app.hyperliquid.xyz/coins/${displaySymbol}_spot.svg`;
         if (['XAUT0', 'USDT0'].includes(token.name)) {
           imageUrl = `https://app.hyperliquid.xyz/coins/${displaySymbol.replace('0', '')}_spot.svg`;
         }
+        if (['AAVE0', 'AVAX0', 'LINK0', 'BZEC'].includes(token.name)) {
+          imageUrl = `https://app.hyperliquid.xyz/coins/${token.name}_spot.svg`;
+        }
+
         return {
           isTruelyResolved: true,
           pairNameForHypercore: `${token.name}_${baseToken?.name}`,
