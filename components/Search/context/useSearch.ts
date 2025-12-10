@@ -26,17 +26,20 @@ import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 
 export enum SearchMode {
   All = 'All',
-  Spots = 'Crypto',
+  Crypto = 'Crypto',
   Pools = 'Pools',
-  Perps = 'Perps',
   Vaults = 'Vaults',
 }
 
-export const searchModeAtom = atom<SearchMode>(SearchMode.Spots);
+export type CryptoSubMode = 'spot' | 'perps';
+
+export const searchModeAtom = atom<SearchMode>(SearchMode.Crypto);
+export const cryptoSubModeAtom = atom<CryptoSubMode>('spot');
 
 export function useSearch() {
   const [query, setQuery] = useState('');
   const [mode, setMode] = useAtom(searchModeAtom);
+  const [cryptoSubMode, setCryptoSubMode] = useAtom(cryptoSubModeAtom);
   const { perpsData: perpsTableData } = usePerpsSearchTableData({
     refetchOnMount: false,
   });
@@ -60,9 +63,11 @@ export function useSearch() {
       (isOpenOnMarketsPage ? pathname === '/' : isLastVisitedMarketHypercore) ||
       pathname.includes('hypercore')
     ) {
-      setMode(SearchMode.Spots);
+      setMode(SearchMode.Crypto);
+      setCryptoSubMode('spot');
     } else if (pathname.includes('perps') || isLastVisitedMarketPerps) {
-      setMode(SearchMode.Perps);
+      setMode(SearchMode.Crypto);
+      setCryptoSubMode('perps');
     } else if (pathname.includes('vaults')) {
       setMode(SearchMode.Vaults);
     }
@@ -72,6 +77,7 @@ export function useSearch() {
     isOpenOnMarketsPage,
     pathname,
     setMode,
+    setCryptoSubMode,
   ]);
   // because only hypercore is supported now, so we use frontend search instead of backend search
   // const {
@@ -206,10 +212,12 @@ export function useSearch() {
   useEffect(() => {
     if (!!query && trim(query).length > 0) {
       // if (!location.pathname.includes('/search')) {
-      if (mode === SearchMode.Spots) {
-        navigate('/search/tokens');
-      } else if (mode === SearchMode.Perps) {
-        navigate('/search/perps');
+      if (mode === SearchMode.Crypto) {
+        if (cryptoSubMode === 'spot') {
+          navigate('/search/tokens');
+        } else {
+          navigate('/search/perps');
+        }
       } else if (mode === SearchMode.Vaults) {
         navigate('/search/vaults');
       }
@@ -219,50 +227,34 @@ export function useSearch() {
         navigate('/');
       }
     }
-  }, [location.pathname, navigate, query, mode]);
+  }, [location.pathname, navigate, query, mode, cryptoSubMode]);
   useEffect(() => {
     if (location.pathname.includes('/search/all')) {
       setMode(SearchMode.All);
     } else if (location.pathname.includes('/search/tokens')) {
-      setMode(SearchMode.Spots);
+      setMode(SearchMode.Crypto);
+      setCryptoSubMode('spot');
     } else if (location.pathname.includes('/search/pools')) {
       setMode(SearchMode.Pools);
     } else if (location.pathname.includes('/search/perps')) {
-      setMode(SearchMode.Perps);
+      setMode(SearchMode.Crypto);
+      setCryptoSubMode('perps');
     }
-  }, [location.pathname, setMode]);
+  }, [location.pathname, setMode, setCryptoSubMode]);
 
   return {
     query,
     setQuery,
     mode,
     setMode,
+    cryptoSubMode,
+    setCryptoSubMode,
     searchResult: {
-      [SearchMode.Perps]: {
-        perpsData: perpsData || [],
-        isLoading: false,
-        error: null,
-      },
-      [SearchMode.Spots]: {
-        spotsData: finalSpotsData,
-        isLoading: isLoadingHypercoreSpotsData,
-        error: null,
-      },
-      // [SearchMode.Pools]: {
-      //   poolsData: finalSpotsData?.pools,
-      //   isLoading: finalIsLoadingSpotsData,
-      //   error: finalErrorSpotsData,
-      // },
-      [SearchMode.Pools]: {
-        poolsData: [],
-        isLoading: false,
-        error: null,
-      },
-      [SearchMode.Vaults]: {
-        vaultsData: vaultsData || [],
-        isLoading: false,
-        error: null,
-      },
+      perpsData: perpsData || [],
+      spotsData: finalSpotsData,
+      isLoadingSpotsData: isLoadingHypercoreSpotsData,
+      poolsData: [],
+      vaultsData: vaultsData || [],
     },
   };
 }

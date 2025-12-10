@@ -17,6 +17,7 @@ import {
   useVaultOrStakeData,
   VaultOrStakeSearchTableData,
 } from '../../context/useVaultOrStakeData';
+import { cn } from '@/lib/utils';
 
 const Home = () => {
   const {
@@ -36,7 +37,7 @@ const Home = () => {
   const vaultsData = useVaultOrStakeData();
   const isLoadingSpotsData = isLoadingHypercoreData && isLoadingSolanasData;
   const { poolsData } = usePoolsData(4);
-  const { mode } = useSearchContext();
+  const { mode, cryptoSubMode, setCryptoSubMode } = useSearchContext();
   const {
     highlightedRowIndex,
     highlightedType,
@@ -52,38 +53,68 @@ const Home = () => {
 
   return (
     <div className="flex flex-col gap-2 overflow-y-auto">
-      {mode === SearchMode.Spots && (
-        <div className="flex h-full flex-1 flex-col">
-          <SpotTable
-            scrollable={true}
-            spotsData={spotsData}
-            isLoading={isLoadingSpotsData}
-            highlightedRowIndex={
-              highlightedType === 'spot' ? highlightedRowIndex : undefined
-            }
-            handleHoverOnRow={handleHoverOnRow('spot')}
-            highlightedSource={highlightedSource}
-          />
-        </div>
-      )}
+      {mode === SearchMode.Crypto && (
+        <>
+          {/* Spot/Perps Toggle */}
+          <div className="flex justify-center px-4 pt-3">
+            <div className="inline-flex rounded-lg border border-white/10 bg-white/5 p-1">
+              <button
+                onClick={() => setCryptoSubMode('spot')}
+                className={cn(
+                  'rounded-md border border-transparent px-4 py-1.5 text-sm font-medium transition-all duration-200',
+                  cryptoSubMode === 'spot'
+                    ? 'text-blue border-[#0092FF]/5 bg-[#0092FF]/15'
+                    : 'text-slate-400 hover:text-slate-200',
+                )}
+              >
+                Spot
+              </button>
+              <button
+                onClick={() => setCryptoSubMode('perps')}
+                className={cn(
+                  'rounded-md border border-transparent px-4 py-1.5 text-sm font-medium transition-all duration-200',
+                  cryptoSubMode === 'perps'
+                    ? 'text-blue border-[#0092FF]/5 bg-[#0092FF]/15'
+                    : 'text-slate-400 hover:text-slate-200',
+                )}
+              >
+                Perps
+              </button>
+            </div>
+          </div>
 
-      {mode === SearchMode.Perps && (
-        <div className="flex h-full flex-1 flex-col">
-          <PerpsTable
-            scrollable={true}
-            perpsData={
-              perpsData.sort(
-                (a, b) => b.dayNtlVlm - a.dayNtlVlm,
-              ) as (PerpsSearchTableData & PerpsTableDataWithExtra)[]
-            }
-            isLoading={false}
-            highlightedRowIndex={
-              highlightedType === 'perps' ? highlightedRowIndex : undefined
-            }
-            handleHoverOnRow={handleHoverOnRow('perps')}
-            highlightedSource={highlightedSource}
-          />
-        </div>
+          {cryptoSubMode === 'spot' ? (
+            <div className="flex h-full flex-1 flex-col">
+              <SpotTable
+                scrollable={true}
+                spotsData={spotsData}
+                isLoading={isLoadingSpotsData}
+                highlightedRowIndex={
+                  highlightedType === 'spot' ? highlightedRowIndex : undefined
+                }
+                handleHoverOnRow={handleHoverOnRow('spot')}
+                highlightedSource={highlightedSource}
+              />
+            </div>
+          ) : (
+            <div className="flex h-full flex-1 flex-col">
+              <PerpsTable
+                scrollable={true}
+                perpsData={
+                  perpsData.sort(
+                    (a, b) => b.dayNtlVlm - a.dayNtlVlm,
+                  ) as (PerpsSearchTableData & PerpsTableDataWithExtra)[]
+                }
+                isLoading={false}
+                highlightedRowIndex={
+                  highlightedType === 'perps' ? highlightedRowIndex : undefined
+                }
+                handleHoverOnRow={handleHoverOnRow('perps')}
+                highlightedSource={highlightedSource}
+              />
+            </div>
+          )}
+        </>
       )}
 
       {mode === SearchMode.Vaults && (

@@ -39,8 +39,7 @@ const SearchBar: FC = () => {
         <SearchHistory />
         <div className="relative flex pt-2 pl-4">
           {[
-            SearchMode.Spots,
-            SearchMode.Perps,
+            SearchMode.Crypto,
             (!wallet || !!wallet?.isHyperliquidMainEthereumAddress) &&
               SearchMode.Vaults,
           ]
@@ -53,8 +52,7 @@ const SearchBar: FC = () => {
                 }`}
                 onClick={() => setMode(item)}
               >
-                {/* Crypto translate to Spot in zh */}
-                {item === SearchMode.Spots ? t('spot_crypto') : t(item)}
+                {t(item)}
                 {mode === item && (
                   <motion.div
                     className="absolute right-0 bottom-0 left-0 h-px bg-white"
