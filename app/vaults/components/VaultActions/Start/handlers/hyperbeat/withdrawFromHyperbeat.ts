@@ -1,5 +1,5 @@
 import { hyperbeatVaultsContractMap } from '@/context/vault/hyperbeat/hyperbeatVaultsContractMap';
-import { VaultActionsToken } from '../../../context/useTokenList';
+import { VaultActionsToken } from '@/app/vaults/components/VaultActions/context/useTokenList';
 import { hyperevmPublicClient } from './publicClient';
 import bs58 from 'bs58';
 import { WalletClient } from 'superstack-wallet-sdk';

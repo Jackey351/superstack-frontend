@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Row } from '../../../../DetailsInfo/components/Row';
+import { Row } from '@/components/TradingPage/components/DetailsInfo/components/Row';
 import { useTranslations } from 'next-intl';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import { cn } from '@/lib/utils';

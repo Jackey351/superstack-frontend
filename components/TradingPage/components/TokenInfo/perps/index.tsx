@@ -14,7 +14,7 @@ import numeral from 'numeral';
 import { useContext, useEffect } from 'react';
 import Countdown from 'react-countdown';
 import { toast } from 'sonner';
-import { usePerpsTokenInfo } from '../../../store/perps/usePerpsTokenInfo';
+import { usePerpsTokenInfo } from '@/components/TradingPage/store/perps/usePerpsTokenInfo';
 import MarketSelect from './MarketSelect';
 import { cn } from '@/lib/utils';
 

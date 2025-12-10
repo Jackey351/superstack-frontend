@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import React, { FC } from 'react';
-import { ValidatorItem } from '../../../../context/vault/hyperliquid/getValidatorList';
+import { ValidatorItem } from '@/context/vault/hyperliquid/getValidatorList';
 import { VaultActionsType } from '@/app/vaults/components/VaultActions/context/types';
 import VaultBaseCard from '@/app/vaults/components/VaultBaseCard';
 import { useCoinPrice } from '@/hooks/use-coin-price';

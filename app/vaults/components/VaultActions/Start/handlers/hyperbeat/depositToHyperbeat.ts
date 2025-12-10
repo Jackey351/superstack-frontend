@@ -1,5 +1,5 @@
 import { hyperbeatVaultsContractMap } from '@/context/vault/hyperbeat/hyperbeatVaultsContractMap';
-import { VaultActionsToken } from '../../../context/useTokenList';
+import { VaultActionsToken } from '@/app/vaults/components/VaultActions/context/useTokenList';
 import { WalletClient } from 'superstack-wallet-sdk';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
