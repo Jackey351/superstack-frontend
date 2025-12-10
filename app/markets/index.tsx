@@ -11,7 +11,6 @@ import { useAtom } from 'jotai';
 import { reflinkCodeAtom } from '@/context/referral';
 import { useCWI } from '@/hooks/use-cwi';
 import TradingPage from '@/components/TradingPage';
-import { cn } from '@/lib/utils';
 import CustomFilters from '@/components/CustomFilters';
 import { ChainSelector } from './components/Filters/ChainSelector';
 import Period from './components/Filters/Period';
@@ -22,6 +21,7 @@ import { TableColumnSelector } from '@/app/perps/components/Filters/TableColumnS
 import { TimeframeSelector } from '@/app/perps/components/Filters/TimeframeSelector';
 import { IS_PROD_ENV, IS_PROD_UAT_ENV } from '@/constants';
 import { useFilterCustom } from '@/components/CustomFilters/atoms';
+import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 type MarketType = 'spot' | 'perps';
 
@@ -145,30 +145,7 @@ export default function MarketsPage({
         <div className="sticky top-[0.05rem] z-10 flex w-full justify-center gap-1 px-2 pt-3 md:px-4">
           <div className="bg-card-gradient border-white-200 flex h-13 w-full max-w-[1500px] items-center gap-3 rounded-lg border px-4">
             {/* Market Type Toggle */}
-            <div className="inline-flex rounded-lg border border-white/10 bg-white/5 p-1">
-              <button
-                onClick={() => setMarketType('spot')}
-                className={cn(
-                  'rounded-md border border-transparent px-4 py-1.5 text-sm font-medium transition-all duration-200',
-                  marketType === 'spot'
-                    ? 'text-blue border-[#0092FF]/5 bg-[#0092FF]/15'
-                    : 'text-slate-400 hover:text-slate-200',
-                )}
-              >
-                Spot
-              </button>
-              <button
-                onClick={() => setMarketType('perps')}
-                className={cn(
-                  'rounded-md border border-transparent px-4 py-1.5 text-sm font-medium transition-all duration-200',
-                  marketType === 'perps'
-                    ? 'text-blue border-[#0092FF]/5 bg-[#0092FF]/15'
-                    : 'text-slate-400 hover:text-slate-200',
-                )}
-              >
-                Perps
-              </button>
-            </div>
+            <SpotPerpsToggle mode={marketType} onChange={setMarketType} />
 
             {/* Filter Content */}
             {marketType === 'spot' ? (

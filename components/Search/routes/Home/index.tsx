@@ -17,7 +17,7 @@ import {
   useVaultOrStakeData,
   VaultOrStakeSearchTableData,
 } from '../../context/useVaultOrStakeData';
-import { cn } from '@/lib/utils';
+import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 const Home = () => {
   const {
@@ -56,31 +56,8 @@ const Home = () => {
       {mode === SearchMode.Crypto && (
         <>
           {/* Spot/Perps Toggle */}
-          <div className="flex justify-center px-4 pt-3">
-            <div className="inline-flex rounded-lg border border-white/10 bg-white/5 p-1">
-              <button
-                onClick={() => setCryptoSubMode('spot')}
-                className={cn(
-                  'rounded-md border border-transparent px-4 py-1.5 text-sm font-medium transition-all duration-200',
-                  cryptoSubMode === 'spot'
-                    ? 'text-blue border-[#0092FF]/5 bg-[#0092FF]/15'
-                    : 'text-slate-400 hover:text-slate-200',
-                )}
-              >
-                Spot
-              </button>
-              <button
-                onClick={() => setCryptoSubMode('perps')}
-                className={cn(
-                  'rounded-md border border-transparent px-4 py-1.5 text-sm font-medium transition-all duration-200',
-                  cryptoSubMode === 'perps'
-                    ? 'text-blue border-[#0092FF]/5 bg-[#0092FF]/15'
-                    : 'text-slate-400 hover:text-slate-200',
-                )}
-              >
-                Perps
-              </button>
-            </div>
+          <div className="flex justify-start px-4 pt-2">
+            <SpotPerpsToggle mode={cryptoSubMode} onChange={setCryptoSubMode} />
           </div>
 
           {cryptoSubMode === 'spot' ? (
