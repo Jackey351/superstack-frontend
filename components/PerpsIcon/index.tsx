@@ -2,7 +2,6 @@
 import { cn } from '@/lib/utils';
 import { FC, useMemo, useState } from 'react';
 import HyperliquidIcon from '../HyperliquidIcon';
-import Image from 'next/image';
 import { TokenChain } from '@/services/OrderService/types';
 
 const whiteIcons = [
@@ -89,11 +88,10 @@ const PerpsIcon: FC<{
       {imageLoadError || !imgUrl ? (
         defaultImg
       ) : (
-        <Image
+        <img
           onError={() => setImageLoadError(true)}
           src={imgUrl}
           alt={coin}
-          fill
           className={cn(className, whiteIcons.includes(coin) && 'bg-white')}
           style={{ aspectRatio: '1/1' }}
         />
