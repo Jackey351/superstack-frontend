@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Vaults from '../../Vaults';
-import { metadata as rootMetadata } from '../../../layout';
+import { metadata as rootMetadata } from '@/app/layout';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

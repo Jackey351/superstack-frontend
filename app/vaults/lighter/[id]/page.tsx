@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { VaultPage } from './VaultPage';
-import { metadata as rootMetadata } from '../../../layout';
+import { metadata as rootMetadata } from '@/app/layout';
 
 interface VaultPageProps {
   params: Promise<{ id: string }>;
