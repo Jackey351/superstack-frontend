@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '@/context/wallet';
 import { isEqual } from 'lodash-es';
 import { useEffect, useState } from 'react';
+import { IS_SOL_RPC_ENABLED } from '@/constants';
 
 export function useSolanaTokenAccounts() {
   const { wallet } = useActiveWallet();
@@ -38,7 +39,7 @@ export function useSolanaTokenAccounts() {
         })
         .then((res) => res.value);
     },
-    enabled: !!wallet?.solanaAddress,
+    enabled: IS_SOL_RPC_ENABLED && !!wallet?.solanaAddress,
     refetchInterval: 10000,
   });
 
