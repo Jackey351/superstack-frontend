@@ -100,84 +100,84 @@ const ContextGroup: FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <PostHogProvider>
       <WagmiProvider>
-      <SolanaConnectionProvider
-        endpoint={process.env.NEXT_PUBLIC_SOLANA_RPC_URL!}
-      >
-        <SolanaWalletProvider wallets={solanaWallets}>
-          <WalletModalProvider>
-            <QueryClientProvider client={queryClient}>
-              <CliqueWalletProvider
-                config={{
-                  modalManager,
-                  baseURL: process.env.NEXT_PUBLIC_WALLET_BASE_URL!,
-                  solanaCluster: {
-                    name: process.env.NEXT_PUBLIC_SOLANA_NAME as
-                      | 'mainnet-beta'
-                      | 'devnet'
-                      | 'testnet',
-                    rpcUrl: process.env.NEXT_PUBLIC_SOLANA_RPC_URL!,
-                  },
-                  ethereumNetwork: {
-                    name: process.env.NEXT_PUBLIC_ETHEREUM_NAME,
-                    chainId: parseInt(
-                      process.env.NEXT_PUBLIC_ETHEREUM_CHAIN_ID!,
-                    ),
-                    rpcUrl: process.env.NEXT_PUBLIC_ETHEREUM_RPC_URL!,
-                  },
-                  defaultNetwork: Network.Solana,
-                }}
-              >
-                <WalletProvider>
-                  <MoonPayProvider
-                    apiKey={process.env.NEXT_PUBLIC_MOONPAY_API_KEY || ''}
-                    debug={process.env.NEXT_PUBLIC_MOONPAY_DEBUG === 'true'}
-                  >
-                    <GeoBlockingProvider>
-                      <WalletConnectProvider>
-                        <VaultContextProvider>
-                          <HyperliquidProvider>
-                            <LighterProvider>
-                              <BalanceProvider>
-                                <PositionsProvider>
-                                  <ReferralContextProvider>
-                                    <SettingsProvider>
-                                      <WatchlistProvider>
-                                        <MiscProvider>
-                                          <MoonPayProviderWrapper>
-                                            <APITableProvider>
-                                              <CWIProvider>
-                                                <CardDepositContextProvider>
-                                                  <DndContext>
-                                                    <AnnouncementsProvider>
-                                                      <WaitlistContextProvider>
-                                                        <TrackerProvider>
-                                                          {children}
-                                                        </TrackerProvider>
-                                                      </WaitlistContextProvider>
-                                                    </AnnouncementsProvider>
-                                                  </DndContext>
-                                                </CardDepositContextProvider>
-                                              </CWIProvider>
-                                            </APITableProvider>
-                                          </MoonPayProviderWrapper>
-                                        </MiscProvider>
-                                      </WatchlistProvider>
-                                    </SettingsProvider>
-                                  </ReferralContextProvider>
-                                </PositionsProvider>
-                              </BalanceProvider>
-                            </LighterProvider>
-                          </HyperliquidProvider>
-                        </VaultContextProvider>
-                      </WalletConnectProvider>
-                    </GeoBlockingProvider>
-                  </MoonPayProvider>
-                </WalletProvider>
-              </CliqueWalletProvider>
-            </QueryClientProvider>
-          </WalletModalProvider>
-        </SolanaWalletProvider>
-      </SolanaConnectionProvider>
+        <SolanaConnectionProvider
+          endpoint={process.env.NEXT_PUBLIC_SOLANA_RPC_URL!}
+        >
+          <SolanaWalletProvider wallets={solanaWallets}>
+            <WalletModalProvider>
+              <QueryClientProvider client={queryClient}>
+                <CliqueWalletProvider
+                  config={{
+                    modalManager,
+                    baseURL: process.env.NEXT_PUBLIC_WALLET_BASE_URL!,
+                    solanaCluster: {
+                      name: process.env.NEXT_PUBLIC_SOLANA_NAME as
+                        | 'mainnet-beta'
+                        | 'devnet'
+                        | 'testnet',
+                      rpcUrl: process.env.NEXT_PUBLIC_SOLANA_RPC_URL!,
+                    },
+                    ethereumNetwork: {
+                      name: process.env.NEXT_PUBLIC_ETHEREUM_NAME,
+                      chainId: parseInt(
+                        process.env.NEXT_PUBLIC_ETHEREUM_CHAIN_ID!,
+                      ),
+                      rpcUrl: process.env.NEXT_PUBLIC_ETHEREUM_RPC_URL!,
+                    },
+                    defaultNetwork: Network.Solana,
+                  }}
+                >
+                  <WalletProvider>
+                    <MoonPayProvider
+                      apiKey={process.env.NEXT_PUBLIC_MOONPAY_API_KEY || ''}
+                      debug={process.env.NEXT_PUBLIC_MOONPAY_DEBUG === 'true'}
+                    >
+                      <GeoBlockingProvider>
+                        <WalletConnectProvider>
+                          <VaultContextProvider>
+                            <HyperliquidProvider>
+                              <LighterProvider>
+                                <BalanceProvider>
+                                  <PositionsProvider>
+                                    <ReferralContextProvider>
+                                      <SettingsProvider>
+                                        <WatchlistProvider>
+                                          <MiscProvider>
+                                            <MoonPayProviderWrapper>
+                                              <APITableProvider>
+                                                <CWIProvider>
+                                                  <CardDepositContextProvider>
+                                                    <DndContext>
+                                                      <AnnouncementsProvider>
+                                                        <WaitlistContextProvider>
+                                                          <TrackerProvider>
+                                                            {children}
+                                                          </TrackerProvider>
+                                                        </WaitlistContextProvider>
+                                                      </AnnouncementsProvider>
+                                                    </DndContext>
+                                                  </CardDepositContextProvider>
+                                                </CWIProvider>
+                                              </APITableProvider>
+                                            </MoonPayProviderWrapper>
+                                          </MiscProvider>
+                                        </WatchlistProvider>
+                                      </SettingsProvider>
+                                    </ReferralContextProvider>
+                                  </PositionsProvider>
+                                </BalanceProvider>
+                              </LighterProvider>
+                            </HyperliquidProvider>
+                          </VaultContextProvider>
+                        </WalletConnectProvider>
+                      </GeoBlockingProvider>
+                    </MoonPayProvider>
+                  </WalletProvider>
+                </CliqueWalletProvider>
+              </QueryClientProvider>
+            </WalletModalProvider>
+          </SolanaWalletProvider>
+        </SolanaConnectionProvider>
       </WagmiProvider>
     </PostHogProvider>
   );

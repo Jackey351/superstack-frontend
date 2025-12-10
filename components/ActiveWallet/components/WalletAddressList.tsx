@@ -87,7 +87,6 @@ const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
     evmForward1Address?.address,
   ]);
 
-
   return (
     <div className={cn('flex w-full flex-col gap-2', className)}>
       <div className="text-sm text-slate-400">

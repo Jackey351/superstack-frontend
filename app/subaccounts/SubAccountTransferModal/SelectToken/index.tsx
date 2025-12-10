@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/alt-text */
-/* eslint-disable @next/next/no-img-element */
 import React, { FC } from 'react';
 import { useSubAccountTransferContext } from '../context';
 import { SubAccountTransferStep } from '../context/types';

@@ -124,7 +124,10 @@ const ActiveWallet: FC<{
               )?.name
             : accountName}
       </span>
-      <KeyboardShortcutBadge shortcutKey="PROFILE" className="hidden md:flex scale-80" />
+      <KeyboardShortcutBadge
+        shortcutKey="PROFILE"
+        className="hidden scale-80 md:flex"
+      />
       {hasMultipleAccounts && (
         <AccountSelector
           showWalletTrigger

@@ -11,8 +11,13 @@ import BigNumber from 'bignumber.js';
 
 const Adjust = () => {
   const t = useTranslations();
-  const { buttonStatus, handlers, currentPosition, priceInfo, selectedCollateralToken } =
-    useBorrowActionsContext();
+  const {
+    buttonStatus,
+    handlers,
+    currentPosition,
+    priceInfo,
+    selectedCollateralToken,
+  } = useBorrowActionsContext();
 
   const rows = useMemo<
     Array<{

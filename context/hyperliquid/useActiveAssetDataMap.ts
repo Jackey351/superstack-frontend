@@ -1,6 +1,9 @@
 import { hyperliquidService } from '@/services/hyperliquid';
 import { useState, useEffect, useCallback } from 'react';
-import { WebSocketSubscription, ActiveAssetDataWsEvent } from '@nktkas/hyperliquid';
+import {
+  WebSocketSubscription,
+  ActiveAssetDataWsEvent,
+} from '@nktkas/hyperliquid';
 import { useActiveWallet } from '@/context/wallet';
 import { usePathname } from 'next/navigation';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';

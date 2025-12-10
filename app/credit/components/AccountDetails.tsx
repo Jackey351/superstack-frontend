@@ -40,7 +40,7 @@ export const AccountDetails = () => {
 
   return (
     <div className="mt-5">
-      <h2 className="text-lg font-medium mb-4">Account Details</h2>
+      <h2 className="mb-4 text-lg font-medium">Account Details</h2>
       <div className="flex flex-wrap gap-4">
         {statItems.map((item) => (
           <div
