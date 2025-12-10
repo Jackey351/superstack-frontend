@@ -149,9 +149,9 @@ export default function MarketsPage({
               <button
                 onClick={() => setMarketType('spot')}
                 className={cn(
-                  'rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-200',
+                  'rounded-md border border-transparent px-4 py-1.5 text-sm font-medium transition-all duration-200',
                   marketType === 'spot'
-                    ? 'bg-[#35F7FE]/10 text-[#35F7FE]'
+                    ? 'text-blue border-[#0092FF]/5 bg-[#0092FF]/15'
                     : 'text-slate-400 hover:text-slate-200',
                 )}
               >
@@ -160,9 +160,9 @@ export default function MarketsPage({
               <button
                 onClick={() => setMarketType('perps')}
                 className={cn(
-                  'rounded-md px-4 py-1.5 text-sm font-medium transition-all duration-200',
+                  'rounded-md border border-transparent px-4 py-1.5 text-sm font-medium transition-all duration-200',
                   marketType === 'perps'
-                    ? 'bg-[#35F7FE]/10 text-[#35F7FE]'
+                    ? 'text-blue border-[#0092FF]/5 bg-[#0092FF]/15'
                     : 'text-slate-400 hover:text-slate-200',
                 )}
               >
