@@ -1,24 +1,20 @@
-import { useMemo } from 'react';
-import { useTranslations } from 'next-intl';
-import numbro from 'numbro';
 import BigNumber from 'bignumber.js';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
+import {
+  AmountOrUSDAmountCell,
+  AmountOrUSDAmountHeader,
+} from '../../cells/AmountOrUSDAmount';
+import { BasicNumberCell, BasicNumberHeader } from '../../cells/BasicNumber';
+import { BasicTextCell } from '../../cells/BasicText';
+import { DateTimeCell, DateTimeHeader } from '../../cells/DateTime';
+import { PnLCell, PnLHeader } from '../../cells/PnL';
+import { TokenNameCell, TokenNameHeader } from '../../cells/TokenName';
 import { TradingTablesColumn } from '../../context/types';
 import {
   PositionHistoryItem,
   usePositionHistoryDataSource,
 } from './usePositionHistory';
-import { DateTimeCell, DateTimeHeader } from '../../cells/DateTime';
-import {
-  TokenNameHeader,
-  TokenNameWithLeverageCell,
-} from '../../cells/TokenName';
-import { BasicNumberCell, BasicNumberHeader } from '../../cells/BasicNumber';
-import { BasicTextCell, BasicTextHeader } from '../../cells/BasicText';
-import { PnLCell, PnLHeader } from '../../cells/PnL';
-import {
-  AmountOrUSDAmountCell,
-  AmountOrUSDAmountHeader,
-} from '../../cells/AmountOrUSDAmount';
 
 export function usePositionHistoryTable({
   walletAddress,
@@ -41,12 +37,17 @@ export function usePositionHistoryTable({
     return [
       {
         header: <DateTimeHeader title={t('Opened')} />,
-        cell: (row: PositionHistoryItem) => (
-          <DateTimeCell unixTimestamp={row.openedAt} />
-        ),
+        cell: (row: PositionHistoryItem) =>
+          row.openedAt ? (
+            <DateTimeCell unixTimestamp={row.openedAt} />
+          ) : (
+            <BasicTextCell text="-" align="left" className="text-slate-500" />
+          ),
         getRawHeader: () => t('Opened'),
         getRawData: (row: PositionHistoryItem) => {
-          return new Date(row.openedAt * 1000).toISOString();
+          return row.openedAt
+            ? new Date(row.openedAt * 1000).toISOString()
+            : '-';
         },
       },
       {
@@ -67,7 +68,7 @@ export function usePositionHistoryTable({
       {
         header: <TokenNameHeader />,
         cell: (row: PositionHistoryItem) => (
-          <TokenNameWithLeverageCell
+          <TokenNameCell
             symbol={row.symbol}
             displayName={row.displayName}
             usePerpsIcon
@@ -83,7 +84,6 @@ export function usePositionHistoryTable({
           <AmountOrUSDAmountCell
             amountUsd={row.sizeInUsd}
             amountNative={row.sizeInNative}
-            symbol={row.symbol}
             align="left"
           />
         ),
@@ -114,70 +114,60 @@ export function usePositionHistoryTable({
         getRawData: (row: PositionHistoryItem) => row.entryPriceInUsd,
       },
       {
-        header: <BasicNumberHeader title={t('Mark Price')} align="left" />,
-        cell: (row: PositionHistoryItem) => (
-          <BasicNumberCell
-            amount={row.markPriceInUsd}
-            decimalsCount="all"
-            prefix="$"
-            align="left"
-          />
-        ),
-        getRawData: (row: PositionHistoryItem) => row.markPriceInUsd,
+        header: <BasicNumberHeader title={t('Close Price')} align="left" />,
+        cell: (row: PositionHistoryItem) =>
+          row.exitPriceInUsd ? (
+            <BasicNumberCell
+              amount={row.exitPriceInUsd}
+              decimalsCount="all"
+              prefix="$"
+              align="left"
+            />
+          ) : (
+            <div className="text-slate-500">-</div>
+          ),
+        getRawData: (row: PositionHistoryItem) => row.exitPriceInUsd,
       },
       {
         header: <PnLHeader align="left" />,
-        cell: (row: PositionHistoryItem) => (
-          <PnLCell
-            shareable={row.closedAt !== null}
-            data={{
-              type: 'perp',
-              symbol: row.symbol,
-              entrySide: row.isLong ? 'long' : 'short',
-              entryPriceInUSD: row.entryPriceInUsd,
-              markPriceInUSD: row.markPriceInUsd,
-              sizeDecimals: 4,
-              pnlInUSD: row.pnlInUsd,
-              pnlPercentage: row.pnlPercentage,
-            }}
-            align="left"
-          />
-        ),
+        cell: (row: PositionHistoryItem) =>
+          row.markPriceInUsd || row.exitPriceInUsd ? (
+            <PnLCell
+              data={{
+                type: 'perp',
+                symbol: row.symbol,
+                entrySide: row.isLong ? 'long' : 'short',
+                entryPriceInUSD: row.entryPriceInUsd,
+                markPriceInUSD: row.markPriceInUsd || row.exitPriceInUsd || 0,
+                sizeDecimals: 4,
+                pnlInUSD: row.pnlInUsd,
+                pnlPercentage: undefined,
+                isClosed: row.closedAt !== null,
+              }}
+              align="left"
+            />
+          ) : (
+            <div className="text-slate-500">-</div>
+          ),
         getRawHeader: () => t('PnL'),
         getRawData: (row: PositionHistoryItem) => row.pnlInUsd,
       },
-      {
-        header: <BasicNumberHeader title={t('Liq_Price')} align="left" />,
-        cell: (row: PositionHistoryItem) =>
-          row.liquidationPriceInUsd ? (
-            <BasicNumberCell
-              amount={row.liquidationPriceInUsd}
-              prefix="$"
-              align="left"
-              noAbbreviationBelow={1000000000000000000}
-            />
-          ) : (
-            <BasicTextCell text="-" align="left" className="text-slate-500" />
-          ),
-        getRawData: (row: PositionHistoryItem) =>
-          row.liquidationPriceInUsd ?? '-',
-      },
-      {
-        header: <BasicTextHeader title={t('Margin')} align="left" />,
-        cell: (row: PositionHistoryItem) => (
-          <div className="flex flex-wrap items-center justify-start gap-1 sm:flex-nowrap">
-            <span className="font-mono break-all">
-              $
-              {numbro(row.marginUsedInUsd).format({
-                thousandSeparated: true,
-              })}
-            </span>
-            <span className="font-sans text-[13px]"> ({row.marginType})</span>
-          </div>
-        ),
-        getRawData: (row: PositionHistoryItem) =>
-          `${row.marginUsedInUsd} (${row.marginType})`,
-      },
+      // {
+      //   header: <BasicNumberHeader title={t('Liq_Price')} align="left" />,
+      //   cell: (row: PositionHistoryItem) =>
+      //     row.liquidationPriceInUsd ? (
+      //       <BasicNumberCell
+      //         amount={row.liquidationPriceInUsd}
+      //         prefix="$"
+      //         align="left"
+      //         noAbbreviationBelow={1000000000000000000}
+      //       />
+      //     ) : (
+      //       <BasicTextCell text="-" align="left" className="text-slate-500" />
+      //     ),
+      //   getRawData: (row: PositionHistoryItem) =>
+      //     row.liquidationPriceInUsd ?? '-',
+      // },
     ];
   }, [t]);
 
