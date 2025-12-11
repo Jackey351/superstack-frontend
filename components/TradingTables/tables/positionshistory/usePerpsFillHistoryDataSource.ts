@@ -119,7 +119,7 @@ export function usePerpsFillHistoryDataSource({
     }
 
     return {
-      tradeHistoryData: tradeHistoryData.sort((a, b) => b.time - a.time),
+      tradeHistoryData: tradeHistoryData,
       isLoading: isTradeHistoryLoading,
       error: tradeHistoryError,
     };

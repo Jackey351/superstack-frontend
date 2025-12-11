@@ -1,8 +1,8 @@
 import { TokenChain } from '@/services/OrderService/types';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
-import { usePerpsPositionDataSource } from '../../datasource/perps/usePositionDataSource';
 import { usePerpsFillHistoryDataSource } from './usePerpsFillHistoryDataSource';
+import { usePerpsPositionDataSource } from '../../datasource/perps/usePositionDataSource';
 
 export interface PositionHistoryItem {
   id: string;
@@ -98,7 +98,8 @@ export function usePositionHistoryDataSource({
       // Opening position: startPosition is 0
       const isOpening = startPosition === 0;
       // Fully closed: startPosition equals sz (position fully exited)
-      const isFullyClosed = Math.abs(startPosition) === fillSize;
+      const isFullyClosed =
+        fill.side === 'A' && Math.abs(startPosition) === fillSize;
       // Determine if this is a long position based on startPosition or side
       // If opening, side B = long, side A = short
       // If closing, the position direction is opposite to the trade side
@@ -185,19 +186,50 @@ export function usePositionHistoryDataSource({
       }
     }
 
+    // Add unclosed positions from fills (for comparison with current positions)
+    // for (const [key, tracker] of activePositions) {
+    //   // Skip if totalSize is 0 or negative (shouldn't happen but just in case)
+    //   if (tracker.totalSize <= 0) {
+    //     continue;
+    //   }
+
+    //   const totalPnl = tracker.fills.reduce((sum, f) => sum + f.pnl, 0);
+    //   const estimatedMargin = tracker.totalCost / 10;
+    //   const entryPrice = tracker.totalCost / tracker.totalSize;
+    //   const lastFillPrice = tracker.fills[tracker.fills.length - 1]?.price ?? 0;
+
+    //   positionHistory.push({
+    //     id: `${key}-fills`,
+    //     symbol: tracker.coin,
+    //     displayName: `${tracker.displayName} (fills)`,
+    //     chain: tracker.chain,
+    //     isLong: tracker.isLong,
+    //     openedAt: tracker.openedAt,
+    //     closedAt: null,
+    //     sizeInNative: tracker.totalSize,
+    //     sizeInUsd: tracker.totalCost,
+    //     entryPriceInUsd: entryPrice,
+    //     markPriceInUsd: lastFillPrice,
+    //     exitPriceInUsd: null,
+    //     pnlInUsd: totalPnl,
+    //     pnlPercentage: (totalPnl / estimatedMargin) * 100,
+    //     liquidationPriceInUsd: null,
+    //     marginUsedInUsd: estimatedMargin.toFixed(2),
+    //     marginType: 'Cross',
+    //     onClick: () => router.push(`/perps/${tracker.coin}`),
+    //   });
+    // }
+
     // Add current open positions from the positions data source
     // These have more accurate leverage, margin, and liquidation price info
     for (const position of currentPositions) {
-      const key = `${position.chain}-${position.symbol}`;
-      const tracker = activePositions.get(key);
-
       positionHistory.push({
-        id: `${key}-current`,
+        id: `${position.chain}-${position.symbol}-position`,
         symbol: position.symbol,
-        displayName: position.displayName,
+        displayName: `${position.displayName} (position)`,
         chain: position.chain,
         isLong: position.isLong,
-        openedAt: tracker?.openedAt ?? Date.now() / 1000,
+        openedAt: Date.now() / 1000,
         closedAt: null,
         sizeInNative: position.amountInNative,
         sizeInUsd: position.amountInUsd,
@@ -211,9 +243,6 @@ export function usePositionHistoryDataSource({
         marginType: position.marginType,
         onClick: position.onClick,
       });
-
-      // Remove from activePositions since we've added it
-      activePositions.delete(key);
     }
 
     // Sort by opened time descending (most recent first)
@@ -224,5 +253,5 @@ export function usePositionHistoryDataSource({
       isLoading: fillsLoading,
       error: fillsError,
     };
-  }, [tradeHistoryData, currentPositions, fillsLoading, fillsError, router]);
+  }, [tradeHistoryData, fillsLoading, fillsError, router]);
 }
