@@ -34,7 +34,7 @@ export function usePositionHistoryTable({
     });
   const [sizeColType, setSizeColType] = useAtom(sizeColTypeAtom);
 
-  const positionHistoryColumns = useMemo<TradingTablesColumn[]>(() => {
+  const positionHistoryColumns = useMemo((): TradingTablesColumn[] => {
     return [
       {
         header: <DateTimeHeader title={t('Opened')} />,
@@ -131,7 +131,7 @@ export function usePositionHistoryTable({
           ) : (
             <div className="text-slate-500">-</div>
           ),
-        getRawData: (row: PositionHistoryItem) => row.exitPriceInUsd,
+        getRawData: (row: PositionHistoryItem) => row.exitPriceInUsd ?? '-',
       },
       {
         header: <PnLHeader align="left" />,
