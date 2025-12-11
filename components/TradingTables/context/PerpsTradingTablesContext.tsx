@@ -49,7 +49,6 @@ export const PerpsTableProvider: FC<{
   const { wallet } = useActiveWallet();
   const tradable = wallet?.ethereumAddress === walletAddress;
   const [activeTwapType, setActiveTwapType] = useState(ActiveTwapType.Active);
-  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const { balanceColumns, balanceData, balanceLoading } = useBalanceTable();
   const {
     tradesColumns,
@@ -106,14 +105,11 @@ export const PerpsTableProvider: FC<{
       walletAddress,
       tradable,
       source,
-      selectedRowIds,
     });
   const { openOrdersColumns, openOrdersData, openOrdersLoading } =
     useOpenOrdersTable({
       walletAddress,
       isCurrentWallet: tradable,
-      selectedRowIds,
-      setSelectedRowIds,
     });
   const { twapActiveColumns, twapActiveData } = useTwapActiveTable({
     isPerps: true,
@@ -317,8 +313,6 @@ export const PerpsTableProvider: FC<{
         onMouseLeave,
         onMouseEnter,
         onRowClick,
-        selectedRowIds,
-        setSelectedRowIds,
       }}
     >
       {children}

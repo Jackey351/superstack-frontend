@@ -26,8 +26,6 @@ const SpotTradingTables: FC<{
     twapCount,
     onMouseLeave,
     onMouseEnter,
-    selectedRowIds,
-    setSelectedRowIds,
   } = useContext(SpotTradingTablesContext);
 
   const { exportToCSV } = useExportCSV({
@@ -86,8 +84,6 @@ const SpotTradingTables: FC<{
         className={className}
         onMouseLeave={onMouseLeave}
         onMouseEnter={onMouseEnter}
-        selectedRowIds={selectedRowIds}
-        setSelectedRowIds={setSelectedRowIds}
         extraContent={
           <TableHeaderExtraContent
             onExport={handleExport}
