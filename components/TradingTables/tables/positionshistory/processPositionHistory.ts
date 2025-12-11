@@ -129,7 +129,6 @@ export function processPositionHistory(
       if (isFullyClosed) {
         // Position fully closed
         const totalPnl = tracker.fills.reduce((sum, f) => sum + f.pnl, 0);
-        console.log('isFullyClosed', tracker);
         positionHistory.push({
           id: `${key}-${tracker.openedAt}`,
           symbol: tracker.coin,
