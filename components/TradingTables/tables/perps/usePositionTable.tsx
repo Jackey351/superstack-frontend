@@ -22,6 +22,7 @@ import { PnLCell, PnLHeader } from '../../cells/PnL';
 import { Button } from '@/components/ui/button';
 import { TPSLCell, TPSLHeader } from '../../cells/TPSL';
 import ClosePositionButton from '../../cells/ClosePositionButton';
+import ReversePositionButton from '../../cells/ReversePositionButton';
 import { useTranslations } from 'next-intl';
 import { PerpsFundingCell, PerpsFundingHeader } from '../../cells/PerpsFunding';
 import {
@@ -283,6 +284,19 @@ export function usePerpsPositionTable({
                     }}
                     receiveToken={{ baseToken: BaseToken.HyperPerpsUSDC }}
                     entryPriceInUSD={String(row.entryPriceInUSD)}
+                  />
+                  <ReversePositionButton
+                    orderType={OrderType.MARKET}
+                    tradeAction={{
+                      side: row.isLong ? TradeSide.Short : TradeSide.Long,
+                      intent: TradeIntent.Open,
+                    }}
+                    payToken={{ baseToken: BaseToken.HyperPerpsUSDC }}
+                    receiveToken={{
+                      symbol: row.symbol,
+                      chain: TokenChain.HyperPerps,
+                    }}
+                    currentPositionSize={String(row.amountInNative)}
                   />
                 </>
               )}
