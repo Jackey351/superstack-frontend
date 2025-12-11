@@ -26,7 +26,7 @@ import { TradingTokenParams } from '@/services/OrderService/hooks/useToken/types
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
-import { BASE_TOKEN_LIST } from '@/services/OrderService/hooks/useToken/baseTokenList';
+import { BASE_TOKEN_LIST } from '@/services/OrderService/hooks/useToken/baseToken/baseTokenList';
 import { useCalculator } from './useCalculator';
 import { useSubmit } from './useSubmit';
 import { useQueryCrossMarginGeneralInfo } from '@/app/credit/hooks/useQueryCrossMarginGeneralInfo';
@@ -95,6 +95,7 @@ export const BorrowActionsProvider: FC<{
     generalInfo,
     currentPosition,
     form,
+    isOpen,
   });
   const buttonStatus = useButtonStatus({
     form,
@@ -126,7 +127,7 @@ export const BorrowActionsProvider: FC<{
     if (!borrowToken) {
       return;
     }
-    const token = BASE_TOKEN_LIST.find((t) => t.displaySymbol === borrowToken);
+    const token = BASE_TOKEN_LIST.find((t) => t.id === borrowToken);
     if (token) {
       setSelectedBorrowToken({ ...token, isTruelyResolved: true });
     }

@@ -8,6 +8,7 @@ export interface SubAccountTransferAccount {
   address: `0x${string}`;
   isMaster: boolean;
   disabled: boolean;
+  accountIndex?: number;
 }
 
 export function useAccountList() {

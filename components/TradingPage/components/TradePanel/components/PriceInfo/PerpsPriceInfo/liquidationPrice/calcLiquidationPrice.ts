@@ -576,10 +576,12 @@ function calculateLiquidationPrice({
   const currentPositionSize = Number(currentPosition?.szi ?? 0);
 
   // 获取账户价值
-  const { accountValue } = clearinghouseState.crossMarginSummary;
+  const accountValue =
+    clearinghouseState?.crossMarginSummary?.accountValue ?? 0;
 
   // 获取维护保证金使用量
-  const maintenanceMarginUsed = clearinghouseState.crossMaintenanceMarginUsed;
+  const maintenanceMarginUsed =
+    clearinghouseState?.crossMaintenanceMarginUsed ?? 0;
 
   // 获取订单方向的浮动方向
   const { floatSide } = _getOrderSide(isBuyOrder);

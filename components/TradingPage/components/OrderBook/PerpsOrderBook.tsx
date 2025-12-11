@@ -1,132 +1,167 @@
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
-import { createOrderbookWebSocket } from '@/lib/websocket/subscribes';
-import { L2BookParameters, L2BookWsEvent } from '@nktkas/hyperliquid';
-import { useAtomValue } from 'jotai';
-import { atomWithStorage } from 'jotai/utils';
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useLighter } from '@/services/lighter';
+import {
+  selectCurrentMarket,
+  selectCurrentMarketOrderBookMultiplier,
+  selectDisplayOrderBook,
+} from '@/services/lighter/selector';
+import { lighterPriceFormat, orderbookTick } from '@/services/lighter/utils';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useContext, useMemo } from 'react';
 import { PerpsContext } from '../../store/perps';
 import Container from './components/Container';
+import { useHyperliquidOrderbook } from './hooks/useHyperliquidOrderbook';
+import { formatPerpsPriceFixed } from '@/lib/perpsPriceFormatter';
 
-export const priceTypeAtom = atomWithStorage<'native' | 'usd'>(
-  'orderbook-price-type',
-  'native',
-  undefined,
-  {
-    getOnInit: true,
-  },
-);
-export type AggConfig = {
-  nSigFigs: 2 | 3 | 4 | 5 | null;
-  mantissa: 1 | 2 | 5;
-};
-
-export const aggDecimalsAtom = atomWithStorage<Record<string, AggConfig>>(
-  'orderbook-agg-decimals',
-  {},
-  undefined,
-  {
-    getOnInit: true,
-  },
-);
-
-const PerpsOrderBook = ({ hidden }: { hidden?: boolean }) => {
+const useHyperliquidPerpsOrderbook = () => {
   const { tokenId } = useParsePerpsId();
+
+  const { books, options, symbol, optionValue, handleOptionChange } =
+    useHyperliquidOrderbook(tokenId);
+
   const { universe } = useContext(PerpsContext);
-  const aggDecimals = useAtomValue(aggDecimalsAtom);
-  const [books, setBooks] = useState<{
-    bids: L2BookWsEvent['levels'][number];
-    asks: L2BookWsEvent['levels'][number];
-    wholeSize: [number, number];
-  }>({
-    bids: [],
-    asks: [],
-    wholeSize: [0, 0],
-  });
   const szDecimals = useMemo(() => {
     return universe?.szDecimals ?? undefined;
   }, [universe]);
 
-  const currentAgg = useMemo(() => {
-    return aggDecimals[tokenId] || { nSigFigs: null, mantissa: 1 };
-  }, [tokenId, aggDecimals]);
-
-  useEffect(() => {
-    if (!currentAgg) return;
-
-    const options: L2BookParameters = { coin: tokenId };
-    if (currentAgg?.nSigFigs !== undefined) {
-      options.nSigFigs = currentAgg?.nSigFigs;
-    }
-    if (currentAgg?.mantissa !== undefined && currentAgg?.mantissa !== 1) {
-      options.mantissa = currentAgg?.mantissa;
-    }
-
-    const sub = createOrderbookWebSocket({
-      assetId: tokenId,
-      nSigFigs: options?.nSigFigs ?? null,
-      mantissa: options?.mantissa ?? null,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    }).subscribe((message: any) => {
-      setBooks({
-        bids: message.message.levels[0],
-        asks: message.message.levels[1],
-        wholeSize: message.message.total_sz,
+  const formatPrice = useCallback(
+    (price: number | string | undefined, useGrouping = true) => {
+      return formatPerpsPriceFixed(price, szDecimals, {
+        useGrouping,
       });
-    });
+    },
+    [szDecimals],
+  );
 
-    return () => {
-      // cancelled = true;
-      sub?.unsubscribe();
-    };
-  }, [tokenId, currentAgg, setBooks]);
+  return {
+    books,
+    options,
+    symbol,
+    optionValue,
+    handleOptionChange,
+    szDecimals,
+    displayName: universe?.displaySymbol,
+    formatPrice,
+  };
+};
 
-  // useEffect(() => {
-  //   let cancelled = false;
+const useLighterPerpsOrderbook = () => {
+  const currentMarket = useLighter(selectCurrentMarket);
 
-  //   if (!currentAgg) return;
+  const options = useMemo(() => {
+    return currentMarket
+      ? orderbookTick.map((tick) => {
+          return {
+            key: tick.toString(),
+            text: lighterPriceFormat(
+              tick * 10 ** -currentMarket.price_decimals,
+              currentMarket.price_decimals,
+            ),
+          };
+        })
+      : [];
+  }, [currentMarket]);
 
-  //   const options: EventL2BookParameters = { coin: id };
-  //   if (currentAgg?.nSigFigs !== undefined) {
-  //     options.nSigFigs = currentAgg?.nSigFigs;
-  //   }
-  //   if (currentAgg?.mantissa !== undefined && currentAgg?.mantissa !== 1) {
-  //     options.mantissa = currentAgg?.mantissa;
-  //   }
+  const books = useLighter((state) =>
+    selectDisplayOrderBook(state, {
+      count: 50,
+    }),
+  );
 
-  //   let sub: Subscription | null = null;
+  const formatPrice = useCallback(
+    (price: number | string | undefined, useGrouping = true) => {
+      if (
+        typeof price !== 'number' ||
+        typeof currentMarket?.price_decimals !== 'number'
+      )
+        return price;
 
-  //   hyperliquidService
-  //     .subscribeToL2Book(options, (orderBook) => {
-  //       setBooks({
-  //         bids: orderBook.levels[0],
-  //         asks: orderBook.levels[1],
-  //       });
-  //     })
-  //     .then((_sub) => {
-  //       if (cancelled) {
-  //         _sub.unsubscribe();
-  //       } else {
-  //         sub = _sub;
-  //       }
-  //     });
+      return lighterPriceFormat(
+        price,
+        currentMarket?.price_decimals,
+        useGrouping,
+      );
+    },
+    [currentMarket?.price_decimals],
+  );
 
-  //   return () => {
-  //     cancelled = true;
-  //     sub?.unsubscribe();
-  //   };
-  // }, [id, currentAgg, setBooks]);
+  const currentMarketOrderBookMultiplier = useLighter(
+    selectCurrentMarketOrderBookMultiplier,
+  );
+
+  const optionValue = useMemo(() => {
+    if (!options.length) return '';
+    return (
+      options.find(
+        (option) => option.key === currentMarketOrderBookMultiplier.toString(),
+      )?.key ?? ''
+    );
+  }, [options, currentMarketOrderBookMultiplier]);
+
+  const handleOptionChange = useCallback(
+    (value: string) => {
+      if (!currentMarket) return;
+      const selectedOption = options.find((option) => option.key === value);
+      if (selectedOption) {
+        useLighter.setState((state) => {
+          state.preferences.orderBookGroupBy[currentMarket.market_id] =
+            Number(value);
+        });
+      }
+    },
+    [options, currentMarket],
+  );
+
+  return {
+    options,
+    optionValue,
+    books,
+    formatPrice,
+    szDecimals: currentMarket?.size_decimals,
+    handleOptionChange,
+  };
+};
+
+const PerpsOrderBook = ({ hidden }: { hidden?: boolean }) => {
+  const searchParams = useSearchParams();
+  const provider = searchParams.get('provider');
+  const hyperliquidOrderbook = useHyperliquidPerpsOrderbook();
+
+  const lighterOrderbook = useLighterPerpsOrderbook();
+
+  const {
+    books,
+    options,
+    symbol,
+    optionValue,
+    handleOptionChange,
+    szDecimals,
+    displayName,
+    formatPrice,
+  } = useMemo(() => {
+    if (provider === 'lighter') {
+      return {
+        ...hyperliquidOrderbook,
+        ...lighterOrderbook,
+      };
+    }
+    return hyperliquidOrderbook;
+  }, [hyperliquidOrderbook, lighterOrderbook, provider]);
 
   return (
     <Container
       hidden={hidden}
-      currentAgg={currentAgg}
       szDecimals={szDecimals}
       asks={books.asks}
       bids={books.bids}
       wholeSize={books.wholeSize}
-      symbol={tokenId}
-      displayName={universe?.displaySymbol}
-      id={tokenId}
+      symbol={symbol}
+      displayName={displayName}
+      id={symbol}
+      options={options ?? undefined}
+      optionValue={optionValue}
+      handleOptionChange={handleOptionChange}
+      formatPrice={formatPrice}
     />
   );
 };

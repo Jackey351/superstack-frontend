@@ -9,9 +9,9 @@ import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { FC, ReactNode, useRef } from 'react';
 import { SwapModalStep, useSwapContext } from './context';
-import Swap from './Swap';
 import TokenSelect from './TokenSelect';
 import { motion, AnimatePresence } from 'framer-motion';
+import Swap from './Swap';
 
 const SwapModalContent: FC<{ trigger: ReactNode }> = ({ trigger }) => {
   const t = useTranslations();

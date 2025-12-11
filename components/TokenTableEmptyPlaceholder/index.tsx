@@ -16,57 +16,55 @@ const TokenTableEmptyPlaceholder: FC<EmptyProps> = ({
   const { searchResult, mode, setMode } = useSearchContext();
 
   const results = useMemo(() => {
-    delete searchResult[mode as keyof typeof searchResult];
-    delete searchResult['Pools' as keyof typeof searchResult];
+    // Create a copy of searchResult without modifying the original
+    const filteredSearchResult = { ...searchResult };
+    delete filteredSearchResult[mode as keyof typeof filteredSearchResult];
+    delete filteredSearchResult['Pools' as keyof typeof filteredSearchResult];
     const map: Record<string, (chunks: ReactNode) => ReactElement> = {};
 
-    const filteredList = Object.entries(searchResult).filter(([key, value]) => {
-      const length = (
-        value[
-          `${key === 'Crypto' ? 'spots' : key.toLowerCase()}Data` as keyof typeof value
-        ] as unknown as []
-      )?.length;
-      (value as unknown as { length: number }).length = length;
-      (value as unknown as { mode: SearchMode }).mode = (
-        key === 'Crypto' ? 'Spots' : key
-      ) as SearchMode;
-      return length > 0;
-    });
+    const filteredList = Object.entries(filteredSearchResult)
+      .map(([key, value]) => {
+        const length = (
+          value[
+            `${key === 'Crypto' ? 'spots' : key.toLowerCase()}Data` as keyof typeof value
+          ] as unknown as []
+        )?.length;
+
+        // Create a new object instead of modifying the original
+        const valueWithMetadata = {
+          ...value,
+          length,
+          mode: (key === 'Crypto' ? 'Spots' : key) as SearchMode,
+        };
+
+        return [key, valueWithMetadata] as const;
+      })
+      .filter(([, value]) => value.length > 0);
 
     if (filteredList.length > 1) {
-      filteredList.map(([key, value], index) => {
+      filteredList.forEach(([key, value], index) => {
         map[`s${index + 1}`] = (chunks) => (
           <span
             className="text-blue cursor-pointer"
             onClick={() =>
-              setMode(
-                SearchMode[
-                  (value as unknown as { mode: SearchMode })
-                    .mode as keyof typeof SearchMode
-                ],
-              )
+              setMode(SearchMode[value.mode as keyof typeof SearchMode])
             }
           >
-            {(value as unknown as { length: number }).length} {key} {chunks}
+            {value.length} {key} {chunks}
           </span>
         );
       });
       return t.rich('view_2_results', map);
     } else if (filteredList.length === 1) {
-      filteredList.map(([key, value]) => {
+      filteredList.forEach(([key, value]) => {
         map[`s`] = (chunks) => (
           <span
             className="text-blue cursor-pointer"
             onClick={() =>
-              setMode(
-                SearchMode[
-                  (value as unknown as { mode: SearchMode })
-                    .mode as keyof typeof SearchMode
-                ],
-              )
+              setMode(SearchMode[value.mode as keyof typeof SearchMode])
             }
           >
-            {(value as unknown as { length: number }).length} {key} {chunks}
+            {value.length} {key} {chunks}
           </span>
         );
       });

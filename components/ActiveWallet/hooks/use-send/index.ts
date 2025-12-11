@@ -53,6 +53,9 @@ import { sendHypercoreSpot } from './sendHypercoreSpot';
 import { useCWI } from '@/hooks/use-cwi';
 import { hyperEvmTransferService } from '@/services/hyperevm';
 import { useGas } from '@/services/hyperevm/hooks/useGas';
+import { requestBuildLighterTransaction } from '@/api/lighter';
+import { getAccountIndex, lighterService } from '@/services/lighter';
+import { recordLighterWithdrawActivity } from '@/api/activity';
 
 let timeout: NodeJS.Timeout | undefined;
 
@@ -112,7 +115,7 @@ export function useSend(withdrawToType: WithdrawToType) {
 
   const [, setWithdrawStatus] = useWithdrawStatus();
   const [, setBankWithdrawStatus] = useBankWithdrawStatus();
-
+  const accountIndex = getAccountIndex();
   // const [selectedToken, setSelectedToken] = useState<AccountToken | null>(null);
   const handleBridge = useBridge();
 
@@ -415,7 +418,13 @@ export function useSend(withdrawToType: WithdrawToType) {
             case NetworkType.BASE:
             case NetworkType.BSC: {
               const targetNetwork = evmBridgeTargets[networkType];
-              if (!targetNetwork || !isHyperliquidUSDC(selectedToken.address)) {
+              if (
+                !targetNetwork ||
+                !(
+                  isHyperliquidUSDC(selectedToken.address) ||
+                  selectedToken.isLighterPerpsUSDC
+                )
+              ) {
                 throw new Error(t('Evm_withdrawal_limit'));
               }
               if (selectedToken.isHyperSpotUSDC) {
@@ -427,9 +436,44 @@ export function useSend(withdrawToType: WithdrawToType) {
               }
               setWithdrawStatus({
                 status: WithdrawStatus.BRIDGING,
-                fromChainName: 'HyperCore',
+                fromChainName: selectedToken.isLighterPerpsUSDC
+                  ? 'Lighter'
+                  : 'HyperCore',
                 toChainName: networkDisplayNames[networkType],
               });
+
+              if (
+                selectedToken.isLighterPerpsUSDC &&
+                // networkType === NetworkType.ETHEREUM ||
+                networkType === NetworkType.ARBITRUM
+              ) {
+                const nonce = await lighterService.nextNonce({
+                  account_index: accountIndex,
+                  api_key_index: 0,
+                });
+                const res = await requestBuildLighterTransaction({
+                  type: 'withdraw',
+                  usdc_amount: Number(value.core.pay.amountInNative),
+                  from_account_index: accountIndex,
+                  api_key_index: 0,
+                  expired_at: Date.now() + 10 * 60 * 1000,
+                  nonce,
+                  account_index: accountIndex,
+                });
+                txId = await lighterService.sendTx({
+                  tx_type: res.tx_type,
+                  tx_info: res.tx_info,
+                });
+
+                setWithdrawStatus({
+                  status: WithdrawStatus.COMPLETED,
+                  fromChainName: 'Lighter',
+                  toChainName: networkDisplayNames[networkType],
+                });
+
+                recordLighterWithdrawActivity(accountIndex);
+              }
+
               const res = await handleBridge({
                 uiAmount: value.core.pay.amountInNative,
                 sourceAddress: wallet.ethereumAddress,

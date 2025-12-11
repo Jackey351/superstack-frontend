@@ -9,7 +9,10 @@ import PositionList from '../VaultList/PositionList';
 import { useSearchParams } from 'next/navigation';
 import HyperbeatVaultPoints from '../HyperbeatVaultPoints';
 
-const VaultsContent: FC<{ isRootPage?: boolean }> = ({ isRootPage }) => {
+const VaultsContent: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
+  isRootPage,
+  isLighter = false,
+}) => {
   const searchParams = useSearchParams();
   const tabQuery = searchParams.get('tab');
   const [query, setQuery] = useState('');
@@ -55,6 +58,7 @@ const VaultsContent: FC<{ isRootPage?: boolean }> = ({ isRootPage }) => {
             />
           ) : (
             <UsersVaultList
+              isLighter={isLighter}
               positionsOnly={false}
               query={query}
               sorter={sorter}
@@ -71,6 +75,7 @@ const VaultsContent: FC<{ isRootPage?: boolean }> = ({ isRootPage }) => {
             />
           ) : (
             <UsersVaultList
+              isLighter={isLighter}
               positionsOnly={true}
               query={query}
               sorter={sorter}

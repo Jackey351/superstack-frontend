@@ -5,7 +5,6 @@ import {
   useActiveWallet as useCliqueWalletActiveWallet,
   useConnect,
 } from 'superstack-wallet-sdk';
-import { hyperliquidService } from '@/services/hyperliquid';
 import { cn } from '@/lib/utils';
 import WalletDrawer from './WalletDrawer';
 import WalletAvatar from './components/WalletAvatar';
@@ -28,6 +27,7 @@ import {
   matchesShortcut,
   isInputElement,
 } from '@/lib/keyboard-shortcuts';
+import { hyperliquidService } from '@/services/hyperliquid';
 
 const ActiveWallet: FC<{
   className?: string;
@@ -63,15 +63,15 @@ const ActiveWallet: FC<{
       disconnectSolana();
     }
     window.dispatchEvent(new Event('wallet-disconnected'));
-    hyperliquidService.setWallet(undefined);
     hypeSwapV3Service.setWallet(undefined);
+    hyperliquidService.orders.setWallet(undefined);
     localStorage.removeItem('userId');
   }, [disconnect, disconnectSolana, publicKey]);
 
   useEffect(() => {
-    hyperliquidService.setWallet(cliqueWallet ?? undefined);
     hypeSwapV3Service.setWallet(cliqueWallet ?? undefined);
     hyperEvmTransferService.setWallet(cliqueWallet ?? undefined);
+    hyperliquidService.orders.setWallet(cliqueWallet ?? undefined);
   }, [cliqueWallet]);
 
   useEffect(() => {

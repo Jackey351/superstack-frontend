@@ -45,6 +45,7 @@ export const filterSchema = z.object({
   }),
   perps: z.object({
     chains: z.string().array(),
+    category: z.string(),
     volumePercent: z.object({
       min: z.string().optional(),
       max: z.string().optional(),
@@ -109,6 +110,7 @@ export const defaultValues: z.infer<typeof filterSchema> = {
   },
   perps: {
     chains: ['hypercore'],
+    category: 'all',
     volumePercent: {
       min: '',
       max: '',

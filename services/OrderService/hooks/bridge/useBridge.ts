@@ -22,7 +22,8 @@ export type BridgeNetwork =
   | 'arb_usdc'
   | 'base_usdc'
   | 'bsc_usdc'
-  | 'ach_usd';
+  | 'ach_usd'
+  | 'lighter_usdc';
 
 export function useBridge() {
   const { wallet } = useActiveWallet();

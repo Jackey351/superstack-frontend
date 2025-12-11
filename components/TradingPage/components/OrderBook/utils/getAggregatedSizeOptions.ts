@@ -1,4 +1,4 @@
-import { AggConfig } from '../PerpsOrderBook';
+import { AggConfig } from '../hooks/useHyperliquidOrderbook';
 
 const defaultConfig: Record<string, AggConfig> = {
   'null-1': { nSigFigs: null, mantissa: 1 },

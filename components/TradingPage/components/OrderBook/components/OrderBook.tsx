@@ -1,22 +1,25 @@
 import { cn } from '@/lib/utils';
-import React, { FC, useEffect, useMemo, useRef } from 'react';
-import { L2BookWsEvent } from '@nktkas/hyperliquid';
-import OrderBookRow from './OrderBookRow';
-import { formatPerpsPriceFixed } from '@/lib/perpsPriceFormatter';
+import { useTranslations } from 'next-intl';
+import { FC, useEffect, useMemo, useRef } from 'react';
 import { useMeasure } from 'react-use';
 import { UseMeasureRef } from 'react-use/lib/useMeasure';
-import { useTranslations } from 'next-intl';
+import { Level } from './Container';
+import OrderBookRow from './OrderBookRow';
 
 const OrderBook: FC<{
   szDecimals?: number;
   className?: string;
   priceType: 'native' | 'usd';
-  asks: L2BookWsEvent['levels'][number];
-  bids: L2BookWsEvent['levels'][number];
+  asks: Level[];
+  bids: Level[];
   wholeSize: [number, number];
   symbol: string;
   displayName?: string;
   askOrderBookRef?: UseMeasureRef<HTMLDivElement>;
+  formatPrice: (
+    price: number | string | undefined,
+    useGrouping?: boolean,
+  ) => string | number | undefined;
 }> = ({
   wholeSize,
   szDecimals,
@@ -27,22 +30,19 @@ const OrderBook: FC<{
   symbol,
   displayName,
   askOrderBookRef,
+  formatPrice,
 }) => {
   const t = useTranslations();
   const hasInitializedRef = useRef(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [scrollContainerMeasureRef] = useMeasure<HTMLDivElement>();
-  // const availableHeightForEachSide =
-  //   (scrollContainerHeight - spreadRowHeight) / 2;
 
   const sortedAsks = useMemo(() => {
     return asks.toSorted((a, b) => Number(a.px) - Number(b.px));
-    // .slice(0, Math.round(availableHeightForEachSide / OrderBookRowHeight));
   }, [asks]);
 
   const sortedBids = useMemo(() => {
     return bids.toSorted((a, b) => Number(b.px) - Number(a.px));
-    // .slice(0, Math.round(availableHeightForEachSide / OrderBookRowHeight));
   }, [bids]);
 
   const totalSize = useMemo(() => {
@@ -55,24 +55,18 @@ const OrderBook: FC<{
   const spread = useMemo(() => {
     if (!sortedAsks[0]?.px || !sortedBids[0]?.px) return;
     const askDecimals =
-      formatPerpsPriceFixed(sortedAsks[0].px, szDecimals)
-        ?.toString()
-        .split('.')[1]?.length ?? 0;
+      formatPrice(sortedAsks[0].px)?.toString().split('.')[1]?.length ?? 0;
     const bidDecimals =
-      formatPerpsPriceFixed(sortedBids[0].px, szDecimals)
-        ?.toString()
-        .split('.')[1]?.length ?? 0;
+      formatPrice(sortedBids[0].px)?.toString().split('.')[1]?.length ?? 0;
     return (Number(sortedAsks[0].px) - Number(sortedBids[0].px)).toFixed(
       Math.max(askDecimals, bidDecimals, 0),
     );
-  }, [sortedAsks, sortedBids, szDecimals]);
+  }, [sortedAsks, sortedBids, formatPrice]);
 
   const maxRows = Math.max(sortedAsks.length, sortedBids.length);
 
   const showAsks = useMemo(() => {
-    const result: (L2BookWsEvent['levels'][number][number] | null)[] = [
-      ...sortedAsks.toReversed(),
-    ];
+    const result: (Level | null)[] = [...sortedAsks.toReversed()];
     while (result.length < maxRows) {
       result.unshift(null);
     }
@@ -80,9 +74,7 @@ const OrderBook: FC<{
   }, [sortedAsks, maxRows]);
 
   const showBids = useMemo(() => {
-    const result: (L2BookWsEvent['levels'][number][number] | null)[] = [
-      ...sortedBids,
-    ];
+    const result: (Level | null)[] = [...sortedBids];
     while (result.length < maxRows) {
       result.push(null);
     }
@@ -149,6 +141,7 @@ const OrderBook: FC<{
                 priceType={priceType}
                 totalSize={totalSize}
                 sortedBooks={sortedAsks}
+                formatPrice={formatPrice}
               />
             ) : (
               <div key={`ask-empty-${i}`} className="h-5 shrink-0" />
@@ -186,6 +179,7 @@ const OrderBook: FC<{
                 priceType={priceType}
                 totalSize={totalSize}
                 sortedBooks={sortedBids}
+                formatPrice={formatPrice}
               />
             ) : (
               <div key={`bid-empty-${i}`} className="h-5 shrink-0" />

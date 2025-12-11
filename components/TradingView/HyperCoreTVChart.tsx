@@ -9,6 +9,7 @@ import { useSpotMetaData } from '../TradingPage/store/spot';
 import BaseTVChart from './TVChart/BaseTVChart';
 import { useTradingViewChartContext } from './TVChart/context';
 import { useActiveWallet } from '@/context/wallet';
+import { useMonitoringPositionAndOpenOrders } from './hooks/monitoringPositionAndOpenOrders';
 
 const HyperCoreTVChart = ({
   universeName,
@@ -83,6 +84,7 @@ const HyperCoreTVChart = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setDatafeed, settingsRef, datafeedConfig, universeName]);
+  useMonitoringPositionAndOpenOrders(false);
 
   return (
     <BaseTVChart datafeed={datafeed} settingsResolved={settingsResolved} />

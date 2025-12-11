@@ -13,13 +13,15 @@ export enum TokenChain {
   HyperPerps = 'hyperperps',
   HyperCore = 'hypercore',
   HyperEVM = 'hyperevm',
+  LighterPerps = 'lighterPerps',
 }
 export enum BaseToken {
   SOL = 'SOL',
-  HyperliquidUSDC = 'USDC (Perps)',
-  HyperSpotUSDC = 'USDC (Spot)',
+  HyperPerpsUSDC = 'HyperPerpsUSDC',
+  HyperSpotUSDC = 'HyperSpotUSDC',
   HYPE = 'HYPE',
   SolanaUSDC = 'SolanaUSDC',
+  LighterPerpsUSDC = 'LighterPerpsUSDC',
 }
 export enum OrderType {
   MARKET = 'Market',
@@ -55,6 +57,7 @@ export enum HyperTIF {
   ALO = 'Alo',
 }
 export interface TokenView {
+  id: string;
   isTruelyResolved: boolean;
   symbol: string;
   displaySymbol: string;
@@ -67,12 +70,12 @@ export interface TokenView {
   hyperevmDecimals: number;
   hyperliquidWeiDecimals: number;
   maxPriceSignificantFigures: number;
-  minOrderSizeInNativeForHyperliquid: string;
   currentPriceInUSD: string;
   currentMarketCapInUSD: string;
   address: string;
   chain: TokenChain;
   availableBasePayTokens: BaseToken[];
+  lighterMarketId: number;
   hyperliquidCoinIndex: number;
   hyperliquidCoinSymtemAddressIndex: number;
   hyperliquidMetaIndex: number;
@@ -100,7 +103,7 @@ export interface TokenView {
   tpslAvailable: boolean;
   tifAvailable: boolean;
   reduceOnlyAvailable: boolean;
-  hyperTIFAvailable: (orderType: OrderType) => boolean;
+  TIFAvailable: (orderType: OrderType) => boolean;
   validators: {
     price?: (value: string) => boolean;
     size?: (value: string) => boolean;
@@ -111,6 +114,7 @@ export interface TokenView {
   isHype: boolean;
   isHyperPerpsUSDC: boolean;
   isHyperSpotUSDC: boolean;
+  isLighterPerpsUSDC: boolean;
 }
 
 export interface IOrderServiceContext {

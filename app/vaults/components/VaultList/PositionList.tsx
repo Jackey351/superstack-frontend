@@ -8,11 +8,13 @@ import { useTranslations } from 'next-intl';
 import VaultListError from './VaultListError';
 import { BaseVaultsData } from '../../hooks/useBaseVaultsData';
 import { useHyperbeatData } from '../../hooks/useBaseVaultsData/useHyperbeatData';
+import { useLighterData } from '../../hooks/useBaseVaultsData/useLighterData';
 
 const PositionList: FC<{ className?: string }> = ({ className }) => {
   const t = useTranslations();
   const { hyperliquidStakingAndHLPData } = useBaseVaultsData();
   const hyperbeatData = useHyperbeatData();
+  const lighterData = useLighterData();
   const {
     vault: { userVaultList, nonHlpVaultEquities },
   } = useVault();
@@ -20,6 +22,7 @@ const PositionList: FC<{ className?: string }> = ({ className }) => {
   const data = useMemo(() => {
     const data: Array<BaseVaultsData> = [
       ...hyperliquidStakingAndHLPData,
+      ...lighterData.lighterProtocol.data,
       ...nonHlpVaultEquities
         .filter((equity) => Number(equity.equity) > 0)
         .map((equity) => {
@@ -76,11 +79,12 @@ const PositionList: FC<{ className?: string }> = ({ className }) => {
     ];
     return data.filter((i) => i.positionInUSD > 0);
   }, [
-    nonHlpVaultEquities,
     hyperliquidStakingAndHLPData,
-    t,
-    userVaultList,
+    lighterData.lighterProtocol,
+    nonHlpVaultEquities,
     hyperbeatData,
+    userVaultList,
+    t,
   ]);
 
   if (data.length === 0) {

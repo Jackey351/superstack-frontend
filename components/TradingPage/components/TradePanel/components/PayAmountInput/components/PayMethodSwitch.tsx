@@ -18,10 +18,7 @@ const PayMethodSwitch: FC<{
   const payAmountInUSD = form.watch('core.pay.amountInUSD');
   const currentPayMethod = form.watch('payMethod');
 
-  if (
-    !payToken.displaySymbol ||
-    payToken.displaySymbol === BaseToken.HyperliquidUSDC
-  ) {
+  if (!payToken.displaySymbol || payToken.id === BaseToken.HyperPerpsUSDC) {
     return null;
   }
   return (

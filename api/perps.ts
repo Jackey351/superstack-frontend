@@ -45,6 +45,7 @@ export interface PerpInfo {
   total_supply: string | null;
   circulating_supply: string | null;
   update_timestamp_millis: number;
+  image_url?: string;
 }
 
 export interface PerpState {
@@ -195,7 +196,7 @@ export interface RawStateSeries {
 export interface RawPerpData {
   info: PerpInfo;
   state: RawPerpState;
-  categorys: PerpCategories[];
+  categories: PerpCategories[];
   state_series?: RawStateSeries;
   extra_state: RawPerpExtraState;
   extra_state_full: RawPerpExtraState;
@@ -215,7 +216,7 @@ export interface PerpsResponse {
 }
 
 export type PerpId = string;
-export type PerpExchange = string;
+export type PerpExchange = 'hyperliquid' | 'lighter';
 export type NetworkType = 'Ethereum' | 'Solana' | null;
 
 export enum SupportedNetworks {
@@ -255,9 +256,10 @@ export interface FetchPerpsParams {
   open_interest_min?: number;
   open_interest_max?: number;
   timeframe?: PerpsTimeframe;
-  category?: PerpCategories;
+  category?: string;
   sort_by?: PerpSortBy;
   sort_desc?: boolean; // default true
+  exchange?: PerpExchange;
 }
 
 // Helper function to safely convert number to string
@@ -334,7 +336,7 @@ export const transformPerpData = (response: RawPerpsResponse) => {
     ...response,
     perps: response.perps.map((perp: RawPerpData) => ({
       ...perp,
-      categorys: (perp.categorys || []).reduce(
+      categorys: (perp.categories || []).reduce(
         (acc, category) => {
           acc[category] = true;
           return acc;
@@ -370,6 +372,13 @@ export const transformPerpData = (response: RawPerpsResponse) => {
 export async function fetchPerps(params?: FetchPerpsParams) {
   const searchParams = new URLSearchParams();
 
+  if ((params as { exchange: string })?.exchange === 'hypercore') {
+    params = {
+      ...params,
+      exchange: 'hyperliquid',
+    };
+  }
+
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null) {
@@ -379,7 +388,8 @@ export async function fetchPerps(params?: FetchPerpsParams) {
   }
 
   const query = searchParams.toString();
-  const url = query ? `/api/perps?${query}` : `/api/perps`;
+
+  const url = query ? `/api/perps?&${query}` : `/api/perps`;
 
   return request
     .get<RawPerpsResponse>(url)

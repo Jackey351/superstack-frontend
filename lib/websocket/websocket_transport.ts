@@ -79,6 +79,7 @@ export class WebSocketTransport
   protected _subscriptions: Map<
     string, // Unique identifier based on the payload
     {
+      channel: string; // Channel name for cleanup
       listeners: Map<
         (data: CustomEvent) => void, // Event listener function
         () => Promise<void> // Unsubscribe function
@@ -88,6 +89,8 @@ export class WebSocketTransport
     }
   > = new Map();
   protected _isReconnecting = false;
+  protected _openHandler?: () => void;
+  protected _closeHandler?: () => void;
 
   /**
    * Request timeout in ms.
@@ -142,16 +145,18 @@ export class WebSocketTransport
     };
     this.autoResubscribe = options?.autoResubscribe ?? true;
 
-    // Initialize listeners
-    this.socket.addEventListener('open', () => {
+    // Initialize listeners (store references for cleanup)
+    this._openHandler = () => {
       this._keepAliveStart();
       this._resubscribeStart();
-    });
-    this.socket.addEventListener('close', () => {
+    };
+    this._closeHandler = () => {
       this._keepAliveStop();
       this._resubscribeStop();
       this._isReconnecting = true;
-    });
+    };
+    this.socket.addEventListener('open', this._openHandler);
+    this.socket.addEventListener('close', this._closeHandler);
   }
 
   /**
@@ -212,6 +217,7 @@ export class WebSocketTransport
 
         // Cache subscription info
         subscription = {
+          channel,
           listeners: new Map(),
           promise,
           resubscribeAbortController: new AbortController(),
@@ -318,15 +324,19 @@ export class WebSocketTransport
   close(signal?: AbortSignal): Promise<void> {
     return new Promise((resolve, reject) => {
       if (signal?.aborted) return reject(signal.reason);
-      if (this.socket.readyState === ReconnectingWebSocket.CLOSED)
+      if (this.socket.readyState === ReconnectingWebSocket.CLOSED) {
+        this._cleanup();
         return resolve();
+      }
 
       const handleClose = () => {
         signal?.removeEventListener('abort', handleAbort);
+        this._cleanup();
         resolve();
       };
       const handleAbort = () => {
         this.socket.removeEventListener('close', handleClose);
+        this._cleanup();
         reject(signal?.reason);
       };
 
@@ -408,6 +418,51 @@ export class WebSocketTransport
         }
       }
     }
+  }
+
+  /**
+   * Cleans up all resources to prevent memory leaks.
+   * This method is called automatically when the connection is closed.
+   */
+  protected _cleanup(): void {
+    // Remove event listeners
+    if (this._openHandler) {
+      this.socket.removeEventListener('open', this._openHandler);
+      this._openHandler = undefined;
+    }
+    if (this._closeHandler) {
+      this.socket.removeEventListener('close', this._closeHandler);
+      this._closeHandler = undefined;
+    }
+
+    // Stop keep-alive timer
+    this._keepAliveStop();
+
+    // Clean up all subscriptions
+    for (const subscriptionInfo of this._subscriptions.values()) {
+      // Abort resubscribe controller
+      subscriptionInfo.resubscribeAbortController?.abort();
+
+      // Remove all listeners from event target
+      for (const [listener] of subscriptionInfo.listeners) {
+        try {
+          this._wsEvents.removeEventListener(
+            subscriptionInfo.channel,
+            listener as EventListener,
+          );
+        } catch {
+          // Ignore errors when removing listeners
+        }
+      }
+
+      // Call unsubscribe functions to clean up (they handle the rest)
+      for (const [_, unsubscribe] of subscriptionInfo.listeners) {
+        unsubscribe().catch(() => {
+          // Ignore errors during cleanup
+        });
+      }
+    }
+    this._subscriptions.clear();
   }
 
   async [Symbol.asyncDispose](): Promise<void> {

@@ -49,16 +49,16 @@ export function useBalance({
     account: AccountInfo<ParsedAccountData>;
   }>;
 }) {
-  const [
-    solBalanceRefetchInterval,
-    //  setSolBalanceRefetchInterval
-  ] = useState(20000);
+  // const [
+  //   solBalanceRefetchInterval,
+  //   //  setSolBalanceRefetchInterval
+  // ] = useState(20000);
   const { wallet } = useActiveWallet();
   const { data: solBalanceRes = '0', refetch: refetchSolBalance } = useQuery({
     queryKey: ['solana-balance'],
     queryFn: () => wallet?.getSolanaBalance(),
     enabled: !!wallet?.solanaAddress,
-    refetchInterval: solBalanceRefetchInterval,
+    // refetchInterval: solBalanceRefetchInterval,
   });
   const { data: hypeBalance = '0' } = useQuery({
     queryKey: ['hype-balance', wallet?.ethereumAddress ?? ''],

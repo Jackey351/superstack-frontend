@@ -1,0 +1,222 @@
+import { createContext, FC, useContext, useMemo } from 'react';
+import {
+  defaultTradingTablesContext,
+  ITradingTablesContext,
+  TradingTablesColumn,
+  TradingTablesTabs,
+} from './types';
+
+// Hardcoded data for Collateral table
+const collateralData = [
+  {
+    coin: 'USDC (Credit)',
+    balance: '200.31',
+    value: '$200.31',
+    availableToWithdraw: '200.31',
+  },
+  {
+    coin: 'BTC',
+    balance: '0.01',
+    value: '$10,200.11',
+    availableToWithdraw: '0.006',
+  },
+  {
+    coin: 'ETH',
+    balance: '3.61',
+    value: '$9,819.33',
+    availableToWithdraw: '2.32',
+  },
+  {
+    coin: 'SOL',
+    balance: '0.00',
+    value: '$0.00',
+    availableToWithdraw: '0.00',
+  },
+  {
+    coin: 'HYPE',
+    balance: '0.00',
+    value: '$0.00',
+    availableToWithdraw: '0.00',
+  },
+];
+
+// Hardcoded data for Order History table
+const orderHistoryData = [
+  {
+    time: '10/3/2025 11:33:00',
+    action: 'Transfer',
+    amount: '100 USDC',
+  },
+  {
+    time: '10/3/2025 11:33:00',
+    action: 'Repay',
+    amount: '100 USDC',
+  },
+  {
+    time: '10/3/2025 11:33:00',
+    action: 'Borrow',
+    amount: '100 USDC',
+  },
+  {
+    time: '10/3/2025 11:33:00',
+    action: 'Liquidation',
+    amount: '0.0014 BTC',
+  },
+];
+
+// Hardcoded data for Interest History table
+const interestHistoryData = [
+  {
+    time: '25/07/07 20:20:10',
+    coin: 'USDC',
+    interestPaid: '0.0004 USDC',
+  },
+  {
+    time: '25/07/07 20:20:10',
+    coin: 'USDC',
+    interestPaid: '0.0004 USDC',
+  },
+  {
+    time: '25/07/07 20:20:10',
+    coin: 'USDC',
+    interestPaid: '0.0004 USDC',
+  },
+  {
+    time: '25/07/07 20:20:10',
+    coin: 'USDC',
+    interestPaid: '0.0004 USDC',
+  },
+];
+
+// Collateral columns
+const collateralColumns: TradingTablesColumn[] = [
+  {
+    header: 'Coin',
+    cell: (row: (typeof collateralData)[0]) => (
+      <div className="flex items-center gap-2">
+        <span>{row.coin}</span>
+      </div>
+    ),
+  },
+  {
+    header: 'Balance',
+    cell: (row: (typeof collateralData)[0]) => <span>{row.balance}</span>,
+  },
+  {
+    header: 'Value',
+    cell: (row: (typeof collateralData)[0]) => <span>{row.value}</span>,
+  },
+  {
+    header: 'Available to Withdraw',
+    cell: (row: (typeof collateralData)[0]) => (
+      <span>{row.availableToWithdraw}</span>
+    ),
+  },
+];
+
+// Order History columns
+const orderHistoryColumns: TradingTablesColumn[] = [
+  {
+    header: 'Time',
+    cell: (row: (typeof orderHistoryData)[0]) => <span>{row.time}</span>,
+  },
+  {
+    header: 'Action',
+    cell: (row: (typeof orderHistoryData)[0]) => <span>{row.action}</span>,
+  },
+  {
+    header: 'Amount',
+    cell: (row: (typeof orderHistoryData)[0]) => <span>{row.amount}</span>,
+  },
+];
+
+// Interest History columns
+const interestHistoryColumns: TradingTablesColumn[] = [
+  {
+    header: 'Time',
+    cell: (row: (typeof interestHistoryData)[0]) => <span>{row.time}</span>,
+  },
+  {
+    header: 'Coin',
+    cell: (row: (typeof interestHistoryData)[0]) => (
+      <div className="flex items-center gap-2">
+        <span>{row.coin}</span>
+      </div>
+    ),
+  },
+  {
+    header: 'Interest Paid',
+    cell: (row: (typeof interestHistoryData)[0]) => (
+      <span>{row.interestPaid}</span>
+    ),
+  },
+];
+
+export const CreditTablesContextV2 = createContext<
+  Omit<ITradingTablesContext, 'source'>
+>(defaultTradingTablesContext);
+
+export const CreditTablesProviderV2: FC<{
+  children: React.ReactNode;
+  loading: boolean;
+  activeTab: TradingTablesTabs;
+  setActiveTab: (tab: TradingTablesTabs) => void;
+}> = ({ children, loading, activeTab, setActiveTab }) => {
+  const { columns, data } = useMemo(() => {
+    switch (activeTab) {
+      case TradingTablesTabs.Collateral: {
+        return {
+          columns: collateralColumns,
+          data: collateralData,
+        };
+      }
+      case TradingTablesTabs.OrderHistory: {
+        return {
+          columns: orderHistoryColumns,
+          data: orderHistoryData,
+        };
+      }
+      case TradingTablesTabs.InterestHistory: {
+        return {
+          columns: interestHistoryColumns,
+          data: interestHistoryData,
+        };
+      }
+      default: {
+        return {
+          columns: [],
+          data: [],
+        };
+      }
+    }
+  }, [activeTab]);
+
+  return (
+    <CreditTablesContextV2.Provider
+      value={{
+        walletAddress: undefined,
+        tradable: true,
+        activeTab,
+        setActiveTab,
+        activeTwapType: defaultTradingTablesContext.activeTwapType,
+        setActiveTwapType: () => {},
+        columns,
+        data,
+        loading,
+        error: null,
+        isPaused: false,
+        positionsCount: 0,
+        openOrdersCount: 0,
+        twapCount: 0,
+        onMouseLeave: () => {},
+        onMouseEnter: () => {},
+      }}
+    >
+      {children}
+    </CreditTablesContextV2.Provider>
+  );
+};
+
+export const useCreditTablesContextV2 = () => {
+  return useContext(CreditTablesContextV2);
+};

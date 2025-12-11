@@ -15,13 +15,21 @@ import { makeJupiterMarketOrder } from './makeJupiterMarketOrder';
 import { makeJupiterLimitOrder } from './makeJupiterLimitOrder';
 import { useIsExported } from '@/context/exported';
 import { createSolanaToken } from '../useToken/createSolanaToken';
-import { useBaseTokenList } from '../useToken/useBaseTokenList';
+import { useBaseTokenList } from '../useToken/baseToken';
 import { useActiveWallet } from '@/context/wallet';
+import { useLighterAccount } from '@/services/lighter';
+import { useLighter } from '@/services/lighter';
+import { getLighterCoinInfo } from '../../utils/getLighterCoinInfo';
+import { closeLighterPerpsPosition } from './closeLighterPerpsPosition';
 
 export type IClosePositionParams = (
   | {
       symbol: string;
       chain: TokenChain.HyperPerps;
+    }
+  | {
+      symbol: string;
+      chain: TokenChain.LighterPerps;
     }
   | {
       pairName?: string;
@@ -45,7 +53,9 @@ export type IClosePositionParams = (
 export function useClosePosition() {
   const t = useTranslations();
   const [isExported] = useIsExported();
+  const lighterState = useLighter();
   const { wallet } = useActiveWallet();
+  const lighterAccountInfo = useLighterAccount();
   const { wallet: cliqueWallet } = useActiveWalletClique();
   const baseTokenList = useBaseTokenList(
     {
@@ -59,7 +69,8 @@ export function useClosePosition() {
     useHyperliquidAccountInfo();
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
   const { spotSettings } = useSettings();
-  const { perpsPositionsData, solanaPositionsData } = usePositions();
+  const { perpsPositionsData, lighterPerpsPositionsData, solanaPositionsData } =
+    usePositions();
   const currentPreset = spotSettings[spotSettings.currentPreset].fields.Sell;
 
   const closePosition = useCallback(
@@ -153,6 +164,39 @@ export function useClosePosition() {
           dispatchEvent(new Event('trade-success'));
           return res;
         }
+        case TokenChain.LighterPerps: {
+          const position = lighterPerpsPositionsData.find(
+            (row) => row.symbol === params.symbol,
+          );
+          if (!position) {
+            throw new Error(t('Position not found'));
+          }
+          const token = getLighterCoinInfo({
+            symbol: params.symbol,
+            chain: TokenChain.LighterPerps,
+            perpsMarketsStats: lighterState.perpsMarketsStats,
+            perpsOrderBookMetas: lighterState.perpsOrderBookMetas,
+            accountData: lighterState.accounts?.[lighterState.accountIndex],
+          });
+          if (!token) {
+            throw new Error('Token not found');
+          }
+          const size = new BigNumber(position.position)
+            .abs()
+            .times(Number(params.percent) / 100);
+          const res = await closeLighterPerpsPosition({
+            token,
+            size: formatPerpsSize(size, token.sizeDecimals),
+            slippagePercent: Number(currentPreset.perpsSlippage),
+            type: params.type,
+            limitPriceInUSD: params.limitPriceInUSD,
+            shouldPlaceLongOrder: position.sign === -1,
+            t,
+            accountIndex: lighterAccountInfo?.account_index ?? 0,
+          });
+          dispatchEvent(new Event('trade-success'));
+          return res;
+        }
         case TokenChain.Solana: {
           const position = solanaPositionsData.find(
             (row) => row.metadata.tokenMint === params.tokenMint,
@@ -240,6 +284,7 @@ export function useClosePosition() {
       perpsFee.taker,
       perpsMarketData,
       perpsPositionsData,
+      lighterPerpsPositionsData,
       solanaPositionsData,
       solanaUSDCToken,
       spotFee.maker,
@@ -247,6 +292,8 @@ export function useClosePosition() {
       t,
       wallet,
       cliqueWallet,
+      lighterState,
+      lighterAccountInfo,
     ],
   );
 

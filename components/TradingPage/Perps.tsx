@@ -22,16 +22,49 @@ import {
   TradingTablesTabs,
 } from '../TradingTables/context/types';
 import { useActiveWallet } from '@/context/wallet';
+import { useEffect } from 'react';
+import { useLighter, useLighterWebsocket } from '@/services/lighter';
+import {
+  selectCurrentMarketId,
+  selectOrderBookMetas,
+} from '@/services/lighter/selector';
+import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
+import { useSearchParams } from 'next/navigation';
 
 export const tradingPerpsTableTabAtom = atom<TradingTablesTabs>(
   TradingTablesTabs.Positions,
 );
 
 const PerpsTradingPage = () => {
+  const { tokenId } = useParsePerpsId();
   const { wallet } = useActiveWallet();
   const isMobile = useIsMobile();
   const { tab, setTab } = useTradingPageContext();
   const [activeTableTab, setActiveTableTab] = useAtom(tradingPerpsTableTabAtom);
+  const orderBookMetas = useLighter(selectOrderBookMetas);
+  const searchParams = useSearchParams();
+  const provider = searchParams.get('provider');
+  useEffect(() => {
+    useLighter.setState({
+      currentMarketId:
+        provider === 'lighter'
+          ? (Object.values(orderBookMetas).find((r) => r.symbol === tokenId)
+              ?.market_id ?? -1)
+          : -1,
+    });
+  }, [orderBookMetas, tokenId, provider]);
+
+  const lighterWs = useLighterWebsocket((state) => state.ws);
+  const currentMarketId = useLighter(selectCurrentMarketId);
+
+  useEffect(() => {
+    if (lighterWs && currentMarketId != null && provider === 'lighter') {
+      useLighterWebsocket.getState().actions.subscribeMarket?.(currentMarketId);
+    }
+    return () => {
+      useLighterWebsocket.getState().actions.unsubscribeMarket?.();
+    };
+  }, [provider, lighterWs, currentMarketId]);
 
   const chart = (
     <TradingViewChartProvider>

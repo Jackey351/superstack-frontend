@@ -13,11 +13,10 @@ export async function unstakeFromHyperliquidValidator({
     throw new Error('Selected validator address is required');
   }
   const wei = BigNumber(amountInNativeDecimals).toNumber();
-  const hyperliquidResponse =
-    await hyperliquidService.exchangeClient?.tokenDelegate({
-      isUndelegate: true,
-      validator: selectedValidatorAddress as `0x${string}`,
-      wei,
-    });
+  const hyperliquidResponse = await hyperliquidService.orders?.tokenDelegate({
+    isUndelegate: true,
+    validator: selectedValidatorAddress as `0x${string}`,
+    wei,
+  });
   processHyperliquidError(hyperliquidResponse);
 }

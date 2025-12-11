@@ -157,7 +157,7 @@ export function useCreditPositions() {
                     chain: TokenChain.HyperCore,
                     pairName: `UBTC_USDC`,
                   }}
-                  borrowToken={BaseToken.HyperliquidUSDC}
+                  borrowToken={BaseToken.HyperPerpsUSDC}
                   trigger={
                     <Button
                       variant="secondary"
@@ -241,7 +241,7 @@ export function useCreditPositions() {
                     chain: TokenChain.HyperCore,
                     pairName: `UBTC_USDC`,
                   }}
-                  borrowToken={BaseToken.HyperliquidUSDC}
+                  borrowToken={BaseToken.HyperPerpsUSDC}
                   trigger={
                     <Button
                       variant="secondary"

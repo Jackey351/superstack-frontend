@@ -39,7 +39,7 @@ export function useSolanaTokenAccounts() {
         .then((res) => res.value);
     },
     enabled: !!wallet?.solanaAddress,
-    refetchInterval: 10000,
+    // refetchInterval: 10000,
   });
 
   useEffect(() => {

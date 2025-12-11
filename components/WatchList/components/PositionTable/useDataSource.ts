@@ -6,12 +6,26 @@ import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { useRouter } from 'next/navigation';
+import { LighterMarginMode, useLighter } from '@/services/lighter';
+import { getLighterCoinInfo } from '@/services/OrderService/utils/getLighterCoinInfo';
+import {
+  calculateLighterOrderMarginMarkPrices,
+  calculateLighterTotalAccountValue,
+  calculateLighterIsolatedCollateral,
+  calculateLighterCrossUnrealizedPnl,
+  calculateLighterCrossMaintenanceMarginReq,
+} from '@/services/OrderService/utils/calculateLighterAvailableToTrade';
+import { pickBy } from 'lodash-es';
+import { calculateLighterLiquidationPrice } from '@/lib/calcLighterLiqPrice';
+import BigNumber from 'bignumber.js';
 
 export function useDataSource() {
+  const lighterState = useLighter();
   const [positions, setPositions] = useState<PositionItem[]>([]);
   const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
   const {
     perpsPositionsData,
+    lighterPerpsPositionsData,
     hypercorePositionsData,
     solanaPositionsData,
     hyperevmPositionsData,
@@ -49,7 +63,7 @@ export function useDataSource() {
           chain: TokenChain.HyperPerps,
         },
         receiveTokenForClose: {
-          baseToken: BaseToken.HyperliquidUSDC,
+          baseToken: BaseToken.HyperPerpsUSDC,
         },
         closeParams: {
           symbol: position.position.coin,
@@ -189,12 +203,134 @@ export function useDataSource() {
         },
       });
     }
+    for (const position of lighterPerpsPositionsData) {
+      const tokenInfo = getLighterCoinInfo({
+        symbol: position.symbol,
+        chain: TokenChain.LighterPerps,
+        perpsMarketsStats: lighterState.perpsMarketsStats,
+        perpsOrderBookMetas: lighterState.perpsOrderBookMetas,
+        accountData: lighterState.accounts?.[lighterState.accountIndex],
+      });
+      if (!tokenInfo || Number(position.position) <= 0) {
+        continue;
+      }
+      const marketPrice = Number(tokenInfo.currentPriceInUSD);
+      const liqPrice =
+        position.margin_mode === LighterMarginMode.CROSS
+          ? calculateLighterLiquidationPrice(
+              position,
+              calculateLighterOrderMarginMarkPrices(
+                lighterState.accounts[lighterState.accountIndex]
+                  ?.activeOrders ?? {},
+                lighterState.accounts[lighterState.accountIndex]?.positions ??
+                  {},
+                Number(tokenInfo.lighterMarketId),
+                lighterState.perpsMarketsStats,
+              ),
+              lighterState.perpsOrderBookMetas,
+              calculateLighterTotalAccountValue(
+                lighterState.accounts[lighterState.accountIndex]?.portfolioStats
+                  ?.collateral ?? null,
+                calculateLighterIsolatedCollateral(
+                  pickBy(
+                    lighterState.accounts?.[lighterState.accountIndex]
+                      ?.positions ?? {},
+                    (position) =>
+                      position.margin_mode !== LighterMarginMode.CROSS,
+                  ),
+                ),
+                calculateLighterCrossUnrealizedPnl(
+                  pickBy(
+                    lighterState.accounts?.[lighterState.accountIndex]
+                      ?.positions ?? {},
+                    (position) =>
+                      position.margin_mode === LighterMarginMode.CROSS,
+                  ),
+                  Object.fromEntries(
+                    Object.entries(lighterState.perpsMarketsStats).map(
+                      ([key, value]) => [key, value.mark_price],
+                    ),
+                  ),
+                ),
+              ),
+              calculateLighterCrossMaintenanceMarginReq(
+                lighterState.perpsOrderBookMetas,
+                pickBy(
+                  lighterState.accounts?.[lighterState.accountIndex]
+                    ?.positions ?? {},
+                  (position) =>
+                    position.margin_mode === LighterMarginMode.CROSS,
+                ),
+                Object.fromEntries(
+                  Object.entries(lighterState.perpsMarketsStats).map(
+                    ([key, value]) => [key, value.mark_price],
+                  ),
+                ),
+              ),
+            )
+          : calculateLighterLiquidationPrice(
+              position,
+              calculateLighterOrderMarginMarkPrices(
+                lighterState.accounts[lighterState.accountIndex]
+                  ?.activeOrders ?? {},
+                lighterState.accounts[lighterState.accountIndex]?.positions ??
+                  {},
+                Number(tokenInfo.lighterMarketId),
+                lighterState.perpsMarketsStats,
+              ),
+              lighterState.perpsOrderBookMetas,
+            );
+      positions.push({
+        id: `lighterperps-${position.symbol}`,
+        symbol: position.symbol,
+        imageUrl: '',
+        tokenMint: '',
+        isLongPosition: position.sign === 1,
+        leverage: BigNumber(100)
+          .div(BigNumber(position.initial_margin_fraction))
+          .dp(0)
+          .toNumber(),
+        orderMethod: TokenChain.LighterPerps,
+        pnlInUsd:
+          Number(position.position) *
+          (Number(tokenInfo.currentPriceInUSD) -
+            Number(position.avg_entry_price)) *
+          Number(position.sign),
+        liqPricePercent:
+          liqPrice !== null
+            ? ((Number(liqPrice) - Number(marketPrice)) / Number(marketPrice)) *
+              100
+            : undefined,
+        entryPriceInUSD: position.avg_entry_price,
+        onClick: () =>
+          router.push(`/perps/${position.symbol}?provider=lighter`),
+        payTokenForClose: {
+          symbol: position.symbol,
+          chain: TokenChain.LighterPerps,
+        },
+        receiveTokenForClose: {
+          baseToken: BaseToken.LighterPerpsUSDC,
+        },
+        closeParams: {
+          symbol: position.symbol,
+          chain: TokenChain.LighterPerps,
+          type: 'market',
+          limitPriceInUSD: position.avg_entry_price,
+          percent: '100',
+        },
+      });
+    }
     setPositions(positions);
   }, [
     hyperCoreMarketData,
     hypercorePositionsData,
     hyperevmPositionsData,
     hyperliquidUserData,
+    lighterPerpsPositionsData,
+    lighterState.accountIndex,
+    lighterState.accounts,
+    lighterState.perpsMarketsStats,
+    lighterState.perpsOrderBookMetas,
     perpsMarketData,
     perpsPositionsData,
     router,

@@ -16,6 +16,9 @@ export enum TradingTablesTabs {
   PositionHistory = 'Position History',
   // credit
   ClosedOrders = 'Closed Orders',
+  // credit v2
+  Collateral = 'Collateral',
+  InterestHistory = 'Interest History',
 }
 
 export enum ActiveTwapType {

@@ -1,4 +1,4 @@
-import { CollateralAsset } from 'superstack-wallet-sdk';
+import { CollateralAsset, useActiveWallet } from 'superstack-wallet-sdk';
 import { TokenView } from '@/services/OrderService/types';
 import {
   CrossMarginGeneralInfoResponse,
@@ -10,18 +10,36 @@ import { z } from 'zod';
 import { useMemo } from 'react';
 import BigNumber from 'bignumber.js';
 import { isValidNumber } from '@/lib/isValidNumber';
+import { useQuery } from '@tanstack/react-query';
 
 export function usePriceInfo({
   selectedCollateralToken,
   generalInfo,
   currentPosition,
   form,
+  isOpen,
 }: {
   selectedCollateralToken: TokenView | null;
   generalInfo: CrossMarginGeneralInfoResponse | undefined;
   currentPosition: UserOpenPositionsResponse['positions'][number] | undefined;
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
+  isOpen: boolean;
 }) {
+  const { wallet } = useActiveWallet();
+  const { data: borrowQuote, isLoading } = useQuery({
+    queryKey: [
+      'cross-margin-fetch-borrow-qoute',
+      {
+        collateral_assets: { [CollateralAsset.HypercoreSpotBTC]: '0.01' },
+      },
+    ],
+    queryFn: ({ queryKey: [, params] }) => {
+      return wallet?.getCrossMarginBorrowQuote(params);
+    },
+    enabled: !!wallet && isOpen,
+    refetchInterval: 10000,
+  });
+
   const collateralAmount = form.watch('core.pay.amountInNative');
   const borrowAmount = form.watch('core.receive.amountInNative');
 
@@ -31,12 +49,13 @@ export function usePriceInfo({
   const positionBorrowValue = BigNumber(currentPosition?.borrowed_amount ?? 0)
     .times(1)
     .plus(currentPosition?.interest_cost ?? 0);
+
   const currentBorrowValue = BigNumber(
     isValidNumber(borrowAmount) ? borrowAmount : 0,
   ).times(1);
-  const initialLtv = positionBorrowValue.div(
+  const initialLtv = BigNumber(borrowQuote?.max_borrowed_amount ?? 0).div(
     BigNumber(
-      currentPosition?.collateral_assets?.[CollateralAsset.HypercoreSpotBTC]
+      borrowQuote?.collateral_asset_infos?.[CollateralAsset.HypercoreSpotBTC]
         ?.amount ?? 0,
     )
       .times(collateralPrice)
@@ -69,12 +88,13 @@ export function usePriceInfo({
 
   return useMemo(() => {
     return {
-      initialLtv: !!currentPosition ? initialLtv : currentLtv,
+      initialLtv,
       currentLtv,
       liquidationLtv,
       liquidationPrice,
       marginCallLtv,
       isCurrentLtvTooLarge,
+      isLoading,
     };
   }, [
     initialLtv,
@@ -83,6 +103,6 @@ export function usePriceInfo({
     liquidationPrice,
     marginCallLtv,
     isCurrentLtvTooLarge,
-    currentPosition,
+    isLoading,
   ]);
 }

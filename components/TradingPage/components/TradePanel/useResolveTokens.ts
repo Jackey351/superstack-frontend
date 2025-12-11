@@ -8,6 +8,7 @@ import { TokenParams } from '@/services/OrderService/hooks/useToken/types';
 import { useMemo } from 'react';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
 import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
+import { useSelectedMarket } from '../../store/perps/useSelectedMarket';
 
 export const useResolveTokens = () => {
   const { currentBaseToken } = useTradingPageContext();
@@ -17,18 +18,27 @@ export const useResolveTokens = () => {
   const { spotMetaData, selectedPoolData } = useSpotMetaData();
   const { solanaPositionsData } = usePositions();
   const { isLastVisitedMarketPerps } = useOpenOnMarketsPage();
+  const { selectedMarket } = useSelectedMarket();
 
   const tokens = useMemo(() => {
     let token: TokenParams;
     let baseToken: TokenParams;
 
     if (pathname.includes('/perps/') || isLastVisitedMarketPerps) {
+      const chainMap: Record<
+        string,
+        TokenChain.HyperPerps | TokenChain.LighterPerps
+      > = {
+        hyperliquid: TokenChain.HyperPerps,
+        lighter: TokenChain.LighterPerps,
+      };
+      const chain = chainMap[selectedMarket.toLowerCase()];
       token = {
         symbol: tokenId,
-        chain: TokenChain.HyperPerps,
+        chain: chain ?? TokenChain.HyperPerps,
       };
       baseToken = {
-        baseToken: currentBaseToken[TokenChain.HyperPerps],
+        baseToken: currentBaseToken[chain ?? TokenChain.HyperPerps],
       };
     } else {
       switch (spotMetaData?.chain) {
@@ -110,6 +120,7 @@ export const useResolveTokens = () => {
     selectedPoolData?.marketCapUsd,
     selectedPoolData?.priceUsd,
     selectedPoolData?.dex,
+    selectedMarket,
   ]);
 
   return tokens;

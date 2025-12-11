@@ -7,12 +7,20 @@ import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info'
 import { useRouter } from 'next/navigation';
 import { useOpenOrders } from '@/hooks/use-open-orders';
 import BigNumber from 'bignumber.js';
+import { useLighter } from '@/services/lighter/useLighter';
+import { getLighterCoinInfo } from '@/services/OrderService/utils/getLighterCoinInfo';
+import { getLighterOrderType, isLighterTPSLOrder } from '@/lib/lighterOrders';
 
 export function useDataSource() {
+  const lighterState = useLighter();
   const [openOrders, setOpenOrders] = useState<OpenOrderItem[]>([]);
   const { hyperCoreMarketData } = useHyperliquidMarketData();
-  const { perpsOpenOrdersData, hypercoreOpenOrdersData, spotOpenOrdersData } =
-    useOpenOrders();
+  const {
+    perpsOpenOrdersData,
+    hypercoreOpenOrdersData,
+    spotOpenOrdersData,
+    lighterPerpsOpenOrdersData,
+  } = useOpenOrders();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const router = useRouter();
 
@@ -96,6 +104,42 @@ export function useDataSource() {
         },
       });
     }
+    for (const order of lighterPerpsOpenOrdersData) {
+      const tokenInfo = getLighterCoinInfo({
+        marketId: order.market_index,
+        chain: TokenChain.LighterPerps,
+        perpsMarketsStats: lighterState.perpsMarketsStats,
+        perpsOrderBookMetas: lighterState.perpsOrderBookMetas,
+        accountData: lighterState.accounts?.[lighterState.accountIndex],
+      });
+      if (!tokenInfo) {
+        continue;
+      }
+      const isTPSL = isLighterTPSLOrder(order);
+      openOrders.push({
+        id: `lighterperps-${order.order_id}`,
+        symbol: tokenInfo.symbol,
+        imageUrl: '',
+        tokenMint: undefined,
+        isBuy: !order.is_ask,
+        onClick: () => {
+          router.push(`/perps/${tokenInfo.symbol}?provider=lighter`);
+        },
+        orderType: getLighterOrderType(order),
+        size: isTPSL ? '-' : order.initial_base_amount,
+        orderMethod: TokenChain.LighterPerps,
+        filledPercentage: isTPSL
+          ? 0
+          : (Number(order.filled_base_amount) /
+              Number(order.initial_base_amount)) *
+            100,
+        cancelOrderParams: {
+          orderId: order.order_id,
+          orderMethod: TokenChain.LighterPerps,
+          tokenId: tokenInfo.symbol,
+        },
+      });
+    }
     setOpenOrders(openOrders);
   }, [
     hyperCoreMarketData,
@@ -104,6 +148,11 @@ export function useDataSource() {
     perpsOpenOrdersData,
     router,
     spotOpenOrdersData,
+    lighterPerpsOpenOrdersData,
+    lighterState.perpsMarketsStats,
+    lighterState.perpsOrderBookMetas,
+    lighterState.accounts,
+    lighterState.accountIndex,
   ]);
 
   return {

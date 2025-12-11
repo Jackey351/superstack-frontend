@@ -117,6 +117,7 @@ export function getHyperliquidCoinInfo(
         }
 
         return {
+          id: `hypercore_${token.name}_${baseToken?.name}`,
           isTruelyResolved: true,
           pairNameForHypercore: `${token.name}_${baseToken?.name}`,
           symbol: token.name,
@@ -131,8 +132,6 @@ export function getHyperliquidCoinInfo(
             (token.evmContract?.evm_extra_wei_decimals ?? 0),
           hyperliquidWeiDecimals: token.weiDecimals,
           maxPriceSignificantFigures: 5,
-          minOrderSizeInNativeForHyperliquid:
-            token.szDecimals === 0 ? '1' : `0.${'0'.repeat(token.szDecimals)}1`,
           currentPriceInUSD: formatPerpsPrice(
             BigNumber(assetCtx?.markPx || '0'),
             token.szDecimals,
@@ -143,8 +142,9 @@ export function getHyperliquidCoinInfo(
           chain: TokenChain.HyperCore,
           availableBasePayTokens: [
             BaseToken.HyperSpotUSDC,
-            BaseToken.HyperliquidUSDC,
+            BaseToken.HyperPerpsUSDC,
           ],
+          lighterMarketId: -1,
           hyperliquidCoinIndex: universe.index + 10000,
           hyperliquidCoinSymtemAddressIndex: token.index,
           hyperliquidMetaIndex: universe.index,
@@ -194,7 +194,7 @@ export function getHyperliquidCoinInfo(
           tpslAvailable: false,
           tifAvailable: true,
           reduceOnlyAvailable: false,
-          hyperTIFAvailable: (orderType) => {
+          TIFAvailable: (orderType) => {
             return [OrderType.LIMIT, OrderType.SCALE].includes(orderType);
           },
           validators: {
@@ -211,6 +211,7 @@ export function getHyperliquidCoinInfo(
           isHype: false,
           isHyperPerpsUSDC: false,
           isHyperSpotUSDC: false,
+          isLighterPerpsUSDC: false,
         } as const;
       }
       break;
@@ -235,6 +236,7 @@ export function getHyperliquidCoinInfo(
         }
         const balance = BigNumber(position?.position.szi ?? '0').abs();
         return {
+          id: `hyperperps_${perpsMarketData.name}`,
           isTruelyResolved: typeof activeAssetData?.leverage.value === 'number',
           symbol: perpsMarketData.name,
           displaySymbol,
@@ -247,10 +249,6 @@ export function getHyperliquidCoinInfo(
           sizeDecimals: perpsMarketData.szDecimals,
           hyperliquidWeiDecimals: 0,
           maxPriceSignificantFigures: 5,
-          minOrderSizeInNativeForHyperliquid:
-            perpsMarketData.szDecimals === 0
-              ? '1'
-              : `0.${'0'.repeat(perpsMarketData.szDecimals - 1)}1`,
           currentPriceInUSD: formatPerpsPrice(
             BigNumber(perpsMarketData.markPx || '0'),
             perpsMarketData.szDecimals,
@@ -260,9 +258,10 @@ export function getHyperliquidCoinInfo(
           address: perpsMarketData.name,
           chain: TokenChain.HyperPerps,
           availableBasePayTokens: [
-            BaseToken.HyperliquidUSDC,
+            BaseToken.HyperPerpsUSDC,
             BaseToken.HyperSpotUSDC,
           ],
+          lighterMarketId: -1,
           hyperliquidCoinIndex: perpsMarketData.coinIndex,
           hyperliquidCoinSymtemAddressIndex: perpsMarketData.coinIndex,
           hyperliquidMetaIndex: perpsMarketData.metaIndex,
@@ -314,7 +313,7 @@ export function getHyperliquidCoinInfo(
           tpslAvailable: true,
           tifAvailable: true,
           reduceOnlyAvailable: true,
-          hyperTIFAvailable: (orderType) => {
+          TIFAvailable: (orderType) => {
             return [OrderType.LIMIT, OrderType.SCALE].includes(orderType);
           },
           validators: {
@@ -335,6 +334,7 @@ export function getHyperliquidCoinInfo(
           isHype: false,
           isHyperPerpsUSDC: false,
           isHyperSpotUSDC: false,
+          isLighterPerpsUSDC: false,
         } as const;
       }
       break;

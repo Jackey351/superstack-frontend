@@ -8,6 +8,8 @@ import {
   getChainName,
   hyperunitAddressAtom,
   selectedTokenInfoAtom,
+  NetworkV2,
+  useNetworkV2,
 } from './store';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -16,6 +18,7 @@ import { toast } from 'sonner';
 import copy from 'copy-to-clipboard';
 import { Check } from 'lucide-react';
 import { useAtom, useAtomValue } from 'jotai';
+import { getForwardAddress } from '@/services/lighter';
 
 export const QrCode = () => {
   const t = useTranslations();
@@ -37,6 +40,8 @@ export const QrCode = () => {
   const [hyperunitAddress] = useAtom(hyperunitAddressAtom);
   const hyperunitToken =
     selectedToken?.type === 'hyperunit' ? selectedToken : undefined;
+  const [networkV2] = useNetworkV2();
+  const { solanaForwardAddress, evmForwardAddress } = getForwardAddress();
 
   const logoImage = useMemo(() => {
     switch (selectedChain) {
@@ -66,16 +71,23 @@ export const QrCode = () => {
         ? solanaAddress
         : hyperunitToken
           ? hyperunitAddress
-          : forward1SolanaAddress?.address;
+          : networkV2 === NetworkV2.Lighter
+            ? solanaForwardAddress
+            : forward1SolanaAddress?.address;
     }
-    return evmForward1Address?.address;
+    return networkV2 === NetworkV2.Lighter
+      ? evmForwardAddress
+      : evmForward1Address?.address;
   }, [
     evmForward1Address?.address,
     forward1SolanaAddress?.address,
     hyperunitAddress,
     hyperunitToken,
+    networkV2,
     selectedChain,
     solanaAddress,
+    evmForwardAddress,
+    solanaForwardAddress,
     targetChain,
   ]);
 

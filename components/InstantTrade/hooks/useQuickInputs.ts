@@ -21,7 +21,8 @@ export function useQuickInputs() {
       { key: 'four', shortcut: 'F' },
     ] as const;
     switch (tradingToken.chain) {
-      case TokenChain.HyperPerps: {
+      case TokenChain.HyperPerps:
+      case TokenChain.LighterPerps: {
         return keys.map((i) => {
           const amount = isLongOrder
             ? currentPreset.longInputAmount.fields[i.key]
@@ -75,7 +76,8 @@ export function useQuickInputs() {
       { key: 'four', shortcut: 'V' },
     ] as const;
     switch (tradingToken.chain) {
-      case TokenChain.HyperPerps: {
+      case TokenChain.HyperPerps:
+      case TokenChain.LighterPerps: {
         return keys.map((i) => {
           const amount = currentPreset.closeLongPercentAmount[i.key];
           return {

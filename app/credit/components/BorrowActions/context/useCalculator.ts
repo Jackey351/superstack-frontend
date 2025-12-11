@@ -41,7 +41,7 @@ export function useCalculator({
     error: undefined,
     isFetching: false,
   });
-  const boorrowQuoteRefreshTimer = useRef<NodeJS.Timeout | null>(null);
+  const borrowQuoteRefreshTimer = useRef<NodeJS.Timeout | null>(null);
   const collateralAmountSubject = useRef(new Subject<string>());
   const selectedCollateralTokenPrice = useRef(
     selectedCollateralToken?.currentPriceInUSD ?? 0,
@@ -180,6 +180,11 @@ export function useCalculator({
   useEffect(() => {
     if (isValidNumber(collateralAmount)) {
       collateralAmountSubject.current.next(collateralAmount);
+    } else {
+      if (borrowQuoteRefreshTimer.current) {
+        clearTimeout(borrowQuoteRefreshTimer.current);
+      }
+      borrowQuoteRefreshTimer.current = null;
     }
   }, [collateralAmount]);
   useEffect(() => {
@@ -215,10 +220,10 @@ export function useCalculator({
       )
       .subscribe({
         next: (result) => {
-          if (boorrowQuoteRefreshTimer.current) {
-            clearTimeout(boorrowQuoteRefreshTimer.current);
+          if (borrowQuoteRefreshTimer.current) {
+            clearTimeout(borrowQuoteRefreshTimer.current);
           }
-          boorrowQuoteRefreshTimer.current = setTimeout(
+          borrowQuoteRefreshTimer.current = setTimeout(
             () => {
               collateralAmountSubject.current.next(
                 result.collateral_asset_infos[CollateralAsset.HypercoreSpotBTC]

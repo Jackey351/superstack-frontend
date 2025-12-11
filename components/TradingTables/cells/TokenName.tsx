@@ -1,10 +1,10 @@
 import HyperliquidIcon from '@/components/HyperliquidIcon';
+import LighterIcon from '@/components/LighterIcon';
 import PerpsIcon from '@/components/PerpsIcon';
-import SolIcon from '@/components/SolIcon';
 import TokenAvatar from '@/components/TokenAvatar';
-import { IS_SIT_ENV } from '@/constants';
 import { assetDataFamily } from '@/context/hyperliquid/useWebDataCtxs';
 import { cn, getDisplaySymbolAndName } from '@/lib/utils';
+import { TokenChain } from '@/services/OrderService/types';
 import { useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
 import React, { FC, ReactNode } from 'react';
@@ -72,13 +72,25 @@ export const TokenNameCell: FC<{
   }
 
   let subAvatar: ReactNode = null;
-  if (IS_SIT_ENV) {
-    if (chain === 'hypercore') {
+  switch (chain) {
+    // case TokenChain.HyperCore:
+    // case AccountTokenChain.HYPERCORE:
+    // case ChainType.HYPERCORE_SPOT:
+    case TokenChain.HyperPerps: {
       subAvatar = (
         <HyperliquidIcon className="absolute -right-1 -bottom-1 size-3" />
       );
-    } else if (chain === 'solana') {
-      subAvatar = <SolIcon className="absolute -right-1 -bottom-1 size-3" />;
+      break;
+    }
+    // case TokenChain.Solana: {
+    //   subAvatar = <SolIcon className="absolute -right-1 -bottom-1 size-3" />;
+    //   break;
+    // }
+    case TokenChain.LighterPerps: {
+      subAvatar = (
+        <LighterIcon className="absolute -right-1 -bottom-1 size-3" />
+      );
+      break;
     }
   }
 

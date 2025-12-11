@@ -24,6 +24,7 @@ import BigNumber from 'bignumber.js';
 import { VAULT_CONFIGS_AUGUST } from './VAULT_CONFIGS_AUGUST';
 import { VAULT_CONFIGS_MIDAS } from './VAULT_CONFIGS_MIDAS';
 import { VAULT_CONFIGS_MIDAS_DN } from './VAULT_CONFIGS_MIDAS_DN';
+import { IS_HYPERBEAT_ENABLED } from '@/constants';
 
 export interface HyperbeatVaultSummary
   extends Pick<
@@ -99,6 +100,7 @@ export function useHyperbeat() {
           vault.vaultInfo.address.toLowerCase(),
         );
       }),
+    enabled: IS_HYPERBEAT_ENABLED,
   });
   const {
     data: hyperbeatVaultsTvlInfo,
@@ -107,6 +109,7 @@ export function useHyperbeat() {
   } = useQuery({
     queryKey: ['hyperbeat-vaults-tvl-infos'],
     queryFn: () => fetchHyperbeatVaultsTvlInfos(),
+    enabled: IS_HYPERBEAT_ENABLED,
   });
   const {
     data: hyperbeatVaultsApyInfo,
@@ -115,6 +118,7 @@ export function useHyperbeat() {
   } = useQuery({
     queryKey: ['hyperbeat-vaults-apy'],
     queryFn: () => fetchHyperbeatVaultApy(),
+    enabled: IS_HYPERBEAT_ENABLED,
   });
   const {
     data: yieldEarnedData,
@@ -132,7 +136,7 @@ export function useHyperbeat() {
           address,
           wallet?.ethereumMainAddress ?? '',
         ),
-      enabled: !!wallet?.ethereumMainAddress,
+      enabled: IS_HYPERBEAT_ENABLED && !!wallet?.ethereumMainAddress,
     })),
     combine: useCallback(
       (data: UseQueryResult<HyperbeatVaultYieldEarned | null, Error>[]) => {
@@ -174,7 +178,7 @@ export function useHyperbeat() {
       args: [(wallet?.ethereumMainAddress ?? '') as `0x${string}`],
     })),
     query: {
-      enabled: !!wallet?.ethereumMainAddress,
+      enabled: IS_HYPERBEAT_ENABLED && !!wallet?.ethereumMainAddress,
     },
   });
   const {
@@ -185,7 +189,7 @@ export function useHyperbeat() {
     queryKey: ['hyperbeat-vault-points', wallet?.ethereumMainAddress ?? ''],
     queryFn: ({ queryKey: [, userWallet] }) =>
       fetchHyperbeatVaultPoints(userWallet),
-    enabled: !!wallet?.ethereumMainAddress,
+    enabled: IS_HYPERBEAT_ENABLED && !!wallet?.ethereumMainAddress,
   });
 
   return useMemo(() => {

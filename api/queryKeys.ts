@@ -1,7 +1,15 @@
+import { TimeRange } from '@/app/portfolio/types';
 import { ChainType } from '@/components/DepositModal/store';
+import { CoinglassHeatmapTimeRange } from '@/components/TradingPage/components/Chart/LiquidationHeatMapToolBar';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { UserFundingParameters } from '@nktkas/hyperliquid';
+import { WalletClient } from 'superstack-wallet-sdk';
 import { fetchActivity, fetchVaultDepositWithdrawActivity } from './activity';
+import { fetchAnnouncements } from './announcement';
+import {
+  fetchHyperbeatDnAllocations,
+  fetchHyperbeatDnVaultsApyInfos,
+} from './hyperbeat';
 import { hyperunitGenerateAddress } from './hyperunit';
 import {
   fetchSpotsData,
@@ -10,8 +18,8 @@ import {
 } from './markets';
 import { batchFetchTokenMetadata } from './metadata';
 import type {
+  fetchPerps,
   fetchTokenPrice as fetchPerpsTokenPrice,
-  PerpsTimeframe,
 } from './perps';
 import {
   fetchCashAccountValue,
@@ -42,14 +50,8 @@ import {
 import { TrenchDataParams } from './trench';
 import { fetchVaultList } from './vaults';
 import { fetchWatchList } from './watchList';
-import {
-  fetchHyperbeatDnAllocations,
-  fetchHyperbeatDnVaultsApyInfos,
-} from './hyperbeat';
-import { TimeRange } from '@/app/portfolio/types';
-import { fetchAnnouncements } from './announcement';
-import { CoinglassHeatmapTimeRange } from '@/components/TradingPage/components/Chart/LiquidationHeatMapToolBar';
-import { WalletClient } from 'superstack-wallet-sdk';
+import { lighterService } from '@/services/lighter';
+import { fetchLighterProtocolVault, fetchLighterUserVault } from './lighter';
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -75,7 +77,7 @@ declare module '@tanstack/react-query' {
       | ['spot-markets-solana-data', Parameters<typeof fetchSpotsData>[0]]
       | ['spot-markets-data', Parameters<typeof fetchSpotsData>[0]]
       | ['perps-markets-data']
-      | ['perps-detail', PerpsTimeframe | undefined]
+      | ['perps-detail', Parameters<typeof fetchPerps>[0]]
       | ['hypercore-markets-data']
       | ['search-spot-markets', string]
       | ['trench-data', TrenchDataParams]
@@ -264,6 +266,25 @@ declare module '@tanstack/react-query' {
       | ['credit-margin-open-positions']
       | ['fetchMyWaitlist', string]
       // lighter
-      | ['lighter-perps-search'];
+      | ['lighter-perps-search']
+      | [
+          'lighter-perps-order-history',
+          Parameters<typeof lighterService.getOrderHistory>[0],
+        ]
+      | [
+          'lighter-perps-trade-history',
+          Parameters<typeof lighterService.getTradeHistory>[0],
+        ]
+      | ['lighter-protocol', Parameters<typeof fetchLighterProtocolVault>[0]]
+      | ['lighter-user-vaults', Parameters<typeof fetchLighterUserVault>[0]]
+      | [
+          'lighter-account-info',
+          Parameters<typeof lighterService.getAccountList>[0],
+        ]
+      | ['lighter-pnl', Parameters<typeof lighterService.getPnlChartData>[0]]
+      | [
+          'lighter-perps-funding-history',
+          Parameters<typeof lighterService.getFundingHistory>[0],
+        ];
   }
 }

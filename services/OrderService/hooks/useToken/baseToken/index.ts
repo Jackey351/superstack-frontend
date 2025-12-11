@@ -10,13 +10,13 @@ import { useCoinPrice } from '@/hooks/use-coin-price';
 import BigNumber from 'bignumber.js';
 import {
   BASE_TOKEN_HYPE,
-  BASE_TOKEN_HYPER_PERPS_USDC,
   BASE_TOKEN_HYPER_SPOT_USDC,
   BASE_TOKEN_LIST,
   BASE_TOKEN_SOL,
   BASE_TOKEN_SOLANA_USDC,
 } from './baseTokenList';
-import { useMonitorActiveAssetData } from '../setup/useMonitorActiveAssetData';
+import { useHyperPerps } from './useHyperPerps';
+import { useLighterPerps } from './useLighterPerps';
 
 export function useBaseTokenList(
   token: {
@@ -28,27 +28,6 @@ export function useBaseTokenList(
   const [baseTokenList, setBaseTokenList] =
     useState<TokenView[]>(BASE_TOKEN_LIST);
 
-  // const expectedBaseToken = useMemo(() => {
-  //   switch (token.orderMethod) {
-  //     case TokenChain.HyperPerps: {
-  //       return baseTokenList.find(
-  //         (t) => t.symbol === BaseToken.HyperliquidUSDC,
-  //       )!;
-  //     }
-  //     case TokenChain.Solana: {
-  //       return baseTokenList.find((t) => t.symbol === BaseToken.SOL)!;
-  //     }
-  //     case TokenChain.HyperEVM: {
-  //       return baseTokenList.find((t) => t.symbol === BaseToken.HYPE)!;
-  //     }
-  //     case TokenChain.HyperCore: {
-  //       return baseTokenList.find((t) => t.symbol === BaseToken.HyperSpotUSDC)!;
-  //     }
-  //     default: {
-  //       return baseTokenList.find((t) => t.symbol === BaseToken.SOL)!;
-  //     }
-  //   }
-  // }, [token.orderMethod, baseTokenList]);
   const { solToUsdc, hypeToUsdc } = useCoinPrice();
   const {
     solBalance,
@@ -57,19 +36,10 @@ export function useBaseTokenList(
     solanaUsdcBalance,
     hyperSpotBalance,
   } = useBalance();
-  const activeAssetData = useMonitorActiveAssetData({
-    chain: token.chain,
-    symbol: token.symbol,
-  });
+  const hyperPerps = useHyperPerps(token, tradeSide);
+  const lighterPerps = useLighterPerps(token, tradeSide);
 
   useEffect(() => {
-    let hyperliquidUSDCBalance = BigNumber(hyperUsdcBalance);
-    if (activeAssetData && token.chain === TokenChain.HyperPerps) {
-      hyperliquidUSDCBalance =
-        tradeSide === TradeSide.Long
-          ? BigNumber(activeAssetData.availableToTrade[0])
-          : BigNumber(activeAssetData.availableToTrade[1]);
-    }
     const newBaseTokenList = [
       {
         ...BASE_TOKEN_SOL,
@@ -81,16 +51,7 @@ export function useBaseTokenList(
         balanceInUSD: BigNumber(solBalance).times(solToUsdc).toString(),
         currentPriceInUSD: solToUsdc,
       },
-      {
-        ...BASE_TOKEN_HYPER_PERPS_USDC,
-        isTruelyResolved: true,
-        hasPosition: hyperliquidUSDCBalance.isGreaterThan(0),
-        balanceInNative: hyperliquidUSDCBalance
-          .decimalPlaces(USD_DECIMALS, BigNumber.ROUND_DOWN)
-          .toString(),
-        balanceInUSD: hyperliquidUSDCBalance.toString(),
-        currentPriceInUSD: '1',
-      },
+      hyperPerps,
       {
         ...BASE_TOKEN_HYPER_SPOT_USDC,
         isTruelyResolved: true,
@@ -119,10 +80,11 @@ export function useBaseTokenList(
         hasPosition: BigNumber(hypeBalance).isGreaterThan(0),
         currentPriceInUSD: hypeToUsdc,
       },
+      lighterPerps,
     ];
     setBaseTokenList(newBaseTokenList);
   }, [
-    activeAssetData,
+    hyperPerps,
     hypeBalance,
     hypeToUsdc,
     hyperSpotBalance,
@@ -132,6 +94,7 @@ export function useBaseTokenList(
     solanaUsdcBalance,
     token.chain,
     tradeSide,
+    lighterPerps,
   ]);
 
   return baseTokenList;

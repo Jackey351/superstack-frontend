@@ -30,6 +30,7 @@ const Borrow = () => {
       valuePrefix?: string;
       valueSuffix?: string;
       errorMessage?: string;
+      isLoading?: boolean;
     }>
   >(() => {
     return [
@@ -63,6 +64,7 @@ const Borrow = () => {
         valueClassName: isValidNumber(priceInfo.initialLtv.toString())
           ? 'text-slate-50'
           : 'text-slate-500',
+        isLoading: priceInfo.isLoading,
       },
       {
         label: t('Margin Call LTV'),
@@ -136,7 +138,7 @@ const Borrow = () => {
           <div key={row.label} className="flex flex-col gap-2">
             <div className="flex justify-between">
               <span className="text-sm text-slate-500">{row.label}</span>
-              {isLoadingGeneralInfo ? (
+              {isLoadingGeneralInfo || row.isLoading ? (
                 <DefaultSkeleton className="w-10" />
               ) : (
                 <span className={cn(row.valueClassName, 'text-sm')}>

@@ -9,7 +9,6 @@ export const MarginRequired = () => {
   const t = useTranslations();
   const { form } = useOrderService();
   const reduceOnly = form.watch('hyperliquid.reduceOnly');
-
   const payMarginInUSD = form.watch('core.pay.marginInUSD');
   const marginRequired = BigNumber(payMarginInUSD);
 

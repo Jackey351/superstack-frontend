@@ -1,21 +1,30 @@
-import { useEventCallback } from '@/hooks/use-event-callback';
-import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
-import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { hyperliquidService } from '@/services/hyperliquid';
-import { TokenChain } from '@/services/OrderService/types';
-import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import { Hex } from 'viem';
 import {
   FrontendOpenOrdersResponse,
   HistoricalOrdersResponse,
   WebSocketSubscription,
 } from '@nktkas/hyperliquid';
-import { useQueries, UseQueryResult } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
+import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import { TokenChain } from '@/services/OrderService/types';
+import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
+import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import numbro from 'numbro';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Hex } from 'viem';
+import { useTranslations } from 'next-intl';
+import { useEventCallback } from '@/hooks/use-event-callback';
 import { OrderHistoryItem } from '../../tables/perps/useOrderHistoryTable';
+import { lighterService } from '@/services/lighter';
+import { useLighter } from '@/services/lighter/useLighter';
+import { getLighterCoinInfo } from '@/services/OrderService/utils/getLighterCoinInfo';
+import {
+  getLighterOrderTriggerCondition,
+  getLighterOrderType,
+  isLighterTPSLOrder,
+} from '@/lib/lighterOrders';
+import { useActiveWallet } from '@/context/wallet';
 
 export function useOrderHistoryDataSource({
   walletAddress,
@@ -26,9 +35,14 @@ export function useOrderHistoryDataSource({
   vaultChildAddresses?: string[];
   enabled: boolean;
 }) {
+  const { wallet } = useActiveWallet();
   const t = useTranslations();
   const router = useRouter();
   const enabledRef = useRef(enabled);
+  const lighterState = useLighter();
+  const activeOrders = useMemo(() => {
+    return lighterState.accounts?.[lighterState.accountIndex]?.activeOrders;
+  }, [lighterState.accounts, lighterState.accountIndex]);
   const { perpsMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const {
@@ -62,6 +76,24 @@ export function useOrderHistoryDataSource({
     ),
   });
 
+  const {
+    data: lighterOrderHistoryData,
+    isLoading: isLighterOrderHistoryLoading,
+    error: lighterOrderHistoryError,
+    refetch: refetchLighterOrderHistory,
+  } = useQuery({
+    queryKey: [
+      'lighter-perps-order-history',
+      { account_index: lighterState.accountIndex, limit: 100 },
+    ],
+    queryFn: ({ queryKey: [, params] }) =>
+      lighterService.getOrderHistory(params),
+    enabled:
+      walletAddress === wallet?.ethereumAddress &&
+      enabled &&
+      !!lighterState.accountIndex,
+  });
+
   const refetch = useEventCallback(() => {
     queries.forEach((item) => item.refetch());
   });
@@ -70,6 +102,11 @@ export function useOrderHistoryDataSource({
     refetchRef.current = refetch;
   }, [refetch]);
 
+  useEffect(() => {
+    if (enabled) {
+      refetchLighterOrderHistory();
+    }
+  }, [enabled, activeOrders, refetchLighterOrderHistory]);
   useEffect(() => {
     enabledRef.current = enabled;
   }, [enabled]);
@@ -176,20 +213,76 @@ export function useOrderHistoryDataSource({
         status: order.status,
       });
     }
+    const lighterOrderHistory = lighterOrderHistoryData?.orders ?? [];
+    for (const order of lighterOrderHistory) {
+      const tokenInfo = getLighterCoinInfo({
+        marketId: order.market_index,
+        chain: TokenChain.LighterPerps,
+        perpsMarketsStats: lighterState.perpsMarketsStats,
+        perpsOrderBookMetas: lighterState.perpsOrderBookMetas,
+        accountData: lighterState.accounts?.[lighterState.accountIndex],
+      });
+      if (!tokenInfo) {
+        continue;
+      }
+      orderHistoryData.push({
+        orderId: String(order.order_id),
+        chain: TokenChain.LighterPerps,
+        unixTimestamp: order.created_at,
+        orderType: getLighterOrderType(order),
+        symbol: tokenInfo.symbol,
+        displayName: tokenInfo.displaySymbol,
+        isLong: !order.is_ask,
+        onClick: () => {
+          router.push(`/perps/${tokenInfo.symbol}?provider=lighter`);
+        },
+        amountInNative: order.initial_base_amount,
+        limitPriceInUSD: order.price,
+        reduceOnly: order.reduce_only,
+        filledSize: order.filled_base_amount,
+        filledInPercentage:
+          (Number(order.filled_base_amount) /
+            Number(order.initial_base_amount)) *
+          100,
+        triggerCondition: getLighterOrderTriggerCondition(order, t),
+        tpPriceInUSD: isLighterTPSLOrder(order)
+          ? undefined
+          : lighterOrderHistory.find(
+              (i) =>
+                i.type === 'take-profit' &&
+                i.parent_order_id === order.order_id,
+            )?.trigger_price,
+        slPriceInUSD: isLighterTPSLOrder(order)
+          ? undefined
+          : lighterOrderHistory.find(
+              (i) =>
+                i.type === 'stop-loss' && i.parent_order_id === order.order_id,
+            )?.trigger_price,
+        status: order.status,
+      });
+    }
     return {
       orderHistoryData: orderHistoryData.sort(
         (a, b) => b.unixTimestamp - a.unixTimestamp,
       ),
-      isLoading: isHyperliquidOrderHistoryLoading,
-      error: hyperliquidOrderHistoryError,
+      isLoading:
+        isHyperliquidOrderHistoryLoading || isLighterOrderHistoryLoading,
+      error: hyperliquidOrderHistoryError || lighterOrderHistoryError,
     };
   }, [
+    lighterOrderHistoryData?.orders,
     isHyperliquidOrderHistoryLoading,
+    isLighterOrderHistoryLoading,
     hyperliquidOrderHistoryError,
+    lighterOrderHistoryError,
     hyperliquidOrderHistoryData,
     hyperliquidUserData?.perpsPositions,
     perpsMarketData,
     router,
     t,
+    lighterState.perpsMarketsStats,
+    lighterState.perpsOrderBookMetas,
+    lighterState.accounts,
+    lighterState.accountIndex,
   ]);
 }

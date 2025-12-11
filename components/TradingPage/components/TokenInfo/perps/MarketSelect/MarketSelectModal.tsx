@@ -33,8 +33,6 @@ const MarketSelectModal: FC<{
   const { columns } = useMarketSelectTable({
     selectable: true,
     showMarketName: true,
-    isSuperstack: (row) =>
-      (row as unknown as { marketName: string }).marketName === 'Superstack',
   });
 
   return (

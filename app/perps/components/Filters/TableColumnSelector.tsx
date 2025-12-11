@@ -1,4 +1,5 @@
 import { usePerpsTableColumns } from '@/app/perps/hooks/usePerpsTableColumns';
+import { useFilterCustom } from '@/components/CustomFilters/atoms';
 import { Button } from '@/components/ui/button';
 import { setServerCookie } from '@/lib/serverCookies';
 import { cn } from '@/lib/utils';
@@ -22,16 +23,22 @@ export const TableColumnSelector = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const { columns } = usePerpsTableColumns();
+  const [filterCustom] = useFilterCustom();
+  const selectedChain = filterCustom.perps.chains?.[0];
 
   const options = useMemo(() => {
     return columns
-      .filter((column) => column.label)
+      .filter(
+        (column) =>
+          column.label &&
+          (selectedChain === 'lighter' ? column.available === 'all' : true),
+      )
       .map((column) => ({
         id: column.id,
         label: column.label!,
         enabled: columnStates?.[column.id] ?? false,
       }));
-  }, [columns, columnStates]);
+  }, [columns, selectedChain, columnStates]);
 
   const handleToggleColumn = async (columnId: string) => {
     const newColumnStates = {

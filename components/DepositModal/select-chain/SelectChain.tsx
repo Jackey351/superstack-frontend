@@ -13,6 +13,9 @@ import { AccountToken } from '../../ActiveWallet/context/useAccountTokenList';
 import {
   ChainType,
   FromChainOptions,
+  FromChainOptionsByLighter,
+  NetworkV2,
+  networkV2Atom,
   selectedChainDetailAtom,
   selectedTokenIdAtom,
   selectedTokenInfoAtom,
@@ -25,6 +28,7 @@ export const SelectChain = () => {
   const t = useTranslations();
   const [selectedChain, setSelectedChain] = useSelectedChain();
   const [_selectedToken, setSelectedToken] = useAtom(selectedTokenIdAtom);
+  const [networkV2] = useAtom(networkV2Atom);
   const selectedFromChain = useAtomValue(selectedChainDetailAtom);
   const tokenList = useAtomValue(selectedTokenListAtom);
   // const cryptoTokenList = useAtomValue(cryptoTokenListAtom)?.filter(
@@ -74,7 +78,10 @@ export const SelectChain = () => {
             </SelectValue>
           </SelectTrigger>
           <SelectContent className="border-white-100 backdrop-blur-[50px]">
-            {FromChainOptions.map((chain) => (
+            {(networkV2 === NetworkV2.Hypercore
+              ? FromChainOptions
+              : FromChainOptionsByLighter
+            ).map((chain) => (
               <SelectItem
                 key={chain.id}
                 value={chain.id}

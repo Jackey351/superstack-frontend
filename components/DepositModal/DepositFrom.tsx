@@ -15,6 +15,7 @@ import { useTranslations } from 'next-intl';
 import { getBridgeKYCLinks } from '@/api/bridge.xyz';
 import { useQuery } from '@tanstack/react-query';
 import { useCWI } from '@/hooks/use-cwi';
+import { IS_PROD_ENV } from '@/constants';
 
 export const DepositFrom = () => {
   const t = useTranslations();
@@ -26,7 +27,7 @@ export const DepositFrom = () => {
     // if (IS_PROD_ENV) {
     //   toast.warning(t('Coming soon'));
     // } else {
-    setBridgeStep(BridgeStep.LOADING);
+    setBridgeStep(BridgeStep.CHOOSE_METHOD);
     setDepositStep(DepositStep.BRIDGE);
     // }
   };
@@ -62,7 +63,12 @@ export const DepositFrom = () => {
       name: t('Crypto'),
       icon: <IconCrypto className="size-7" />,
       description: t('Transfer_From_Wallet'),
-      onClick: () => setDepositStep(DepositStep.WALLET_SELECTION),
+      onClick: () =>
+        setDepositStep(
+          IS_PROD_ENV
+            ? DepositStep.WALLET_SELECTION
+            : DepositStep.SELECT_NETWORK_V2,
+        ),
       disabled: false,
     },
     {

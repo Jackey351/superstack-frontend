@@ -25,6 +25,8 @@ export interface SubAccountTransferContextType {
   setCurrentStep: Dispatch<SetStateAction<SubAccountTransferStep>>;
   selectedAccountAddress: `0x${string}` | null;
   setSelectedAccountAddress: (accountAddress: `0x${string}`) => void;
+  selectedAccountIndex: number;
+  setSelectedAccountIndex: (accountIndex: number) => void;
   form: UseFormReturn<z.infer<typeof subAccountTransferSchema>>;
   calculator: ReturnType<typeof useTradeCalculator>;
   selectedToken: SubAccountTransferToken | null;
@@ -46,6 +48,8 @@ export const defaultContextValues: SubAccountTransferContextType = {
   setCurrentStep: () => {},
   selectedAccountAddress: null,
   setSelectedAccountAddress: () => {},
+  selectedAccountIndex: 0,
+  setSelectedAccountIndex: () => {},
   form: {} as UseFormReturn<z.infer<typeof subAccountTransferSchema>>,
   calculator: {} as ReturnType<typeof useTradeCalculator>,
   selectedToken: null,

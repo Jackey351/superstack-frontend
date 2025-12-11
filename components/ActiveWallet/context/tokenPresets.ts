@@ -32,6 +32,7 @@ export interface AccountToken {
   withdrawable?: string;
   displayWithdrawableAmount?: string;
   pairName?: string;
+  isLighterPerpsUSDC?: boolean;
   isHyperPerpsUSDC: boolean;
   isHyperSpotUSDC: boolean;
   isSolanaUSDC: boolean;
@@ -49,6 +50,7 @@ export enum AccountTokenChain {
   ARBITRUM = 'arbitrum',
   BASE = 'base',
   BSC = 'bsc',
+  LIGHTER = 'lighter',
 }
 
 export const SOL_TOKEN = {
@@ -122,6 +124,26 @@ export const HYPER_SPOT_USDC = {
   imageUrl: USDCIcon.src,
   isHyperPerpsUSDC: false,
   isHyperSpotUSDC: true,
+  isSolanaUSDC: false,
+  isSOL: false,
+  isHYPE: false,
+};
+
+export const LIGHTER_PERPS_USDC = {
+  id: 'lighter-perps-usdc',
+  address: '',
+  name: 'USDC (Perps)',
+  symbol: 'USDC',
+  chain: AccountTokenChain.LIGHTER,
+  decimals: USD_DECIMALS,
+  displayAmount: '0',
+  amountUSD: '0',
+  amount: '0',
+  usdPrice: 1,
+  imageUrl: USDCIcon.src,
+  isLighterPerpsUSDC: true,
+  isHyperPerpsUSDC: false,
+  isHyperSpotUSDC: false,
   isSolanaUSDC: false,
   isSOL: false,
   isHYPE: false,

@@ -67,7 +67,7 @@ export async function closeHyperPerpsPosition(params: {
           size,
           symbol: params.token.symbol,
           total: Number(params.token.currentPriceInUSD) * Number(size),
-          minSize: params.token.minOrderSizeInNativeForHyperliquid,
+          minSize: params.token.minimumOrderSizeInNative,
         }),
       );
     }

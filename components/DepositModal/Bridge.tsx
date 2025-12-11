@@ -161,25 +161,28 @@ const Bridge = () => {
       });
     },
     enabled: !!(
-      (
-        customerId &&
-        isKYCAprroved &&
-        forward1SolanaAddress &&
-        // !isGetTransferDetailLoading &&
-        selectedPaymentRail
-      )
-      // &&
-      // (bridgeStep === BridgeStep.LOADING ||
-      //   bridgeStep === BridgeStep.VERIFY_IDENTITY)
+      customerId &&
+      isKYCAprroved &&
+      forward1SolanaAddress &&
+      // !isGetTransferDetailLoading &&
+      selectedPaymentRail
     ),
     staleTime: 0,
     gcTime: 0,
-    select(data) {
-      setTransferId(data.id);
-      updateCWI({ transfer_id: data.id });
-      return data;
-    },
+    // select(data) {
+    //   console.log({ customerId });
+    //   setTransferId(data.id);
+    //   updateCWI({ transfer_id: data.id });
+    //   return data;
+    // },
   });
+
+  useEffect(() => {
+    if (depositResp) {
+      setTransferId(depositResp.id);
+      updateCWI({ transfer_id: depositResp.id });
+    }
+  }, [depositResp, setTransferId, updateCWI]);
 
   useEffect(() => {
     if (
@@ -243,7 +246,7 @@ const Bridge = () => {
     //   setIsKYCDone(true);
     //   updateCWI({ is_kyc_done: true });
     // }
-    setBridgeStep(BridgeStep.CHOOSE_METHOD);
+    setBridgeStep(BridgeStep.VIRTUAL_BANK_ACCOUNTS);
     updateCWI({ is_kyc_done: true });
   };
 
@@ -296,7 +299,7 @@ const Bridge = () => {
         bridgeStep === BridgeStep.VERIFY_IDENTITY) &&
       isKYCDone
     ) {
-      setBridgeStep(BridgeStep.CHOOSE_METHOD);
+      setBridgeStep(BridgeStep.VIRTUAL_BANK_ACCOUNTS);
       // if (transferDetail) {
       //   setSelectedPaymentRail(
       //     `${transferDetail.source_deposit_instructions.currency.toUpperCase()} (${transferDetail.source_deposit_instructions.payment_rail === 'wire' ? 'Wire' : transferDetail.source_deposit_instructions.payment_rail.replace('_push', '').toUpperCase()})`,
@@ -325,11 +328,12 @@ const Bridge = () => {
       ) {
         setBridgeStep(BridgeStep.VERIFY_IDENTITY);
       }
-    } else if (!customerId) {
-      setBridgeStep(BridgeStep.START);
-    } else {
-      setBridgeStep(BridgeStep.LOADING);
     }
+    // if (!customerId) {
+    //   setBridgeStep(BridgeStep.START);
+    // } else {
+    //   setBridgeStep(BridgeStep.LOADING);
+    // }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [KYCLinks, customerId, isKYCDone, isKYCFailed, setBridgeStep]);
 

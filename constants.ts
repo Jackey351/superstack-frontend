@@ -43,6 +43,7 @@ export const IS_SIT_ENV = process.env.NEXT_PUBLIC_SITE_ENV === 'sit';
 export const IS_UAT_ENV = process.env.NEXT_PUBLIC_SITE_ENV === 'uat';
 export const IS_PROD_ENV = process.env.NEXT_PUBLIC_SITE_ENV === 'prod';
 export const IS_PROD_UAT_ENV = IS_UAT_ENV || IS_PROD_ENV;
+export const IS_HYPERBEAT_ENABLED = false;
 export const DEFAULT_MAX_SLIPPAGE = '1';
 export const PERPS_MIN_ORDER_SIZE_IN_USD = 10;
 export const HYPERLIQUID_BUILDER_FEE_MULTIPLIER = 0.25;

@@ -53,7 +53,7 @@ export async function makeHyperTwapOrder({
           size,
           symbol: receiveToken.symbol,
           total: Number(receiveToken.currentPriceInUSD) * Number(size),
-          minSize: receiveToken.minOrderSizeInNativeForHyperliquid,
+          minSize: receiveToken.minimumOrderSizeInNative,
         }),
       );
     }
@@ -113,12 +113,17 @@ export async function makeHyperTwapOrder({
       console.log('[PlaceOrder Res] ', res);
     }
     let error: string | undefined;
-    if (
-      typeof res.response.data.status === 'object' &&
-      'error' in res.response.data.status
-    ) {
-      error = String(res.response.data.status.error);
+    if (res?.status === 'err') {
+      error = res?.response as string;
+    } else {
+      if (
+        typeof res?.response?.data?.status === 'object' &&
+        'error' in res?.response?.data?.status
+      ) {
+        error = String(res?.response?.data?.status?.error);
+      }
     }
+
     if (error) {
       throw new Error(error);
     }
