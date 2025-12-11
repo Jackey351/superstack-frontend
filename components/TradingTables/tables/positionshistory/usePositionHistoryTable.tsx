@@ -1,20 +1,20 @@
 import BigNumber from 'bignumber.js';
+import { atom, useAtom } from 'jotai';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import {
-  AmountOrUSDAmountCell,
-  AmountOrUSDAmountHeader,
-} from '../../cells/AmountOrUSDAmount';
 import { BasicNumberCell, BasicNumberHeader } from '../../cells/BasicNumber';
 import { BasicTextCell } from '../../cells/BasicText';
 import { DateTimeCell, DateTimeHeader } from '../../cells/DateTime';
 import { PnLCell, PnLHeader } from '../../cells/PnL';
+import { SizeOrVauleHeader } from '../../cells/SizeOrVaule';
 import { TokenNameCell, TokenNameHeader } from '../../cells/TokenName';
 import { TradingTablesColumn } from '../../context/types';
 import {
   PositionHistoryItem,
   usePositionHistoryDataSource,
 } from './usePositionHistory';
+
+const sizeColTypeAtom = atom<'size' | 'value'>('size');
 
 export function usePositionHistoryTable({
   walletAddress,
@@ -32,6 +32,7 @@ export function usePositionHistoryTable({
       vaultChildAddresses,
       enabled,
     });
+  const [sizeColType, setSizeColType] = useAtom(sizeColTypeAtom);
 
   const positionHistoryColumns = useMemo<TradingTablesColumn[]>(() => {
     return [
@@ -79,16 +80,20 @@ export function usePositionHistoryTable({
         getRawData: (row: PositionHistoryItem) => row.symbol,
       },
       {
-        header: <AmountOrUSDAmountHeader align="left" />,
-        cell: (row: PositionHistoryItem) => (
-          <AmountOrUSDAmountCell
-            amountUsd={row.sizeInUsd}
-            amountNative={row.sizeInNative}
+        header: (
+          <SizeOrVauleHeader
             align="left"
+            sizeColType={sizeColType}
+            onSizeColTypeChange={setSizeColType}
           />
         ),
-        getRawHeader: () => t('Size'),
-        getRawData: (row: PositionHistoryItem) => row.sizeInUsd,
+        cell: (row: PositionHistoryItem) => {
+          return sizeColType === 'size' ? (
+            <BasicNumberCell amount={row.sizeInNative} align="left" />
+          ) : (
+            <BasicNumberCell amount={row.sizeInUsd} prefix="$" align="left" />
+          );
+        },
       },
       {
         header: <BasicNumberHeader title={t('Entry Price')} align="left" />,
@@ -169,7 +174,7 @@ export function usePositionHistoryTable({
       //     row.liquidationPriceInUsd ?? '-',
       // },
     ];
-  }, [t]);
+  }, [setSizeColType, sizeColType, t]);
 
   return useMemo(
     () => ({
