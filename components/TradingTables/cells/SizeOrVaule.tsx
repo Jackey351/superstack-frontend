@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { atom, useAtom } from 'jotai';
+import { atom } from 'jotai';
 import { RefreshCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { FC } from 'react';
@@ -10,9 +10,16 @@ export const SizeOrVauleHeader: FC<{
   className?: string;
   style?: React.CSSProperties;
   align?: 'left' | 'right';
-}> = ({ className, style, align = 'right' }) => {
+  sizeColType: 'size' | 'value';
+  onSizeColTypeChange: (sizeColType: 'size' | 'value') => void;
+}> = ({
+  className,
+  style,
+  align = 'right',
+  sizeColType,
+  onSizeColTypeChange,
+}) => {
   const t = useTranslations();
-  const [sizeColType, setSizeColType] = useAtom(sizeColTypeAtom);
 
   return (
     <div
@@ -27,7 +34,7 @@ export const SizeOrVauleHeader: FC<{
       <RefreshCcw
         className="size-3 cursor-pointer text-slate-500 hover:text-slate-50"
         onClick={() =>
-          setSizeColType((prev) => (prev === 'size' ? 'value' : 'size'))
+          onSizeColTypeChange(sizeColType === 'size' ? 'value' : 'size')
         }
       />
     </div>
