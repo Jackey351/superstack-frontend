@@ -1,13 +1,13 @@
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { removeUnitPrefix } from '@/lib/utils';
+import { getDisplaySymbolAndName } from '@/lib/utils';
 import { hyperliquidService } from '@/services/hyperliquid';
 import {
+  AllMidsWsEvent,
   MetaAndAssetCtxsResponse,
   SpotMetaAndAssetCtxsResponse,
   SpotMetaResponse,
-  WebSocketSubscription,
-  AllMidsWsEvent,
   WebData2WsEvent,
+  WebSocketSubscription,
 } from '@nktkas/hyperliquid';
 import { atom, useSetAtom } from 'jotai';
 import { atomFamily } from 'jotai/utils';
@@ -150,16 +150,18 @@ export const spotUniverseByPairNameAtom = atom((get) => {
     const pair1Token = findTokenByTokenIndex(tokens, item.tokens[1]);
     if (!pair0Token || !pair1Token) continue;
     const pairName = `${pair0Token.name}_${pair1Token.name}`;
+    const [pair0DisplaySymbol] = getDisplaySymbolAndName(
+      pair0Token.name,
+      pair0Token.fullName ?? '',
+    );
+    const [pair1DisplaySymbol] = getDisplaySymbolAndName(
+      pair1Token.name,
+      pair1Token.fullName ?? '',
+    );
     result[pairName] = {
       ...item,
-      pair0DisplaySymbol: removeUnitPrefix(
-        pair0Token.name,
-        pair0Token.fullName ?? undefined,
-      ),
-      pair1DisplaySymbol: removeUnitPrefix(
-        pair1Token.name,
-        pair1Token.fullName ?? undefined,
-      ),
+      pair0DisplaySymbol,
+      pair1DisplaySymbol,
       pair0: pair0Token,
       pair1: pair1Token,
       pairName,

@@ -8,6 +8,7 @@ import {
 } from '@/api/watchList';
 import { useWalletConnectContext } from '@/components/WalletConnect/context';
 import { useActiveWallet } from '@/context/wallet';
+import { getDisplaySymbolAndName } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { isEqual } from 'lodash-es';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -186,14 +187,15 @@ export function useWatchlist() {
     setTokenWatchlist((prev) => {
       const newTokenWatchlist = (watchlistRes?.tokens ?? []).map((t) => {
         if (t.chain === 'hypercore') {
-          if (t.name.startsWith('Unit ') && t.symbol.startsWith('U')) {
-            return {
-              ...t,
-              symbol: t.symbol.slice(1),
-              name: t.name.replace('Unit ', ''),
-            };
-          }
-          return t;
+          const [symbol, name] = getDisplaySymbolAndName(
+            t.symbol,
+            t.name ?? '',
+          );
+          return {
+            ...t,
+            symbol,
+            name,
+          };
         }
         return t;
       });

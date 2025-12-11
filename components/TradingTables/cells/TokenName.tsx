@@ -4,7 +4,7 @@ import SolIcon from '@/components/SolIcon';
 import TokenAvatar from '@/components/TokenAvatar';
 import { IS_SIT_ENV } from '@/constants';
 import { assetDataFamily } from '@/context/hyperliquid/useWebDataCtxs';
-import { cn } from '@/lib/utils';
+import { cn, getDisplaySymbolAndName } from '@/lib/utils';
 import { useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
 import React, { FC, ReactNode } from 'react';
@@ -67,12 +67,8 @@ export const TokenNameCell: FC<{
   };
 
   let finalSymbol = symbol;
-  if (
-    chain === 'hypercore' &&
-    name?.startsWith('Unit ') &&
-    symbol.startsWith('U')
-  ) {
-    finalSymbol = symbol.slice(1);
+  if (chain === 'hypercore') {
+    [finalSymbol] = getDisplaySymbolAndName(symbol, name ?? '');
   }
 
   let subAvatar: ReactNode = null;

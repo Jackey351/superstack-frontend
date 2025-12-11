@@ -5,7 +5,7 @@ import MobileListSubContentCard from '@/components/MobileListSubContentCard';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import { TokenSkeleton } from '@/components/Skeleton/TokenSkeleton';
 import SpotTokenCard from '@/components/SpotTokenCard';
-import { cn, removeUnitPrefix } from '@/lib/utils';
+import { cn, getDisplaySymbolAndName } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import numeral from 'numeral';
@@ -295,13 +295,14 @@ const SpotTable: FC<{
               : `/spot/${row.tokenMint}`;
           router.push(url);
 
+          let title = row.symbol;
+          if (row.chain === 'hypercore') {
+            [title] = getDisplaySymbolAndName(row.symbol, row.name);
+          }
           addHistory({
             type: 'spot',
             image: row.imageUrl ?? undefined,
-            title:
-              row.chain === 'hypercore'
-                ? removeUnitPrefix(row.symbol, row.name)
-                : row.symbol,
+            title,
             url,
             chain: row.chain,
           });
