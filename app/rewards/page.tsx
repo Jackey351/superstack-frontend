@@ -205,7 +205,7 @@ export default function RewardsPage() {
     }
   };
 
-  const handleEdit = (e: React.MouseEvent<HTMLElement>) => {
+  const handleEdit = (e: React.MouseEvent<Element>) => {
     e.stopPropagation();
     if (!wallet?.solanaAddress) {
       connect();

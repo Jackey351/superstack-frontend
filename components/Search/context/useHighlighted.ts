@@ -78,8 +78,7 @@ export function useHighlighted({
   }, []);
 
   const handleHoverOnRow = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    (type: 'spot' | 'pools' | 'perps' | 'vaults') => (index: number) => {
+    (_type: 'spot' | 'pools' | 'perps' | 'vaults') => (index: number) => {
       if (isKeyboardNavRef.current) return;
       setInnerHighlightedRowIndex(index);
       setHighlightedSource('hover');

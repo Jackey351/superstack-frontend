@@ -27,6 +27,7 @@ import {
   matchesShortcut,
   isInputElement,
 } from '@/lib/keyboard-shortcuts';
+import { hyperliquidService } from '@/services/hyperliquid';
 
 const ActiveWallet: FC<{
   className?: string;
@@ -63,12 +64,14 @@ const ActiveWallet: FC<{
     }
     window.dispatchEvent(new Event('wallet-disconnected'));
     hypeSwapV3Service.setWallet(undefined);
+    hyperliquidService.orders.setWallet(undefined);
     localStorage.removeItem('userId');
   }, [disconnect, disconnectSolana, publicKey]);
 
   useEffect(() => {
     hypeSwapV3Service.setWallet(cliqueWallet ?? undefined);
     hyperEvmTransferService.setWallet(cliqueWallet ?? undefined);
+    hyperliquidService.orders.setWallet(cliqueWallet ?? undefined);
   }, [cliqueWallet]);
 
   useEffect(() => {

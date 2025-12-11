@@ -88,10 +88,10 @@ export function useCancelTwapOrder() {
               },
             );
             let error: string | undefined;
-            if (res.status === 'err') {
-              error = res.response;
+            if (res?.status === 'err') {
+              error = res?.response as string;
             } else {
-              const status = res?.response.data.status;
+              const status = res?.response?.data?.status;
               if (typeof status === 'object' && 'error' in status) {
                 error = (status as { error: string }).error;
               }

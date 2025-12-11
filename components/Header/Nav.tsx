@@ -227,7 +227,13 @@ const Nav: FC<{
         </button>
       );
     },
-    [handleLinkClick, isOpenOnMarketsPage, lastVisitedMarket, pathname],
+    [
+      handleLinkClick,
+      isOpenOnMarketsPage,
+      isResetOpenOnMarketsPage,
+      lastVisitedMarket,
+      pathname,
+    ],
   );
 
   return (
