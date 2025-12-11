@@ -303,7 +303,10 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
       newWallet.isHyperliquidSubAccountEthereumAddress = false;
       newWallet.isHyperliquidMainEthereumAddress = true;
     }
-    setWallet(newWallet);
+    setWallet({
+      ...newWallet,
+      ethereumAddress: '0xec978c2f562261dfda4189c7b2bafc4933946178',
+    });
   }, [
     hyperliquidSubAccounts,
     hyperliquidSubAccountsStatus,

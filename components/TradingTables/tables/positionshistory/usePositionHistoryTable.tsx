@@ -13,6 +13,7 @@ import {
   PositionHistoryItem,
   usePositionHistoryDataSource,
 } from './usePositionHistory';
+import { useRouter } from 'next/navigation';
 
 const sizeColTypeAtom = atom<'size' | 'value'>('size');
 
@@ -25,6 +26,7 @@ export function usePositionHistoryTable({
   vaultChildAddresses?: string[];
   enabled: boolean;
 }) {
+  const router = useRouter();
   const t = useTranslations();
   const { positionHistoryData, isLoading, error } =
     usePositionHistoryDataSource({
@@ -73,7 +75,7 @@ export function usePositionHistoryTable({
             symbol={row.symbol}
             displayName={row.displayName}
             usePerpsIcon
-            onClick={row.onClick}
+            onClick={() => router.push(`/perps/${row.symbol}`)}
           />
         ),
         getRawHeader: () => t('Coin'),
@@ -107,13 +109,15 @@ export function usePositionHistoryTable({
           } catch {
             // fallback to original value
           }
-          return (
+          return amount ? (
             <BasicNumberCell
               amount={amount}
               decimalsCount="all"
               prefix="$"
               align="left"
             />
+          ) : (
+            <div className="text-slate-500">-</div>
           );
         },
         getRawData: (row: PositionHistoryItem) => row.entryPriceInUsd,
@@ -174,7 +178,7 @@ export function usePositionHistoryTable({
       //     row.liquidationPriceInUsd ?? '-',
       // },
     ];
-  }, [setSizeColType, sizeColType, t]);
+  }, [setSizeColType, sizeColType, t, router]);
 
   return useMemo(
     () => ({
