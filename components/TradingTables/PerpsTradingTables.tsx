@@ -6,7 +6,7 @@ import TableHeaderExtraContent from './components/TableHeaderExtraContent';
 import { ViewAllModal } from './components/ViewAllModal';
 import { useExportCSV } from './hooks/useExportCsv';
 import { useTranslations } from 'next-intl';
-import { IS_PROD_UAT_ENV, isHyperliquidTestnet } from '@/constants';
+import { isHyperliquidTestnet } from '@/constants';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const PerpsTradingTables: FC<{
@@ -73,6 +73,7 @@ const PerpsTradingTables: FC<{
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
           TradingTablesTabs.TradeHistory,
+          TradingTablesTabs.PositionHistory,
           TradingTablesTabs.OrderHistory,
           TradingTablesTabs.FundingHistory,
           TradingTablesTabs.Activity,
@@ -87,7 +88,7 @@ const PerpsTradingTables: FC<{
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
           TradingTablesTabs.TradeHistory,
-          !IS_PROD_UAT_ENV && TradingTablesTabs.PositionHistory,
+          TradingTablesTabs.PositionHistory,
           TradingTablesTabs.OrderHistory,
           TradingTablesTabs.FundingHistory,
           TradingTablesTabs.Activity,
@@ -133,7 +134,7 @@ const PerpsTradingTables: FC<{
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
           TradingTablesTabs.TradeHistory,
-          !IS_PROD_UAT_ENV && TradingTablesTabs.PositionHistory,
+          TradingTablesTabs.PositionHistory,
           TradingTablesTabs.OrderHistory,
           TradingTablesTabs.FundingHistory,
           TradingTablesTabs.Activity,
