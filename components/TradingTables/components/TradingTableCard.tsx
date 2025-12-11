@@ -10,9 +10,10 @@ interface TradingTableCardProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   row: any;
   actionButtons?: ReactNode;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent) => void;
   className?: string;
   hideHeader?: boolean;
+  isSelected?: boolean;
 }
 
 export const TradingTableCard: FC<TradingTableCardProps> = ({
@@ -22,6 +23,7 @@ export const TradingTableCard: FC<TradingTableCardProps> = ({
   actionButtons,
   onClick,
   className,
+  isSelected = false,
 }) => {
   // Filter out the action column if it exists
   const dataColumns = columns.filter((_col, index) => {
@@ -37,9 +39,10 @@ export const TradingTableCard: FC<TradingTableCardProps> = ({
       className={cn(
         'bg-white-100 border-white-100 flex flex-col gap-3 rounded-lg border px-3 py-4',
         onClick && 'cursor-pointer',
+        isSelected && 'bg-[#25272E] border-[#25272E]',
         className,
       )}
-      onClick={onClick}
+      onClick={(e) => onClick?.(e)}
     >
       {/* Data in 3-column grid */}
       <div

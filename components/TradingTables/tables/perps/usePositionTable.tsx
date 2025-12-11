@@ -31,6 +31,7 @@ import {
 import { usePerpsPositionDataSource } from '../../datasource/perps/usePositionDataSource';
 
 export interface PositionItem {
+  id: string;
   symbol: string;
   displayName: string;
   leverage: number;
@@ -60,10 +61,12 @@ export function usePerpsPositionTable({
   walletAddress,
   tradable,
   source,
+  selectedRowIds = [],
 }: {
   walletAddress: string | undefined;
   tradable: boolean;
   source: PerpsTradingTablesSource;
+  selectedRowIds?: string[];
 }) {
   const t = useTranslations();
   const perpsPositionsData = usePerpsPositionDataSource({ walletAddress });
@@ -71,11 +74,18 @@ export function usePerpsPositionTable({
   const closePosition = useClosePosition();
 
   const handleCloseAllPositions = useCallback(async () => {
+    // Determine which positions to close
+    const positionsToClose =
+      selectedRowIds.length > 0
+        ? perpsPositionsData.filter((row) => selectedRowIds.includes(row.id))
+        : perpsPositionsData;
+
+    if (positionsToClose.length === 0) return;
+
     try {
-      if (perpsPositionsData.length === 0) return;
-      setCloseLoading(perpsPositionsData.map((row) => row.symbol));
+      setCloseLoading(positionsToClose.map((row) => row.symbol));
       await Promise.all(
-        perpsPositionsData.map(async (row) => {
+        positionsToClose.map(async (row) => {
           await closePosition({
             symbol: row.symbol,
             chain: TokenChain.HyperPerps,
@@ -85,14 +95,22 @@ export function usePerpsPositionTable({
           });
         }),
       );
-      toast.success(t('Position closed'));
+      if (selectedRowIds.length > 0) {
+        if (selectedRowIds.length === 1) {
+          toast.success(t('Position closed'));
+        } else {
+          toast.success(`${selectedRowIds.length} ${t('Positions closed')}`);
+        }
+      } else {
+        toast.success(t('Position closed'));
+      }
     } catch (error) {
       console.error(error);
       toast.error(error instanceof Error ? error.message : 'An error occurred');
     } finally {
       setCloseLoading([]);
     }
-  }, [closePosition, perpsPositionsData, t]);
+  }, [closePosition, perpsPositionsData, selectedRowIds, t]);
 
   const positionColumns = useMemo<TradingTablesColumn[]>(() => {
     const columns: TradingTablesColumn[] = [
@@ -237,17 +255,26 @@ export function usePerpsPositionTable({
     ];
     if (tradable) {
       columns.push({
-        header: () => (
-          <div className="flex items-center justify-start px-3">
-            <Button
-              variant="destructive"
-              className="h-auto rounded-md px-1.5 py-0.5 text-xs"
-              onClick={handleCloseAllPositions}
-            >
-              {t('Close All')}
-            </Button>
-          </div>
-        ),
+        header: () => {
+          const buttonText =
+            selectedRowIds.length > 0
+              ? selectedRowIds.length === 1
+                ? t('Close Selected')
+                : `${t('Close Selected')} (${selectedRowIds.length})`
+              : t('Close All');
+
+          return (
+            <div className="flex items-center justify-start px-3">
+              <Button
+                variant="destructive"
+                className="h-auto rounded-md px-1.5 py-0.5 text-xs"
+                onClick={handleCloseAllPositions}
+              >
+                {buttonText}
+              </Button>
+            </div>
+          );
+        },
         cell: (row: PositionItem) => {
           return (
             <div
@@ -292,7 +319,14 @@ export function usePerpsPositionTable({
       });
     }
     return columns;
-  }, [closeLoading, handleCloseAllPositions, t, tradable, source]);
+  }, [
+    closeLoading,
+    handleCloseAllPositions,
+    selectedRowIds,
+    t,
+    tradable,
+    source,
+  ]);
 
   useEffect(() => {
     window.addEventListener(

@@ -17,10 +17,12 @@ interface TradingTableCardListProps {
   loading: boolean;
   error: string | Error | null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onRowClick?: (row: any) => void;
+  onRowClick?: (row: any, event: React.MouseEvent, rowIndex: number) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   getActionButtons?: (row: any) => ReactNode;
   hideHeader?: boolean;
+  selectedRowIds?: string[];
+  setSelectedRowIds?: (ids: string[]) => void;
 }
 
 export const TradingTableCardList: FC<TradingTableCardListProps> = ({
@@ -31,6 +33,8 @@ export const TradingTableCardList: FC<TradingTableCardListProps> = ({
   onRowClick,
   getActionButtons,
   hideHeader,
+  selectedRowIds = [],
+  setSelectedRowIds,
 }) => {
   const t = useTranslations();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -108,7 +112,12 @@ export const TradingTableCardList: FC<TradingTableCardListProps> = ({
                     columns={columns}
                     row={row}
                     actionButtons={getActionButtons?.(row)}
-                    onClick={onRowClick ? () => onRowClick(row) : undefined}
+                    onClick={
+                      onRowClick
+                        ? (e: React.MouseEvent) => onRowClick(row, e, index)
+                        : undefined
+                    }
+                    isSelected={selectedRowIds.includes(row.id)}
                   />
                 </div>
               )}
