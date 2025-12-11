@@ -19,6 +19,13 @@ import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { TokenChain } from '@/services/OrderService/types';
 import BigNumber from 'bignumber.js';
+import {
+  getAccountList,
+  getMainAccountInfo,
+  setAccountIndex,
+} from '@/services/lighter';
+import { requestChangeKey } from '@/api/lighter';
+import { retry } from '@/lib/retry';
 
 interface AccountTableData {
   isMaster: boolean;
@@ -26,6 +33,7 @@ interface AccountTableData {
   address: string;
   perpsAccountEquity: string | number;
   spotAccountEquity: string | number;
+  accountIndex?: number;
 }
 
 const AccountTable: FC<{
@@ -39,12 +47,28 @@ const AccountTable: FC<{
   );
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const { accountName } = useMisc();
+  const lighterAccountList = getAccountList();
+  const lighterMainAccountInfo = getMainAccountInfo();
 
   const handleSetAccount = useCallback(
-    (row: AccountTableData) => () => {
-      setWallet({
-        ethereumAddress: row.address,
-      });
+    (row: AccountTableData) => async () => {
+      if (row.address) {
+        setWallet({
+          ethereumAddress: row.address,
+        });
+      }
+      if (row.accountIndex) {
+        setAccountIndex(row.accountIndex);
+        try {
+          await retry(() => requestChangeKey(row.accountIndex!));
+          localStorage.removeItem('retry_request_change_key');
+        } catch (_error) {
+          localStorage.setItem(
+            'retry_request_change_key',
+            JSON.stringify(true),
+          );
+        }
+      }
       toast.success(
         t('switch_to_account', {
           accountName: row.isMaster ? `${row.name} (${t('Master')})` : row.name,
@@ -53,7 +77,6 @@ const AccountTable: FC<{
     },
     [setWallet, t],
   );
-
   const columns = useMemo(() => {
     return [
       {
@@ -158,6 +181,7 @@ const AccountTable: FC<{
                   }
                   type={SubAccountTransferType.Deposit}
                   initialAccountAddress={row.address}
+                  initialAccountIndex={row.accountIndex}
                 />
               )}
               {!row.isMaster && (
@@ -173,6 +197,7 @@ const AccountTable: FC<{
                   }
                   type={SubAccountTransferType.Withdraw}
                   initialAccountAddress={row.address}
+                  initialAccountIndex={row.accountIndex}
                 />
               )}
             </div>
@@ -209,18 +234,22 @@ const AccountTable: FC<{
         }
       }
     }
+
     data.push({
       isMaster: true,
       name: accountName,
       address: wallet?.ethereumMainAddress ?? '',
       perpsAccountEquity:
-        hyperliquidUserData?.clearinghouseState?.marginSummary?.accountValue ??
-        0,
+        Number(
+          hyperliquidUserData?.clearinghouseState?.marginSummary
+            ?.accountValue ?? 0,
+        ) + Number(lighterMainAccountInfo?.available_balance ?? 0),
       spotAccountEquity,
+      accountIndex: lighterMainAccountInfo?.account_index,
     });
     for (const subAccount of hyperliquidSubAccounts) {
       let spotAccountEquity = 0;
-      for (const balance of subAccount.spotState.balances) {
+      for (const balance of subAccount.spotState?.balances ?? []) {
         if (balance.coin === 'USDC') {
           spotAccountEquity += BigNumber(balance.total)
             .minus(balance.hold)
@@ -243,13 +272,19 @@ const AccountTable: FC<{
           }
         }
       }
+      const lighterAccount = lighterAccountList.find(
+        (account) => account.description === subAccount.subAccountUser,
+      );
       data.push({
         isMaster: false,
         name: subAccount.name,
-        address: subAccount.subAccountUser,
+        address: subAccount.subAccountUser ?? '',
         perpsAccountEquity:
-          subAccount.clearinghouseState.marginSummary?.accountValue,
+          Number(
+            subAccount.clearinghouseState?.marginSummary?.accountValue ?? 0,
+          ) + Number(lighterAccount?.available_balance ?? 0),
         spotAccountEquity,
+        accountIndex: lighterAccount?.account_index,
       });
     }
     setData(data);
@@ -260,6 +295,9 @@ const AccountTable: FC<{
     hyperliquidUserData,
     hyperliquidUserData?.clearinghouseState?.marginSummary?.accountValue,
     hyperliquidUserData?.spotState?.balances,
+    lighterAccountList,
+    lighterMainAccountInfo?.account_index,
+    lighterMainAccountInfo?.available_balance,
     wallet?.ethereumMainAddress,
   ]);
 

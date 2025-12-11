@@ -1,0 +1,629 @@
+const Xwe = (e, t) => t.accountIndex,
+  Kd = (e, t) => t.marketId,
+  Qwe = (e, t) => t.assetId,
+  RQ = (e, t) => t.orderId;
+function Zwe(e, t) {
+  return t?.direction ?? e.preferences.orderDirection;
+}
+const jQ = {},
+  DQ = {},
+  Jwe = {},
+  eSe = {},
+  tSe = [],
+  FQ = (e) => e.accounts,
+  ol = Ge(
+    [FQ, Xwe],
+    qe('selectAccount', (e, t) => e[t]),
+  ),
+  Z2 = Ge(
+    [ol],
+    qe('selectRawPositions', (e) => e?.positions),
+  ),
+  zh = Ge([Z2], qe('selectPositions', tQ)),
+  D5 = Ge([zh], qe('selectCrossPositions', Q8)),
+  nSe = Ge([Z2], qe('selectIsolatedPositions', nQ)),
+  mo = Ge(
+    [zh, Kd],
+    qe('selectPosition', (e, t) => e[t]),
+  ),
+  F5 = Ge(
+    [zh],
+    qe('selectPositionCount', (e) => Object.keys(e).length),
+  ),
+  BQ = Ge(
+    [ol],
+    qe('selectRawAssetBalances', (e) => e?.assetBalances),
+  ),
+  BC = Ge(
+    [BQ],
+    qe('selectAssetBalances', (e) => e ?? DQ),
+  ),
+  rSe = Ge(
+    [BC, Qwe],
+    qe('selectAssetBalance', (e, t) => e[t]),
+  ),
+  kp = Ge(
+    [ol],
+    qe('selectActiveOrders', (e) => e?.activeOrders ?? jQ),
+  ),
+  J2 = Ge(
+    [kp, Kd],
+    qe('selectActiveOrdersByMarketId', (e, t) => e[t]),
+  ),
+  zC = Ge(
+    [J2, RQ],
+    qe('selectActiveOrder', (e, t) => e?.find((n) => n.order_id === t)),
+  ),
+  UC = Ge(
+    [ol],
+    qe('selectInactiveOrders', (e) => e?.inactiveOrders ?? Jwe),
+  ),
+  iSe = Ge(
+    [UC, Kd],
+    qe('selectInactiveOrdersByMarketId', (e, t) => e[t]),
+  ),
+  zQ = Ge(
+    [kp, UC, Kd, RQ],
+    qe('selectOrderById', (e, t, n, r) =>
+      [...(e[n] ?? []), ...(t[n] ?? [])].find((i) => i.order_id === r),
+    ),
+  ),
+  sSe = Ge(
+    [ol],
+    qe('selectTrades', (e) => e?.trades ?? eSe),
+  ),
+  UQ = Ge(
+    [ol],
+    qe('selectCollateral', (e) => e?.portfolioStats?.collateral ?? null),
+  ),
+  HQ = Ge(
+    [Z2, Kd],
+    qe('selectMarginMode', (e, t) => e?.[t]?.margin_mode ?? br.CROSS),
+  ),
+  aSe = Ge([nSe], qe('selectIsolatedCollateral', GX)),
+  B5 = Ge([UQ, aSe], qe('selectCrossCollateral', $X)),
+  VQ = Ge(
+    [ol],
+    qe('selectWeeklyVolume', (e) => e?.weeklyVolume ?? null),
+  ),
+  qQ = Ge(
+    [ol],
+    qe('selectDailyVolume', (e) => e?.dailyVolume ?? null),
+  ),
+  WQ = Ge(
+    [ol],
+    qe('selectMonthlyVolume', (e) => e?.monthlyVolume ?? null),
+  ),
+  GQ = Ge(
+    [ol],
+    qe('selectTotalVolume', (e) => e?.totalVolume ?? null),
+  ),
+  gu = Ge(
+    [ol],
+    qe('selectPublicPoolInfo', (e) => e?.poolInfo),
+  ),
+  $Q = Ge(
+    [ol],
+    qe('selectPositionsLoading', (e) => !e?.positions),
+  );
+Ge(
+  [ol],
+  qe('selectAssetBalancesLoading', (e) => !e?.assetBalances),
+);
+const oSe = Ge(
+    [ol],
+    qe('selectActiveOrdersLoading', (e) => !e?.activeOrders),
+  ),
+  lSe = Ge(
+    [ol],
+    qe('selectInactiveOrdersLoading', (e) => !e?.inactiveOrders),
+  ),
+  cSe = Ge(
+    [ol],
+    qe('selectTradesLoading', (e) => !e?.trades),
+  ),
+  z5 = Ge(
+    [kp],
+    qe('selectActiveOrderCount', (e) => Object.values(e).flat().length),
+  ),
+  uSe = Ge(
+    [mo, J2],
+    qe('selectCanModifyMarginMode', (e, t) => !e && !t?.length),
+  ),
+  dSe = Ge(
+    [J2],
+    qe('selectPositionTiedSLOrder', (e) =>
+      e?.find(
+        (t) =>
+          (t.type === Dt.StopLoss || t.type === Dt.StopLossLimit) &&
+          t.trigger_status === Th.MarkPrice &&
+          t.initial_base_amount === 0,
+      ),
+    ),
+  ),
+  fSe = Ge(
+    [J2],
+    qe('selectPositionTiedTPOrder', (e) =>
+      e?.find(
+        (t) =>
+          (t.type === Dt.TakeProfit || t.type === Dt.TakeProfitLimit) &&
+          t.trigger_status === Th.MarkPrice &&
+          t.initial_base_amount === 0,
+      ),
+    ),
+  ),
+  pSe = () => ({
+    accountApi: void 0,
+    announcementApi: void 0,
+    bridgeApi: void 0,
+    candlesticksApi: void 0,
+    fundingApi: void 0,
+    infoApi: void 0,
+    notificationApi: void 0,
+    orderApi: void 0,
+    referralApi: void 0,
+    rootApi: void 0,
+    transactionApi: void 0,
+  }),
+  hSe = (e) => e.accountApi,
+  mSe = (e) => e.rootApi,
+  gSe = (e) =>
+    !!(
+      e.rootApi &&
+      e.accountApi &&
+      e.announcementApi &&
+      e.bridgeApi &&
+      e.candlesticksApi &&
+      e.fundingApi &&
+      e.infoApi &&
+      e.notificationApi &&
+      e.orderApi &&
+      e.referralApi &&
+      e.transactionApi
+    ),
+  _Se = (e) => e.preferences.orderBookGroupBy,
+  ySe = (e) => e.preferences.marketTradesFilterBy,
+  Uh = (e) => e.preferences.maxSlippage,
+  vSe = (e) => e.preferences,
+  bSe = (e) => e.preferences.isAmountInBase,
+  KQ = (e) => e.preferences.pinnedInput,
+  xSe = (e) => e.preferences.dateFormatting,
+  wSe = (e) => e.preferences.favoriteMarkets;
+Ge(
+  [wSe],
+  qe('selectFavoriteMarketsMap', (e) =>
+    e.reduce((t, n) => ((t[n] = !0), t), {}),
+  ),
+);
+const SSe = {
+    asks: [],
+    bids: [],
+  },
+  CSe = 72057594037927940,
+  kSe = (e) => e.height,
+  ASe = (e) => e.trades,
+  TSe = (e) => e.newTrades,
+  ESe = (e) => e.liquidationTrades,
+  Yd = (e) => e.orderBook ?? SSe,
+  HC = (e) => !e.orderBook,
+  Ap = (e) => e.perpsMarketsStats,
+  U5 = (e) => e.spotMarketsStats,
+  ys = (e) => e.currentMarketId,
+  sd = (e) => e.assetMetas,
+  p9 = Ge(
+    [(e) => e.spotOrderBookMetas, sd],
+    qe('selectSpotOrderBookMetas', (e, t) =>
+      Object.fromEntries(
+        Object.entries(e).map(([n, r]) => [
+          n,
+          {
+            ...r,
+            base_symbol: t[r.base_asset_id]?.symbol ?? r.symbol,
+            quote_symbol: t[r.quote_asset_id]?.symbol ?? 'USD',
+          },
+        ]),
+      ),
+    ),
+  ),
+  go = Ge(
+    [(e) => e.perpsOrderBookMetas, sd],
+    qe('selectPerpsOrderBookMetas', (e, t) =>
+      Object.fromEntries(
+        Object.entries(e).map(([n, r]) => [
+          n,
+          {
+            ...r,
+            base_symbol: t[r.base_asset_id]?.symbol ?? r.symbol,
+            quote_symbol: 'USD',
+          },
+        ]),
+      ),
+    ),
+  ),
+  Es = Ge(
+    [p9, go],
+    qe('selectOrderBookMetas', (e, t) => ({
+      ...e,
+      ...t,
+    })),
+  ),
+  YQ = Ge(
+    [p9],
+    qe('selectSpotOrderBookMetasByBaseAssetId', (e) =>
+      Object.values(e).reduce(
+        (t, n) => (n.quote_asset_id === ko && (t[n.base_asset_id] = n), t),
+        {},
+      ),
+    ),
+  ),
+  ISe = Ge(
+    [Es],
+    qe('selectOrderBookMetasLoading', (e) => Object.keys(e).length === 0),
+  ),
+  Oy = Ge(
+    [Es],
+    qe('selectActiveOrderBookMetas', (e) =>
+      Object.fromEntries(
+        Object.entries(e).filter(([, t]) => t.status === 'active'),
+      ),
+    ),
+  ),
+  OSe = new Set($_.RWA.ALL.coins);
+Ge(
+  [Oy],
+  qe('selectNonRwaActiveOrderBookMetas', (e) =>
+    Object.fromEntries(
+      Object.entries(e).filter(([, t]) => {
+        const n = t.base_symbol;
+        return !OSe.has(n);
+      }),
+    ),
+  ),
+);
+const XQ = X2(
+    [U5, p9],
+    qe('selectAssetMidPrices', (e, t) =>
+      Object.values(e).reduce(
+        (n, { mid_price: r, market_id: i }) => ((n[t[i].base_asset_id] = r), n),
+        {
+          [ko]: 1,
+        },
+      ),
+    ),
+  ),
+  ca = Ge(
+    [Es, Kd],
+    qe('selectOrderBookMeta', (e, t) => e[t]),
+  ),
+  QQ = Ge(
+    [go, Kd],
+    qe('selectPerpsOrderBookMeta', (e, t) => e[t]),
+  ),
+  on = Ge(
+    [Es, ys],
+    qe('selectCurrentMarket', (e, t) => e[t]),
+  ),
+  h9 = Ge(
+    [go, ys],
+    qe('selectCurrentPerpsMarket', (e, t) => e[t]),
+  ),
+  NSe = Ge([ca], qe('selectIsMarketSpot', qi)),
+  Ec = Ge([on], qe('selectIsCurrentMarketSpot', qi)),
+  m9 = Ge(
+    [_Se, ys],
+    qe('selectCurrentMarketOrderBookMultiplier', (e, t) => e[t] ?? 1),
+  ),
+  H5 = Ge(
+    [ySe, ys],
+    qe('selectCurrentMarketMarketTradesFilterBy', (e, t) => e[t] ?? 0),
+  ),
+  MSe = Ge(
+    [kp, ys],
+    qe('selectCurrentMarketActiveOrders', (e, t) => e[t]),
+  ),
+  KB = {
+    price: 0,
+    size: 0,
+    userOrderSize: 0,
+    userOrderPrice: 0,
+    totalBase: 0,
+    totalQuote: 0,
+    totalPercentageBase: 0,
+    totalPercentageQuote: 0,
+    progressBase: 0,
+    progressQuote: 0,
+  },
+  PSe = (e, t, n, r, i) => {
+    const s = Ade(r ?? [], (b) => {
+        const w = bn(b.price, t.price_decimals) / n;
+        return b.is_ask ? Math.ceil(w) * n : Math.floor(w) * n;
+      }),
+      a = new Array(i);
+    let o = -1;
+    for (const b of e.asks) {
+      const w = Math.ceil(bn(b.price, t.price_decimals) / n) * n;
+      if (o === -1 || a[o].price !== w) {
+        if ((o++, o >= i)) break;
+        a[o] = {
+          ...KB,
+          price: w,
+          size: b.size,
+        };
+      } else a[o].size += b.size;
+    }
+    a.length = Math.min(o + 1, e.asks.length, i);
+    const c = new Array(i);
+    let u = -1;
+    for (const b of e.bids) {
+      const w = Math.floor(bn(b.price, t.price_decimals) / n) * n;
+      if (u === -1 || c[u].price !== w) {
+        if ((u++, u >= i)) break;
+        c[u] = {
+          ...KB,
+          price: w,
+          size: b.size,
+        };
+      } else c[u].size += b.size;
+    }
+    c.length = Math.min(u + 1, e.bids.length, i);
+    const p = Math.max(
+        a.reduce((b, w) => b + w.size, 0),
+        c.reduce((b, w) => b + w.size, 0),
+      ),
+      f = Math.max(
+        a.reduce((b, w) => b + w.size * rl(w.price, t.price_decimals), 0),
+        c.reduce((b, w) => b + w.size * rl(w.price, t.price_decimals), 0),
+      );
+    let m = 0,
+      g = 0;
+    for (let b = 0; b < a.length; b++) {
+      const w = a[b].size,
+        k = rl(a[b].price, t.price_decimals);
+      ((m += w),
+        (g += w * k),
+        (a[b] = {
+          price: k,
+          size: a[b].size,
+          userOrderSize:
+            s[a[b].price]?.reduce((T, I) => T + I.remaining_base_amount, 0) ??
+            0,
+          userOrderPrice:
+            s[a[b].price]?.reduce(
+              (T, I) => T + I.remaining_base_amount * I.price,
+              0,
+            ) ?? 0,
+          totalBase: m,
+          totalQuote: g,
+          totalPercentageBase: (m / p) * 100,
+          totalPercentageQuote: (g / f) * 100,
+          progressBase: (w / m) * 100,
+          progressQuote: ((w * k) / g) * 100,
+        }));
+    }
+    let y = 0,
+      x = 0;
+    for (let b = 0; b < c.length; b++) {
+      const w = c[b].size,
+        k = rl(c[b].price, t.price_decimals);
+      ((y += w),
+        (x += w * k),
+        (c[b] = {
+          price: k,
+          size: w,
+          userOrderSize:
+            s[c[b].price]?.reduce((T, I) => T + I.remaining_base_amount, 0) ??
+            0,
+          userOrderPrice:
+            s[c[b].price]?.reduce(
+              (T, I) => T + I.remaining_base_amount * I.price,
+              0,
+            ) ?? 0,
+          totalBase: y,
+          totalQuote: x,
+          totalPercentageBase: (y / p) * 100,
+          totalPercentageQuote: (x / f) * 100,
+          progressBase: (w / y) * 100,
+          progressQuote: ((w * k) / x) * 100,
+        }));
+    }
+    return {
+      asks: a,
+      bids: c,
+    };
+  },
+  LSe = Ge(
+    [Yd, on, m9, MSe, (e, t) => t.count],
+    qe('selectDisplayOrderBook', PSe),
+  ),
+  RSe = Ge(
+    [ASe, on, H5],
+    qe('selectDisplayMarketTrades', (e, t, n) =>
+      e?.filter((r) => bn(r.size, t.size_decimals) > n),
+    ),
+  ),
+  jSe = Ge(
+    [ESe, on, H5],
+    qe('selectDisplayLiquidationTrades', (e, t, n) =>
+      e?.filter((r) => bn(r.size, t.size_decimals) > n),
+    ),
+  ),
+  Tp = Ge(
+    [Yd],
+    qe('selectMidPrice', ({ asks: e, bids: t }) =>
+      !e.length && !t.length
+        ? 0
+        : e.length
+          ? t.length
+            ? (e[0].price + t[0].price) / 2
+            : e[0].price
+          : t[0].price,
+    ),
+  ),
+  DSe = Ge(
+    [Yd],
+    qe('selectSpread', ({ asks: e, bids: t }) =>
+      Math.max(0, (e[0]?.price ?? 0) - (t[0]?.price ?? 0)),
+    ),
+  ),
+  Ny = Ge(
+    [Ap, Kd],
+    qe('selectPerpsMarketStats', (e, t) => e[t]),
+  ),
+  eb = Ge(
+    [U5, Kd],
+    qe('selectSpotMarketStats', (e, t) => e[t]),
+  ),
+  ZQ = Ge(
+    [Ny, eb],
+    qe('selectCommonMarketStats', (e, t) => e ?? t),
+  ),
+  Ka = Ge(
+    [Ny],
+    qe('selectMarkPrice', (e) => e?.mark_price ?? null),
+  ),
+  g9 = Ge(
+    [Ap, ys],
+    qe('selectCurrentPerpsMarketStats', (e, t) => e[t]),
+  ),
+  My = Ge(
+    [g9],
+    qe('selectCurrentMarketMarkPrice', (e) => e?.mark_price ?? null),
+  ),
+  FSe = Ge(
+    [ZQ],
+    qe('selectLastTradePrice', (e) => e?.last_trade_price ?? null),
+  ),
+  BSe = Ge(
+    [ZQ],
+    qe('selectDailyPriceChange', (e) => e?.daily_price_change ?? null),
+  ),
+  zSe = Ge(
+    [g9],
+    qe('selectCurrentMarketOpenInterest', (e) => e?.open_interest ?? null),
+  ),
+  JQ = Ge(
+    [g9],
+    qe('selectOpenInterestLimit', (e) => {
+      const t = e?.open_interest_limit ?? null,
+        n = t && t < CSe ? t : void 0;
+      return n !== void 0 ? n / 10 ** 6 : null;
+    }),
+  ),
+  _9 = Ge(
+    [on],
+    qe(
+      'selectIsCurrentMarketReduceOnly',
+      (e) => e?.market_config?.force_reduce_only ?? !1,
+    ),
+  ),
+  eZ = Ge(
+    [on],
+    qe(
+      'selectIsCurrentMarketLiquidationMode',
+      (e) => !!e.market_config.liquidation_mode,
+    ),
+  ),
+  tZ = Ge(
+    [zSe, JQ],
+    qe(
+      'selectIsOpenInterestLimitReached',
+      (e, t) => e !== null && t !== null && e * 2 >= t,
+    ),
+  ),
+  USe = Ge(
+    [Yd, Tp],
+    qe('selectDepthChartData', (e, t) => {
+      const n = {
+        prices: [],
+        asksDepth: [],
+        bidsDepth: [],
+        maxDepth: 0,
+      };
+      if (!e) return n;
+      const { bids: r, asks: i } = e,
+        s = r.filter((u) => u.price >= t * 0.9),
+        a = i.filter((u) => u.price <= t * 1.1),
+        o = Math.max(
+          (a[a.length - 1]?.price ?? 0) - t,
+          t - (s[s.length - 1]?.price ?? 0),
+        );
+      if (r.length !== 0 && t) {
+        const u = t - o,
+          p = YB(
+            s.filter((f) => f.price >= u),
+            u,
+          );
+        ((n.prices = p.map((f) => f.x)), (n.bidsDepth = p.map((f) => f.y)));
+      }
+      if (i.length !== 0 && t) {
+        const u = t + o,
+          p = YB(
+            a.filter((f) => f.price <= u),
+            u,
+          );
+        ((n.prices = n.prices.concat(p.map((f) => f.x))),
+          (n.asksDepth = Array.from({
+            length: n.prices.length - p.length,
+          }).concat(p.map((f) => f.y))));
+      }
+      const c = Math.max(
+        a.reduce((u, p) => u + p.size, 0),
+        s.reduce((u, p) => u + p.size, 0),
+      );
+      return ((n.maxDepth = c > 1 ? Math.ceil(c) : c), n);
+    }),
+  ),
+  YB = (e, t) => {
+    if (e.length === 0) return [];
+    const n = [];
+    let r = 0;
+    for (let i = 0; i < e.length; i += 1)
+      ((r = r + e[i].size),
+        n.push({
+          x: e[i].price,
+          y: r,
+        }));
+    return (
+      t < e[e.length - 1].price
+        ? n.push({
+            x: t,
+            y: r,
+          })
+        : t > e[0].price &&
+          n.unshift({
+            x: t,
+            y: r,
+          }),
+      n.slice().sort((i, s) => i.x - s.x)
+    );
+  };
+
+HSe = Ge(
+  [Oy, Ap],
+  qe('selectMarketHighlightStats', (e, t) => {
+    const n = Object.values(e).flatMap((o) => {
+        const c = t[o.market_id];
+        return c
+          ? [
+              {
+                meta: o,
+                stats: c,
+              },
+            ]
+          : [];
+      }),
+      r = n
+        .sort((o, c) => c.stats.open_interest - o.stats.open_interest)
+        .slice(0, 3),
+      i = n.sort(
+        (o, c) => c.stats.daily_price_change - o.stats.daily_price_change,
+      ),
+      s = i.slice(0, 3),
+      a = i.slice(-3).reverse();
+    return {
+      topGainers: s,
+      topLosers: a,
+      topOpenInterest: r,
+    };
+  }),
+);

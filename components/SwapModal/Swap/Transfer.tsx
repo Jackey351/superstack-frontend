@@ -4,11 +4,20 @@ import { SwapModalStep, useSwapContext } from '../context';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import AmountInput from '@/components/ActiveWallet/routes/Send/AmountInput';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { ChainType } from '@/components/DepositModal/store';
 import HyperliquidIcon from '@/components/HyperliquidIcon';
 import { truthy } from '@/lib/utils';
 import ArrowUpDown from '@/public/ArrowUpDown.svg';
 import TokenSelect from '../TokenSelect/TokenSelect';
+import LighterIcon from '@/components/LighterIcon';
+import { IS_PROD_ENV } from '@/constants';
 
 const Transfer = () => {
   const {
@@ -50,6 +59,16 @@ const Transfer = () => {
       icon: <HyperliquidIcon className="size-4" />,
       tokenId: 'hyper-spot-usdc',
     },
+    ...(!IS_PROD_ENV
+      ? [
+          {
+            id: ChainType.LIGHTER,
+            name: 'Lighter Perps',
+            icon: <LighterIcon className="size-4" />,
+            tokenId: 'lighter-perps-usdc',
+          },
+        ]
+      : []),
   ].filter(truthy);
 
   const selectedFromChain = ChainOptions.find(
@@ -72,11 +91,6 @@ const Transfer = () => {
     setTargetChain(currentSource);
   }, [setSourceChain, setTargetChain, sourceChain, targetChain]);
 
-  // const handleSwitchChain = useCallback(() => {
-  //   setSourceChain(targetChain);
-  //   setTargetChain(sourceChain);
-  // }, [setSourceChain, setTargetChain, sourceChain, targetChain]);
-
   useEffect(() => {
     if (currentStep === SwapModalStep.Swap) {
       setTimeout(() => {
@@ -94,6 +108,10 @@ const Transfer = () => {
     } else if (selectedPayToken?.isHyperSpotUSDC) {
       isUpdatingFromTokenRef.current = true;
       setSourceChain(ChainType.HYPERCORE_SPOT);
+      setTargetChain(ChainType.HYPERCORE);
+    } else if (selectedPayToken?.isLighterPerpsUSDC) {
+      isUpdatingFromTokenRef.current = true;
+      setSourceChain(ChainType.LIGHTER);
       setTargetChain(ChainType.HYPERCORE);
     }
   }, [selectedPayToken, setSourceChain, setTargetChain]);
@@ -149,16 +167,45 @@ const Transfer = () => {
               <label className="">{t('From')}</label>
             </div>
 
-            <div className="border-white-100 bg-white-300 flex h-14 w-full flex-1 items-center rounded-md border px-3 py-3">
-              <div className="flex h-full flex-col items-start justify-center text-sm">
-                {sourceChain && (
-                  <div className="flex items-center gap-1">
-                    {selectedFromChain?.icon}
-                    <span>{selectedFromChain?.name}</span>
+            <Select
+              value={sourceChain || ChainType.HYPERCORE}
+              onValueChange={(value) => setSourceChain(value as ChainType)}
+            >
+              <SelectTrigger className="border-white-100 bg-white-300 h-14! w-full flex-1 items-center! hover:bg-white/8">
+                <SelectValue>
+                  <div className="flex h-full flex-col items-start justify-center text-sm">
+                    {sourceChain && (
+                      <div className="flex items-center gap-1">
+                        {selectedFromChain?.icon}
+                        <span>{selectedFromChain?.name}</span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent className="border-white-100 backdrop-blur-[50px]">
+                {ChainOptions.filter(
+                  (item) =>
+                    (selectedPayToken?.id === 'hyper-perps-usdc' &&
+                      item.id === ChainType.HYPERCORE) ||
+                    (selectedPayToken?.id === 'hyper-spot-usdc' &&
+                      item.id === ChainType.HYPERCORE_SPOT),
+                ).map((chain) => (
+                  <SelectItem
+                    key={chain.id}
+                    value={chain.id}
+                    className="flex h-10! items-center!"
+                  >
+                    <div className="flex items-center gap-2">
+                      {chain.icon}
+                      <div className="flex flex-col items-start">
+                        <span className="text-[15px]">{chain.name}</span>
+                      </div>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="flex h-full flex-col gap-2">
             <div className="flex items-center justify-between text-xs text-slate-500">
@@ -171,21 +218,45 @@ const Transfer = () => {
               />
             </div>
           </div>
+
           <div className="flex flex-1 flex-col gap-2">
             <div className="flex items-center justify-between text-xs text-slate-500">
               <label className="">{t('To')}</label>
             </div>
 
-            <div className="border-white-100 bg-white-300 flex h-14 w-full flex-1 items-center rounded-md border px-3 py-3">
-              <div className="flex h-full flex-col items-start justify-center text-sm">
-                {targetChain && (
-                  <div className="flex items-center gap-1">
-                    {selectedToChain?.icon}
-                    <span>{selectedToChain?.name}</span>
+            <Select
+              value={targetChain || ChainType.HYPERCORE}
+              onValueChange={(value) => setTargetChain(value as ChainType)}
+            >
+              <SelectTrigger className="border-white-100 bg-white-300 h-14! w-full flex-1 items-center! hover:bg-white/8">
+                <SelectValue>
+                  <div className="flex h-full flex-col items-start justify-center text-sm">
+                    {targetChain && (
+                      <div className="flex items-center gap-1">
+                        {selectedToChain?.icon}
+                        <span>{selectedToChain?.name}</span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent className="border-white-100 backdrop-blur-[50px]">
+                {ChainOptions.map((chain) => (
+                  <SelectItem
+                    key={chain.id}
+                    value={chain.id}
+                    className="flex h-10! items-center!"
+                  >
+                    <div className="flex items-center gap-2">
+                      {chain.icon}
+                      <div className="flex flex-col items-start">
+                        <span className="text-[15px]">{chain.name}</span>
+                      </div>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 

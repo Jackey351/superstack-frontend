@@ -11,7 +11,7 @@ const BaseTokenAvatar: FC<{
   switch (symbol) {
     case BaseToken.SOL:
       return <SolIcon className={className} />;
-    case BaseToken.HyperliquidUSDC:
+    case BaseToken.HyperPerpsUSDC:
       return <HyperliquidUSDCIcon className={className} />;
     case BaseToken.HYPE:
       return <HypeIcon className={className} />;

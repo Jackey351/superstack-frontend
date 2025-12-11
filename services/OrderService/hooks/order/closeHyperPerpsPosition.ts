@@ -67,7 +67,7 @@ export async function closeHyperPerpsPosition(params: {
           size,
           symbol: params.token.symbol,
           total: Number(params.token.currentPriceInUSD) * Number(size),
-          minSize: params.token.minOrderSizeInNativeForHyperliquid,
+          minSize: params.token.minimumOrderSizeInNative,
         }),
       );
     }
@@ -101,8 +101,7 @@ export async function closeHyperPerpsPosition(params: {
       !HYPERLIQUID_NO_FEE_USER_ID_LIST.includes(params.userId)
     ) {
       placeOrderParams.builder = {
-        b: process.env
-          .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
+        b: process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
         f: params.type === 'limit' ? params.fee.maker : params.fee.taker,
       };
     }

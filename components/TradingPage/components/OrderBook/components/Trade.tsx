@@ -26,12 +26,6 @@ const Trade: FC<{
                   ? 'from-brand-primary/0 to-brand-primary/30'
                   : 'from-green-500/0 to-green-500/30',
               )}
-              // style={{
-              //   width: `${(books
-              //     .slice(0, books.indexOf(book) + 1)
-              //     .reduce((sum, b) => sum + b.n, 0) /
-              //     books.reduce((sum, b) => sum + b.n, 0)) * 100}%`,
-              // }}
             />
           </div>
           <span

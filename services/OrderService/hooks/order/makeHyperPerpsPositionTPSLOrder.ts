@@ -134,8 +134,7 @@ export async function makeHyperPerpsPositionTPSLOrder({
       !HYPERLIQUID_NO_FEE_USER_ID_LIST.includes(userId)
     ) {
       placeOrderParams.builder = {
-        b: process.env
-          .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
+        b: process.env.NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
         f: fee.maker,
       };
     }

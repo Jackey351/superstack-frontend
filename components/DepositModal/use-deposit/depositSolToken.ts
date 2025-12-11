@@ -9,21 +9,32 @@ export const useDepositSolToken = () => {
   const { connection } = useConnection();
   const depositSolToken = useCallback(
     async (
-      toAddress: string,
       tokenMintAddress: string,
       payAmountInNativeDecimals: string,
       decimals: number,
       setDepositStatus?: () => void,
+      toAddress?: string,
+      toTokenAccountAddress?: string,
     ) => {
       if (!publicKey) {
         throw new Error('Please connect your wallet');
       }
       const fromPubkey = new PublicKey(publicKey);
-      let toPubkey: PublicKey;
-      try {
-        toPubkey = new PublicKey(toAddress);
-      } catch {
-        throw new Error('Please enter a valid Solana address');
+      let toPubkey: PublicKey | undefined = undefined;
+      let toTokenAccountAddressPubkey: PublicKey | undefined = undefined;
+
+      if (toAddress) {
+        try {
+          toPubkey = new PublicKey(toAddress);
+        } catch {
+          throw new Error('Please enter a valid Solana address');
+        }
+      } else if (toTokenAccountAddress) {
+        try {
+          toTokenAccountAddressPubkey = new PublicKey(toTokenAccountAddress);
+        } catch {
+          throw new Error('error toTokenAccountAddress');
+        }
       }
 
       const mintAddress = new PublicKey(tokenMintAddress);
@@ -55,15 +66,17 @@ export const useDepositSolToken = () => {
         );
       }
 
-      const toTokenAccountAddress = await splToken.getAssociatedTokenAddress(
-        mintAddress,
-        toPubkey,
-      );
+      if (toPubkey) {
+        toTokenAccountAddressPubkey = await splToken.getAssociatedTokenAddress(
+          mintAddress,
+          toPubkey,
+        );
+      }
 
       let toTokenAccountInfo;
       try {
         toTokenAccountInfo = await connection.getAccountInfo(
-          toTokenAccountAddress,
+          toTokenAccountAddressPubkey!,
         );
       } catch (error) {
         console.error("Error checking recipient's account:", error);
@@ -73,8 +86,8 @@ export const useDepositSolToken = () => {
         transaction.add(
           splToken.createAssociatedTokenAccountInstruction(
             fromPubkey,
-            toTokenAccountAddress,
-            toPubkey,
+            toTokenAccountAddressPubkey!,
+            toPubkey!,
             mintAddress,
           ),
         );
@@ -88,7 +101,7 @@ export const useDepositSolToken = () => {
         splToken.createTransferCheckedInstruction(
           fromTokenAccountAddress,
           mintAddress,
-          toTokenAccountAddress,
+          toTokenAccountAddressPubkey!,
           fromPubkey,
           transferAmount,
           decimals,

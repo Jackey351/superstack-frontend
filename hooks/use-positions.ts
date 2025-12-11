@@ -8,6 +8,7 @@ import { useHyperliquidAccountInfo } from './use-hyperliquid-account-info';
 export function usePositions() {
   const {
     perpsPositionsData,
+    lighterPerpsPositionsData,
     hypercorePositionsData,
     solanaPositionsData,
     hyperevmPositionsData,
@@ -24,6 +25,12 @@ export function usePositions() {
       return perpsPositionsData.find((i) => i.position.coin === tokenId);
     },
     [perpsPositionsData],
+  );
+  const getLighterPerpsPosition = useCallback(
+    ({ tokenId }: { tokenId: string }) => {
+      return lighterPerpsPositionsData.find((i) => i.symbol === tokenId);
+    },
+    [lighterPerpsPositionsData],
   );
   const getHyperCorePosition = useCallback(
     ({
@@ -71,6 +78,7 @@ export function usePositions() {
   const values = useMemo(() => {
     return {
       perpsPositionsData,
+      lighterPerpsPositionsData,
       hypercorePositionsData,
       solanaPositionsData,
       hyperevmPositionsData,
@@ -79,12 +87,14 @@ export function usePositions() {
       solanaPositionsError,
       hyperevmPositionsError,
       getPerpsPosition,
+      getLighterPerpsPosition,
       getHyperCorePosition,
       getSolanaPosition,
       getHyperEVMPosition,
     };
   }, [
     perpsPositionsData,
+    lighterPerpsPositionsData,
     hypercorePositionsData,
     solanaPositionsData,
     hyperevmPositionsData,
@@ -93,6 +103,7 @@ export function usePositions() {
     solanaPositionsError,
     hyperevmPositionsError,
     getPerpsPosition,
+    getLighterPerpsPosition,
     getHyperCorePosition,
     getSolanaPosition,
     getHyperEVMPosition,

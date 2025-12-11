@@ -20,7 +20,7 @@ import {
   useBridgeStep,
   BridgeStep,
   ChainType,
-  useUserSelectedProviderName,
+  // useUserSelectedProviderName,
 } from './store';
 import WalletSelection from './WalletSelection';
 import Deposit from './Deposit';
@@ -55,7 +55,8 @@ import {
 } from '../WithdrawToModal/store';
 import { getBridgeKYCLinks, getTransferDetail } from '@/api/bridge.xyz';
 import { useCWI } from '@/hooks/use-cwi';
-import { useDeposit } from './use-deposit';
+import SelectNetworkV2 from './SelectNetworkV2';
+import { IS_PROD_ENV } from '@/constants';
 
 const MoonPayProvider = dynamic(
   () => import('@moonpay/moonpay-react').then((mod) => mod.MoonPayProvider),
@@ -92,8 +93,8 @@ const DepositModal = ({ trigger }: DepositModalProps) => {
   const { step } = useWithdrawStep();
   const { customerId, withdrawId, setCustomerId, setWithdrawId, updateCWI } =
     useCWI();
-  const { depositAmount } = useDeposit();
-  const [, setUserSelectedProviderName] = useUserSelectedProviderName();
+  // const { depositAmount } = useDeposit();
+  // const [, setUserSelectedProviderName] = useUserSelectedProviderName();
 
   const { data: KYCLinks } = useQuery({
     queryKey: ['bridge-KYCLinks', customerId!],
@@ -294,6 +295,9 @@ const DepositModal = ({ trigger }: DepositModalProps) => {
       case DepositStep.DEPOSIT_FROM:
         title = t('Deposit');
         break;
+      case DepositStep.SELECT_NETWORK_V2:
+        title = t('Select Network');
+        break;
       case DepositStep.SELECT_NETWORK:
         title = t('Select Network');
         break;
@@ -352,6 +356,15 @@ const DepositModal = ({ trigger }: DepositModalProps) => {
 
     switch (currentStep) {
       case DepositStep.WALLET_SELECTION:
+        setDepositStep(
+          IS_PROD_ENV
+            ? DepositStep.DEPOSIT_FROM
+            : DepositStep.SELECT_NETWORK_V2,
+        );
+        setActiveWalletAddress('');
+        setConnectedWalletType(null);
+        break;
+      case DepositStep.SELECT_NETWORK_V2:
         setDepositStep(DepositStep.DEPOSIT_FROM);
         setActiveWalletAddress('');
         setConnectedWalletType(null);
@@ -427,9 +440,9 @@ const DepositModal = ({ trigger }: DepositModalProps) => {
     };
   }, [handleBack]);
 
-  useEffect(() => {
-    setUserSelectedProviderName('');
-  }, [depositAmount, setUserSelectedProviderName]);
+  // useEffect(() => {
+  //   setUserSelectedProviderName('');
+  // }, [depositAmount, setUserSelectedProviderName]);
 
   return (
     <>
@@ -493,6 +506,9 @@ const DepositModal = ({ trigger }: DepositModalProps) => {
                   }}
                 >
                   {currentStep === DepositStep.DEPOSIT_FROM && <DepositFrom />}
+                  {currentStep === DepositStep.SELECT_NETWORK_V2 && (
+                    <SelectNetworkV2 />
+                  )}
                   {currentStep === DepositStep.WALLET_SELECTION && (
                     <WalletSelection />
                   )}

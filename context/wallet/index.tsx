@@ -30,7 +30,77 @@ export interface ActiveWalletInfo {
   isHyperliquidSubAccountEthereumAddress: boolean;
   isHyperliquidMainEthereumAddress: boolean;
 }
-
+type RefetchHyperliquidSubAccountsResponse = QueryObserverResult<
+  | {
+      name: string;
+      subAccountUser: `0x${string}`;
+      master: `0x${string}`;
+      clearinghouseState: {
+        marginSummary: {
+          accountValue: string;
+          totalNtlPos: string;
+          totalRawUsd: string;
+          totalMarginUsed: string;
+        };
+        crossMarginSummary: {
+          accountValue: string;
+          totalNtlPos: string;
+          totalRawUsd: string;
+          totalMarginUsed: string;
+        };
+        crossMaintenanceMarginUsed: string;
+        withdrawable: string;
+        assetPositions: {
+          type: 'oneWay';
+          position: {
+            coin: string;
+            szi: string;
+            leverage:
+              | {
+                  type: 'isolated';
+                  value: number;
+                  rawUsd: string;
+                }
+              | {
+                  type: 'cross';
+                  value: number;
+                };
+            entryPx: string;
+            positionValue: string;
+            unrealizedPnl: string;
+            returnOnEquity: string;
+            liquidationPx: string | null;
+            marginUsed: string;
+            maxLeverage: number;
+            cumFunding: {
+              allTime: string;
+              sinceOpen: string;
+              sinceChange: string;
+            };
+          };
+        }[];
+        time: number;
+      };
+      spotState: {
+        balances: {
+          coin: string;
+          token: number;
+          total: string;
+          hold: string;
+          entryNtl: string;
+        }[];
+        evmEscrows?:
+          | {
+              coin: string;
+              token: number;
+              total: string;
+            }[]
+          | undefined;
+      };
+    }[]
+  | null,
+  Error
+>;
 export interface WalletContext {
   wallet?: ActiveWalletInfo;
   setWallet: (
@@ -39,7 +109,9 @@ export interface WalletContext {
       | { ethereumAddress: string },
   ) => void;
   hyperliquidSubAccounts: NonNullable<SubAccountsResponse>;
-  refetchHyperliquidSubAccounts: () => void;
+  refetchHyperliquidSubAccounts: (
+    options?: RefetchOptions,
+  ) => Promise<RefetchHyperliquidSubAccountsResponse>;
   refetchSession: (
     options?: RefetchOptions,
   ) => Promise<QueryObserverResult<SessionResponse, Error>>;
@@ -51,7 +123,8 @@ export const WalletContext = createContext<WalletContext>({
   wallet: undefined,
   setWallet: () => {},
   hyperliquidSubAccounts: [],
-  refetchHyperliquidSubAccounts: () => {},
+  refetchHyperliquidSubAccounts: async () =>
+    ({}) as RefetchHyperliquidSubAccountsResponse,
   refetchSession: async () =>
     ({}) as QueryObserverResult<SessionResponse, Error>,
 });
@@ -94,9 +167,12 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     useQueryUserLeadingVaults(superstackWallet?.ethereumAddress);
 
   const handleRefetchHyperliquidSubAccounts = useCallback(() => {
-    setTimeout(() => {
-      refetchHyperliquidSubAccounts();
-    }, 2000);
+    return new Promise<RefetchHyperliquidSubAccountsResponse>((resolve) => {
+      setTimeout(async () => {
+        const res = await refetchHyperliquidSubAccounts();
+        resolve(res);
+      }, 2000);
+    });
   }, [refetchHyperliquidSubAccounts]);
 
   const handleSetWallet = useCallback(

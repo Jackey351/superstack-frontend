@@ -17,13 +17,17 @@ import {
   useSelectedChain,
   DepositStep,
   useTargetChain,
+  useNetworkV2,
+  NetworkV2,
 } from '@/components/DepositModal/store';
 import IconQrcode from '@/public/qr_code.svg';
+import { getForwardAddress } from '@/services/lighter';
 
 const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
   const t = useTranslations();
   const { wallet } = useActiveWallet();
   const { walletInfo } = useWallet();
+  const [networkV2] = useNetworkV2();
   const evmForward1Address = walletInfo?.wallets.find(
     (item) =>
       item.network === Network.Ethereum && item.wallet_set === 'Forward-1',
@@ -37,6 +41,7 @@ const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
   const [, setDepositStep] = useDepositStep();
   const [targetChain] = useTargetChain();
   // const estimateBridgeTime = useEstimateBridgeTime();
+  const { solanaForwardAddress, evmForwardAddress } = getForwardAddress();
 
   const handleCopyAddress = async (address: string) => {
     copy(address);
@@ -48,31 +53,38 @@ const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
   const handleQrcode = async () => {
     setDepositStep(DepositStep.QRCODE);
   };
-
   const AddressToCopy = useMemo(() => {
     if (selectedChain === ChainType.SOLANA) {
       return {
-        name: getChainName(ChainType.SOLANA),
+        name: getChainName(ChainType.SOLANA, networkV2),
         address:
-          targetChain === ChainType.HYPERCORE ||
-          targetChain === ChainType.HYPERCORE_SPOT
-            ? forward1SolanaAddress?.address
-            : wallet?.solanaAddress,
+          networkV2 === NetworkV2.Lighter
+            ? solanaForwardAddress
+            : targetChain === ChainType.HYPERCORE ||
+                targetChain === ChainType.HYPERCORE_SPOT
+              ? forward1SolanaAddress?.address
+              : wallet?.solanaAddress,
         icon: <SolIcon className="size-4" />,
       };
     } else {
       return {
-        name: getChainName(selectedChain as ChainType),
-        address: evmForward1Address?.address,
-        icon: getChainIcon(selectedChain as ChainType),
+        name: getChainName(selectedChain as ChainType, networkV2),
+        address:
+          networkV2 === NetworkV2.Lighter
+            ? evmForwardAddress
+            : evmForward1Address?.address,
+        icon: getChainIcon(selectedChain as ChainType, networkV2),
       };
     }
   }, [
     selectedChain,
-    forward1SolanaAddress?.address,
-    evmForward1Address?.address,
+    networkV2,
     targetChain,
+    solanaForwardAddress,
+    forward1SolanaAddress?.address,
     wallet?.solanaAddress,
+    evmForwardAddress,
+    evmForward1Address?.address,
   ]);
 
   return (
@@ -82,7 +94,9 @@ const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
           <div className="text-sm text-slate-50">{t('Direct Deposit')}</div>
           <div className="text-xs text-slate-400">
             {t('Send USDC to the')} {AddressToCopy?.name}{' '}
-            {t('address below and receive it in Superstack (HyperCore)')}
+            {t(
+              `address below and receive it in Superstack (${networkV2 === NetworkV2.Hypercore ? 'HyperCore' : 'Lighter network'})`,
+            )}
           </div>
         </div>
       </div>

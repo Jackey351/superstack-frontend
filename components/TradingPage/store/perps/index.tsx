@@ -51,11 +51,12 @@ export const PerpsProvider = ({ children }: { children: React.ReactNode }) => {
     if (provider) {
       const formattedProvider =
         provider.charAt(0).toUpperCase() + provider.slice(1);
-      if (formattedProvider !== selectedMarket) {
-        setSelectedMarket(formattedProvider);
-      }
+      setSelectedMarket((prev) => {
+        if (prev === formattedProvider) return prev;
+        return formattedProvider;
+      });
     }
-  }, [searchParams]);
+  }, [searchParams, selectedMarket]);
 
   useSubscribeActiveAssetCtx(tokenId, (data) => {
     setAssetCtxs(data.ctx);

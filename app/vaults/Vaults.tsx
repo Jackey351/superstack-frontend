@@ -12,7 +12,10 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { useActiveWallet } from '@/context/wallet';
 
-const Vaults: FC<{ isRootPage?: boolean }> = ({ isRootPage }) => {
+const Vaults: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
+  isRootPage,
+  isLighter = false,
+}) => {
   const t = useTranslations();
   const { wallet } = useActiveWallet();
 
@@ -35,7 +38,11 @@ const Vaults: FC<{ isRootPage?: boolean }> = ({ isRootPage }) => {
                 <ArrowLeft className="size-4.5 transition-colors duration-200 group-hover:text-slate-50" />
               </div>
             </Link>
-            <span className="text-2xl">{t('Hyperliquid Users Vaults')}</span>
+            <span className="text-2xl">
+              {isLighter
+                ? 'Lighter Users Vaults'
+                : t('Hyperliquid Users Vaults')}
+            </span>
           </div>
         )}
 
@@ -50,8 +57,8 @@ const Vaults: FC<{ isRootPage?: boolean }> = ({ isRootPage }) => {
           />
         )}
       </div>
-      <AccountSummary isRootPage={isRootPage} />
-      <VaultsContent isRootPage={isRootPage} />
+      <AccountSummary isRootPage={isRootPage} isLighter={isLighter} />
+      <VaultsContent isRootPage={isRootPage} isLighter={isLighter} />
     </div>
   );
 };

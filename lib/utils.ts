@@ -329,11 +329,37 @@ export function truthy<T>(
   return Boolean(value);
 }
 
-export function removeUnitPrefix(name: string, fullName?: string) {
-  if (name.startsWith('U') && fullName?.startsWith('Unit ')) {
-    return name.slice(1);
+export function removeUnitPrefix(symbol: string, fullName: string) {
+  if (symbol.startsWith('U') && fullName?.startsWith('Unit ')) {
+    return [symbol.slice(1), fullName.replace('Unit ', '')];
   }
-  return name;
+  return [symbol, fullName];
+}
+
+export function convertSymbolToDisplaySymbol(symbol: string) {
+  if (symbol === 'AAVE0') {
+    return 'AAVE';
+  }
+  if (symbol === 'AVAX0') {
+    return 'AVAX';
+  }
+  if (symbol === 'LINK0') {
+    return 'LINK';
+  }
+  if (symbol === 'BZEC') {
+    return 'ZEC';
+  }
+  return symbol;
+}
+
+export function getDisplaySymbolAndName(name: string, fullName: string) {
+  try {
+    const displaySymbol = convertSymbolToDisplaySymbol(name);
+    return removeUnitPrefix(displaySymbol, fullName);
+  } catch (error) {
+    console.error('Error getting display symbol and name', error);
+    return [name, fullName];
+  }
 }
 
 export function futureDaysAsArray(days: number) {

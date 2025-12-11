@@ -35,11 +35,8 @@ export function useUpdateLeverage() {
               : undefined,
           },
         );
-        if (resLeverage.status !== 'ok') {
-          throw new Error(
-            (resLeverage as unknown as { response: string }).response ??
-              'Failed to update leverage',
-          );
+        if (resLeverage?.status !== 'ok') {
+          throw new Error(resLeverage?.response ?? 'Failed to update leverage');
         }
         // recordActivity({
         //   wallet_address: wallet?.ethereumAddress ?? '',

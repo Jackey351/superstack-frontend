@@ -1,19 +1,31 @@
-import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
-import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { TokenChain, TradeSide } from '@/services/OrderService/types';
-import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
-import { FrontendOpenOrdersResponse } from '@nktkas/hyperliquid';
-import BigNumber from 'bignumber.js';
-import { useRouter } from 'next/navigation';
+import { useActiveWallet } from '@/context/wallet';
 import { useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import { TokenChain, TradeSide } from '@/services/OrderService/types';
+import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
+import BigNumber from 'bignumber.js';
+import { useTranslations } from 'next-intl';
+import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import { OpenOrderItem } from '../../tables/perps/useOpenOrders';
+import { useLighter } from '@/services/lighter/useLighter';
+import { getLighterCoinInfo } from '@/services/OrderService/utils/getLighterCoinInfo';
+import {
+  getLighterOrderTriggerCondition,
+  getLighterOrderType,
+  isLighterTPSLOrder,
+} from '@/lib/lighterOrders';
+import { FrontendOpenOrdersResponse } from '@nktkas/hyperliquid';
 
 export function useOpenOrdersDataSource({
   walletAddress,
 }: {
   walletAddress: string | undefined;
 }) {
+  const { wallet } = useActiveWallet();
+  const t = useTranslations();
   const router = useRouter();
+  const lighterState = useLighter();
   const { perpsMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
 
@@ -75,12 +87,84 @@ export function useOpenOrdersDataSource({
         },
       });
     }
+    if (walletAddress === wallet?.ethereumAddress) {
+      const activeOrders =
+        lighterState.accounts?.[lighterState.accountIndex]?.activeOrders?.[0] ??
+        [];
+      for (const order of activeOrders) {
+        const tokenInfo = getLighterCoinInfo({
+          marketId: order.market_index,
+          chain: TokenChain.LighterPerps,
+          perpsMarketsStats: lighterState.perpsMarketsStats,
+          perpsOrderBookMetas: lighterState.perpsOrderBookMetas,
+          accountData: lighterState.accounts?.[lighterState.accountIndex],
+        });
+        if (!tokenInfo) {
+          continue;
+        }
+        const isTPSL = isLighterTPSLOrder(order);
+        const tpTriggerPrice = activeOrders.find(
+          (i) =>
+            i.type === 'take-profit' && i.parent_order_id === order.order_id,
+        )?.trigger_price;
+        const slTriggerPrice = activeOrders.find(
+          (i) => i.type === 'stop-loss' && i.parent_order_id === order.order_id,
+        )?.trigger_price;
+        openOrders.push({
+          orderId: order.order_id,
+          chain: TokenChain.LighterPerps,
+          unixTimestamp: order.created_at,
+          orderType: getLighterOrderType(order),
+          symbol: tokenInfo.symbol,
+          displayName: tokenInfo.displaySymbol,
+          isLong: !order.is_ask,
+          onClick: () => {
+            router.push(`/perps/${tokenInfo.symbol}?provider=lighter`);
+          },
+          filled:
+            Number(order.remaining_base_amount) /
+            Number(order.initial_base_amount),
+          amountInNative: isTPSL ? null : order.initial_base_amount,
+          limitPriceInUSD: order.price,
+          reduceOnly: order.reduce_only,
+          triggerCondition: getLighterOrderTriggerCondition(order, t),
+          tpsl: {
+            symbol: tokenInfo.symbol,
+            tpPriceInUSD:
+              isTPSL || tpTriggerPrice === undefined
+                ? undefined
+                : String(tpTriggerPrice),
+            slPriceInUSD:
+              isTPSL || slTriggerPrice === undefined
+                ? undefined
+                : String(slTriggerPrice),
+            amountInUSD: isTPSL
+              ? undefined
+              : String(Number(order.initial_base_amount) * Number(order.price)),
+            entryPriceInUSD: isTPSL ? undefined : order.price,
+            positionSide: isTPSL
+              ? undefined
+              : !order.is_ask
+                ? TradeSide.Long
+                : TradeSide.Short,
+            isPositionTPSL: false,
+          },
+        });
+      }
+    }
     openOrders.sort((a, b) => b.unixTimestamp - a.unixTimestamp);
     return openOrders;
   }, [
+    walletAddress,
+    wallet?.ethereumAddress,
     hyperliquidUserData?.openOrders,
     hyperliquidUserData?.perpsPositions,
     perpsMarketData,
     router,
+    lighterState.accounts,
+    lighterState.accountIndex,
+    lighterState.perpsMarketsStats,
+    lighterState.perpsOrderBookMetas,
+    t,
   ]);
 }

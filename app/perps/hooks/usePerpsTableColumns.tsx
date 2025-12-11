@@ -36,6 +36,7 @@ export interface PerpsTableColumn {
     row: PerpsTableDataWithExtra,
     timeframe?: PerpsTimeframe,
   ) => React.ReactElement;
+  getLink?: (row: PerpsTableDataWithExtra) => string;
   sortKey?: string;
   sortFn?: (
     key: string,
@@ -48,6 +49,7 @@ export interface PerpsTableColumn {
   mobile?: {
     hidden: boolean;
   };
+  available?: string;
 }
 
 const calcChangeRate = (
@@ -220,17 +222,22 @@ export const LastPriceCell = ({
   );
 };
 
+const getPerpsLink = (row: PerpsTableDataWithExtra) => {
+  return row.info.perp_exchange === 'lighter'
+    ? `/perps/${row.perpId}?provider=lighter`
+    : `/perps/${row.perpId}`;
+};
+
 export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
   const t = useTranslations();
   const { columnStates = {}, selectedChain } = options;
   const timeframe = useAtomValue(selectedTimeframeAtom);
-  // const { tokenTableInnerVirtualListContainerRef: containerRef } = useMisc();
-  // const [, setScrollTop] = useAtom(scrollTopAtom);
 
   const columns = useMemo(() => {
     const allColumns: PerpsTableColumn[] = [
       {
         id: 'market',
+        available: 'all',
         header: () => (
           <div className="flex w-full items-center justify-start gap-1">
             <span>{t('Market_Table_Header')}</span>
@@ -242,16 +249,17 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
             <Link
               onClick={(e) => {
                 e.stopPropagation();
-                // setScrollTop(containerRef.current?.scrollTop ?? 0);
               }}
               prefetch={true}
               className="absolute inset-0 flex items-center px-4"
               href={`/perps/${row.perpId}`}
             >
               <PerpsTokenCard
+                key={row.displaySymbol}
                 displaySymbol={row.displaySymbol}
                 name={row.perpId}
                 maxLeverage={row.maxLeverage}
+                imageUrl={row.info.image_url}
               />
             </Link>
           );
@@ -259,6 +267,8 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'lastPrice',
+        getLink: getPerpsLink,
+        available: 'all',
         label: t('Last Price'),
         header: () => <span>{t('Last Price')}</span>,
         sortKey: 'markPx',
@@ -271,6 +281,8 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'volumeTimeframe',
+        getLink: getPerpsLink,
+        available: 'all',
         label: t(`Volume`),
         header: () => {
           return (
@@ -318,6 +330,8 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'funding8h',
+        getLink: getPerpsLink,
+        available: 'all',
         label: t('8h Funding'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -354,6 +368,8 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'openInterest',
+        getLink: getPerpsLink,
+        available: 'all',
         label: t('Open Interest'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -392,6 +408,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'oiCoverage',
+        getLink: getPerpsLink,
         label: t('OI Coverage'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -437,6 +454,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'totalNotional',
+        getLink: getPerpsLink,
         label: t('Total Notional'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -476,6 +494,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'majoritySide',
+        getLink: getPerpsLink,
         label: t('Whales Side'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -508,6 +527,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'majoritySideNotional',
+        getLink: getPerpsLink,
         label: t('Whales Notional'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -526,6 +546,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
             Number(row.majoritySideNotional),
             Number(row.prevMajoritySideNotional),
           );
+
           return (
             <div
               className={cn(
@@ -551,6 +572,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'majoritySidePnl',
+        getLink: getPerpsLink,
         label: t('Whales PnL'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -598,6 +620,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'majoritySideEntry',
+        getLink: getPerpsLink,
         label: t('Whales Entry'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -639,6 +662,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'majorityLiqDist',
+        getLink: getPerpsLink,
         label: t('Whales_Liq_Dist'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -684,6 +708,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'tradersLS',
+        getLink: getPerpsLink,
         label: t('Whales (L/S)'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -705,6 +730,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'lsRatio',
+        getLink: getPerpsLink,
         label: t('L/S Ratio'),
         sortKey: 'lsRatio',
         changeRatesortKey: 'prevLsRatio',
@@ -742,6 +768,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'liquidity',
+        getLink: getPerpsLink,
         label: t('Liquidity'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -780,6 +807,8 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
       },
       {
         id: 'marketCap',
+        getLink: getPerpsLink,
+        available: 'all',
         label: t('Market Cap'),
         header: () => (
           <div className="flex items-center justify-end gap-1">
@@ -821,17 +850,8 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
     let columnsToFilter = allColumns;
 
     if (selectedChain === 'lighter') {
-      const lighterExcludedColumns = [
-        'majoritySide',
-        'majoritySideNotional',
-        'majoritySidePnl',
-        'majoritySideEntry',
-        'majorityLiqDist',
-        'tradersLS',
-        'lsRatio',
-      ];
       columnsToFilter = columnsToFilter.filter(
-        (col) => !lighterExcludedColumns.includes(col.id),
+        (col) => col.available === 'all',
       );
     }
 

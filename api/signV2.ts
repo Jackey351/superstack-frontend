@@ -1,3 +1,4 @@
+import { isHyperliquidTestnet } from '@/constants';
 import axios, { AxiosError } from 'axios';
 import { Network } from 'superstack-wallet-sdk';
 const api = axios.create({
@@ -151,4 +152,48 @@ export async function signMessageV2(request: SignRequestV2): Promise<string> {
     }
     throw e;
   }
+}
+
+export function requestSignHyperliquidTransaction(params: unknown) {
+  return api.post<{
+    payload: {
+      action: unknown;
+      signature: {
+        r: string;
+        s: string;
+        v: number;
+      };
+      nonce: number;
+      vaultAddress?: string;
+      expiresAfter?: number;
+    };
+  }>('/sign_for_exchange', params, {
+    withCredentials: true,
+  });
+}
+
+export function requestPostHyperliquidTransaction(params: unknown) {
+  return api
+    .post<
+      | {
+          status: 'err';
+          response: string;
+        }
+      | {
+          status: 'ok';
+          response: {
+            type: string;
+            data: {
+              statuses: unknown[];
+              status?: { error: string };
+            };
+          };
+        }
+    >(
+      isHyperliquidTestnet()
+        ? 'https://api.hyperliquid-testnet.xyz/exchange'
+        : 'https://api.hyperliquid.xyz/exchange',
+      params,
+    )
+    .then((res) => res.data);
 }

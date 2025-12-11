@@ -314,6 +314,7 @@ export function useTwapActiveTable({
     getSymbol,
     handleCancelAllOrders,
     handleCancelOrder,
+    handleTwapActiveRowClick,
     isMobile,
     isPerps,
     t,

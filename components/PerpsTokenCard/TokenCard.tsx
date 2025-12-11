@@ -5,13 +5,16 @@ import PlusIcon from '@/public/add.svg';
 import CheckIcon from '@/public/check.svg';
 import { FC, useCallback } from 'react';
 import HyperliquidIcon from '../HyperliquidIcon';
+import LighterIcon from '@/components/LighterIcon';
 
 const TokenCard: FC<{
   name?: string;
+  chain?: string;
   displaySymbol?: string;
   maxLeverage?: number;
-  showMarketName?: boolean;
-}> = ({ name, displaySymbol, maxLeverage, showMarketName }) => {
+  marketName?: string;
+  imageUrl?: string;
+}> = ({ chain, name, displaySymbol, maxLeverage, marketName, imageUrl }) => {
   const { updateWatchlist, perpsWatchlist } = useWatchlist();
 
   const handleUpdateWatchlist = useCallback(
@@ -49,20 +52,27 @@ const TokenCard: FC<{
         </div>
       )}
       <div className="flex items-center gap-3.5">
-        <PerpsIcon coin={name} className="size-8 shrink-0 rounded-full" />
+        <PerpsIcon
+          chain={chain}
+          coin={name}
+          imageUrl={imageUrl}
+          className="size-8 shrink-0 rounded-full"
+        />
         <div className="flex flex-col">
           <div className="flex max-w-[240px] items-center gap-2">
-            <span className="text-base text-slate-50">
-              {displaySymbol}
-            </span>
+            <span className="text-base text-slate-50">{displaySymbol}</span>
             {maxLeverage !== undefined && (
               <span className="text-sm text-[#FFBF00]">{maxLeverage}x</span>
             )}
           </div>
-          {showMarketName && (
+          {marketName && (
             <span className="flex items-center gap-1 text-xs text-slate-50">
-              <HyperliquidIcon className="size-3" />
-              <span className="text-slate-500">Hyperliquid</span>
+              {marketName === 'Lighter' ? (
+                <LighterIcon className="size-3" />
+              ) : (
+                <HyperliquidIcon className="size-3" />
+              )}
+              <span className="text-slate-500">{marketName}</span>
             </span>
           )}
         </div>

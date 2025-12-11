@@ -4,6 +4,7 @@ import { HyperliquidSpotBalance } from '@/services/hyperliquid';
 import { WebData2Response } from '@nktkas/hyperliquid';
 import HypeIcon from '@/public/hyperliquid.webp';
 import { BorrowedAsset, CollateralAsset } from 'superstack-wallet-sdk';
+import { lighterService } from '@/services/lighter';
 
 export enum ActivityChainFilter {
   SOLANA = 0,
@@ -287,5 +288,172 @@ export function recordActivity(data: {
       timestamp: Date.now(),
       isHyperliquidMainnet: !isHyperliquidTestnet(),
     },
+  });
+}
+
+export interface Order {
+  order_index: number;
+  client_order_index: number;
+  order_id: string;
+  client_order_id: string;
+  market_index: number;
+  owner_account_index: number;
+  initial_base_amount: string;
+  price: string;
+  nonce: number;
+  remaining_base_amount: string;
+  is_ask: boolean;
+  base_size: number;
+  base_price: number;
+  filled_base_amount: string;
+  filled_quote_amount: string;
+  side: string;
+  type: string; // "limit", "market", "take-profit"
+  time_in_force: string;
+  reduce_only: boolean;
+  trigger_price: string;
+  order_expiry: number;
+  status: string; // "filled", "canceled", etc.
+  trigger_status: string;
+  trigger_time: number;
+  parent_order_index: number;
+  parent_order_id: string;
+  to_trigger_order_id_0: string;
+  to_trigger_order_id_1: string;
+  to_cancel_order_id_0: string;
+  block_height: number;
+  timestamp: number; // Unix timestamp in seconds
+  created_at: number;
+  updated_at: number;
+}
+
+export interface Deposit {
+  id: string;
+  amount: string;
+  timestamp: number; // Unix timestamp in milliseconds
+  status: string; // "completed", "pending"
+  l1_tx_hash: string;
+}
+
+export interface Withdraw {
+  id: string;
+  amount: string;
+  timestamp: number; // Unix timestamp in milliseconds
+  status: string; // "claimable", "completed"
+  type: string; // "secure", "fast"
+  l1_tx_hash: string;
+}
+
+export interface Transfer {
+  id: string;
+  amount: string;
+  timestamp: number; // Unix timestamp in milliseconds
+  type: string; // "Public Pool Mint", "Public Pool Burn", "Transfer"
+  from_l1_address: string;
+  to_l1_address: string;
+  from_account_index: number;
+  to_account_index: number;
+  tx_hash: string;
+}
+
+export interface MarginChange {
+  account_index: number;
+  api_key_index: number;
+  market_index: number;
+  initial_margin_fraction: number; // leverage = 10000 / initial_margin_fraction
+  margin_mode: number;
+  expired_at: number; // Unix timestamp in milliseconds
+  nonce: number;
+  sig: string; // Signature
+}
+
+interface LighterActivityData {
+  orders?: Order[];
+  deposits?: Deposit[];
+  withdraws?: Withdraw[];
+  transfers?: Transfer[];
+  margin_changes?: MarginChange[];
+}
+
+export function recordLighterActivity(data: {
+  wallet_address: string;
+  activityData: LighterActivityData;
+}) {
+  return request.post<{
+    message: string;
+  }>('/api/lighter/activities', {
+    data,
+  });
+}
+
+export async function fetchLighterActivities({
+  accountIndex,
+  l1Address,
+}: {
+  accountIndex: number;
+  l1Address: string;
+}): Promise<LighterActivityData> {
+  const [orders, deposits, withdraws, transfers] = await Promise.all([
+    lighterService.accountInactiveOrders(accountIndex),
+    lighterService.depositHistory({
+      account_index: accountIndex,
+      l1_address: l1Address,
+    }),
+    lighterService.withdrawHistory(accountIndex),
+    lighterService.transferHistory(accountIndex),
+  ]);
+
+  return {
+    orders: orders || [],
+    deposits: deposits || [],
+    withdraws: withdraws || [],
+    transfers: transfers || [],
+    margin_changes: [], // 需要在 sendTx 时单独记录
+  };
+}
+
+export async function recordLighterOrderActivity(accountIndex: number) {
+  const orders = await lighterService.accountInactiveOrders(accountIndex);
+
+  return request.post<{
+    message: string;
+  }>('/api/lighter/activities', {
+    data: { orders },
+  });
+}
+
+export async function recordLighterDepositActivity(data: {
+  accountIndex: number;
+  l1Address: string;
+}) {
+  const deposits = await lighterService.depositHistory({
+    account_index: data.accountIndex,
+    l1_address: data.l1Address,
+  });
+
+  return request.post<{
+    message: string;
+  }>('/api/lighter/activities', {
+    data: { deposits },
+  });
+}
+
+export async function recordLighterWithdrawActivity(accountIndex: number) {
+  const withdraws = await lighterService.withdrawHistory(accountIndex);
+
+  return request.post<{
+    message: string;
+  }>('/api/lighter/activities', {
+    data: { withdraws },
+  });
+}
+
+export async function recordLighterTransferActivity(accountIndex: number) {
+  const transfers = await lighterService.transferHistory(accountIndex);
+
+  return request.post<{
+    message: string;
+  }>('/api/lighter/activities', {
+    data: { transfers },
   });
 }

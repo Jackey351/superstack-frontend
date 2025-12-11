@@ -5,6 +5,7 @@ export function useOpenOrders() {
   const {
     perpsPositionsData,
     perpsOpenOrdersData,
+    lighterPerpsOpenOrdersData,
     hypercoreOpenOrdersData,
     spotOpenOrdersData,
     spotOpenOrdersLoading,
@@ -43,6 +44,7 @@ export function useOpenOrders() {
     return {
       perpsOpenOrdersData,
       hypercoreOpenOrdersData,
+      lighterPerpsOpenOrdersData,
       spotOpenOrdersData,
       spotOpenOrdersLoading,
       spotOpenOrdersError,
@@ -51,6 +53,7 @@ export function useOpenOrders() {
   }, [
     perpsOpenOrdersData,
     hypercoreOpenOrdersData,
+    lighterPerpsOpenOrdersData,
     spotOpenOrdersData,
     spotOpenOrdersLoading,
     spotOpenOrdersError,

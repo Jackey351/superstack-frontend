@@ -26,6 +26,8 @@ import { useIsExported } from '@/context/exported';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { OrderStep, processOrder } from './processOrder';
 import { useCheckBridge } from './useCheckBridge';
+import { useLighterAccount } from '@/services/lighter';
+import { makeLighterPerpsOrder } from './makeLighterPerpsOrder';
 
 export function usePlaceMarketOrder({
   orderType,
@@ -42,6 +44,7 @@ export function usePlaceMarketOrder({
 }) {
   const t = useTranslations();
   const { perpsFee, spotFee } = useHyperliquidAccountInfo();
+  const lighterAccountInfo = useLighterAccount();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
   const { wallet: cliqueWallet } = useActiveWalletClique();
@@ -112,6 +115,26 @@ export function usePlaceMarketOrder({
                   taker: spotFee.taker,
                 },
                 userId: wallet.userId ?? '',
+              });
+            },
+            toastMessage: t('Placing_order_message'),
+          });
+          break;
+        }
+        case TokenChain.LighterPerps: {
+          steps.push({
+            disabled: false,
+            step: () => {
+              return makeLighterPerpsOrder({
+                orderType,
+                payToken,
+                receiveToken,
+                values: form.getValues(),
+                tradeAction,
+                slippagePercent: Number(currentPreset.perpsSlippage),
+                t,
+                accountIndex: lighterAccountInfo?.account_index ?? 0,
+                apiKeyIndex: 0,
               });
             },
             toastMessage: t('Placing_order_message'),
@@ -210,6 +233,7 @@ export function usePlaceMarketOrder({
       spotFee.taker,
       solBalance,
       handleBridge,
+      lighterAccountInfo,
     ],
   );
 

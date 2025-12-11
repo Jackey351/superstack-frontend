@@ -82,8 +82,14 @@ export function useColumns(positions: PositionItem[], isPerps: boolean) {
         cell: (row: PositionItem) => {
           return (
             <div className="flex items-center gap-3 text-sm">
-              {row.orderMethod === TokenChain.HyperPerps ? (
-                <PerpsIcon coin={row.symbol} className="size-8 rounded-full" />
+              {[TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
+                row.orderMethod,
+              ) ? (
+                <PerpsIcon
+                  coin={row.symbol}
+                  chain={row.orderMethod}
+                  className="size-8 rounded-full"
+                />
               ) : (
                 <TokenAvatar
                   tokenMint={row.tokenMint ?? ''}
@@ -94,7 +100,9 @@ export function useColumns(positions: PositionItem[], isPerps: boolean) {
               )}
               <div className="flex flex-col gap-0.5 pl-1">
                 <span className="text-[15px] text-slate-50">{row.symbol}</span>
-                {row.orderMethod === TokenChain.HyperPerps && (
+                {[TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
+                  row.orderMethod,
+                ) && (
                   <span
                     className={cn(
                       'text-xs text-slate-50',

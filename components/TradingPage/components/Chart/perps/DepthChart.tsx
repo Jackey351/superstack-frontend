@@ -1,11 +1,7 @@
 import { fetchOrderbookData } from '@/api/perps';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
 import { createDepthWebSocket } from '@/lib/websocket/subscribes';
-import {
-  useLighter,
-  useLighterTokenDetailBySymbol,
-  useLighterWebsocket,
-} from '@/services/lighter';
+import { useLighter } from '@/services/lighter';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
@@ -96,21 +92,7 @@ const useHyperliquidDepthData = (tokenId: string, enabled: boolean) => {
   return { bids, asks };
 };
 
-const useLighterDepthData = (tokenId: string, enabled: boolean) => {
-  const lighterWs = useLighterWebsocket((state) => state.ws);
-  const lighterTokenDetail = useLighterTokenDetailBySymbol(tokenId);
-
-  useEffect(() => {
-    if (lighterWs && lighterTokenDetail && enabled) {
-      useLighterWebsocket
-        .getState()
-        .actions.subscribeMarket?.(lighterTokenDetail.market_id);
-    }
-    return () => {
-      useLighterWebsocket.getState().actions.unsubscribeMarket?.();
-    };
-  }, [enabled, lighterWs, lighterTokenDetail]);
-
+const useLighterDepthData = () => {
   const orderBook = useLighter((state) => state.orderBook);
 
   const { bids, asks } = useMemo(() => {
@@ -168,10 +150,7 @@ const PerpsDepthChart = () => {
 
   const { bids: hyperliquidBids, asks: hyperliquidAsks } =
     useHyperliquidDepthData(tokenId, provider !== 'lighter');
-  const { bids: lighterBids, asks: lighterAsks } = useLighterDepthData(
-    tokenId,
-    provider === 'lighter',
-  );
+  const { bids: lighterBids, asks: lighterAsks } = useLighterDepthData();
 
   const bids = provider === 'lighter' ? lighterBids : hyperliquidBids;
   const asks = provider === 'lighter' ? lighterAsks : hyperliquidAsks;

@@ -164,7 +164,7 @@ export const LastPriceCell = ({
 };
 
 export function useSpotTableColumns({
-  showAction = true,
+  showAction: _showAction = true,
   columnStates,
 }: {
   showAction?: boolean;
@@ -223,6 +223,7 @@ export function useSpotTableColumns({
       {
         header: () => t('Last Price'),
         id: 'lastPrice',
+        getLink: getSpotTokenLink,
         label: t('Last Price'),
         multiSort: true,
         sortKey: 'priceUsd',
@@ -270,6 +271,7 @@ export function useSpotTableColumns({
           </div>
         ),
         id: 'volume',
+        getLink: getSpotTokenLink,
         multiSort: selectedChain !== 'solana',
         label: t('Volume'),
         sortKey: 'volumeUsd',
@@ -307,6 +309,7 @@ export function useSpotTableColumns({
           </div>
         ),
         id: 'marketCap',
+        getLink: getSpotTokenLink,
         multiSort: selectedChain !== 'solana',
         label: t('Market Cap'),
         sortKey: 'marketCapUsd',
@@ -343,6 +346,7 @@ export function useSpotTableColumns({
           </div>
         ),
         id: 'buys',
+        getLink: getSpotTokenLink,
         multiSort: selectedChain !== 'solana',
         label: t('Buys'),
         sortKey: 'buyTxns',
@@ -376,6 +380,7 @@ export function useSpotTableColumns({
           </div>
         ),
         id: 'sells',
+        getLink: getSpotTokenLink,
         multiSort: selectedChain !== 'solana',
         label: t('Sells'),
         sortKey: 'sellTxns',
@@ -407,6 +412,7 @@ export function useSpotTableColumns({
           </div>
         ),
         id: 'txns',
+        getLink: getSpotTokenLink,
         multiSort: selectedChain !== 'solana',
         label: t('Txns'),
         sortKey: 'totalTxns',
@@ -441,6 +447,7 @@ export function useSpotTableColumns({
           </div>
         ),
         id: 'makers',
+        getLink: getSpotTokenLink,
         multiSort: selectedChain !== 'solana',
         label: t('Makers'),
         sortKey: 'makers',
@@ -550,7 +557,7 @@ export function useSpotTableColumns({
     ];
 
     return filteredColumns;
-  }, [columnStates, filterPeriod, isMobile, selectedChain, showAction, t]);
+  }, [columnStates, filterPeriod, isMobile, selectedChain, t]);
 
   return useMemo(() => {
     return {

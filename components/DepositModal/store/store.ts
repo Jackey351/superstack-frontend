@@ -1,7 +1,11 @@
 import { fetchEstimateBridgeTime } from '@/api/bridge';
 import { atom, useAtom, useSetAtom } from 'jotai';
 import { useEffect, useRef } from 'react';
-import { FromChainOptions, TokenInfoList } from './chainConfig';
+import {
+  FromChainOptions,
+  FromChainOptionsByLighter,
+  TokenInfoList,
+} from './chainConfig';
 import { ChainType } from './chainConfig';
 
 // Modal states
@@ -25,6 +29,7 @@ export enum DepositStep {
   DEPOSIT_FROM_CRYPTO = 'deposit_from_crypto',
   WALLET_SELECTION = 'wallet_selection',
   SELECT_NETWORK = 'select_network',
+  SELECT_NETWORK_V2 = 'select_network_v2',
   DEPOSIT = 'deposit',
   QRCODE = 'qrcode',
   NOAH = 'noah',
@@ -44,6 +49,11 @@ export enum NoahStep {
   PHONE_VERIFICATION = 'phone_verification',
   VERIFICATION_CODE = 'verification_code',
   VIRTUAL_BANK_ACCOUNTS = 'virtual_bank_accounts',
+}
+
+export enum NetworkV2 {
+  'Hypercore' = 'Hypercore',
+  'Lighter' = 'Lighter',
 }
 
 export enum PaymentRail {
@@ -88,6 +98,9 @@ export enum NoahIdType {
 export const depositStepAtom = atom<DepositStep>(DepositStep.DEPOSIT_FROM);
 export const useDepositStep = () => useAtom(depositStepAtom);
 
+export const networkV2Atom = atom<NetworkV2>(NetworkV2.Hypercore);
+export const useNetworkV2 = () => useAtom(networkV2Atom);
+
 export const noahStepAtom = atom<NoahStep | null>(null);
 export const useNoahStep = () => useAtom(noahStepAtom);
 
@@ -114,7 +127,12 @@ export const hyperunitAddressAtom = atom<string>();
 
 export const selectedChainDetailAtom = atom((get) => {
   const selectedChain = get(selectedChainAtom);
-  return FromChainOptions.find((option) => option.id === selectedChain);
+  const networkV2 = get(networkV2Atom);
+  return (
+    networkV2 === NetworkV2.Hypercore
+      ? FromChainOptions
+      : FromChainOptionsByLighter
+  ).find((option) => option.id === selectedChain);
 });
 
 export const selectedTokenListAtom = atom((get) => {

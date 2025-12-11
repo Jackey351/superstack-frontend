@@ -51,7 +51,7 @@ export const usePerpsPortfolioData = ({
     }
     return {
       totalValue: Number(
-        hyperliquidAccountInfo.marginSummary?.accountValue ?? 0,
+        hyperliquidAccountInfo?.marginSummary?.accountValue ?? 0,
       ),
       totalPositionPnl,
     };

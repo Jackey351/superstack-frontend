@@ -1,15 +1,13 @@
-/* eslint-disable jsx-a11y/alt-text */
-/* eslint-disable @next/next/no-img-element */
 import React, { FC } from 'react';
 import { useSubAccountTransferContext } from '../context';
 import { SubAccountTransferStep } from '../context/types';
 import { cn } from '@/lib/utils';
 import numbro from 'numbro';
+import TokenIcon from '@/components/ActiveWallet/components/TokenIcon';
 
 const SelectToken: FC = () => {
   const { setCurrentStep, setSelectedToken, availableTokenList } =
     useSubAccountTransferContext();
-
   return (
     <div className="flex h-[400px] w-full flex-1 flex-col overflow-hidden">
       <div className="flex flex-1 flex-col overflow-hidden">
@@ -26,7 +24,12 @@ const SelectToken: FC = () => {
               }}
             >
               <div className="flex items-center gap-2 overflow-hidden">
-                <img src={token.imageUrl} className="size-8 rounded-full" />
+                {/* <img src={token.imageUrl} className="size-8 rounded-full" /> */}
+                <TokenIcon
+                  token={token}
+                  // subAvatarClassName={subAvatarClassName}
+                />
+
                 <div className="flex w-full flex-col justify-between overflow-hidden">
                   <div className="overflow-hidden text-ellipsis whitespace-nowrap">
                     {token.name}

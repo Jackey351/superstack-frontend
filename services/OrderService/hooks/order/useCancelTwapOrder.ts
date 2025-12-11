@@ -76,23 +76,25 @@ export function useCancelTwapOrder() {
       if (hyperliquidOrderParams.length > 0) {
         await Promise.all(
           hyperliquidOrderParams.map(async (i) => {
-            const res = await hyperliquidService
-              .getExchangeClient()
-              ?.twapCancel(
-                {
-                  a: i.coinIndex,
-                  t: i.twapId,
-                },
-                {
-                  vaultAddress: !wallet.isHyperliquidMainEthereumAddress
-                    ? wallet.ethereumAddress
-                    : undefined,
-                },
-              );
+            const res = await hyperliquidService.orders?.twapCancel(
+              {
+                a: i.coinIndex,
+                t: i.twapId,
+              },
+              {
+                vaultAddress: !wallet.isHyperliquidMainEthereumAddress
+                  ? wallet.ethereumAddress
+                  : undefined,
+              },
+            );
             let error: string | undefined;
-            const status = res?.response.data.status;
-            if (typeof status === 'object' && 'error' in status) {
-              error = (status as { error: string }).error;
+            if (res?.status === 'err') {
+              error = res?.response as string;
+            } else {
+              const status = res?.response?.data?.status;
+              if (typeof status === 'object' && 'error' in status) {
+                error = (status as { error: string }).error;
+              }
             }
             if (error) {
               throw new Error(error);

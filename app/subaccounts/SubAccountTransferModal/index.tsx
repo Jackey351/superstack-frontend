@@ -13,7 +13,15 @@ const SubAccountTransferModal: FC<{
   open?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
   initialAccountAddress?: string;
-}> = ({ trigger, type, open, onOpenChange, initialAccountAddress }) => {
+  initialAccountIndex?: number;
+}> = ({
+  trigger,
+  type,
+  open,
+  onOpenChange,
+  initialAccountAddress,
+  initialAccountIndex,
+}) => {
   const { wallet } = useActiveWallet();
   const [isOpen, setIsOpen] = useState(open || false);
   const { setIsOpen: setIsOpenWalletConnect } = useWalletConnectContext();
@@ -37,6 +45,7 @@ const SubAccountTransferModal: FC<{
       type={type}
       setIsOpen={handleOpenChange}
       initialAccountAddress={initialAccountAddress}
+      initialAccountIndex={initialAccountIndex}
     >
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}

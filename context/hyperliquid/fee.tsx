@@ -58,11 +58,7 @@ export function useHyperliquidFee() {
         hasBalance
       ) {
         isUpdatingBuilderFeeRef.current = true;
-        while (!hyperliquidService.getExchangeClient()) {
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
-        hyperliquidService
-          .getExchangeClient()
+        hyperliquidService.orders
           ?.approveBuilderFee({
             maxFeeRate: HYPERLIQUID_MAX_BUILDER_FEE,
             builder: process.env

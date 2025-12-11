@@ -32,7 +32,7 @@ export const useButtonStatus = ({
   if (isInsufficientBalance) {
     disabled = true;
     buttonText = t('Insufficient balance');
-  } else if (isEmptyNumber(payAmountInNative)) {
+  } else if (isEmptyNumber(payAmountInNative) || payAmountInNative === '0') {
     disabled = true;
     buttonText = defaultButtonText;
   } else {

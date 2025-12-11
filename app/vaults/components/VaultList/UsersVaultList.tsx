@@ -8,10 +8,11 @@ import { useVault } from '@/hooks/use-vault';
 import InfiniteScroll from 'react-infinite-scroller';
 import VaultListError from './VaultListError';
 import { useTranslations } from 'next-intl';
+import VaultBaseCard from '../VaultBaseCard';
 
 const pageSize = 15;
 
-const UsersVaultList: FC<{
+const HyperliquidUsersVaultList: FC<{
   positionsOnly: boolean;
   query: string;
   sorter: VaultsSorter;
@@ -128,6 +129,180 @@ const UsersVaultList: FC<{
           </InfiniteScroll>
         ))}
     </div>
+  );
+};
+
+const LighterUsersVaultList: FC<{
+  positionsOnly: boolean;
+  query: string;
+  sorter: VaultsSorter;
+  sortDirection: 'asc' | 'desc';
+  className?: string;
+}> = ({ positionsOnly, query, sorter, sortDirection, className }) => {
+  const {
+    lighter: { lighterUser },
+  } = useVault();
+  const isMobile = useIsMobile();
+  const [page, setPage] = useState(1);
+  const t = useTranslations();
+
+  const filteredVaultList = useMemo(() => {
+    const list = lighterUser.data
+      .filter((vault) => {
+        if (!query) return true;
+        return (
+          vault.name.toLowerCase().includes(query.toLowerCase()) ||
+          vault.l1_address.toLowerCase().includes(query.toLowerCase())
+        );
+      })
+      .toSorted((a, b) => {
+        switch (sorter) {
+          case VaultsSorter.TVL: {
+            if (sortDirection === 'asc') {
+              return Number(a.total_asset_value) - Number(b.total_asset_value);
+            }
+            return Number(b.total_asset_value) - Number(a.total_asset_value);
+          }
+          case VaultsSorter.APR: {
+            if (sortDirection === 'asc') {
+              return (
+                Number(a.annual_percentage_yield) -
+                Number(b.annual_percentage_yield)
+              );
+            }
+            return (
+              Number(b.annual_percentage_yield) -
+              Number(a.annual_percentage_yield)
+            );
+          }
+        }
+      });
+    // @TODO: Add positions only filter
+    if (positionsOnly) {
+      return list;
+    }
+    return list;
+  }, [positionsOnly, query, sortDirection, sorter, lighterUser]);
+
+  const handleLoadMore = useCallback(
+    (page: number) => {
+      if (page > Math.ceil(filteredVaultList.length / pageSize)) return;
+      setPage(page);
+    },
+    [filteredVaultList.length],
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [filteredVaultList.length]);
+
+  return (
+    <div className={cn('flex w-full flex-1 flex-col gap-2', className)}>
+      {lighterUser.isLoading && (
+        <div className="flex h-full w-full flex-1 items-center justify-center">
+          <Loader2 className="size-4 animate-spin text-slate-500" />
+        </div>
+      )}
+      {!lighterUser.isLoading &&
+        (filteredVaultList.length === 0 ? (
+          <VaultListError
+            error={
+              positionsOnly && filteredVaultList.length === 0
+                ? t('No active positions')
+                : t('No results found')
+            }
+          />
+        ) : (
+          <InfiniteScroll
+            pageStart={0}
+            key={filteredVaultList.length}
+            loadMore={handleLoadMore}
+            hasMore={page < Math.ceil(filteredVaultList.length / pageSize)}
+            loader={
+              <div
+                key="loader"
+                className="flex w-full items-center justify-center py-4 md:col-span-3"
+              >
+                <Loader2 className="size-4 animate-spin text-slate-500" />
+              </div>
+            }
+            useWindow={false}
+            getScrollParent={() =>
+              document.querySelector('.main-content-wrapper')
+            }
+            className={cn(
+              'grid w-full gap-5',
+              'pt-5',
+              isMobile ? 'grid-cols-1' : 'grid-cols-3',
+            )}
+          >
+            {filteredVaultList.slice(0, page * pageSize).map((vault) => (
+              <VaultBaseCard
+                key={vault.account_index}
+                name={vault.name}
+                description={''}
+                href={`/vaults/lighter/${vault.account_index}`}
+                actions={[]}
+                stats={[
+                  {
+                    label: t('APR'),
+                    value: Number(vault.annual_percentage_yield),
+                    suffix: '%',
+                    colored: true,
+                    showSign: true,
+                  },
+                  {
+                    label: t('TVL'),
+                    value: vault.total_asset_value,
+                    prefix: '$',
+                    noAbbreviationBelow: 10000000000000000000,
+                  },
+                  {
+                    label: t('Position'),
+                    value: 0,
+                    prefix: '$',
+                    noAbbreviationBelow: 10000000000000000000,
+                  },
+                ]}
+              />
+            ))}
+          </InfiniteScroll>
+        ))}
+    </div>
+  );
+};
+
+const UsersVaultList: FC<{
+  isLighter: boolean;
+  positionsOnly: boolean;
+  query: string;
+  sorter: VaultsSorter;
+  sortDirection: 'asc' | 'desc';
+  className?: string;
+}> = ({
+  isLighter,
+  positionsOnly,
+  query,
+  sorter,
+  sortDirection,
+  className,
+}) => {
+  return isLighter ? (
+    <LighterUsersVaultList
+      positionsOnly={positionsOnly}
+      query={query}
+      sorter={sorter}
+      sortDirection={sortDirection}
+      className={className}
+    />
+  ) : (
+    <HyperliquidUsersVaultList
+      positionsOnly={positionsOnly}
+      query={query}
+      sorter={sorter}
+      sortDirection={sortDirection}
+      className={className}
+    />
   );
 };
 

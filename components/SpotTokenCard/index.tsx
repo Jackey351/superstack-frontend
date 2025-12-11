@@ -3,7 +3,7 @@ import PlusIcon from '@/public/add.svg';
 import CheckIcon from '@/public/check.svg';
 import Social from '@/app/trenchmode/TokenCard/Social';
 import TokenAvatar from '@/components/TokenAvatar';
-import { cn } from '@/lib/utils';
+import { cn, getDisplaySymbolAndName } from '@/lib/utils';
 import CopyIcon from '../CopyIcon';
 import { WatchListType } from '@/api/watchList';
 import { useWatchlist } from '@/hooks/use-watchlist';
@@ -73,13 +73,8 @@ const SpotTokenCard: FC<{
 
   let finalSymbol = symbol;
   let finalName = name;
-  if (
-    chain === 'hypercore' &&
-    name.startsWith('Unit ') &&
-    name.startsWith('U')
-  ) {
-    finalSymbol = symbol.slice(1);
-    finalName = name.slice(4);
+  if (chain === 'hypercore') {
+    [finalSymbol, finalName] = getDisplaySymbolAndName(symbol, name ?? '');
   }
 
   return (

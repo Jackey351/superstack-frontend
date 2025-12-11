@@ -33,7 +33,6 @@ export function usePerpsOpenOrdersTableData({
   const isMobile = useIsMobile();
 
   const handleCancelOrder = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     (orderId: string, chain: TokenChain, symbol: string) =>
       async (e: React.MouseEvent<Element>) => {
         e.stopPropagation();
@@ -41,13 +40,23 @@ export function usePerpsOpenOrdersTableData({
           setCancelLoading((prev) => [...prev, orderId]);
           await cancelOrder(
             (() => {
-              return [
-                {
-                  tokenId: symbol,
-                  orderId: Number(orderId),
-                  orderMethod: TokenChain.HyperPerps,
-                },
-              ] as const;
+              if (chain === TokenChain.LighterPerps) {
+                return [
+                  {
+                    tokenId: symbol,
+                    orderId: orderId,
+                    orderMethod: TokenChain.LighterPerps,
+                  },
+                ] as const;
+              } else {
+                return [
+                  {
+                    tokenId: symbol,
+                    orderId: Number(orderId),
+                    orderMethod: TokenChain.HyperPerps,
+                  },
+                ] as const;
+              }
             })(),
           );
           toast.success(t('Order cancelled'));
@@ -68,11 +77,19 @@ export function usePerpsOpenOrdersTableData({
     try {
       setCancelLoading(openOrdersDataSource.map((o) => o.orderId));
       const params = openOrdersDataSource.map((order) => {
-        return {
-          tokenId: order.symbol,
-          orderId: Number(order.orderId),
-          orderMethod: TokenChain.HyperPerps,
-        } as const;
+        if (order.chain === TokenChain.LighterPerps) {
+          return {
+            tokenId: order.symbol,
+            orderId: order.orderId,
+            orderMethod: TokenChain.LighterPerps,
+          } as const;
+        } else {
+          return {
+            tokenId: order.symbol,
+            orderId: Number(order.orderId),
+            orderMethod: TokenChain.HyperPerps,
+          } as const;
+        }
       });
       await cancelOrder(params);
       // toast.success(t('Order cancelled'));

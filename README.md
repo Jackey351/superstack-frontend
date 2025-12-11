@@ -1,6 +1,5 @@
 # SUPERSTACK 前端 (SUPERSTACK Frontend)
 
-
 面向超级聚合交易体验的官方前端代码库，基于 Next.js 15 与 React 19 构建，聚合 Hyperliquid 永续、现货交易、跨链桥接、MoonPay 法币入口以及 Clique 自有钱包生态。项目同时面向桌面 Web 与移动 Web，支持多语言与多网络环境，提供高性能的行情与交易界面。
 
 ## 概览
@@ -65,6 +64,8 @@
 | `NEXT_PUBLIC_MIN_BRIDGE_AMOUNT` | 最小桥接金额 (USD) | `1` |
 | `NEXT_PUBLIC_MIN_SOL_BALANCE_FOR_AUTO_BRIDGE` | 自动桥接最低 SOL 余额 | `0.05` |
 | `NEXT_PUBLIC_ALLOW_DISABLE_BLOCKING` | 允许用户关闭地理限制 | `false` |
+| `NEXT_PUBLIC_POSTHOG_KEY` | PostHog 项目 API Key，用于产品分析 | `phc_xxxx` |
+| `NEXT_PUBLIC_POSTHOG_HOST` | PostHog 实例地址 | `https://us.i.posthog.com` |
 
 ### 服务端变量
 | 变量 | 说明 |

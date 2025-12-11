@@ -56,6 +56,7 @@ export const usePerpsTableData = ({
   initialData,
   enabled = true,
   filterPerps,
+  exchange,
 }: {
   category?: string;
   limit?: number;
@@ -66,12 +67,20 @@ export const usePerpsTableData = ({
   initialData?: Record<string, PerpDetail>;
   enabled?: boolean;
   filterPerps?: z.infer<typeof filterSchema>['perps'];
+  exchange?: 'lighter' | 'hyperliquid';
 } = {}) => {
   // Subscribe to all mids
   useSubscribeAllMids();
 
   const { data: perpDetail, isLoading: perpDetailLoading } = useQueryPerpDetail(
-    { refetchOnMount, timeframe, refetchInterval, initialData, enabled },
+    {
+      refetchOnMount,
+      timeframe,
+      refetchInterval,
+      initialData,
+      enabled,
+      exchange,
+    },
   );
 
   const assetData = useAtomValue(assetDataAtom);
@@ -84,7 +93,8 @@ export const usePerpsTableData = ({
         ? symbol.replace('xyz:', '')
         : symbol;
       const openInterestUsd =
-        Number(item.state.open_interest) * Number(item.state.oracle_px);
+        Number(item.state.open_interest) *
+        (Number(item.state.oracle_px) || Number(item.state.mark_px));
       const detail = item;
       const totalNtl = Number(detail?.extra_state.total_ntl);
       const OICoverage = totalNtl / openInterestUsd;
@@ -201,8 +211,11 @@ export const usePerpsTableData = ({
   }, [perpDetail, isSearch, limit]);
 
   const combinedData = useMemo(() => {
-    return fullData
-      .map((item) => {
+    let data: PerpsTableDataWithExtra[];
+    if (exchange === 'lighter') {
+      data = fullData;
+    } else {
+      data = fullData.map((item) => {
         const perpData = assetData?.[item.perpId];
 
         return perpData
@@ -230,43 +243,48 @@ export const usePerpsTableData = ({
                 : undefined,
             }
           : item;
-      })
-      .filter((item) => {
-        if (category && category !== PerpCategories.ALL) {
-          if (!(item?.categorys[category as PerpCategories] ?? false)) {
-            return false;
-          }
-        }
-
-        const filters: Record<string, boolean> = {};
-
-        if (filterPerps) {
-          Object.keys(filterPerps).forEach((field) => {
-            if (field === 'chains') return;
-            const filterRange = filterPerps[
-              field as keyof typeof filterPerps
-            ] as { min?: string; max?: string };
-            let value: number | undefined;
-            if (field === 'volumePercent' && item.timeframe_values?.volume) {
-              value = Number(item.timeframe_values.volume);
-            } else if (
-              field === 'changePercent' &&
-              item.priceChange !== undefined
-            ) {
-              value = item.priceChange * 100;
-            } else if (field === 'funding') {
-              // 8h funding
-              value = item.funding * 100 * 8;
-            } else {
-              value = Number(item[field as keyof PerpsTableDataWithExtra]);
-            }
-            filters[field] = applyRangeFilter(value ?? NaN, filterRange);
-          });
-        }
-
-        return Object.values(filters).every((value) => value);
       });
-  }, [category, filterPerps, fullData, assetData]);
+    }
+    return data.filter((item) => {
+      if (
+        category &&
+        exchange === 'lighter' &&
+        category !== PerpCategories.ALL
+      ) {
+        if (!(item?.categorys[category as PerpCategories] ?? false)) {
+          return false;
+        }
+      }
+
+      const filters: Record<string, boolean> = {};
+
+      if (filterPerps) {
+        Object.keys(filterPerps).forEach((field) => {
+          if (field === 'chains') return;
+          const filterRange = filterPerps[
+            field as keyof typeof filterPerps
+          ] as { min?: string; max?: string };
+          let value: number | undefined;
+          if (field === 'volumePercent' && item.timeframe_values?.volume) {
+            value = Number(item.timeframe_values.volume);
+          } else if (
+            field === 'changePercent' &&
+            item.priceChange !== undefined
+          ) {
+            value = item.priceChange * 100;
+          } else if (field === 'funding') {
+            // 8h funding
+            value = item.funding * 100 * 8;
+          } else {
+            value = Number(item[field as keyof PerpsTableDataWithExtra]);
+          }
+          filters[field] = applyRangeFilter(value ?? NaN, filterRange);
+        });
+      }
+
+      return Object.values(filters).every((value) => value);
+    });
+  }, [category, filterPerps, fullData, assetData, exchange]);
 
   return {
     perpsData: combinedData.sort(

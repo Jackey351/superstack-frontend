@@ -39,7 +39,8 @@ const OrderForm: FC<{
       payAmountInput = <SpotPayAmountInput />;
       break;
     }
-    case TokenChain.HyperPerps: {
+    case TokenChain.HyperPerps:
+    case TokenChain.LighterPerps: {
       payAmountInput = <PerpsPayAmountInput />;
       break;
     }

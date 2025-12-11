@@ -1,19 +1,13 @@
 import DisplayNumber from '@/components/DisplayNumber';
-import { cn } from '@/lib/utils';
-import { useTranslations } from 'next-intl';
-import React, { useMemo } from 'react';
-import { useVault } from '@/hooks/use-vault';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
-import BigNumber from 'bignumber.js';
 import { useCoinPrice } from '@/hooks/use-coin-price';
+import { useVault } from '@/hooks/use-vault';
+import { cn } from '@/lib/utils';
+import BigNumber from 'bignumber.js';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 
-const AccountSummary = ({
-  className,
-  isRootPage,
-}: {
-  className?: string;
-  isRootPage?: boolean;
-}) => {
+const useHyperliquidStats = (isRootPage?: boolean) => {
   const t = useTranslations();
   const {
     vault: { userVaultEquities, userVaultsDetails, vaultList },
@@ -22,33 +16,62 @@ const AccountSummary = ({
   } = useVault();
   const { hypeToUsdc, hypeWeiDecimals } = useCoinPrice();
 
-  const totalStakeReward = BigNumber(
-    delegatorRewards.reduce(
-      (acc, reward) => acc + Number(reward.totalAmount ?? 0),
-      0,
-    ),
-  )
-    .decimalPlaces(hypeWeiDecimals)
-    .toNumber();
-  const myPosition =
-    userVaultEquities.reduce(
-      (acc, vault) => acc + Number(vault.equity ?? 0),
-      0,
-    ) +
-    Number(delegatorSummary.data.delegated ?? 0) * Number(hypeToUsdc) +
-    hyperbeatVaultList.reduce(
-      (acc, vault) => acc + Number(vault.balance.usd ?? 0),
+  const tvl = useMemo(() => {
+    return vaultList.data.reduce(
+      (acc, vault) => acc + Number(vault.summary.tvl),
       0,
     );
-  const totalPnL =
-    userVaultsDetails.data.reduce((acc, vault) => {
-      return acc + Number(vault?.followerState?.pnl ?? 0);
-    }, 0) +
-    totalStakeReward * Number(hypeToUsdc) +
-    hyperbeatVaultList.reduce(
-      (acc, vault) => acc + Number(vault.yieldEarned?.total_yield_usd ?? 0),
-      0,
+  }, [vaultList.data]);
+
+  const totalStakeReward = useMemo(
+    () =>
+      BigNumber(
+        delegatorRewards.reduce(
+          (acc, reward) => acc + Number(reward.totalAmount ?? 0),
+          0,
+        ),
+      )
+        .decimalPlaces(hypeWeiDecimals)
+        .toNumber(),
+    [delegatorRewards, hypeWeiDecimals],
+  );
+
+  const myPosition = useMemo(() => {
+    return (
+      userVaultEquities.reduce(
+        (acc, vault) => acc + Number(vault.equity ?? 0),
+        0,
+      ) +
+      Number(delegatorSummary.data.delegated ?? 0) * Number(hypeToUsdc) +
+      hyperbeatVaultList.reduce(
+        (acc, vault) => acc + Number(vault.balance.usd ?? 0),
+        0,
+      )
     );
+  }, [
+    delegatorSummary.data.delegated,
+    hypeToUsdc,
+    hyperbeatVaultList,
+    userVaultEquities,
+  ]);
+
+  const totalPnL = useMemo(() => {
+    return (
+      userVaultsDetails.data.reduce((acc, vault) => {
+        return acc + Number(vault?.followerState?.pnl ?? 0);
+      }, 0) +
+      totalStakeReward * Number(hypeToUsdc) +
+      hyperbeatVaultList.reduce(
+        (acc, vault) => acc + Number(vault.yieldEarned?.total_yield_usd ?? 0),
+        0,
+      )
+    );
+  }, [
+    totalStakeReward,
+    hypeToUsdc,
+    hyperbeatVaultList,
+    userVaultsDetails.data,
+  ]);
 
   const stats = useMemo(() => {
     const stats = [
@@ -70,24 +93,74 @@ const AccountSummary = ({
     if (!isRootPage) {
       stats.unshift({
         title: t('TVL'),
-        value: vaultList.data.reduce(
-          (acc, vault) => acc + Number(vault.summary.tvl),
-          0,
-        ),
+        value: tvl,
         colored: false,
         showSign: false,
         isLoading: userVaultsDetails.isLoading,
       });
     }
     return stats;
-  }, [
-    isRootPage,
-    myPosition,
-    t,
-    totalPnL,
-    userVaultsDetails.isLoading,
-    vaultList.data,
-  ]);
+  }, [isRootPage, myPosition, t, totalPnL, tvl, userVaultsDetails.isLoading]);
+
+  return stats;
+};
+
+const useLighterStats = (isRootPage?: boolean) => {
+  const t = useTranslations();
+  const {
+    lighter: { lighterUser },
+  } = useVault();
+
+  const stats = useMemo(() => {
+    const stats = [
+      {
+        title: t('My Position'),
+        value: 0,
+        colored: false,
+        showSign: false,
+        isLoading: false,
+      },
+      {
+        title: t('Total PnL'),
+        value: 0,
+        colored: true,
+        showSign: true,
+        isLoading: false,
+      },
+    ];
+    if (!isRootPage) {
+      stats.unshift({
+        title: t('TVL'),
+        value: lighterUser.data.reduce(
+          (acc, vault) => acc + Number(vault.total_asset_value),
+          0,
+        ),
+        colored: false,
+        showSign: false,
+        isLoading: lighterUser.isLoading,
+      });
+    }
+    return stats;
+  }, [isRootPage, t, lighterUser]);
+
+  return stats;
+};
+
+const AccountSummary = ({
+  className,
+  isRootPage,
+  isLighter = false,
+}: {
+  className?: string;
+  isRootPage?: boolean;
+  isLighter?: boolean;
+}) => {
+  const hyperliquidStats = useHyperliquidStats(isRootPage);
+  const lighterStats = useLighterStats(isRootPage);
+
+  const stats = useMemo(() => {
+    return isLighter ? lighterStats : hyperliquidStats;
+  }, [isLighter, lighterStats, hyperliquidStats]);
 
   return (
     <div className="mt-4 mb-8 flex flex-col gap-4 md:flex-row">

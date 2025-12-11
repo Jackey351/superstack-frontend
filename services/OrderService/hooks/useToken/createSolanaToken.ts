@@ -13,6 +13,7 @@ import { SolanaTokenParams } from './types';
 
 export function createSolanaToken(params: SolanaTokenParams) {
   const token: TokenView = {
+    id: `solana_${params.symbol}`,
     isTruelyResolved: true,
     symbol: params.symbol ?? '',
     displaySymbol: params.symbol ?? '',
@@ -25,12 +26,12 @@ export function createSolanaToken(params: SolanaTokenParams) {
     hyperliquidWeiDecimals: 0,
     hyperevmDecimals: 0,
     maxPriceSignificantFigures: 100,
-    minOrderSizeInNativeForHyperliquid: '',
     currentPriceInUSD: BigNumber(params.priceUsd ?? '0').toString(),
     currentMarketCapInUSD: BigNumber(params.marketCapUsd ?? '0').toString(),
     address: params.tokenMint ?? '',
     chain: TokenChain.Solana,
     availableBasePayTokens: [BaseToken.SOL, BaseToken.SolanaUSDC],
+    lighterMarketId: -1,
     hyperliquidCoinIndex: -1,
     hyperliquidCoinSymtemAddressIndex: -1,
     hyperliquidMetaIndex: -1,
@@ -64,7 +65,7 @@ export function createSolanaToken(params: SolanaTokenParams) {
     tpslAvailable: false,
     tifAvailable: false,
     reduceOnlyAvailable: false,
-    hyperTIFAvailable: () => false,
+    TIFAvailable: () => false,
     validators: {},
     isBaseToken: false,
     isSOL: false,
@@ -72,6 +73,7 @@ export function createSolanaToken(params: SolanaTokenParams) {
     isHype: false,
     isHyperPerpsUSDC: false,
     isHyperSpotUSDC: false,
+    isLighterPerpsUSDC: false,
   };
   return token;
 }

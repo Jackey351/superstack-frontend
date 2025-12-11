@@ -30,7 +30,10 @@ const SearchBar: FC = () => {
           }}
           autoFocus={false}
         />
-        <KeyboardShortcutBadge shortcutKey="CLOSE" className="mr-8 hidden md:flex scale-135" />
+        <KeyboardShortcutBadge
+          shortcutKey="CLOSE"
+          className="mr-8 hidden scale-135 md:flex"
+        />
       </div>
       <div className="w-full">
         <SearchHistory />

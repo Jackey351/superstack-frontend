@@ -52,6 +52,7 @@ const WalletSelection: FC = () => {
     ChainType.BASE,
     ChainType.BSC,
     ChainType.HYPEREVM,
+    ChainType.AVALANCHE,
   ].includes(selectedChain as ChainType);
 
   const mapSolanaWalletType = useCallback((type: SolanaWalletType) => {

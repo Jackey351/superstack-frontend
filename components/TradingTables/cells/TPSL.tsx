@@ -107,7 +107,7 @@ export const TPSLCell: FC<{
             chain: TokenChain.HyperPerps,
           }}
           payToken={{
-            baseToken: BaseToken.HyperliquidUSDC,
+            baseToken: BaseToken.HyperPerpsUSDC,
           }}
           amountInUSD={amountInUSD}
           entryPriceInUSD={entryPriceInUSD}

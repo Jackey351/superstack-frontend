@@ -7,28 +7,47 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { cn } from '@/lib/utils';
-import { useAtom, useSetAtom } from 'jotai';
-import { FC, useMemo } from 'react';
-import OrderBook from '../components/OrderBook';
-import { AggConfig, aggDecimalsAtom, priceTypeAtom } from '../PerpsOrderBook';
-import { getAggregatedSizeOptions } from '../utils/getAggregatedSizeOptions';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { L2BookWsEvent } from '@nktkas/hyperliquid';
+import { cn } from '@/lib/utils';
+import { useAtom } from 'jotai';
+import { atomWithStorage } from 'jotai/utils';
+import { FC, ReactNode } from 'react';
+import OrderBook from '../components/OrderBook';
+
+export const priceTypeAtom = atomWithStorage<'native' | 'usd'>(
+  'orderbook-price-type',
+  'native',
+  undefined,
+  {
+    getOnInit: true,
+  },
+);
+
+export type Level = {
+  px: string;
+  sz: string;
+};
 
 const Container: FC<{
-  currentAgg: AggConfig;
   szDecimals?: number;
-  asks: L2BookWsEvent['levels'][number];
-  bids: L2BookWsEvent['levels'][number];
+  asks: Level[];
+  bids: Level[];
   wholeSize: [number, number];
   symbol: string;
   displayName?: string;
   hidden?: boolean;
   id?: string;
+  options?: {
+    key: string;
+    text: ReactNode;
+  }[];
+  optionValue: string;
+  handleOptionChange: (value: string) => void;
+  formatPrice: (
+    price: number | string | undefined,
+    useGrouping?: boolean,
+  ) => string | number | undefined;
 }> = ({
-  id,
-  currentAgg,
   szDecimals,
   asks,
   bids,
@@ -36,64 +55,13 @@ const Container: FC<{
   symbol,
   displayName,
   hidden,
+  options,
+  optionValue,
+  handleOptionChange,
+  formatPrice,
 }) => {
-  const [priceType, setPriceType] = useAtom(priceTypeAtom);
-  const setAggDecimals = useSetAtom(aggDecimalsAtom);
   const isMobile = useIsMobile();
-  const currentPrice = useMemo(() => {
-    if (!asks.length || !bids.length) return null;
-    const bestAsk = parseFloat(asks[0].px);
-    const bestBid = parseFloat(bids[0].px);
-    return ((bestAsk + bestBid) / 2).toString();
-  }, [asks, bids]);
-
-  const options = useMemo(() => {
-    if (!currentPrice) return null;
-    return getAggregatedSizeOptions(currentPrice);
-  }, [currentPrice]);
-
-  const defaultValue = useMemo(() => {
-    if (currentAgg) {
-      if (!options) {
-        return `${currentAgg.nSigFigs}-${currentAgg.mantissa}`;
-      }
-      const matchedOption = options.find(
-        (option) =>
-          option.value.nSigFigs === currentAgg.nSigFigs &&
-          option.value.mantissa === currentAgg.mantissa,
-      );
-      if (matchedOption) {
-        return matchedOption.key;
-      } else {
-        if (currentAgg.nSigFigs !== null) {
-          setAggDecimals((prev) => ({
-            ...prev,
-            [id || symbol]: {
-              nSigFigs: options[0].value.nSigFigs,
-              mantissa: options[0].value.mantissa,
-            },
-          }));
-        }
-
-        return options[0].key;
-      }
-    }
-
-    return 'null-1';
-  }, [currentAgg, options, setAggDecimals, id, symbol]);
-
-  const handlePrecisionChange = (value: string) => {
-    const selectedOption = options?.find((option) => option.key === value);
-    if (selectedOption) {
-      setAggDecimals((prev) => ({
-        ...prev,
-        [id || symbol]: {
-          nSigFigs: selectedOption.value.nSigFigs,
-          mantissa: selectedOption.value.mantissa || 1,
-        },
-      }));
-    }
-  };
+  const [priceType, setPriceType] = useAtom(priceTypeAtom);
 
   return (
     <>
@@ -106,7 +74,7 @@ const Container: FC<{
       >
         <div className="mt-2 flex items-center justify-between">
           {options ? (
-            <Select value={defaultValue} onValueChange={handlePrecisionChange}>
+            <Select value={optionValue} onValueChange={handleOptionChange}>
               <SelectTrigger className="h-auto! w-auto text-sm" variant="ghost">
                 <SelectValue />
               </SelectTrigger>
@@ -118,7 +86,7 @@ const Container: FC<{
                       key={option.key}
                       value={option.key}
                     >
-                      {option.size}
+                      {option.text}
                     </SelectItem>
                   ))}
                 </SelectGroup>
@@ -159,6 +127,7 @@ const Container: FC<{
       </div>
       <OrderBook
         szDecimals={szDecimals}
+        formatPrice={formatPrice}
         priceType={priceType}
         wholeSize={wholeSize}
         asks={asks}
