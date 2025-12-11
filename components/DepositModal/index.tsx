@@ -441,9 +441,9 @@ const DepositModal = ({ trigger }: DepositModalProps) => {
     };
   }, [handleBack]);
 
-  useEffect(() => {
-    setUserSelectedProviderName('');
-  }, [depositAmount, setUserSelectedProviderName]);
+  // useEffect(() => {
+  //   setUserSelectedProviderName('');
+  // }, [depositAmount, setUserSelectedProviderName]);
 
   return (
     <>
