@@ -67,6 +67,8 @@ export const UserVaultsTableProvider: FC<{
         positionsCount: 0,
         openOrdersCount: 0,
         twapCount: 0,
+        selectedRowIds: [],
+        setSelectedRowIds: () => {},
         onMouseLeave: () => {},
         onMouseEnter: () => {},
       }}

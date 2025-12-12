@@ -151,6 +151,8 @@ export const TradingTableInnerVirtualList: FC<{
   isViewAllModal?: boolean;
   activeTab?: string;
   tableId?: string;
+  selectedRowIds?: string[];
+  setSelectedRowIds?: (ids: string[]) => void;
 }> = ({
   data,
   loading,

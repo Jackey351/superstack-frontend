@@ -31,6 +31,8 @@ const PerpsTradingTables: FC<{
     onMouseLeave,
     onMouseEnter,
     onRowClick,
+    selectedRowIds,
+    setSelectedRowIds,
   } = useContext(PerpsTradingTablesContext);
   const { exportToCSV } = useExportCSV({
     filenamePrefix: activeTab.replace(/\s+/g, '_'),
@@ -167,6 +169,8 @@ const PerpsTradingTables: FC<{
         onMouseLeave={onMouseLeave}
         onMouseEnter={onMouseEnter}
         onRowClick={onRowClick}
+        selectedRowIds={selectedRowIds}
+        setSelectedRowIds={setSelectedRowIds}
         extraContent={
           <TableHeaderExtraContent
             onExport={handleExport}

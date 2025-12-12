@@ -70,44 +70,58 @@ export function usePerpsOpenOrdersTableData({
     [cancelOrder, t],
   );
 
-  const handleCancelAllOrders = useCallback(async () => {
-    if (openOrdersDataSource.length === 0) return;
-
-    let isSuccess = false;
-    try {
-      setCancelLoading(openOrdersDataSource.map((o) => o.orderId));
-      const params = openOrdersDataSource.map((order) => {
-        if (order.chain === TokenChain.LighterPerps) {
-          return {
+  const buildCancelParams = useCallback(
+    (order: (typeof openOrdersDataSource)[0]) => {
+      return order.chain === TokenChain.LighterPerps
+        ? ({
             tokenId: order.symbol,
             orderId: order.orderId,
             orderMethod: TokenChain.LighterPerps,
-          } as const;
-        } else {
-          return {
+          } as const)
+        : ({
             tokenId: order.symbol,
             orderId: Number(order.orderId),
             orderMethod: TokenChain.HyperPerps,
-          } as const;
-        }
-      });
-      await cancelOrder(params);
-      // toast.success(t('Order cancelled'));
-      isSuccess = true;
-    } catch (err) {
-      isSuccess = false;
-      toast.error(err instanceof Error ? err.message : 'An error occurred');
-      console.error(err);
-    } finally {
-      setCancelLoading([]);
-    }
+          } as const);
+    },
+    [],
+  );
 
-    return isSuccess;
-  }, [openOrdersDataSource, cancelOrder]);
+  const handleCancelAllOrders = useCallback(
+    async (orderIds?: string[]) => {
+      // Determine which orders to cancel
+      const ordersToCancels = orderIds
+        ? openOrdersDataSource.filter((o) => orderIds.includes(o.orderId))
+        : openOrdersDataSource;
+
+      if (ordersToCancels.length === 0) return false;
+
+      try {
+        setCancelLoading(ordersToCancels.map((o) => o.orderId));
+        await cancelOrder(ordersToCancels.map(buildCancelParams));
+        if (orderIds && orderIds.length > 0) {
+          if (orderIds.length === 1) {
+            toast.success(t('Order cancelled'));
+          } else {
+            toast.success(`${orderIds.length} ${t('Orders cancelled')}`);
+          }
+        }
+        return true;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'An error occurred');
+        console.error(err);
+        return false;
+      } finally {
+        setCancelLoading([]);
+      }
+    },
+    [openOrdersDataSource, cancelOrder, buildCancelParams, t],
+  );
 
   const data = useMemo(
     () =>
       openOrdersDataSource.map((row) => ({
+        id: row.orderId,
         unixTimestamp: row.unixTimestamp,
         symbol: row.symbol,
         isBuy: row.isLong,
