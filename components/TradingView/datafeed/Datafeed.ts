@@ -242,9 +242,6 @@ export abstract class Datafeed<T, C> implements IBasicDataFeed {
     onTick: SubscribeBarsCallback,
     listenerGuid: string,
   ) {
-    if (location.pathname.includes('/perps/SOL')) {
-      return;
-    }
     this.subscribeFunctions.set(listenerGuid, () => {});
     const unsubscribe = await this.subscribeBar({
       config: this.config,
