@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from 'react';
+import React, { FC, useEffect, useMemo, useState } from 'react';
 import UsersVaultList from '../VaultList/UsersVaultList';
 import Sorter, { VaultsSorter } from './Sorter';
 import Tabs, { VaultsTabs } from './Tabs';
@@ -8,6 +8,7 @@ import BaseVaultList from '../VaultList/BaseVaultList';
 import PositionList from '../VaultList/PositionList';
 import { useSearchParams } from 'next/navigation';
 import HyperbeatVaultPoints from '../HyperbeatVaultPoints';
+import Filter, { FilterField, FilterValues } from '@/components/Filter';
 
 const VaultsContent: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
   isRootPage,
@@ -18,6 +19,21 @@ const VaultsContent: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
   const [query, setQuery] = useState('');
   const [sorter, setSorter] = useState<VaultsSorter>(VaultsSorter.TVL);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [filters, setFilters] = useState<FilterValues>({
+    tvlMin: '',
+    tvlMax: '',
+    aprMin: '',
+    aprMax: '',
+  });
+
+  const filterFields = useMemo<FilterField[]>(
+    () => [
+      { key: 'tvl', label: 'TVL', suffix: '$' },
+      { key: 'apr', label: 'APR', suffix: '%' },
+    ],
+    [],
+  );
+
   const [activeTab, setActiveTab] = useState<VaultsTabs>(
     Object.values(VaultsTabs).includes(tabQuery as VaultsTabs)
       ? (tabQuery as VaultsTabs)
@@ -46,6 +62,11 @@ const VaultsContent: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
               setSorter={setSorter}
               setSortDirection={setSortDirection}
             />
+            <Filter
+              fields={filterFields}
+              filters={filters}
+              setFilters={setFilters}
+            />
             <Search query={query} onChange={setQuery} />
           </div>
         )}
@@ -63,6 +84,7 @@ const VaultsContent: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
               query={query}
               sorter={sorter}
               sortDirection={sortDirection}
+              filters={filters}
               className={activeTab === VaultsTabs.Vaults ? 'flex-1' : 'hidden'}
             />
           ))}
@@ -80,6 +102,7 @@ const VaultsContent: FC<{ isRootPage?: boolean; isLighter?: boolean }> = ({
               query={query}
               sorter={sorter}
               sortDirection={sortDirection}
+              filters={filters}
               className={
                 activeTab === VaultsTabs.ActivePositions ? 'flex-1' : 'hidden'
               }
