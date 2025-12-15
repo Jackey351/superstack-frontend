@@ -140,7 +140,6 @@ export function usePerpsOpenOrdersTableData({
             displayName={row.displayName}
             usePerpsIcon
             onClick={row.onClick}
-            chain={row.chain}
           />
         ),
         direction: <TradeSideCell isBuy={row.isLong} useLongShort />,

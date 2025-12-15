@@ -18,6 +18,7 @@ import { FundingHistoryItem } from '../../tables/perps/useFundingHistoryTable';
 import { lighterService, useLighter } from '@/services/lighter';
 import { useActiveWallet } from '@/context/wallet';
 import { getLighterCoinInfo } from '@/services/OrderService/utils/getLighterCoinInfo';
+import { IS_PROD_UAT_ENV } from '@/constants';
 
 export function useFundingHistoryDataSource({
   walletAddress,
@@ -76,6 +77,7 @@ export function useFundingHistoryDataSource({
     queryFn: ({ queryKey: [, params] }) =>
       lighterService.getFundingHistory(params),
     enabled:
+      !IS_PROD_UAT_ENV &&
       walletAddress === wallet?.ethereumAddress &&
       enabled &&
       !!lighterState.accountIndex,

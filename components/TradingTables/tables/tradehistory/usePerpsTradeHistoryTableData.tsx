@@ -42,7 +42,6 @@ export function usePerpsTradeHistoryTableData({
             displayName={row.displayName}
             usePerpsIcon
             onClick={row.onClick}
-            chain={row.chain}
           />
         ),
         direction: (
