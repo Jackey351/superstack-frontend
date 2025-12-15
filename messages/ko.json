@@ -1074,5 +1074,8 @@
   "Optional": "Optional",
   "credit_bio": "Borrow USDC using crypto as collateral. Join the waitlist below to be among the first to try it!",
   "Closed PNL": "Closed PNL",
-  "Filled Size": "Filled Size"
+  "Filled Size": "Filled Size",
+  "Closed": "Closed",
+  "Opened": "Opened",
+  "Close Price": "Close Price"
 }

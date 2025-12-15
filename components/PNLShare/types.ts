@@ -5,9 +5,10 @@ export interface PerpShare {
   entrySide: 'long' | 'short';
   entryPriceInUSD: number;
   markPriceInUSD: number;
+  isClosed?: boolean;
   sizeDecimals: number;
   pnlInUSD: number;
-  pnlPercentage: number;
+  pnlPercentage?: number;
 }
 
 export interface SpotShare {
@@ -20,6 +21,7 @@ export interface SpotShare {
   pnlPercentage: number;
   tokenMint: string;
   imageUrl: string;
+  isClosed?: boolean;
   chain?: string;
 }
 

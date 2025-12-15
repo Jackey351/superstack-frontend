@@ -71,6 +71,7 @@ const PerpsTradingTables: FC<{
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
           TradingTablesTabs.TradeHistory,
+          TradingTablesTabs.PositionHistory,
           TradingTablesTabs.OrderHistory,
           TradingTablesTabs.FundingHistory,
           TradingTablesTabs.Activity,
@@ -85,10 +86,11 @@ const PerpsTradingTables: FC<{
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
           TradingTablesTabs.TradeHistory,
+          TradingTablesTabs.PositionHistory,
           TradingTablesTabs.OrderHistory,
           TradingTablesTabs.FundingHistory,
           TradingTablesTabs.Activity,
-        ];
+        ].filter(Boolean) as TradingTablesTabs[];
       }
       case PerpsTradingTablesSource.VaultDetail: {
         const isTestnet = isHyperliquidTestnet();
@@ -130,10 +132,11 @@ const PerpsTradingTables: FC<{
           TradingTablesTabs.OpenOrders,
           TradingTablesTabs.TWAP,
           TradingTablesTabs.TradeHistory,
+          TradingTablesTabs.PositionHistory,
           TradingTablesTabs.OrderHistory,
           TradingTablesTabs.FundingHistory,
           TradingTablesTabs.Activity,
-        ];
+        ].filter(Boolean) as TradingTablesTabs[];
       }
       default:
         return [];
