@@ -108,7 +108,7 @@ const ReversePositionModal: FC<{
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className="bg-white-100-gradient border-white-200 max-w-[400px] gap-5 px-4 pt-5 pb-4 backdrop-blur-[50px]">
+      <DialogContent className="bg-white-100-gradient border-white-200 max-w-[400px] gap-5 px-4 pt-5 pb-4 backdrop-blur-[50px] sm:max-w-[400px]">
         <DialogHeader>
           <DialogTitle className="flex justify-center text-base font-normal">
             {t('Reverse Position')}
@@ -117,7 +117,7 @@ const ReversePositionModal: FC<{
         <div className="flex flex-col gap-4">
           {/* Action */}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-400">{t('Action')}</span>
+            <span className="text-slate-500">{t('Action')}</span>
             <div className="flex items-center gap-2">
               <span
                 className={
@@ -141,8 +141,8 @@ const ReversePositionModal: FC<{
 
           {/* Size */}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-400">{t('Size')}</span>
-            <span className="font-mono">
+            <span className="text-slate-500">{t('Size')}</span>
+            <span className="font-mono text-[13px]">
               {numbro(currentPositionSize).format({
                 thousandSeparated: true,
                 mantissa: 4,
@@ -154,16 +154,16 @@ const ReversePositionModal: FC<{
 
           {/* Price */}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-400">{t('Price')}</span>
+            <span className="text-slate-500">{t('Price')}</span>
             <span>{t('Market')}</span>
           </div>
 
           {/* Est. Liquidation Price */}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-400">
+            <span className="text-slate-500">
               {t('Est. Liquidation Price')}
             </span>
-            <span className="font-mono">
+            <span className="font-mono text-[13px]">
               {liquidationPrice !== null && !Number.isNaN(liquidationPrice)
                 ? `$${numbro(
                     formatPerpsPrice(
