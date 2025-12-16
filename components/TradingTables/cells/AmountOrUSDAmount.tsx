@@ -55,6 +55,7 @@ export const AmountOrUSDAmountCell: FC<{
   align = 'right',
   amountUsd,
   amountNative,
+  symbol,
   isBuy,
   showProgress,
 }) => {

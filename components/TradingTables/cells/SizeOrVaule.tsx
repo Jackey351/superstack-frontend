@@ -24,15 +24,22 @@ export const SizeOrVauleHeader: FC<{
   return (
     <div
       className={cn(
-        'flex w-full min-w-[100px] items-center gap-1',
+        'group flex w-full min-w-[100px] items-center gap-1',
         align === 'left' ? 'justify-start' : 'justify-end',
         className,
       )}
       style={style}
     >
-      <span>{sizeColType === 'size' ? t('Size') : t('Value')}</span>
+      <span
+        className="cursor-pointer transition-colors duration-200 group-hover:text-slate-50"
+        onClick={() =>
+          onSizeColTypeChange(sizeColType === 'size' ? 'value' : 'size')
+        }
+      >
+        {sizeColType === 'size' ? t('Size') : t('Value')}
+      </span>
       <RefreshCcw
-        className="size-3 cursor-pointer text-slate-500 hover:text-slate-50"
+        className="size-3 cursor-pointer text-slate-500 transition-colors duration-200 group-hover:text-slate-50"
         onClick={() =>
           onSizeColTypeChange(sizeColType === 'size' ? 'value' : 'size')
         }
