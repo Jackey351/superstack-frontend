@@ -11,7 +11,7 @@ import { fetchAnnouncements } from '@/api/announcement';
 import AnnouncementDetailDialog from './AnnouncementDetailDialog';
 import { useWaitlist } from '@/hooks/use-waitlist';
 import { IS_PROD_ENV } from '@/constants';
-import { formatDate } from '@/app/portfolio/components/Performance/utils';
+import { useWallet } from 'superstack-wallet-sdk';
 
 const pageSize = 1000;
 const AnnouncementNotification = () => {
@@ -20,6 +20,7 @@ const AnnouncementNotification = () => {
   const { extra, setExtra, updateCWI, isFetchingCWI } = useCWI();
   const [offset, setOffset] = useState(0);
   const { myWaitList } = useWaitlist();
+  const { wallet } = useWallet();
 
   const { data: announcements } = useQuery({
     queryKey: ['announcements', { limit: pageSize, offset, order: 'desc' }],
@@ -83,7 +84,7 @@ const AnnouncementNotification = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [containerRef.current]);
 
-  if (!announcement || isFetchingCWI) {
+  if (!announcement || isFetchingCWI || !wallet?.address) {
     return;
   }
 
@@ -166,9 +167,6 @@ const AnnouncementNotification = () => {
             )}
           </div>
         )}
-        <div className="pt-2 text-xs text-slate-500">
-          {formatDate(announcement.created_at_millis)}
-        </div>
       </div>
       <AnnouncementDetailDialog />
     </div>

@@ -42,7 +42,6 @@ export function usePerpsTradeHistoryTableData({
             displayName={row.displayName}
             usePerpsIcon
             onClick={row.onClick}
-            chain={row.chain}
           />
         ),
         direction: (
@@ -70,10 +69,10 @@ export function usePerpsTradeHistoryTableData({
         ),
         value: (
           <BasicTextCell
-            text={`${numbro(row.amountInUsd).format({
+            text={`$${numbro(row.amountInUsd).format({
               thousandSeparated: true,
               mantissa: 2,
-            })} USDC`}
+            })}`}
             align="left"
           />
         ),

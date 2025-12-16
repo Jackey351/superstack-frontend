@@ -25,6 +25,7 @@ import {
   isLighterTPSLOrder,
 } from '@/lib/lighterOrders';
 import { useActiveWallet } from '@/context/wallet';
+import { IS_PROD_UAT_ENV } from '@/constants';
 
 export function useOrderHistoryDataSource({
   walletAddress,
@@ -89,6 +90,7 @@ export function useOrderHistoryDataSource({
     queryFn: ({ queryKey: [, params] }) =>
       lighterService.getOrderHistory(params),
     enabled:
+      !IS_PROD_UAT_ENV &&
       walletAddress === wallet?.ethereumAddress &&
       enabled &&
       !!lighterState.accountIndex,
@@ -103,7 +105,7 @@ export function useOrderHistoryDataSource({
   }, [refetch]);
 
   useEffect(() => {
-    if (enabled) {
+    if (!IS_PROD_UAT_ENV && enabled) {
       refetchLighterOrderHistory();
     }
   }, [enabled, activeOrders, refetchLighterOrderHistory]);

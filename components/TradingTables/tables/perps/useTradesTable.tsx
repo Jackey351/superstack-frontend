@@ -81,7 +81,6 @@ export function usePerpsTradesTable({ enabled = true }: { enabled: boolean }) {
             amountUsd={row.amountInUsd}
             amountNative={row.amountInNative}
             isBuy={row.isLong}
-            symbol={tokenId ?? ''}
             showProgress
             align="left"
           />

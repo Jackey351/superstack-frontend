@@ -3,14 +3,13 @@ import React, { FC, useCallback } from 'react';
 import PlusIcon from '@/public/add.svg';
 import CheckIcon from '@/public/check.svg';
 import TokenAvatar from '@/components/TokenAvatar';
-import DexIcon from '../DexIcon';
+import HyperliquidIcon from '@/components/HyperliquidIcon';
 import { WatchListType } from '@/api/watchList';
 
 const PoolTokenCard: FC<{
   imageUrl: string;
   name: string;
   symbol: string;
-  dex: string;
   poolAddress: string;
   tokenMint: string;
   chain: string;
@@ -20,7 +19,6 @@ const PoolTokenCard: FC<{
   imageUrl,
   name,
   symbol,
-  dex,
   poolAddress,
   tokenMint,
   chain,
@@ -78,10 +76,10 @@ const PoolTokenCard: FC<{
             <span className="text-[15px] text-slate-500">/ {baseSymbol}</span>
           )}
         </div>
-        <div className="flex items-center gap-1 text-xs">
-          <DexIcon dex={dex} className="size-3" />
-          <span className="text-slate-500 capitalize">{dex}</span>
-        </div>
+        <span className="flex items-center gap-1 text-xs text-slate-50">
+          <HyperliquidIcon className="size-3" />
+          <span className="text-slate-500">Hyperliquid</span>
+        </span>
       </div>
     </div>
   );

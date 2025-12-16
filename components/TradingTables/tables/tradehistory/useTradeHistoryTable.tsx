@@ -1,10 +1,10 @@
-import { useAtomValue } from 'jotai';
+import { atom, useAtom } from 'jotai';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeHeader } from '../../cells/DateTime';
 import { PnLHeader } from '../../cells/PnL';
-import { sizeColTypeAtom, SizeOrVauleHeader } from '../../cells/SizeOrVaule';
+import { SizeOrVauleHeader } from '../../cells/SizeOrVaule';
 import { TokenNameHeader } from '../../cells/TokenName';
 import { usePerpsTradeHistoryTableData } from './usePerpsTradeHistoryTableData';
 import { useSpotTradeHistoryTableData } from './useSpotTradeHistoryTableData';
@@ -25,9 +25,11 @@ export type TradeHistoryItem = {
   pnlInUsd: number;
 };
 
+const sizeColTypeAtom = atom<'size' | 'value'>('size');
+
 export function useTradeHistoryTableColumns() {
   const t = useTranslations();
-  const sizeColType = useAtomValue(sizeColTypeAtom);
+  const [sizeColType, setSizeColType] = useAtom(sizeColTypeAtom);
   const tradeHistoryColumns = useMemo(() => {
     return [
       {
@@ -64,7 +66,13 @@ export function useTradeHistoryTableColumns() {
         cell: (row: TradeHistoryItem) => row.price,
       },
       {
-        header: <SizeOrVauleHeader align="left" />,
+        header: (
+          <SizeOrVauleHeader
+            align="left"
+            sizeColType={sizeColType}
+            onSizeColTypeChange={setSizeColType}
+          />
+        ),
         getRawHeader: () => {
           return sizeColType === 'size' ? 'Size' : 'Value';
         },
@@ -85,7 +93,7 @@ export function useTradeHistoryTableColumns() {
         },
       },
     ];
-  }, [sizeColType, t]);
+  }, [setSizeColType, sizeColType, t]);
 
   return tradeHistoryColumns;
 }

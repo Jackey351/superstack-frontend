@@ -27,7 +27,7 @@ const Statistics: FC = () => {
           })}`,
         },
         {
-          label: t('Mark Price'),
+          label: data.isClosed ? t('Close Price') : t('Mark Price'),
           value: `$${numbro(
             formatPerpsPrice(
               BigNumber(data.markPriceInUSD),

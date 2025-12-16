@@ -2,6 +2,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useAnnouncementsContext } from './context';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { formatDate } from '@/app/portfolio/components/Performance/utils';
 
 const AnnouncementDetailDialog = () => {
   const { isOpen, handleClose, announcement } = useAnnouncementsContext();
@@ -38,6 +39,9 @@ const AnnouncementDetailDialog = () => {
               </Link>
             ),
           )}
+        </div>
+        <div className="pt-2 text-xs text-slate-500">
+          {formatDate(announcement.created_at_millis)}
         </div>
       </DialogContent>
     </Dialog>

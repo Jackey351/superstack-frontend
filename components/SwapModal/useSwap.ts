@@ -92,7 +92,7 @@ export function useSwap({
         targetChain === ChainType.HYPERCORE
           ? 'USDC (Perps)'
           : targetChain === ChainType.HYPERCORE_SPOT
-            ? 'USDC (Crypto)'
+            ? 'USDC (Spot)'
             : 'USDC (Lighter)';
 
       setSwapStatus({

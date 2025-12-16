@@ -59,6 +59,7 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     if (
+      IS_PROD_UAT_ENV ||
       !ws ||
       !lighterAccountInfo?.account_index ||
       lighterAccountInfo?.account_index === -1
