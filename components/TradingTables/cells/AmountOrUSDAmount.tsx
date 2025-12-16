@@ -47,6 +47,7 @@ export const AmountOrUSDAmountCell: FC<{
   amountUsd: number;
   amountNative: number;
   isBuy?: boolean;
+  symbol?: string;
   showProgress?: boolean;
 }> = ({
   className,
@@ -54,6 +55,7 @@ export const AmountOrUSDAmountCell: FC<{
   align = 'right',
   amountUsd,
   amountNative,
+  symbol,
   isBuy,
   showProgress,
 }) => {
@@ -80,6 +82,9 @@ export const AmountOrUSDAmountCell: FC<{
       <DisplayNumber
         amount={amountColType === 'usd' ? amountUsd : amountNative}
         prefix={amountColType === 'usd' ? '$' : ''}
+        suffix={
+          amountColType === 'usd' || symbol === undefined ? '' : ` ${symbol}`
+        }
         className={cn(
           'inline-flex w-full',
           showProgress ? 'px-2' : 'px-0',

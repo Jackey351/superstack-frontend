@@ -41,6 +41,7 @@ export const SpotTableProvider: FC<{
 }> = ({ children, activeTab, setActiveTab, isHyperCore }) => {
   const { wallet } = useActiveWallet();
   const [activeTwapType, setActiveTwapType] = useState(ActiveTwapType.Active);
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
 
   const {
     tradesData,
@@ -68,6 +69,8 @@ export const SpotTableProvider: FC<{
       isCurrentWallet: true,
       walletAddress: wallet?.ethereumAddress,
       enabled: activeTab === TradingTablesTabs.OrderHistory,
+      selectedRowIds,
+      setSelectedRowIds,
     });
   // const openOrdersColumns = useOpenOrdersTableColumns(openOrdersData);
   // const { orderHistoryData, orderHistoryLoading, orderHistoryError } =
@@ -244,6 +247,8 @@ export const SpotTableProvider: FC<{
         twapCount: twapActiveData.length,
         onMouseLeave,
         onMouseEnter,
+        selectedRowIds,
+        setSelectedRowIds,
       }}
     >
       {children}

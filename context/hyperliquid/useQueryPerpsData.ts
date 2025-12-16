@@ -119,6 +119,9 @@ export const useQueryPerpsData = () => {
     hyperliquidService.subscriptionClient
       .assetCtxs(
         throttle((data: AssetCtxsWsEvent) => {
+          if (data.dex !== '') {
+            return;
+          }
           setPerpsMetaDataByDex((prev) => {
             const newMap = new Map(prev);
             newMap.set('hyperliquid', {
@@ -150,6 +153,9 @@ export const useQueryPerpsData = () => {
     let unsub: WebSocketSubscription | null = null;
     hyperliquidService.subscriptionClient
       .assetCtxs({ dex: HYPERLIQUID_EXTRA_DEX_MAP.xyz.name }, (data) => {
+        if (data.dex !== HYPERLIQUID_EXTRA_DEX_MAP.xyz.name) {
+          return;
+        }
         setPerpsMetaDataByDex((prev) => {
           const newMap = new Map(prev);
           newMap.set(HYPERLIQUID_EXTRA_DEX_MAP.xyz.name, {

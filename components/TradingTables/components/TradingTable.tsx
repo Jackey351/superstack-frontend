@@ -26,6 +26,8 @@ const TradingTable: FC<
     extraContent?: React.ReactNode;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onRowClick?: (row: any) => void;
+    selectedRowIds?: string[];
+    setSelectedRowIds?: (ids: string[]) => void;
   } & TradingTableInnerProps
 > = ({
   tabList,
@@ -36,6 +38,8 @@ const TradingTable: FC<
   extraContent,
   useOuterScroll,
   onRowClick,
+  selectedRowIds,
+  setSelectedRowIds,
   ...innerProps
 }) => {
   const t = useTranslations();
@@ -111,18 +115,24 @@ const TradingTable: FC<
             {...innerProps}
             activeTab={activeTab}
             onRowClick={onRowClick}
+            selectedRowIds={selectedRowIds}
+            setSelectedRowIds={setSelectedRowIds}
           />
         ) : innerProps.isVirtualList ? (
           <TradingTableInnerVirtualList
             {...innerProps}
             activeTab={activeTab}
             onRowClick={onRowClick}
+            selectedRowIds={selectedRowIds}
+            setSelectedRowIds={setSelectedRowIds}
           />
         ) : (
           <TradingTableInner
             {...innerProps}
             activeTab={activeTab}
             onRowClick={onRowClick}
+            selectedRowIds={selectedRowIds}
+            setSelectedRowIds={setSelectedRowIds}
           />
         )}
       </div>

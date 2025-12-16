@@ -1,4 +1,4 @@
-import { FC, useCallback, useContext, useState } from 'react';
+import { FC, useCallback, useContext, useMemo, useState } from 'react';
 import TradingTable from './components/TradingTable';
 import { TradingTablesTabs } from './context/types';
 import TableHeaderExtraContent from './components/TableHeaderExtraContent';
@@ -26,7 +26,18 @@ const SpotTradingTables: FC<{
     twapCount,
     onMouseLeave,
     onMouseEnter,
+    selectedRowIds,
+    setSelectedRowIds,
   } = useContext(SpotTradingTablesContext);
+
+  // Tabs that support row selection
+  const supportsRowSelection = useMemo(() => {
+    return [
+      TradingTablesTabs.Balance,
+      TradingTablesTabs.OpenOrders,
+      TradingTablesTabs.TWAP,
+    ].includes(activeTab);
+  }, [activeTab]);
 
   const { exportToCSV } = useExportCSV({
     filenamePrefix: activeTab.replace(/\s+/g, '_'),
@@ -84,6 +95,8 @@ const SpotTradingTables: FC<{
         className={className}
         onMouseLeave={onMouseLeave}
         onMouseEnter={onMouseEnter}
+        selectedRowIds={supportsRowSelection ? selectedRowIds : undefined}
+        setSelectedRowIds={supportsRowSelection ? setSelectedRowIds : undefined}
         extraContent={
           <TableHeaderExtraContent
             onExport={handleExport}
