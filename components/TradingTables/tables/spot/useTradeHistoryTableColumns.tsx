@@ -79,7 +79,6 @@ export function useTradeHistoryTableColumns() {
         header: <AmountOrUSDAmountHeader align="left" />,
         cell: (row: TradeHistoryItem) => (
           <AmountOrUSDAmountCell
-            symbol={row.symbol}
             amountUsd={row.amountInUsd}
             amountNative={row.amountInNative}
             isBuy={row.isBuy}

@@ -6,6 +6,7 @@ import { TokenNameCell, TokenNameHeader } from '../../cells/TokenName';
 import { useTranslations } from 'next-intl';
 import { BasicTextCell } from '../../cells/BasicText';
 import { useFundingHistoryDataSource } from '../../datasource/perps/useFundingHistoryDataSource';
+import { IS_PROD_ENV } from '@/constants';
 
 export interface FundingHistoryItem {
   unixTimestamp: number;
@@ -55,7 +56,7 @@ export function useFundingHistoryTable({
             <TokenNameCell
               symbol={row.symbol}
               displayName={row.displayName}
-              chain={row.chain}
+              chain={!IS_PROD_ENV ? row.chain : undefined}
               usePerpsIcon
               isBuy={row.isLong}
               onClick={row.onClick}

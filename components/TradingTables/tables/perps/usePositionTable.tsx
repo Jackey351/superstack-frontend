@@ -29,6 +29,7 @@ import {
   TradingTablesColumn,
 } from '../../context/types';
 import { usePerpsPositionDataSource } from '../../datasource/perps/usePositionDataSource';
+import { IS_PROD_ENV } from '@/constants';
 
 export interface PositionItem {
   symbol: string;
@@ -107,7 +108,7 @@ export function usePerpsPositionTable({
               usePerpsIcon
               isBuy={row.isLong}
               onClick={row.onClick}
-              chain={row.chain}
+              chain={!IS_PROD_ENV ? row.chain : undefined}
             />
           );
         },
@@ -119,7 +120,6 @@ export function usePerpsPositionTable({
           <AmountOrUSDAmountCell
             amountUsd={row.amountInUsd}
             amountNative={row.amountInNative}
-            symbol={row.symbol}
             align="left"
           />
         ),

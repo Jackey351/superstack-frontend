@@ -32,7 +32,6 @@ const TokenInfo: FC<{
           imageUrl={tokenData?.imageUrl ?? ''}
           name={tokenData?.name ?? ''}
           symbol={tokenData?.symbol ?? ''}
-          dex={poolData?.dex}
           poolAddress={poolData?.address}
           chain={tokenData?.chain ?? ''}
         />

@@ -35,7 +35,6 @@ const PoolsTable: FC<{
               imageUrl={row.image_url ?? ''}
               name={row.name}
               symbol={row.symbol}
-              dex={row.dex}
               tokenMint={row.token_mint}
               chain={row.chain}
               poolAddress={row.address ?? ''}
