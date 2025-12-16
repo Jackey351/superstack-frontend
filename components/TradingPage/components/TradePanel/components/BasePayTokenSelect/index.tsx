@@ -13,6 +13,7 @@ import Balance from './Balance';
 import SolIcon from '@/components/SolIcon';
 import HyperliquidIcon from '@/components/HyperliquidIcon';
 import LighterIcon from '@/components/LighterIcon';
+import { IS_PROD_ENV } from '@/constants';
 
 const tokenIconMap = {
   [BaseToken.SOL]: <SolIcon className="size-4" />,
@@ -60,7 +61,7 @@ const BasePayTokenSelect = () => {
         <SelectTrigger className="h-auto! border-none bg-transparent! p-0! focus-visible:ring-0 focus-visible:outline-none">
           <span className="flex items-center justify-end gap-1 text-xs">
             {payToken.balanceInNative} {payToken.displaySymbol}{' '}
-            {tokenIconMap[payToken.id as BaseToken]}
+            {!IS_PROD_ENV && <>{tokenIconMap[payToken.id as BaseToken]}</>}
           </span>
         </SelectTrigger>
         <SelectContent>
@@ -71,7 +72,7 @@ const BasePayTokenSelect = () => {
               className="flex items-center justify-end gap-1"
             >
               {token.balanceInNative} {token.displaySymbol}
-              {tokenIconMap[token.id as BaseToken]}
+              {!IS_PROD_ENV && <>{tokenIconMap[token.id as BaseToken]}</>}
             </SelectItem>
           ))}
         </SelectContent>

@@ -6,6 +6,8 @@ import { Loader2 } from 'lucide-react';
 import { StakingSorter } from '../StakingContent/Sorter';
 import { useVault } from '@/hooks/use-vault';
 import InfiniteScroll from 'react-infinite-scroller';
+import { FilterValues } from '@/components/Filter';
+import { useCoinPrice } from '@/hooks/use-coin-price';
 
 const pageSize = 15;
 
@@ -22,11 +24,13 @@ const StakingList: FC<{
   query: string;
   sorter: StakingSorter;
   sortDirection: 'asc' | 'desc';
+  filters: FilterValues;
   positionsOnly: boolean;
-}> = ({ className, query, sorter, sortDirection, positionsOnly }) => {
+}> = ({ className, query, sorter, sortDirection, filters, positionsOnly }) => {
   const {
     stake: { validatorsList },
   } = useVault();
+  const { hypeToUsdc, hypeWeiDecimals } = useCoinPrice();
   const isMobile = useIsMobile();
   const [page, setPage] = useState(1);
 
@@ -39,11 +43,49 @@ const StakingList: FC<{
   const filteredValidatorList = useMemo(() => {
     const list = validatorsList.data
       .filter((validator) => {
-        if (!query) return true;
-        return (
-          validator.name.toLowerCase().includes(query.toLowerCase()) ||
-          validator.validator.toLowerCase().includes(query.toLowerCase())
-        );
+        // Search filter
+        if (query) {
+          const matchesQuery =
+            validator.name.toLowerCase().includes(query.toLowerCase()) ||
+            validator.validator.toLowerCase().includes(query.toLowerCase());
+          if (!matchesQuery) return false;
+        }
+
+        // Total Staked filters (convert to USD display value)
+        const totalStaked =
+          (Number(validator.stake) / 10 ** hypeWeiDecimals) *
+          Number(hypeToUsdc);
+        if (
+          filters.totalStakedMin &&
+          totalStaked < Number(filters.totalStakedMin)
+        )
+          return false;
+        if (
+          filters.totalStakedMax &&
+          totalStaked > Number(filters.totalStakedMax)
+        )
+          return false;
+
+        // APR filters (convert to percentage display value)
+        const apr = Number(validator.apr ?? 0) * 100;
+        if (filters.aprMin && apr < Number(filters.aprMin)) return false;
+        if (filters.aprMax && apr > Number(filters.aprMax)) return false;
+
+        // Uptime filters (convert to percentage display value)
+        const uptime = Number(validator.uptime ?? 0) * 100;
+        if (filters.uptimeMin && uptime < Number(filters.uptimeMin))
+          return false;
+        if (filters.uptimeMax && uptime > Number(filters.uptimeMax))
+          return false;
+
+        // Commission filters (convert to percentage display value)
+        const commission = Number(validator.commission) * 100;
+        if (filters.commissionMin && commission < Number(filters.commissionMin))
+          return false;
+        if (filters.commissionMax && commission > Number(filters.commissionMax))
+          return false;
+
+        return true;
       })
       .filter((validator) => {
         if (positionsOnly) {
@@ -80,7 +122,16 @@ const StakingList: FC<{
         }
       });
     return list;
-  }, [query, sortDirection, sorter, validatorsList.data, positionsOnly]);
+  }, [
+    query,
+    sortDirection,
+    sorter,
+    filters,
+    validatorsList.data,
+    positionsOnly,
+    hypeToUsdc,
+    hypeWeiDecimals,
+  ]);
 
   const handleLoadMore = useCallback(
     (page: number) => {

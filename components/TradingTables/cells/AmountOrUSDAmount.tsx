@@ -22,7 +22,7 @@ export const AmountOrUSDAmountHeader: FC<{
   return (
     <div
       className={cn(
-        'flex w-full min-w-[100px] items-center',
+        'flex w-full min-w-[70px] items-center',
         align === 'left' ? 'justify-start' : 'justify-end',
         align === 'left' ? 'text-left' : 'text-right',
         className,
@@ -56,7 +56,6 @@ export const AmountOrUSDAmountCell: FC<{
   amountUsd,
   amountNative,
   isBuy,
-  symbol,
   showProgress,
 }) => {
   const [amountColType] = useAtom(amountColTypeAtom);
@@ -64,7 +63,7 @@ export const AmountOrUSDAmountCell: FC<{
   return (
     <div
       className={cn(
-        'relative flex h-full w-full items-center justify-end',
+        'relative flex h-full w-full min-w-[70px] items-center justify-end',
         align === 'left' ? 'justify-start' : 'justify-end',
       )}
     >

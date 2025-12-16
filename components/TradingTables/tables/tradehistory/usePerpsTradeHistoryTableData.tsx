@@ -69,10 +69,10 @@ export function usePerpsTradeHistoryTableData({
         ),
         value: (
           <BasicTextCell
-            text={`${numbro(row.amountInUsd).format({
+            text={`$${numbro(row.amountInUsd).format({
               thousandSeparated: true,
               mantissa: 2,
-            })} USDC`}
+            })}`}
             align="left"
           />
         ),

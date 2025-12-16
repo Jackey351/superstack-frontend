@@ -9,6 +9,7 @@ import InfiniteScroll from 'react-infinite-scroller';
 import VaultListError from './VaultListError';
 import { useTranslations } from 'next-intl';
 import VaultBaseCard from '../VaultBaseCard';
+import { FilterValues } from '@/components/Filter';
 
 const pageSize = 15;
 
@@ -17,8 +18,9 @@ const HyperliquidUsersVaultList: FC<{
   query: string;
   sorter: VaultsSorter;
   sortDirection: 'asc' | 'desc';
+  filters: FilterValues;
   className?: string;
-}> = ({ positionsOnly, query, sorter, sortDirection, className }) => {
+}> = ({ positionsOnly, query, sorter, sortDirection, filters, className }) => {
   const {
     vault: { vaultList, userVaultList, userVaultEquities },
   } = useVault();
@@ -29,11 +31,27 @@ const HyperliquidUsersVaultList: FC<{
   const filteredVaultList = useMemo(() => {
     const list = userVaultList
       .filter((vault) => {
-        if (!query) return true;
-        return (
-          vault.summary.name.toLowerCase().includes(query.toLowerCase()) ||
-          vault.summary.vaultAddress.toLowerCase().includes(query.toLowerCase())
-        );
+        // Search filter
+        if (query) {
+          const matchesQuery =
+            vault.summary.name.toLowerCase().includes(query.toLowerCase()) ||
+            vault.summary.vaultAddress
+              .toLowerCase()
+              .includes(query.toLowerCase());
+          if (!matchesQuery) return false;
+        }
+
+        // TVL filters
+        const tvl = Number(vault.summary.tvl);
+        if (filters.tvlMin && tvl < Number(filters.tvlMin)) return false;
+        if (filters.tvlMax && tvl > Number(filters.tvlMax)) return false;
+
+        // APR filters (apr is in decimal, filters are in percentage)
+        const apr = vault.apr * 100;
+        if (filters.aprMin && apr < Number(filters.aprMin)) return false;
+        if (filters.aprMax && apr > Number(filters.aprMax)) return false;
+
+        return true;
       })
       .toSorted((a, b) => {
         switch (sorter) {
@@ -64,6 +82,7 @@ const HyperliquidUsersVaultList: FC<{
     query,
     sortDirection,
     sorter,
+    filters,
     userVaultEquities,
     userVaultList,
   ]);
@@ -137,8 +156,9 @@ const LighterUsersVaultList: FC<{
   query: string;
   sorter: VaultsSorter;
   sortDirection: 'asc' | 'desc';
+  filters: FilterValues;
   className?: string;
-}> = ({ positionsOnly, query, sorter, sortDirection, className }) => {
+}> = ({ positionsOnly, query, sorter, sortDirection, filters, className }) => {
   const {
     lighter: { lighterUser },
   } = useVault();
@@ -149,11 +169,25 @@ const LighterUsersVaultList: FC<{
   const filteredVaultList = useMemo(() => {
     const list = lighterUser.data
       .filter((vault) => {
-        if (!query) return true;
-        return (
-          vault.name.toLowerCase().includes(query.toLowerCase()) ||
-          vault.l1_address.toLowerCase().includes(query.toLowerCase())
-        );
+        // Search filter
+        if (query) {
+          const matchesQuery =
+            vault.name.toLowerCase().includes(query.toLowerCase()) ||
+            vault.l1_address.toLowerCase().includes(query.toLowerCase());
+          if (!matchesQuery) return false;
+        }
+
+        // TVL filters
+        const tvl = Number(vault.total_asset_value);
+        if (filters.tvlMin && tvl < Number(filters.tvlMin)) return false;
+        if (filters.tvlMax && tvl > Number(filters.tvlMax)) return false;
+
+        // APR filters (annual_percentage_yield is already in percentage)
+        const apr = Number(vault.annual_percentage_yield);
+        if (filters.aprMin && apr < Number(filters.aprMin)) return false;
+        if (filters.aprMax && apr > Number(filters.aprMax)) return false;
+
+        return true;
       })
       .toSorted((a, b) => {
         switch (sorter) {
@@ -182,7 +216,7 @@ const LighterUsersVaultList: FC<{
       return list;
     }
     return list;
-  }, [positionsOnly, query, sortDirection, sorter, lighterUser]);
+  }, [positionsOnly, query, sortDirection, sorter, filters, lighterUser]);
 
   const handleLoadMore = useCallback(
     (page: number) => {
@@ -278,6 +312,7 @@ const UsersVaultList: FC<{
   query: string;
   sorter: VaultsSorter;
   sortDirection: 'asc' | 'desc';
+  filters: FilterValues;
   className?: string;
 }> = ({
   isLighter,
@@ -285,6 +320,7 @@ const UsersVaultList: FC<{
   query,
   sorter,
   sortDirection,
+  filters,
   className,
 }) => {
   return isLighter ? (
@@ -293,6 +329,7 @@ const UsersVaultList: FC<{
       query={query}
       sorter={sorter}
       sortDirection={sortDirection}
+      filters={filters}
       className={className}
     />
   ) : (
@@ -301,6 +338,7 @@ const UsersVaultList: FC<{
       query={query}
       sorter={sorter}
       sortDirection={sortDirection}
+      filters={filters}
       className={className}
     />
   );
