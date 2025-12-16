@@ -252,7 +252,7 @@ export const TradingTableInner: FC<TradingTableInnerProps> = ({
             <TableRow
               key={dataIndex}
               className={cn(
-                onRowClick || setSelectedRowIds ? 'cursor-pointer' : '',
+                onRowClick ? 'cursor-pointer' : '',
                 getRowBackgroundClass(dataIndex, row.id),
                 disableHover && 'hover:bg-transparent',
               )}
