@@ -63,6 +63,15 @@ const PerpsTradingTables: FC<{
 
   const isMobile = useIsMobile();
 
+  // Tabs that support row selection
+  const supportsRowSelection = useMemo(() => {
+    return [
+      TradingTablesTabs.Positions,
+      TradingTablesTabs.OpenOrders,
+      TradingTablesTabs.TWAP,
+    ].includes(activeTab);
+  }, [activeTab]);
+
   const tabList = useMemo(() => {
     switch (source) {
       case PerpsTradingTablesSource.SpotTradingPage: {
@@ -169,8 +178,8 @@ const PerpsTradingTables: FC<{
         onMouseLeave={onMouseLeave}
         onMouseEnter={onMouseEnter}
         onRowClick={onRowClick}
-        selectedRowIds={selectedRowIds}
-        setSelectedRowIds={setSelectedRowIds}
+        selectedRowIds={supportsRowSelection ? selectedRowIds : undefined}
+        setSelectedRowIds={supportsRowSelection ? setSelectedRowIds : undefined}
         extraContent={
           <TableHeaderExtraContent
             onExport={handleExport}
