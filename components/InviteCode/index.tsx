@@ -6,7 +6,10 @@ import { cn } from '@/lib/utils';
 import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
 import { useWalletStatus } from 'superstack-wallet-sdk';
 import { Loader2 } from 'lucide-react';
-import { requestCheckWalletAuth } from '@/api/auth';
+import {
+  requestCheckWalletAuth,
+  checkAccessCodeAuthorization,
+} from '@/api/auth';
 import ArrowBackIcon from '@/public/wallet/arrow_back.svg';
 import { useRouter } from 'next/navigation';
 import Waiting from './Waiting';
@@ -21,6 +24,7 @@ import {
 import { useRefLink } from '@/hooks/use-ref-link';
 import { useAtom } from 'jotai';
 import ReflinkForm from './ReflinkForm';
+import AccessCodeForm from './AccessCodeForm';
 
 const enableWithoutCode =
   process.env.NEXT_PUBLIC_ENABLE_ENTER_WITHOUT_CODE === 'true';
@@ -28,6 +32,7 @@ const enableWithoutCode =
 let timeout: NodeJS.Timeout;
 const InviteCode = () => {
   const [isInvited, setIsInvited] = useState(false);
+  const [isAccessCodeAuthorized, setIsAccessCodeAuthorized] = useState(false);
   const { connect, disconnect } = useConnect();
   const { wallet } = useActiveWallet();
   const { isInitialized, isAuthenticated } = useWalletStatus();
@@ -36,7 +41,9 @@ const InviteCode = () => {
   const [step, setStep] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
   const [isCheckingAuth, setIsCheckingAuth] = useState(false);
-  const isLoading = !isInitialized || (!code && isCheckingAuth);
+  const [isCheckingAccessCode, setIsCheckingAccessCode] = useState(false);
+  const isLoading =
+    !isInitialized || (!code && isCheckingAuth) || isCheckingAccessCode;
   const [showEnterWithoutCode, setShowEnterWithoutCode] = useState(true);
   const router = useRouter();
   const t = useTranslations();
@@ -91,6 +98,24 @@ const InviteCode = () => {
   //     setIsCheckingAuth(false);
   //   }
   // };
+
+  const checkAccessCode = useCallback(async () => {
+    if (!wallet?.solanaAddress) return;
+
+    setIsCheckingAccessCode(true);
+    try {
+      const res = await checkAccessCodeAuthorization({
+        wallet_address: wallet.solanaAddress,
+      });
+
+      setIsAccessCodeAuthorized(res.status === 'Authorized');
+    } catch (err) {
+      console.error('Failed to check access code:', err);
+      setIsAccessCodeAuthorized(false);
+    } finally {
+      setIsCheckingAccessCode(false);
+    }
+  }, [wallet]);
 
   const fetchInviteStatus = useCallback(
     async (code?: string) => {
@@ -189,6 +214,8 @@ const InviteCode = () => {
     if (isInitialized) {
       if (isAuthenticated) {
         if (wallet?.solanaAddress) {
+          // Check both access code and invite status
+          checkAccessCode();
           fetchInviteStatus();
         }
       } else if (isEventListenerAdded) {
@@ -203,6 +230,7 @@ const InviteCode = () => {
     isEventListenerAdded,
     connect,
     fetchInviteStatus,
+    checkAccessCode,
     isAuthenticated,
     isInitialized,
     setIsInvited,
@@ -229,6 +257,12 @@ const InviteCode = () => {
       setIsInvited(false);
     }
   }, [isInvited, isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setIsAccessCodeAuthorized(false);
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (codeError) {
@@ -258,6 +292,13 @@ const InviteCode = () => {
   // }
   if (isInvited || isLoading || isOpen) {
     return;
+  }
+
+  // Show access code modal first if not authorized, then reflink modal
+  if (!isAccessCodeAuthorized) {
+    return (
+      <AccessCodeForm onAccessGranted={() => setIsAccessCodeAuthorized(true)} />
+    );
   }
 
   return <ReflinkForm fetchInviteStatus={fetchInviteStatus} />;
