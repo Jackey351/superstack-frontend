@@ -31,6 +31,8 @@ const PerpsTradingTables: FC<{
     onMouseLeave,
     onMouseEnter,
     onRowClick,
+    selectedRowIds,
+    setSelectedRowIds,
   } = useContext(PerpsTradingTablesContext);
   const { exportToCSV } = useExportCSV({
     filenamePrefix: activeTab.replace(/\s+/g, '_'),
@@ -60,6 +62,15 @@ const PerpsTradingTables: FC<{
   );
 
   const isMobile = useIsMobile();
+
+  // Tabs that support row selection
+  const supportsRowSelection = useMemo(() => {
+    return [
+      TradingTablesTabs.Positions,
+      TradingTablesTabs.OpenOrders,
+      TradingTablesTabs.TWAP,
+    ].includes(activeTab);
+  }, [activeTab]);
 
   const tabList = useMemo(() => {
     switch (source) {
@@ -167,6 +178,8 @@ const PerpsTradingTables: FC<{
         onMouseLeave={onMouseLeave}
         onMouseEnter={onMouseEnter}
         onRowClick={onRowClick}
+        selectedRowIds={supportsRowSelection ? selectedRowIds : undefined}
+        setSelectedRowIds={supportsRowSelection ? setSelectedRowIds : undefined}
         extraContent={
           <TableHeaderExtraContent
             onExport={handleExport}

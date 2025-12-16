@@ -10,7 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { FC, RefObject, useRef } from 'react';
+import { FC, RefObject, useRef, useEffect } from 'react';
 import { useScroll } from 'react-use';
 import { useTranslations } from 'next-intl';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -72,6 +72,8 @@ export interface TradingTableInnerProps {
   hideHeader?: boolean;
   disableHover?: boolean;
   disableAlternatingBg?: boolean;
+  selectedRowIds?: string[];
+  setSelectedRowIds?: (ids: string[]) => void;
 }
 
 export const TradingTableInner: FC<TradingTableInnerProps> = ({
@@ -90,11 +92,19 @@ export const TradingTableInner: FC<TradingTableInnerProps> = ({
   hideHeader = false,
   disableHover = false,
   disableAlternatingBg = false,
+  selectedRowIds = [],
+  setSelectedRowIds,
 }) => {
   const t = useTranslations();
   const isMobile = useIsMobile();
+  const tableContainerRef = useRef<HTMLDivElement>(null);
+  const lastSelectedIndexRef = useRef<number | null>(null);
 
-  const getRowBackgroundClass = (index: number) => {
+  const getRowBackgroundClass = (index: number, rowId?: string) => {
+    // Highlight selected rows with hover state
+    if (rowId && selectedRowIds.includes(rowId)) {
+      return 'bg-[#25272E] hover:bg-[#25272E]';
+    }
     if (disableAlternatingBg) {
       return 'bg-transparent';
     }
@@ -105,6 +115,84 @@ export const TradingTableInner: FC<TradingTableInnerProps> = ({
   };
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Handle row click to toggle selection
+  const handleRowClick = (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    row: any,
+    event: React.MouseEvent,
+    rowIndex: number,
+  ) => {
+    if (setSelectedRowIds && row.id) {
+      const isSelected = selectedRowIds.includes(row.id);
+
+      // Check if Shift is pressed for range selection
+      if (event.shiftKey && lastSelectedIndexRef.current !== null) {
+        // Range select: select all rows between last selected and current
+        const start = Math.min(lastSelectedIndexRef.current, rowIndex);
+        const end = Math.max(lastSelectedIndexRef.current, rowIndex);
+        const rangeIds = data
+          .slice(start, end + 1)
+          .map((r) => r.id)
+          .filter(Boolean);
+
+        // Merge with existing selection
+        const newSelection = Array.from(
+          new Set([...selectedRowIds, ...rangeIds]),
+        );
+        setSelectedRowIds(newSelection);
+        // Don't update lastSelectedIndexRef on shift+click
+      }
+      // Check if Cmd (Mac) or Ctrl (Windows/Linux) is pressed
+      else if (event.metaKey || event.ctrlKey) {
+        // Multi-select: toggle this row in the selection
+        if (isSelected) {
+          setSelectedRowIds(selectedRowIds.filter((id) => id !== row.id));
+        } else {
+          setSelectedRowIds([...selectedRowIds, row.id]);
+        }
+        lastSelectedIndexRef.current = rowIndex;
+      } else {
+        // Single select: if already selected alone, deselect, otherwise select only this row
+        if (selectedRowIds.length === 1 && isSelected) {
+          setSelectedRowIds([]);
+          lastSelectedIndexRef.current = null;
+        } else {
+          setSelectedRowIds([row.id]);
+          lastSelectedIndexRef.current = rowIndex;
+        }
+      }
+    }
+    // Call the original onRowClick if it exists
+    onRowClick?.(row);
+  };
+
+  // Handle clicks outside the table to deselect
+  useEffect(() => {
+    if (!setSelectedRowIds) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        tableContainerRef.current &&
+        !tableContainerRef.current.contains(event.target as Node)
+      ) {
+        setSelectedRowIds([]);
+        lastSelectedIndexRef.current = null;
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [setSelectedRowIds]);
+
+  // Reset last selected index when selection is cleared
+  useEffect(() => {
+    if (selectedRowIds.length === 0) {
+      lastSelectedIndexRef.current = null;
+    }
+  }, [selectedRowIds]);
 
   const { y: scrollY } = useScroll(
     scrollContainerRef as RefObject<HTMLElement>,
@@ -122,14 +210,20 @@ export const TradingTableInner: FC<TradingTableInnerProps> = ({
         columns={columns}
         loading={loading}
         error={error}
-        onRowClick={onRowClick}
+        onRowClick={handleRowClick}
         getActionButtons={(row) => getActionButtons(row, columns)}
+        selectedRowIds={selectedRowIds}
       />
     );
   }
 
   return (
-    <Table containerRef={scrollContainerRef}>
+    <Table
+      containerRef={(node) => {
+        scrollContainerRef.current = node;
+        tableContainerRef.current = node;
+      }}
+    >
       {!hideHeader && (
         <TableHeader
           className={cn(
@@ -159,10 +253,10 @@ export const TradingTableInner: FC<TradingTableInnerProps> = ({
               key={dataIndex}
               className={cn(
                 onRowClick ? 'cursor-pointer' : '',
-                getRowBackgroundClass(dataIndex),
+                getRowBackgroundClass(dataIndex, row.id),
                 disableHover && 'hover:bg-transparent',
               )}
-              onClick={() => onRowClick?.(row)}
+              onClick={(e) => handleRowClick(row, e, dataIndex)}
             >
               {columns.map((col, index) => (
                 <TableCell

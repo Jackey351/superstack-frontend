@@ -93,6 +93,8 @@ export const HyperbeatVaultTableProvider: FC<{
         positionsCount: vaultDetail?.currentPositions?.detailed?.length ?? 0,
         openOrdersCount: 0,
         twapCount: 0,
+        selectedRowIds: [],
+        setSelectedRowIds: () => {},
         onMouseLeave: () => {},
         onMouseEnter: () => {},
       }}

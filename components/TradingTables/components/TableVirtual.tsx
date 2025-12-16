@@ -83,6 +83,8 @@ interface TradingTableProps {
   isPortfolioPage?: boolean;
   isViewAllModal?: boolean;
   activeTab?: string;
+  selectedRowIds?: string[];
+  setSelectedRowIds?: (ids: string[]) => void;
 }
 
 export const TableVirtual: FC<TradingTableProps> = ({
