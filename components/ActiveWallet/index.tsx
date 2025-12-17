@@ -20,7 +20,6 @@ import { useVault } from '@/hooks/use-vault';
 import { useActiveWallet } from '@/context/wallet';
 import VaultIcon from '@/public/vault.svg';
 import SubAccountIcon from '@/public/person.svg';
-import AccountSelector from '../AccountSelector';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 import {
   KEYBOARD_SHORTCUTS,
@@ -41,19 +40,8 @@ const ActiveWallet: FC<{
   } = useVault();
   const { accountName } = useMisc();
   const { publicKey, disconnect: disconnectSolana } = useSolanaWallet();
-  const [accountSelectorOpen, setAccountSelectorOpen] = useState(false);
-  const hasMultipleAccounts =
-    userLeadingVaults.data.length > 0 || hyperliquidSubAccounts.length > 0;
 
-  const handleMouseEnter = useCallback(() => {
-    if (!hasMultipleAccounts) return;
-    setAccountSelectorOpen(true);
-  }, [hasMultipleAccounts]);
-  const handleMouseLeave = useCallback(() => {
-    setAccountSelectorOpen(false);
-  }, []);
   const handleOpenDrawer = useCallback(() => {
-    setAccountSelectorOpen(false);
     setDrawerOpen(true);
   }, []);
 
@@ -105,8 +93,6 @@ const ActiveWallet: FC<{
         className,
       )}
       onClick={handleOpenDrawer}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
     >
       {wallet?.isHyperliquidVaultEthereumAddress ? (
         <VaultIcon className="size-4" />
@@ -131,16 +117,6 @@ const ActiveWallet: FC<{
         shortcutKey="PROFILE"
         className="hidden scale-80 md:flex"
       />
-      {hasMultipleAccounts && (
-        <AccountSelector
-          showWalletTrigger
-          showAddress
-          showCheck={false}
-          onClickWalletTrigger={handleOpenDrawer}
-          open={accountSelectorOpen}
-          onOpenChange={setAccountSelectorOpen}
-        />
-      )}
     </Button>
   );
 
