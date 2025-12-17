@@ -19,15 +19,17 @@ import {
   enterWithoutCodeSuccessAtom,
 } from '@/context/referral';
 import { useRefLink } from '@/hooks/use-ref-link';
-import { useAtom } from 'jotai';
+import { atom, useAtom } from 'jotai';
 import ReflinkForm from './ReflinkForm';
 
 const enableWithoutCode =
   process.env.NEXT_PUBLIC_ENABLE_ENTER_WITHOUT_CODE === 'true';
 
+export const isInvitedAtom = atom(false);
+
 let timeout: NodeJS.Timeout;
 const InviteCode = () => {
-  const [isInvited, setIsInvited] = useState(false);
+  const [isInvited, setIsInvited] = useAtom(isInvitedAtom);
   const { connect, disconnect } = useConnect();
   const { wallet } = useActiveWallet();
   const { isInitialized, isAuthenticated } = useWalletStatus();
@@ -144,7 +146,7 @@ const InviteCode = () => {
           setIsCheckingAuth(false);
         });
     },
-    [disconnect, router, setIsOpen, t, wallet],
+    [disconnect, router, setIsInvited, setIsOpen, t, wallet],
   );
   const handleChange = useCallback(
     (value: string) => {
@@ -228,7 +230,7 @@ const InviteCode = () => {
     if (isInvited && !isAuthenticated) {
       setIsInvited(false);
     }
-  }, [isInvited, isAuthenticated]);
+  }, [isInvited, isAuthenticated, setIsInvited]);
 
   useEffect(() => {
     if (codeError) {

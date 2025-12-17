@@ -12,6 +12,8 @@ import AnnouncementDetailDialog from './AnnouncementDetailDialog';
 import { useWaitlist } from '@/hooks/use-waitlist';
 import { IS_PROD_ENV } from '@/constants';
 import { useWallet } from 'superstack-wallet-sdk';
+import { isInvitedAtom } from '@/components/InviteCode';
+import { useAtom } from 'jotai';
 
 const pageSize = 1000;
 const AnnouncementNotification = () => {
@@ -21,6 +23,7 @@ const AnnouncementNotification = () => {
   const [offset, setOffset] = useState(0);
   const { myWaitList } = useWaitlist();
   const { wallet } = useWallet();
+  const [isInvited] = useAtom(isInvitedAtom);
 
   const { data: announcements } = useQuery({
     queryKey: ['announcements', { limit: pageSize, offset, order: 'desc' }],
@@ -84,12 +87,12 @@ const AnnouncementNotification = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [containerRef.current]);
 
-  if (!announcement || isFetchingCWI || !wallet?.address) {
+  if (!announcement || isFetchingCWI || !wallet?.address || !isInvited) {
     return;
   }
 
   return (
-    <div className="fixed right-[16px] bottom-[40px] z-100">
+    <div className="fixed right-[16px] bottom-[40px] z-49">
       {filteredCardList.length > 1 && (
         <div className="absolute inset-0 -top-2 -z-1 rounded-xl border border-white/5 bg-white/2 backdrop-blur-[20px]" />
       )}
