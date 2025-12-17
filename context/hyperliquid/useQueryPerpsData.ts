@@ -31,30 +31,62 @@ const getFullData = (
   return meta.universe.map((universe, index) => {
     let coinIndex = index;
     let displaySymbol = universe.name;
-    if (dex === HYPERLIQUID_EXTRA_DEX_MAP.xyz.name) {
-      coinIndex = 100000 + HYPERLIQUID_EXTRA_DEX_MAP.xyz.index * 10000 + index;
-      displaySymbol = universe.name.replace('xyz:', '');
+    if (dex !== 'hyperliquid') {
+      const dexInfo = Object.values(HYPERLIQUID_EXTRA_DEX_MAP).find(
+        (dexData) => dexData.name === dex,
+      );
+      coinIndex = 100000 + (dexInfo?.index ?? 0) * 10000 + index;
+      displaySymbol = universe.name.replace(`${dex}:`, '');
     }
     const item: PerpData = {
       ...universe,
-      ...assetCtxs[index],
+      ...(assetCtxs[index] ?? {
+        funding: '0',
+        openInterest: '0',
+        prevDayPx: '0',
+        dayNtlVlm: '0',
+        premium: '0',
+        oraclePx: '0',
+        markPx: '0',
+        midPx: '0',
+        impactPxs: ['0', '0'],
+        dayBaseVlm: '0',
+      }),
       displaySymbol,
       coinIndex,
       metaIndex: index,
       marginTables: meta.marginTables,
       lastPx:
-        assetCtxs[index].midPx ??
-        assetCtxs[index].markPx ??
-        assetCtxs[index].oraclePx ??
+        assetCtxs[index]?.midPx ??
+        assetCtxs[index]?.markPx ??
+        assetCtxs[index]?.oraclePx ??
         '0',
-      change24h:
-        (Number(assetCtxs[index].markPx) - Number(assetCtxs[index].prevDayPx)) /
-        Number(assetCtxs[index].prevDayPx),
-      openInterestUsd:
-        Number(assetCtxs[index].openInterest) *
-        Number(assetCtxs[index].oraclePx),
+      change24h: assetCtxs[index]
+        ? (Number(assetCtxs[index].markPx) -
+            Number(assetCtxs[index].prevDayPx)) /
+          Number(assetCtxs[index].prevDayPx)
+        : 0,
+      openInterestUsd: assetCtxs[index]
+        ? Number(assetCtxs[index].openInterest) *
+          Number(assetCtxs[index].oraclePx)
+        : 0,
     };
-    return { item, universe, assetCtx: assetCtxs[index] };
+    return {
+      item,
+      universe,
+      assetCtx: assetCtxs[index] ?? {
+        funding: '0',
+        openInterest: '0',
+        prevDayPx: '0',
+        dayNtlVlm: '0',
+        premium: '0',
+        oraclePx: '0',
+        markPx: '0',
+        midPx: '0',
+        impactPxs: ['0', '0'],
+        dayBaseVlm: '0',
+      },
+    };
   });
 };
 
@@ -74,13 +106,8 @@ export const useQueryPerpsData = () => {
   const { data: initialPerpsMetaDataByDex, status } = useQuery({
     queryKey: ['perps-markets-data'],
     queryFn: async () => {
-      const res = await Promise.all([
-        hyperliquidService.getMarketMeta(),
-        hyperliquidService.getMarketMeta({
-          dex: HYPERLIQUID_EXTRA_DEX_MAP.xyz.name,
-        }),
-      ]);
-      const [[meta, assetCtxs], [xyzMeta, xyzAssetCtxs]] = res;
+      const res = await hyperliquidService.infoClient.allPerpMetas();
+      const [meta, ...hip3Meta] = res;
 
       const result = new Map<
         string,
@@ -93,17 +120,21 @@ export const useQueryPerpsData = () => {
           'hyperliquid',
           {
             meta,
-            assetCtxs,
-          },
-        ],
-        [
-          HYPERLIQUID_EXTRA_DEX_MAP.xyz.name,
-          {
-            meta: xyzMeta,
-            assetCtxs: xyzAssetCtxs,
+            assetCtxs: [],
           },
         ],
       ]);
+      hip3Meta.forEach((meta, index) => {
+        const dex = Object.values(HYPERLIQUID_EXTRA_DEX_MAP).find(
+          (dex) => dex.index === index,
+        );
+        if (dex) {
+          result.set(dex.name, {
+            meta,
+            assetCtxs: [],
+          });
+        }
+      });
       return result;
     },
   });
@@ -115,70 +146,43 @@ export const useQueryPerpsData = () => {
   }, [initialPerpsMetaDataByDex, status]);
   useEffect(() => {
     let cancelled = false;
-    let unsub: WebSocketSubscription | null = null;
-    hyperliquidService.subscriptionClient
-      .assetCtxs(
-        throttle((data: AssetCtxsWsEvent) => {
-          if (data.dex !== '') {
-            return;
-          }
-          setPerpsMetaDataByDex((prev) => {
-            const newMap = new Map(prev);
-            newMap.set('hyperliquid', {
-              meta: prev.get('hyperliquid')?.meta ?? {
-                universe: [],
-                marginTables: [],
-                collateralToken: 0,
-              },
-              assetCtxs: data.ctxs,
-            });
-            return newMap;
+    const unsub: WebSocketSubscription[] = [];
+    Object.values(HYPERLIQUID_EXTRA_DEX_MAP)
+      .map((dex) => dex.name)
+      .forEach((dex) => {
+        hyperliquidService.subscriptionClient
+          .assetCtxs(
+            { dex },
+            throttle((data: AssetCtxsWsEvent) => {
+              if (data.dex !== dex) {
+                return;
+              }
+              setPerpsMetaDataByDex((prev) => {
+                const newMap = new Map(prev);
+                const key = dex === '' ? 'hyperliquid' : dex;
+                newMap.set(key, {
+                  meta: prev.get(key)?.meta ?? {
+                    universe: [],
+                    marginTables: [],
+                    collateralToken: 0,
+                  },
+                  assetCtxs: data.ctxs,
+                });
+                return newMap;
+              });
+            }, 1000),
+          )
+          .then((sub) => {
+            if (cancelled) {
+              sub.unsubscribe();
+            } else {
+              unsub.push(sub);
+            }
           });
-        }, 1000),
-      )
-      .then((sub) => {
-        if (cancelled) {
-          sub.unsubscribe();
-        } else {
-          unsub = sub;
-        }
       });
     return () => {
       cancelled = true;
-      unsub?.unsubscribe();
-    };
-  }, []);
-  useEffect(() => {
-    let cancelled = false;
-    let unsub: WebSocketSubscription | null = null;
-    hyperliquidService.subscriptionClient
-      .assetCtxs({ dex: HYPERLIQUID_EXTRA_DEX_MAP.xyz.name }, (data) => {
-        if (data.dex !== HYPERLIQUID_EXTRA_DEX_MAP.xyz.name) {
-          return;
-        }
-        setPerpsMetaDataByDex((prev) => {
-          const newMap = new Map(prev);
-          newMap.set(HYPERLIQUID_EXTRA_DEX_MAP.xyz.name, {
-            meta: prev.get(HYPERLIQUID_EXTRA_DEX_MAP.xyz.name)?.meta ?? {
-              universe: [],
-              marginTables: [],
-              collateralToken: 0,
-            },
-            assetCtxs: data.ctxs,
-          });
-          return newMap;
-        });
-      })
-      .then((sub) => {
-        if (cancelled) {
-          sub.unsubscribe();
-        } else {
-          unsub = sub;
-        }
-      });
-    return () => {
-      cancelled = true;
-      unsub?.unsubscribe();
+      unsub.forEach((sub) => sub.unsubscribe());
     };
   }, []);
   useEffect(() => {
