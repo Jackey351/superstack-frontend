@@ -12,7 +12,7 @@ import { AccountDetails, CreditStats } from './components';
 import BorrowActionsModal from './components/BorrowActions';
 import { BorrowActionsType } from './components/BorrowActions/context/types';
 import { useQueryCrossMarginGeneralInfo } from './hooks/useQueryCrossMarginGeneralInfo';
-import { useQueryCrossMarginOpenPositions } from './hooks/useQueryCrossMarginOpenPositions';
+// import { useQueryCrossMarginOpenPositions } from './hooks/useQueryCrossMarginOpenPositions';
 
 const CreditV2: FC = () => {
   // const query = useSearchParams();
@@ -22,7 +22,7 @@ const CreditV2: FC = () => {
   const t = useTranslations();
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
-  const { data: openPositions } = useQueryCrossMarginOpenPositions();
+  // const { data: openPositions } = useQueryCrossMarginOpenPositions();
 
   // const { myWaitList } = useWaitlist();
 
@@ -56,19 +56,17 @@ const CreditV2: FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          {openPositions?.positions?.length === 0 && (
-            <BorrowActionsModal
-              type={BorrowActionsType.Borrow}
-              collateralToken={{
-                chain: TokenChain.HyperCore,
-                pairName: `UBTC_USDC`,
-              }}
-              borrowToken={BaseToken.HyperPerpsUSDC}
-              trigger={
-                <Button className="h-9 px-4 font-medium">{t('Borrow')}</Button>
-              }
-            />
-          )}
+          <BorrowActionsModal
+            type={BorrowActionsType.Borrow}
+            collateralToken={{
+              chain: TokenChain.HyperCore,
+              pairName: `UBTC_USDC`,
+            }}
+            borrowToken={BaseToken.HyperPerpsUSDC}
+            trigger={
+              <Button className="h-9 px-4 font-medium">{t('Borrow')}</Button>
+            }
+          />
         </div>
       </div>
 

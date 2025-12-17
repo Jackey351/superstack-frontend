@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { TokenView } from '@/services/OrderService/types';
 import { useCalculator } from './useCalculator';
 import { useButtonStatus } from './useButtonStatus';
@@ -5,10 +6,6 @@ import { UseFormReturn } from 'react-hook-form';
 import { borrowActionsSchema } from '../schema';
 import { z } from 'zod';
 import { useSubmit } from './useSubmit';
-import {
-  CrossMarginGeneralInfoResponse,
-  UserOpenPositionsResponse,
-} from 'superstack-wallet-sdk';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
 import { usePriceInfo } from './usePriceInfo';
 
@@ -19,11 +16,11 @@ export enum BorrowActionsType {
 }
 
 export interface BorrowActionsContextType {
-  generalInfo: CrossMarginGeneralInfoResponse | undefined;
+  generalInfo: any | undefined;
   isLoadingGeneralInfo: boolean;
-  openPositionsResponse: UserOpenPositionsResponse | undefined;
+  openPositionsResponse: any | undefined;
   isLoadingOpenPositions: boolean;
-  currentPosition: UserOpenPositionsResponse['positions'][number] | undefined;
+  currentPosition: any | undefined;
   repaySelectedToken: AccountToken | undefined;
   setRepaySelectedTokenId: (tokenId: string | null) => void;
   type: BorrowActionsType;

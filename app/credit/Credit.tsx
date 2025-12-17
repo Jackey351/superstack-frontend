@@ -9,7 +9,7 @@ import { useQueryCrossMarginGeneralInfo } from './hooks/useQueryCrossMarginGener
 import { BaseToken, TokenChain } from '@/services/OrderService/types';
 import BorrowActionsModal from './components/BorrowActions';
 import { BorrowActionsType } from './components/BorrowActions/context/types';
-import { useQueryCrossMarginOpenPositions } from './hooks/useQueryCrossMarginOpenPositions';
+// import { useQueryCrossMarginOpenPositions } from './hooks/useQueryCrossMarginOpenPositions';
 import { ConnectWalletProvider } from './components/Waitlist/ConnectWalletContext';
 import Waitlist from './components/Waitlist';
 import { useSearchParams } from 'next/navigation';
@@ -21,7 +21,7 @@ const Credit: FC = () => {
   const t = useTranslations();
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
-  const { data: openPositions } = useQueryCrossMarginOpenPositions();
+  // const { data: openPositions } = useQueryCrossMarginOpenPositions();
 
   const { myWaitList } = useWaitlist();
 
@@ -55,19 +55,19 @@ const Credit: FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          {openPositions?.positions?.length === 0 && (
-            <BorrowActionsModal
-              type={BorrowActionsType.Borrow}
-              collateralToken={{
-                chain: TokenChain.HyperCore,
-                pairName: `UBTC_USDC`,
-              }}
-              borrowToken={BaseToken.HyperPerpsUSDC}
-              trigger={
-                <Button className="h-9 px-4 font-medium">{t('Borrow')}</Button>
-              }
-            />
-          )}
+          {/* {openPositions?.positions?.length === 0 && ( */}
+          <BorrowActionsModal
+            type={BorrowActionsType.Borrow}
+            collateralToken={{
+              chain: TokenChain.HyperCore,
+              pairName: `UBTC_USDC`,
+            }}
+            borrowToken={BaseToken.HyperPerpsUSDC}
+            trigger={
+              <Button className="h-9 px-4 font-medium">{t('Borrow')}</Button>
+            }
+          />
+          {/* )} */}
         </div>
       </div>
 

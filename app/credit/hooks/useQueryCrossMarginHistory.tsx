@@ -12,7 +12,7 @@ export const useQueryCrossMarginHistory = ({
 
   const { refetch, data, isLoading } = useQuery({
     queryKey: ['credit-margin-history'],
-    queryFn: () => wallet?.getCrossMarginHistory(),
+    // queryFn: () => wallet?.getCrossMarginHistory(),
     enabled: Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
   });
 

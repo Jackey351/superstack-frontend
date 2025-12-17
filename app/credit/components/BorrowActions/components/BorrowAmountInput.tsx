@@ -4,7 +4,6 @@ import { useBorrowActionsContext } from '../context';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { CollateralAsset } from 'superstack-wallet-sdk';
 import BigNumber from 'bignumber.js';
 
 const BorrowAmountInput = () => {
@@ -34,9 +33,7 @@ const BorrowAmountInput = () => {
         key="core.receive.amountInNative"
         subtitle={
           BigNumber(
-            calculator.borrowQuote?.collateral_asset_infos[
-              CollateralAsset.HypercoreSpotBTC
-            ].amount ?? '0',
+            calculator.borrowQuote?.collateral_asset_infos['BTC'].amount ?? '0',
           ).isEqualTo(collateralAmount) && (
             <div className="flex flex-row items-center gap-2">
               {calculator.borrowQuote?.max_borrowed_amount}

@@ -7,6 +7,7 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { useActiveWallet } from 'superstack-wallet-sdk';
 
 export enum AccountMode {
   BASIC = 'basic',
@@ -51,6 +52,7 @@ export const AccountSelectorProvider: FC<{
   open: boolean;
   setOpen: (open: boolean) => void;
 }> = ({ children, open, setOpen }) => {
+  const { wallet } = useActiveWallet();
   const [createAccountOpen, setCreateAccountOpen] = useState(false);
   const [mode, setMode] = useState<AccountMode | null>(null);
   const [accountName, setAccountName] = useState('');
@@ -59,10 +61,14 @@ export const AccountSelectorProvider: FC<{
     CreateAccountStep.SELECT_MODE,
   );
 
-  const onSubmit = useCallback(() => {
+  const onSubmit = useCallback(async () => {
+    if (!wallet?.solanaAddress) {
+      return;
+    }
     setIsLoading(true);
     try {
-      console.log('onSubmit');
+      const res = await wallet.createSubAccount(accountName);
+      console.log('res: ', res);
     } catch (error) {
       console.error(error);
     } finally {
@@ -70,7 +76,7 @@ export const AccountSelectorProvider: FC<{
       setOpen(false);
       setCreateAccountOpen(false);
     }
-  }, [setOpen]);
+  }, [accountName, setOpen, wallet]);
 
   useEffect(() => {
     if (!open) {

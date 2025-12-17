@@ -3,7 +3,6 @@ import { ChainType } from '@/components/DepositModal/store';
 import { CoinglassHeatmapTimeRange } from '@/components/TradingPage/components/Chart/LiquidationHeatMapToolBar';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { UserFundingParameters } from '@nktkas/hyperliquid';
-import { WalletClient } from 'superstack-wallet-sdk';
 import { fetchActivity, fetchVaultDepositWithdrawActivity } from './activity';
 import { fetchAnnouncements } from './announcement';
 import {
@@ -251,15 +250,18 @@ declare module '@tanstack/react-query' {
       | ['announcements-pagination', Parameters<typeof fetchAnnouncements>[0]]
       | [
           'cross-margin-fetch-borrow-qoute',
-          Parameters<WalletClient['getCrossMarginBorrowQuote']>[0],
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          any,
         ]
       | [
           'cross-margin-fetch-repay-qoute',
-          Parameters<WalletClient['getCrossMarginRepayQuote']>[0],
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          any,
         ]
       | [
           'cross-margin-fetch-adjust-qoute',
-          Parameters<WalletClient['adjustCrossMarginMargin']>[0],
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          any,
         ]
       | ['credit-margin-general-info']
       | ['credit-margin-history']

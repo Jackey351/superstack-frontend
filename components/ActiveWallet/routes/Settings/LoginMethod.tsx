@@ -42,7 +42,6 @@ const LoginMethod = () => {
         const key = Object.keys(socialInfos[0])[0] as SocialType;
         switch (key) {
           case 'Google':
-          case 'Email':
             info = socialInfos[0][key].email ?? '';
             break;
           case 'Twitter':
