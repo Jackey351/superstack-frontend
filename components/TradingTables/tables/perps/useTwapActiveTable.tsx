@@ -214,7 +214,6 @@ export function useTwapActiveTable({
             amountUsd={Number(row.sz)}
             amountNative={Number(row.sz)}
             isBuy={row.side === 'B'}
-            symbol="USDC"
             align="left"
           />
         ),

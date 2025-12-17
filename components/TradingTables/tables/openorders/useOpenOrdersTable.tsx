@@ -29,6 +29,7 @@ export type OpenOrderItem = {
 
 export function useOpenOrdersTableColumns(
   handleCancelAllOrders: () => Promise<void>,
+  selectedRowIds: string[] = [],
 ) {
   const t = useTranslations();
 
@@ -87,6 +88,13 @@ export function useOpenOrdersTableColumns(
       },
       {
         header: () => {
+          const buttonText =
+            selectedRowIds.length > 0
+              ? selectedRowIds.length === 1
+                ? t('Cancel Selected')
+                : `${t('Cancel Selected')} (${selectedRowIds.length})`
+              : t('Cancel All');
+
           return (
             <div className="flex items-center justify-start px-3">
               <Button
@@ -94,7 +102,7 @@ export function useOpenOrdersTableColumns(
                 className="h-auto rounded-md px-1.5 py-0.5 text-xs"
                 onClick={handleCancelAllOrders}
               >
-                {t('Cancel All')}
+                {buttonText}
               </Button>
             </div>
           );
@@ -102,7 +110,7 @@ export function useOpenOrdersTableColumns(
         cell: (row: OpenOrderItem) => row.action,
       },
     ];
-  }, [handleCancelAllOrders, t]);
+  }, [handleCancelAllOrders, selectedRowIds, t]);
 
   return openOrdersColumns;
 }
@@ -111,10 +119,14 @@ export const useOpenOrdersTable = ({
   isCurrentWallet,
   enabled = true,
   walletAddress,
+  selectedRowIds = [],
+  setSelectedRowIds,
 }: {
   isCurrentWallet: boolean;
   enabled?: boolean;
   walletAddress: string | undefined;
+  selectedRowIds?: string[];
+  setSelectedRowIds?: (ids: string[]) => void;
 }) => {
   const t = useTranslations();
   const {
@@ -140,6 +152,19 @@ export const useOpenOrdersTable = ({
   });
 
   const handleCancelAllOrders = useCallback(async () => {
+    // If rows are selected, cancel only those orders
+    if (selectedRowIds.length > 0) {
+      // Try to cancel from both perps and spot orders
+      const perpsSuccess = await perpsHandleCancelAllOrders(selectedRowIds);
+      const spotSuccess = await spotHandleCancelAllOrders(selectedRowIds);
+
+      if (perpsSuccess || spotSuccess) {
+        setSelectedRowIds?.([]);
+      }
+      return;
+    }
+
+    // If no row is selected, cancel all orders
     const isPerpsSuccess = await perpsHandleCancelAllOrders();
     if (isPerpsSuccess) {
       const isSpotSuccess = await spotHandleCancelAllOrders();
@@ -147,9 +172,18 @@ export const useOpenOrdersTable = ({
         toast.success(t('Orders cancelled'));
       }
     }
-  }, [perpsHandleCancelAllOrders, t, spotHandleCancelAllOrders]);
+  }, [
+    selectedRowIds,
+    perpsHandleCancelAllOrders,
+    spotHandleCancelAllOrders,
+    setSelectedRowIds,
+    t,
+  ]);
 
-  const openOrdersColumns = useOpenOrdersTableColumns(handleCancelAllOrders);
+  const openOrdersColumns = useOpenOrdersTableColumns(
+    handleCancelAllOrders,
+    selectedRowIds,
+  );
 
   return useMemo(() => {
     return {

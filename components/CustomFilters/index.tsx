@@ -191,7 +191,7 @@ const CustomFilters = ({ perps }: { perps?: boolean }) => {
       return (
         <div
           key={key}
-          className="flex h-8 items-center gap-1 rounded-md bg-white/10 px-3 py-1 text-sm transition-colors duration-200"
+          className="bg-white-300 border-white-100 flex h-8 items-center gap-1 rounded-md border px-3 py-1 text-sm transition-colors duration-200"
         >
           <span className="text-slate-300">{label}:</span>
           <span className="inline-block max-w-[100px] truncate text-slate-50">
@@ -225,7 +225,7 @@ const CustomFilters = ({ perps }: { perps?: boolean }) => {
           >
             <ListFilter className="size-4 flex-shrink-0" />
             {diffLength > 0 && (
-              <span className="bg-brand-primary flex size-4 items-center justify-center rounded-xs text-xs">
+              <span className="bg-brand-primary/70 flex size-4 items-center justify-center rounded-sm text-xs">
                 {diffLength}
               </span>
             )}

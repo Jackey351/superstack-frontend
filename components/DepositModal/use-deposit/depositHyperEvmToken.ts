@@ -130,7 +130,6 @@ export const useDepositHyperEvmToken = () => {
         signatureChainId: '0x3e7',
         transport: new HttpTransport(),
       });
-
       try {
         await exchangeClient?.spotSend({
           amount: payAmountInNative,
