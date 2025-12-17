@@ -134,6 +134,7 @@ const OrderForm: FC<{
             return (
               <>
                 <div className="flex flex-col gap-2">
+                  {basePayTokenSelect}
                   {stopLossTriggerPriceInput}
                   {payAmountInput}
                 </div>
@@ -146,6 +147,7 @@ const OrderForm: FC<{
             return (
               <>
                 <div className="flex flex-col gap-2">
+                  {basePayTokenSelect}
                   {stopLossTriggerPriceInput}
                   {stopLossPriceInput}
                   {payAmountInput}
