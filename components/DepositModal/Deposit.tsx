@@ -5,7 +5,7 @@ import IconMetamask from '@/public/icon-metamask.svg';
 import IconLighter from '@/public/lighter.svg';
 import IconOKX from '@/public/icon-okx-wallet.svg';
 import IconPhantom from '@/public/icon-phantom.svg';
-import IconInfo from '@/public/error.svg';
+// import IconInfo from '@/public/error.svg';
 // import IconError from '@/public/error2.svg';
 import { FC, useEffect, useMemo } from 'react';
 import TxResult from '../ActiveWallet/components/TxResult';
@@ -17,7 +17,7 @@ import {
   selectedChainDetailAtom,
   useActiveWalletAddress,
   useConnectedWalletType,
-  useIsBridgeBalanceInsufficientAtom,
+  // useIsBridgeBalanceInsufficientAtom,
   useNetworkV2,
   useTargetChain,
   useTokenListData,
@@ -70,7 +70,7 @@ const Deposit: FC = () => {
     isFreshHyperliquidAccount,
   } = useDeposit();
   const { isLoadTokenBalance } = useTokenListData();
-  const [isBridgeBalanceInsufficient] = useIsBridgeBalanceInsufficientAtom();
+  // const [isBridgeBalanceInsufficient] = useIsBridgeBalanceInsufficientAtom();
   const getWalletIcon = () => {
     switch (connectedWalletType) {
       case WalletType.PHANTOM:
@@ -312,7 +312,7 @@ const Deposit: FC = () => {
             <label>{t('Bridge Fee')}</label>
           </div>
         )} */}
-        {isBridgeBalanceInsufficient !== null &&
+        {/* {isBridgeBalanceInsufficient !== null &&
           networkV2 === NetworkV2.Hypercore && (
             <div className="flex items-start gap-1.5 text-xs text-slate-500">
               <div className="flex h-4 items-center">
@@ -328,7 +328,7 @@ const Deposit: FC = () => {
                     : 'fast_bridge_tip',
               )}
             </div>
-          )}
+          )} */}
         {selectedTokenInfo?.type === 'layerzero' && (
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <Info className="size-3 text-slate-500" />

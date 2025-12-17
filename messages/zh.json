@@ -1102,5 +1102,6 @@
   "Filled Size": "Filled Size",
   "Closed": "Closed",
   "Opened": "Opened",
-  "Close Price": "Close Price"
+  "Close Price": "Close Price",
+  "Amount Too Large": "Amount Too Large"
 }

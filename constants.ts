@@ -3,6 +3,8 @@ export const USDT_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
 export const HYPERLIQUID_USDC_MINT =
   '0xaf88d065e77c8cc2239327c5edb3a432268e5831';
 export const HYPERLIQUID_SPOT_USDC_MINT = '0x6d1e7cde53ba9467b783cb7c530ce054';
+export const ARBITRUM_HYPERCORE_BRIDGE =
+  '0x2df1c51e09aecf9cacb7bc98cb1742757f163df7';
 
 export const isHyperliquidUSDC = (address: string) => {
   return (
