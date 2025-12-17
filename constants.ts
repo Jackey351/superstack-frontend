@@ -131,9 +131,25 @@ export const HLP_VAULT_ADDRESS = isHyperliquidTestnet()
   : '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303';
 
 export const HYPERLIQUID_EXTRA_DEX_MAP = {
+  hyperliquid: {
+    name: '',
+    index: 0,
+  },
   xyz: {
     name: isHyperliquidTestnet() ? 'z' : 'xyz',
     index: isHyperliquidTestnet() ? 41 : 1,
+  },
+  Ventuals: {
+    name: isHyperliquidTestnet() ? 'venone' : 'vntl',
+    index: isHyperliquidTestnet() ? 16 : 3,
+  },
+  felix: {
+    name: isHyperliquidTestnet() ? 'felix' : 'flx',
+    index: isHyperliquidTestnet() ? 4 : 2,
+  },
+  Hyena: {
+    name: isHyperliquidTestnet() ? 'hyna' : 'hyna',
+    index: isHyperliquidTestnet() ? 118 : 4,
   },
 };
 
