@@ -251,22 +251,38 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     );
   }, [wallet?.ethereumAddress]);
   useEffect(() => {
-    if (
-      !superstackWallet?.ethereumAddress ||
-      !superstackWallet?.solanaAddress
-    ) {
+    if (!currentMainAccount || !superstackWallet?.id) {
       setWallet(undefined);
       setCurrentMainAccount(undefined);
       return;
     }
-    localStorage.setItem('userId', superstackWallet.id!);
-    const superstackWalletEthereumAddress = superstackWallet?.ethereumAddress;
+    localStorage.setItem('userId', superstackWallet.id);
+    const superstackWalletEthereumAddress = currentMainAccount;
+    const ethereumMainMainAccount = walletInfo?.wallets.find(
+      (w) => w.address.toLowerCase() === currentMainAccount.toLowerCase(),
+    );
+    const solanaMainAccount = walletInfo?.wallets.find(
+      (w) =>
+        w.account_index === ethereumMainMainAccount?.account_index &&
+        w.network === Network.Solana,
+    );
+    if (!ethereumMainMainAccount?.address || !solanaMainAccount?.address) {
+      setWallet(undefined);
+      setCurrentMainAccount(undefined);
+      return;
+    }
+    const forwardSolanaAddress = walletInfo?.wallets.find(
+      (w) =>
+        w.account_index === ethereumMainMainAccount.account_index &&
+        (w.wallet_set.startsWith('Forward-') ||
+          w.wallet_set.startsWith('SecondaryForward-')),
+    )?.address;
     // const superstackWalletEthereumAddress =
     //   '0x75ccc6a7c12704c050b19fb79da0bbd7a00cc3d3';
     const newWallet: ActiveWalletInfo = {
       userId: superstackWallet.id,
-      solanaAddress: superstackWallet.solanaAddress,
-      forwardSolanaAddress: superstackWallet.forwardSolanaAddress,
+      solanaAddress: solanaMainAccount.address,
+      forwardSolanaAddress: forwardSolanaAddress ?? '',
       ethereumAddress: '' as `0x${string}`,
       ethereumMainAddress: '' as `0x${string}`,
       isHyperliquidVaultEthereumAddress: false,
@@ -320,14 +336,13 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     }
     setWallet(newWallet);
   }, [
+    currentMainAccount,
     hyperliquidSubAccounts,
     hyperliquidSubAccountsStatus,
-    superstackWallet?.ethereumAddress,
-    superstackWallet?.forwardSolanaAddress,
     superstackWallet?.id,
-    superstackWallet?.solanaAddress,
     userLeadingVaults,
     userLeadingVaultsStatus,
+    walletInfo?.wallets,
   ]);
   useEffect(() => {
     setActiveWallet(wallet);

@@ -1,4 +1,4 @@
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import {
   useEffect,
   useMemo,
