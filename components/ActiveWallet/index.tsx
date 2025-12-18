@@ -28,6 +28,7 @@ import {
 } from '@/lib/keyboard-shortcuts';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { evmWalletService } from '@/services/evm';
+import { lighterService } from '@/services/lighter';
 
 const ActiveWallet: FC<{
   className?: string;
@@ -56,6 +57,7 @@ const ActiveWallet: FC<{
     hyperEvmTransferService.setWallet(undefined);
     hyperliquidService.orders.setWallet(undefined);
     evmWalletService.setWallet(undefined);
+    lighterService.setWallet(undefined);
     localStorage.removeItem('userId');
   }, [disconnect, disconnectSolana, publicKey]);
 
@@ -64,6 +66,7 @@ const ActiveWallet: FC<{
     hyperEvmTransferService.setWallet(cliqueWallet ?? undefined);
     hyperliquidService.orders.setWallet(cliqueWallet ?? undefined);
     evmWalletService.setWallet(cliqueWallet ?? undefined);
+    lighterService.setWallet(cliqueWallet ?? undefined);
   }, [cliqueWallet]);
 
   useEffect(() => {

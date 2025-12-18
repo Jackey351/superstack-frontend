@@ -6,7 +6,6 @@
 
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import { LighterService } from './LighterService';
 import {
   AccountInfo,
   CreateIntentAddressParams,
@@ -16,6 +15,7 @@ import {
   LighterAccountData,
   OrderBookDetail,
 } from './types';
+import { lighterService } from '.';
 
 // Types
 interface LighterDataState {
@@ -177,7 +177,7 @@ export function getForwardAddress() {
  * 初始化 Lighter 数据 - 获取订单簿详情
  */
 export async function initializeLighterData(): Promise<void> {
-  const lighterService = new LighterService();
+  // const lighterService = new LighterService();
   try {
     const perpsOrderBookMetas = await lighterService.getOrderBookDetails();
     useLighter.setState({
@@ -216,7 +216,7 @@ export async function initializeLighterForwardAddress(
 ): Promise<undefined> {
   // NodeJS.Timeout | undefined
   try {
-    const lighterService = new LighterService();
+    // const lighterService = new LighterService();
     const chainIdList = ['101', '42161', '43114', '8453', '999'];
     async function createIntentAddress() {
       let solanaForwardAddress = '';
@@ -260,7 +260,7 @@ export async function initializeAccountInfo(
   address: string,
 ): Promise<AccountInfo[] | undefined> {
   try {
-    const lighterService = new LighterService();
+    // const lighterService = new LighterService();
     let accountList = await lighterService.getAccountList(address);
     const accountIndex = accountList[0].account_index;
     const accountMetadata = await lighterService.accountMetadata({
@@ -295,7 +295,7 @@ export async function initializeAccountInfo(
  */
 async function initializePoints(account_index: number): Promise<void> {
   try {
-    const lighterService = new LighterService();
+    // const lighterService = new LighterService();
     const points = await lighterService.points(account_index);
     useLighter.setState({ points });
   } catch (error) {

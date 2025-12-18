@@ -1,4 +1,3 @@
-import { requestBuildLighterTransaction } from '@/api/lighter';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -44,17 +43,19 @@ const CreateOrEditSubAccountModal: FC<{
           account_index: accountIndex,
           api_key_index: 0,
         });
-        const res = await requestBuildLighterTransaction({
-          type: 'create_sub_account',
-          from_account_index: accountIndex,
-          api_key_index: 0,
-          expired_at: Date.now() + 10 * 60 * 1000,
-          nonce,
-          account_index: accountIndex,
+        const res = await wallet?.lighterBuildTransaction({
+          type: 'CreateSubAccount',
+          data: {
+            from_account_index: accountIndex,
+            api_key_index: 0,
+            expired_at: Date.now() + 10 * 60 * 1000,
+            nonce,
+            account_index: accountIndex,
+          },
         });
         await lighterService.sendTx({
-          tx_type: res?.tx_type,
-          tx_info: res?.tx_info,
+          tx_type: res?.tx_type ?? 0,
+          tx_info: res?.tx_info ?? '',
         });
         const accountList = await initializeAccountInfo(
           wallet?.ethereumAddress ?? '',
@@ -73,7 +74,7 @@ const CreateOrEditSubAccountModal: FC<{
         toast.error(t('lighter_sub_account_created_failed'));
       }
     },
-    [lighterAccountList, t, wallet?.ethereumAddress],
+    [lighterAccountList, t, wallet],
   );
 
   const handleSubmit = useCallback(async () => {
