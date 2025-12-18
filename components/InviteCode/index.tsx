@@ -6,7 +6,10 @@ import { cn } from '@/lib/utils';
 import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
 import { useWalletStatus } from 'superstack-wallet-sdk';
 import { Loader2 } from 'lucide-react';
-import { requestCheckWalletAuth } from '@/api/auth';
+import {
+  requestCheckWalletAuth,
+  checkAccessCodeAuthorization,
+} from '@/api/auth';
 import ArrowBackIcon from '@/public/wallet/arrow_back.svg';
 import { useRouter } from 'next/navigation';
 import Waiting from './Waiting';
@@ -21,15 +24,20 @@ import {
 import { useRefLink } from '@/hooks/use-ref-link';
 import { atom, useAtom } from 'jotai';
 import ReflinkForm from './ReflinkForm';
+import AccessCodeForm from './AccessCodeForm';
 
 const enableWithoutCode =
   process.env.NEXT_PUBLIC_ENABLE_ENTER_WITHOUT_CODE === 'true';
 
 export const isInvitedAtom = atom(false);
+export const isAccessCodeAuthorizedAtom = atom(false);
 
 let timeout: NodeJS.Timeout;
 const InviteCode = () => {
   const [isInvited, setIsInvited] = useAtom(isInvitedAtom);
+  const [isAccessCodeAuthorized, setIsAccessCodeAuthorized] = useAtom(
+    isAccessCodeAuthorizedAtom,
+  );
   const { connect, disconnect } = useConnect();
   const { wallet } = useActiveWallet();
   const { isInitialized, isAuthenticated } = useWalletStatus();
@@ -38,7 +46,9 @@ const InviteCode = () => {
   const [step, setStep] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
   const [isCheckingAuth, setIsCheckingAuth] = useState(false);
-  const isLoading = !isInitialized || (!code && isCheckingAuth);
+  const [isCheckingAccessCode, setIsCheckingAccessCode] = useState(false);
+  const isLoading =
+    !isInitialized || (!code && isCheckingAuth) || isCheckingAccessCode;
   const [showEnterWithoutCode, setShowEnterWithoutCode] = useState(true);
   const router = useRouter();
   const t = useTranslations();
@@ -93,6 +103,24 @@ const InviteCode = () => {
   //     setIsCheckingAuth(false);
   //   }
   // };
+
+  const checkAccessCode = useCallback(async () => {
+    if (!wallet?.solanaAddress) return;
+
+    setIsCheckingAccessCode(true);
+    try {
+      const res = await checkAccessCodeAuthorization({
+        wallet_address: wallet.solanaAddress,
+      });
+
+      setIsAccessCodeAuthorized(res.status === 'Authorized');
+    } catch (err) {
+      console.error('Failed to check access code:', err);
+      setIsAccessCodeAuthorized(false);
+    } finally {
+      setIsCheckingAccessCode(false);
+    }
+  }, [setIsAccessCodeAuthorized, wallet?.solanaAddress]);
 
   const fetchInviteStatus = useCallback(
     async (code?: string) => {
@@ -191,6 +219,8 @@ const InviteCode = () => {
     if (isInitialized) {
       if (isAuthenticated) {
         if (wallet?.solanaAddress) {
+          // Check both access code and invite status
+          checkAccessCode();
           fetchInviteStatus();
         }
       } else if (isEventListenerAdded) {
@@ -205,6 +235,7 @@ const InviteCode = () => {
     isEventListenerAdded,
     connect,
     fetchInviteStatus,
+    checkAccessCode,
     isAuthenticated,
     isInitialized,
     setIsInvited,
@@ -233,6 +264,12 @@ const InviteCode = () => {
   }, [isInvited, isAuthenticated, setIsInvited]);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setIsAccessCodeAuthorized(false);
+    }
+  }, [isAuthenticated, setIsAccessCodeAuthorized]);
+
+  useEffect(() => {
     if (codeError) {
       const timer = setTimeout(() => {
         setCodeError(false);
@@ -258,11 +295,24 @@ const InviteCode = () => {
   //     </div>
   //   );
   // }
-  if (isInvited || isLoading || isOpen) {
+  if (isLoading || isOpen) {
     return;
   }
 
-  return <ReflinkForm fetchInviteStatus={fetchInviteStatus} />;
+  // Access code is required for everyone (even existing invited users)
+  if (!isAccessCodeAuthorized) {
+    return (
+      <AccessCodeForm onAccessGranted={() => setIsAccessCodeAuthorized(true)} />
+    );
+  }
+
+  // Only show reflink form if not yet invited
+  if (!isInvited) {
+    return <ReflinkForm fetchInviteStatus={fetchInviteStatus} />;
+  }
+
+  // Both checks passed - user has access code AND is invited
+  return null;
 
   return (
     <>

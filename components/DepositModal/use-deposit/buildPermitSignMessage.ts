@@ -82,7 +82,8 @@ export async function buildPermitSignMessage(
     domain,
     types,
     value,
-    message: bs58.encode(ethers.getBytes(hash)),
+    bs58Message: bs58.encode(ethers.getBytes(hash)),
+    message: value,
     hash,
   };
   // return bs58.encode(Buffer.from(hash.substring(2), 'hex')); // hash is 0x prefix hexstring. Remove 0x and encode to bs58;

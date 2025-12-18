@@ -34,6 +34,7 @@ const xAccessTokenURLList = [
   // Invite & Registration (邀请与注册)
   '/api/invite',
   '/api/enter-without-invite',
+  '/api/access-code/bind',
 
   // Transaction Operations (交易操作)
   '/api/transaction/send',

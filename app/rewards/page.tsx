@@ -66,7 +66,7 @@ export default function RewardsPage() {
     // referralCodeLoading,
     referralStats,
   } = useReferral();
-  console.log({ reflinkData });
+
   const [showClaimSuccess, setShowClaimSuccess] = useState(false);
   const [claimedAmount, setClaimedAmount] = useState(0);
 

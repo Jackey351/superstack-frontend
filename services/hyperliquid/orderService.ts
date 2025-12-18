@@ -22,6 +22,7 @@ import {
   ApproveBuilderFeeParameters,
   TwapCancelParameters,
   ExchangeClient,
+  Withdraw3Parameters,
 } from '@nktkas/hyperliquid';
 import * as clique from 'superstack-wallet-sdk';
 import { HttpTransport } from './HttpTransport';
@@ -340,6 +341,20 @@ export class OrderService {
     }
     const signatureResponse = await requestSignHyperliquidTransaction({
       action: { ...args, type: 'approveBuilderFee' },
+      isMainnet: this.isMainnet,
+    });
+    const res = await requestPostHyperliquidTransaction(
+      signatureResponse.data.payload,
+    );
+    return res;
+  }
+
+  async withdraw3(args: Withdraw3Parameters) {
+    if (IS_PROD_ENV) {
+      return await this.exchangeClient?.withdraw3(args);
+    }
+    const signatureResponse = await requestSignHyperliquidTransaction({
+      action: { ...args, type: 'withdraw3' },
       isMainnet: this.isMainnet,
     });
     const res = await requestPostHyperliquidTransaction(

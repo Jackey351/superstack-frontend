@@ -1000,7 +1000,8 @@ const Send = ({
                     (selectedExternalAccount?.currency === 'mxn' &&
                       Number(form.watch('core.pay.amountInNative')) < 50.5) ||
                     Number(form.watch('core.pay.amountInNative')) >
-                      Number(selectedToken?.displayAmount)
+                      Number(selectedToken?.displayAmount) ||
+                    Number(form.watch('core.pay.amountInNative')) > 5500000
               }
               className="mt-4 w-full rounded-full"
               size="lg"
@@ -1043,7 +1044,10 @@ const Send = ({
                             : Number(form.watch('core.pay.amountInNative')) >
                                 Number(selectedToken?.displayAmount)
                               ? 'Insufficient Balance'
-                              : 'Withdraw'
+                              : Number(form.watch('core.pay.amountInNative')) >
+                                  5500000
+                                ? 'Amount Too Large'
+                                : 'Withdraw'
                         : 'Withdraw',
                   )}
                 </>

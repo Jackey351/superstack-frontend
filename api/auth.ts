@@ -16,3 +16,19 @@ export function requestCheckWalletAuthWithoutCode(data: {
 }> {
   return request.post('/api/enter-without-invite', { data });
 }
+
+export function checkAccessCodeAuthorization(data: { wallet_address: string }) {
+  return request.post<{
+    status: 'Authorized' | 'Unauthorized';
+  }>('/api/access-code/check', { data });
+}
+
+export function bindAccessCode(data: { code: string; wallet_address: string }) {
+  return request.post<{
+    success: boolean;
+    message: string;
+  }>('/api/access-code/bind', {
+    data,
+    xWalletAddress: data.wallet_address,
+  });
+}

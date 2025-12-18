@@ -957,6 +957,11 @@
   "Crypto Wallets": "암호화폐 지갑",
   "Half": "반",
   "Logout": "로그아웃",
+  "Superstack is upgrading": "Superstack을 업그레이드 중입니다",
+  "upgrading_tip_part1": "업그레이드 기간 동안 액세스 코드가 있는 사용자에게만 액세스가 제한됩니다. Superstack에 자금이 있는 경우,",
+  "upgrading_tip_part2": "액세스 코드를 받으려면",
+  "Enter access code": "액세스 코드 입력",
+  "Enter the access code to continue": "계속하려면 액세스 코드를 입력하세요",
   "Enter reflink": "추천 링크를 입력하세요",
   "Invalid reflink": "유효하지 않은 추천 링크입니다",
   "Is something wrong?": "문제가 있나요?",
@@ -1087,5 +1092,6 @@
   "Filled Size": "Filled Size",
   "Closed": "Closed",
   "Opened": "Opened",
-  "Close Price": "Close Price"
+  "Close Price": "Close Price",
+  "Amount Too Large": "Amount Too Large"
 }

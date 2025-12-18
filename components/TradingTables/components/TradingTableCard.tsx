@@ -39,7 +39,7 @@ export const TradingTableCard: FC<TradingTableCardProps> = ({
       className={cn(
         'bg-white-100 border-white-100 flex flex-col gap-3 rounded-lg border px-3 py-4',
         onClick && 'cursor-pointer',
-        isSelected && 'bg-[#25272E] border-[#25272E]',
+        isSelected && 'border-[#25272E] bg-[#25272E]',
         className,
       )}
       onClick={(e) => onClick?.(e)}

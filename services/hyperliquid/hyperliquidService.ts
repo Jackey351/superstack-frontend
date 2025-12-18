@@ -52,6 +52,7 @@ export class HyperliquidService {
 
     // Initialize clients
     this.infoClient = new InfoClient({ transport: this.httpTransport });
+
     this.subscriptionClient = new SubscriptionClient({
       transport: this.wsTransport,
     });
