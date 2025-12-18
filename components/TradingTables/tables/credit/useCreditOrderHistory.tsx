@@ -1,12 +1,12 @@
 import { useQueryCrossMarginHistory } from '@/app/credit/hooks/useQueryCrossMarginHistory';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { UserHistoryResponse } from 'superstack-wallet-sdk';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
 import numbro from 'numbro';
 
-type TableRow = UserHistoryResponse['operations'][number];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TableRow = any;
 
 const operationTypeMap: Record<string, string> = {
   AddMargin: 'Add Margin',
@@ -19,7 +19,8 @@ export function useCreditOrderHistory() {
   const t = useTranslations();
   const { data: crossMarginHistory, isLoading } = useQueryCrossMarginHistory();
   const operations = useMemo(
-    () => crossMarginHistory?.operations ?? [],
+    // () => crossMarginHistory?.operations ?? [],
+    () => [],
     [crossMarginHistory],
   );
 

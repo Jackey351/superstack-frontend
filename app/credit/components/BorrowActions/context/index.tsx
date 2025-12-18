@@ -53,7 +53,8 @@ export const BorrowActionsProvider: FC<{
   const { data: openPositionsResponse, isLoading: isLoadingOpenPositions } =
     useQueryCrossMarginOpenPositions();
   const currentPosition = useMemo(() => {
-    return openPositionsResponse?.positions?.[0];
+    return undefined;
+    // return openPositionsResponse?.positions?.[0];
   }, [openPositionsResponse]);
   const tokenList = useAtomValue(tokenListAtom);
   const [repaySelectedTokenId, setRepaySelectedTokenId] = useState<

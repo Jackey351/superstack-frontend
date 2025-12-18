@@ -8,14 +8,11 @@ import { BaseToken, TokenChain } from '@/services/OrderService/types';
 import { useTranslations } from 'next-intl';
 import numbro from 'numbro';
 import { useMemo } from 'react';
-import {
-  CollateralAsset,
-  UserOpenPositionsResponse,
-} from 'superstack-wallet-sdk';
 import { DateTimeCell } from '../../cells/DateTime';
 import { useIsMobile } from '@/hooks/use-mobile';
 
-type TableRow = UserOpenPositionsResponse['positions'][number];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TableRow = any;
 
 export const LTVStatusBadge = ({
   currentLtv,
@@ -63,7 +60,8 @@ export function useCreditPositions() {
   const { data: positionsResponse, isLoading: isLoading } =
     useQueryCrossMarginOpenPositions();
   const positions = useMemo(
-    () => positionsResponse?.positions ?? [],
+    // () => positionsResponse?.positions ?? [],
+    () => [],
     [positionsResponse],
   );
   const isMobile = useIsMobile();
@@ -139,13 +137,13 @@ export function useCreditPositions() {
                   {t('Liquidation Price')}
                 </span>
                 <span className="font-sans text-sm md:text-base">
-                  {numbro(
+                  {/* {numbro(
                     row.collateral_assets[CollateralAsset.HypercoreSpotBTC]
                       .liquidation_price,
                   ).format({
                     mantissa: 4,
                     thousandSeparated: true,
-                  })}
+                  })} */}
                 </span>
               </div>
 
@@ -176,12 +174,12 @@ export function useCreditPositions() {
                 </span>
                 <div>
                   <span className="font-sans text-sm md:text-base">
-                    {numbro(
+                    {/* {numbro(
                       row.collateral_assets[CollateralAsset.HypercoreSpotBTC]
                         .amount,
                     ).format({
                       thousandSeparated: true,
-                    })}
+                    })} */}
                   </span>
                   <span className="font-sans text-sm text-slate-500 md:text-base">
                     {' '}

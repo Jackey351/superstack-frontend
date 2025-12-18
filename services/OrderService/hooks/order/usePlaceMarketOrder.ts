@@ -126,6 +126,7 @@ export function usePlaceMarketOrder({
             disabled: false,
             step: () => {
               return makeLighterPerpsOrder({
+                wallet: cliqueWallet,
                 orderType,
                 payToken,
                 receiveToken,

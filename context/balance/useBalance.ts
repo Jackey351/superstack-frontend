@@ -1,4 +1,4 @@
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import {
   useEffect,
   useMemo,
@@ -8,12 +8,19 @@ import {
 import BigNumber from 'bignumber.js';
 import { useQuery } from '@tanstack/react-query';
 import {
+  SOL_DECIMALS,
   // SOL_DECIMALS,
   SOLANA_USDC_MINT,
 } from '@/constants';
 // import { createSolanaRpcSubscriptions, address } from '@solana/kit';
 import { createPublicClient, formatEther, http } from 'viem';
-import { AccountInfo, ParsedAccountData, PublicKey } from '@solana/web3.js';
+import {
+  AccountInfo,
+  Connection,
+  ParsedAccountData,
+  PublicKey,
+  LAMPORTS_PER_SOL,
+} from '@solana/web3.js';
 import { HyperliquidSpotBalance } from '@/services/hyperliquid';
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 
@@ -55,8 +62,19 @@ export function useBalance({
   // ] = useState(20000);
   const { wallet } = useActiveWallet();
   const { data: solBalanceRes = '0', refetch: refetchSolBalance } = useQuery({
-    queryKey: ['solana-balance'],
-    queryFn: () => wallet?.getSolanaBalance(),
+    queryKey: ['solana-balance', wallet?.solanaAddress ?? ''],
+    queryFn: async ({ queryKey: [, address] }) => {
+      if (!address) return '0';
+      const connection = new Connection(
+        process.env.NEXT_PUBLIC_SOLANA_RPC_URL!,
+        'confirmed',
+      );
+      const balance = await connection.getBalance(new PublicKey(address));
+      return BigNumber(balance)
+        .div(LAMPORTS_PER_SOL)
+        .decimalPlaces(SOL_DECIMALS)
+        .toString();
+    },
     enabled: !!wallet?.solanaAddress,
     // refetchInterval: solBalanceRefetchInterval,
   });

@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 // import TuneIcon from '@/public/tune.svg';
 // import BTC from '@/public/btc.svg';
 // import ETH from '@/public/eth.svg';
@@ -7,6 +7,7 @@ import React, { memo } from 'react';
 // import GasIcon from '@/public/local_gas_station.svg';
 // import DatabaseIcon from '@/public/database.svg';
 // import ActiveWallet from '../ActiveWallet';
+import AccountIcon from '@/public/person.svg';
 import { Separator } from '../ui/separator';
 // import TradingSettingsModal from '../TradingSettings/SettingViewModal';
 import ConnectionStatus from './ConnectionStatus';
@@ -19,11 +20,16 @@ import Watchlist from '../WatchList';
 // import { TokenChain } from '@/services/OrderService/types';
 import { useSearchParams } from 'next/navigation';
 import { useActiveWallet } from '@/context/wallet';
+import AccountSelector from '../AccountSelector';
+import { useMisc } from '@/hooks/use-misc';
+import { cn } from '@/lib/utils';
 
 const Footer = memo(() => {
   // const pathname = usePathname();
   const query = useSearchParams();
   const { wallet } = useActiveWallet();
+  const { accountName } = useMisc();
+  const [accountSelectorOpen, setAccountSelectorOpen] = useState(false);
   const isWalletConnected = !!wallet?.solanaAddress;
 
   // let spotPresetOrderMethod = TokenChain.Solana;
@@ -45,6 +51,25 @@ const Footer = memo(() => {
             <>
               <Separator orientation="vertical" className="bg-white-300 !h-4" />
               <Watchlist />
+              <Separator orientation="vertical" className="bg-white-300 !h-4" />
+              <AccountSelector
+                open={accountSelectorOpen}
+                onOpenChange={setAccountSelectorOpen}
+                trigger={
+                  <div
+                    className={cn(
+                      'flex items-center gap-2',
+                      'cursor-pointer transition-colors duration-200',
+                      accountSelectorOpen
+                        ? 'text-slate-50'
+                        : 'text-slate-500 hover:text-slate-50',
+                    )}
+                  >
+                    <AccountIcon className="size-3" />
+                    <span className="text-sm">{accountName}</span>
+                  </div>
+                }
+              />
               {/* <Separator orientation="vertical" className="bg-white-300 !h-4" /> */}
               {/* <SpotPresetSelector
                 side={SpotPresetSide.BUY}

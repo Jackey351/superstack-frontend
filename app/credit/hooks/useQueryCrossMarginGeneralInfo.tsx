@@ -13,8 +13,10 @@ export const useQueryCrossMarginGeneralInfo = ({
 
   return useQuery({
     queryKey: ['credit-margin-general-info'],
-    queryFn: () => wallet?.getCrossMarginGeneralInfo(),
-    enabled: Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
+    queryFn: () => undefined,
+    // queryFn: () => wallet?.getCrossMarginGeneralInfo(),
+    enabled:
+      false && Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
     refetchInterval,
   });
 };

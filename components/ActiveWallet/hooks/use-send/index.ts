@@ -53,7 +53,6 @@ import { sendHypercoreSpot } from './sendHypercoreSpot';
 import { useCWI } from '@/hooks/use-cwi';
 import { hyperEvmTransferService } from '@/services/hyperevm';
 import { useGas } from '@/services/hyperevm/hooks/useGas';
-import { requestBuildLighterTransaction } from '@/api/lighter';
 import { getAccountIndex, lighterService } from '@/services/lighter';
 import { recordLighterWithdrawActivity } from '@/api/activity';
 import useWithdrawWithDebridge from './useWithdrawWithDebridge';
@@ -370,10 +369,6 @@ export function useSend(withdrawToType: WithdrawToType) {
                       targetAddress: toAddress,
                     });
                   } else {
-                    // await exchangeClient.withdraw3({
-                    //   destination: wallet.ethereumAddress ?? '',
-                    //   amount: value.core.pay.amountInNative,
-                    // });
                     const balance = await getBalance();
                     const hyperliquidResponse =
                       await hyperliquidService.orders?.withdraw3({
@@ -512,14 +507,16 @@ export function useSend(withdrawToType: WithdrawToType) {
                   account_index: accountIndex,
                   api_key_index: 0,
                 });
-                const res = await requestBuildLighterTransaction({
-                  type: 'withdraw',
-                  usdc_amount: Number(value.core.pay.amountInNative),
-                  from_account_index: accountIndex,
-                  api_key_index: 0,
-                  expired_at: Date.now() + 10 * 60 * 1000,
-                  nonce,
-                  account_index: accountIndex,
+                const res = await wallet.lighterBuildTransaction({
+                  type: 'Withdraw',
+                  data: {
+                    usdc_amount: Number(value.core.pay.amountInNative),
+                    from_account_index: accountIndex,
+                    api_key_index: 0,
+                    expired_at: Date.now() + 10 * 60 * 1000,
+                    nonce,
+                    account_index: accountIndex,
+                  },
                 });
                 txId = await lighterService.sendTx({
                   tx_type: res.tx_type,
@@ -566,10 +563,6 @@ export function useSend(withdrawToType: WithdrawToType) {
                     processHyperliquidError(hyperliquidResponse);
                     await watchBalance(balance);
                   } else {
-                    // await exchangeClient.withdraw3({
-                    //   destination: wallet.ethereumAddress ?? '',
-                    //   amount: value.core.pay.amountInNative,
-                    // });
                     const balance = await getBalance();
                     const hyperliquidResponse =
                       await hyperliquidService.orders?.withdraw3({

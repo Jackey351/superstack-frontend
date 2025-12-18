@@ -25,6 +25,7 @@ import { useRefLink } from '@/hooks/use-ref-link';
 import { atom, useAtom } from 'jotai';
 import ReflinkForm from './ReflinkForm';
 import AccessCodeForm from './AccessCodeForm';
+import { IS_PROD_ENV } from '@/constants';
 
 const enableWithoutCode =
   process.env.NEXT_PUBLIC_ENABLE_ENTER_WITHOUT_CODE === 'true';
@@ -300,7 +301,7 @@ const InviteCode = () => {
   }
 
   // Access code is required for everyone (even existing invited users)
-  if (!isAccessCodeAuthorized) {
+  if (!isAccessCodeAuthorized && IS_PROD_ENV) {
     return (
       <AccessCodeForm onAccessGranted={() => setIsAccessCodeAuthorized(true)} />
     );

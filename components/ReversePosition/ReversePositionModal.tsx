@@ -160,9 +160,7 @@ const ReversePositionModal: FC<{
 
           {/* Est. Liquidation Price */}
           <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-500">
-              {t('Est. Liquidation Price')}
-            </span>
+            <span className="text-slate-500">{t('Esp_Liq_Price')}</span>
             <span className="font-mono text-[13px]">
               {liquidationPrice !== null && !Number.isNaN(liquidationPrice)
                 ? `$${numbro(

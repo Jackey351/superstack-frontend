@@ -34,9 +34,7 @@ import {
   AccountToken,
   AccountTokenChain,
 } from '../../context/useAccountTokenList';
-import { useCollateralTokenList } from '../../context/useCollateralTokenList';
 import Actions from './Actions';
-import { CreditStatus } from './CreditStatus';
 import VaultList from './VaultList';
 import LighterPoints from './LighterPoints';
 import { getAccountInfo, useLighter } from '@/services/lighter';
@@ -150,10 +148,10 @@ const Home = () => {
     }
   };
 
-  const handleCreditPositionClick = () => {
-    router.push(`/credit`);
-    window.dispatchEvent(new Event('wallet-close'));
-  };
+  // const handleCreditPositionClick = () => {
+  //   router.push(`/credit`);
+  //   window.dispatchEvent(new Event('wallet-close'));
+  // };
 
   const perpsPositions = usePerpsPositionsWithChange();
   const cryptoTokenList = useAtomValue(cryptoTokenListWithChangeAtom);
@@ -162,7 +160,7 @@ const Home = () => {
   const hyperPerpsUsdcToken = useAtomValue(hyperPerpsUsdcAtom);
   const lighterPerpsUsdcToken = useAtomValue(lighterPerpsUsdcAtom);
 
-  const creditTokenList = useCollateralTokenList();
+  // const creditTokenList = useCollateralTokenList();
   const lighterState = useLighter();
 
   const accountInfo = getAccountInfo();
@@ -368,7 +366,7 @@ const Home = () => {
               </div>
             </div>
           )}
-          {creditTokenList.length > 0 && (
+          {/* {creditTokenList.length > 0 && (
             <div className="mt-4 mb-2 w-full">
               <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
                 <span>{t('Credit')}</span>
@@ -385,7 +383,7 @@ const Home = () => {
                 ))}
               </div>
             </div>
-          )}
+          )} */}
           <VaultList />
           {!IS_PROD_ENV && <LighterPoints />}
         </div>

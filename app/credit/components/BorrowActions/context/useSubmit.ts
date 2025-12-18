@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { UseFormReturn } from 'react-hook-form';
 import { borrowActionsSchema } from '../schema';
 import { z } from 'zod';
@@ -6,15 +7,7 @@ import { TokenView } from '@/services/OrderService/types';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import {
-  BorrowedAsset,
-  CollateralAsset,
-  CrossMarginBorrowQuoteResponse,
-  CrossMarginRepayQuoteResponse,
-  Network,
-  useActiveWallet,
-  UserOpenPositionsResponse,
-} from 'superstack-wallet-sdk';
+import { useActiveWallet } from 'superstack-wallet-sdk';
 import { AxiosError } from 'axios';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
@@ -36,9 +29,9 @@ export function useSubmit({
   selectedCollateralToken: TokenView | null;
   selectedBorrowToken: TokenView | null;
   setIsOpen: (isOpen: boolean) => void;
-  borrowQuote: CrossMarginBorrowQuoteResponse | undefined;
-  repayQuote: CrossMarginRepayQuoteResponse | undefined;
-  currentPosition: UserOpenPositionsResponse['positions'][number] | undefined;
+  borrowQuote: any | undefined;
+  repayQuote: any | undefined;
+  currentPosition: any | undefined;
   repaySelectedToken: AccountToken | undefined;
 }) {
   const { wallet } = useActiveWallet();
@@ -53,18 +46,18 @@ export function useSubmit({
     try {
       setIsLoading(true);
       toastId = toast.loading(t('Borrowing'));
-      const collateralAmount = form.getValues('core.pay.amountInNative');
-      const borrowAmount = form.getValues('core.receive.amountInNative');
-      await wallet.borrowCrossMargin({
-        network: Network.Ethereum,
-        address: wallet.ethereumAddress,
-        quote_id: borrowQuote.quote_id,
-        collateral_assets: {
-          [CollateralAsset.HypercoreSpotBTC]: collateralAmount,
-        },
-        borrowed_asset: BorrowedAsset.HypercorePerpsUSDC,
-        borrowed_amount: borrowAmount,
-      });
+      // const collateralAmount = form.getValues('core.pay.amountInNative');
+      // const borrowAmount = form.getValues('core.receive.amountInNative');
+      // await wallet.borrowCrossMargin({
+      //   network: Network.Ethereum,
+      //   address: wallet.ethereumAddress,
+      //   quote_id: borrowQuote.quote_id,
+      //   collateral_assets: {
+      //     [CollateralAsset.HypercoreSpotBTC]: collateralAmount,
+      //   },
+      //   borrowed_asset: BorrowedAsset.HypercorePerpsUSDC,
+      //   borrowed_amount: borrowAmount,
+      // });
       dispatchEvent(new Event('corss-margin-refresh'));
       setIsOpen(false);
       form.reset();
@@ -106,12 +99,12 @@ export function useSubmit({
             .toString(),
         });
       }
-      await wallet?.repayCrossMargin({
-        position_id: currentPosition?.position_id ?? '',
-        quote_id: repayQuote?.quote_id ?? '',
-        repay_asset: BorrowedAsset.HypercorePerpsUSDC,
-        repay_amount: repayQuote?.repay_amount ?? '0',
-      });
+      // await wallet?.repayCrossMargin({
+      //   position_id: currentPosition?.position_id ?? '',
+      //   quote_id: repayQuote?.quote_id ?? '',
+      //   repay_asset: BorrowedAsset.HypercorePerpsUSDC,
+      //   repay_amount: repayQuote?.repay_amount ?? '0',
+      // });
       dispatchEvent(new Event('corss-margin-refresh'));
       setIsOpen(false);
       form.reset();
@@ -148,14 +141,14 @@ export function useSubmit({
     try {
       setIsLoading(true);
       toastId = toast.loading(t('Adjusting'));
-      const collateralAmount = form.getValues('core.pay.amountInNative');
-      await wallet?.adjustCrossMarginMargin({
-        position_id: currentPosition?.position_id ?? '',
-        is_add_margin: true,
-        collateral_assets: {
-          [CollateralAsset.HypercoreSpotBTC]: collateralAmount,
-        },
-      });
+      // const collateralAmount = form.getValues('core.pay.amountInNative');
+      // await wallet?.adjustCrossMarginMargin({
+      //   position_id: currentPosition?.position_id ?? '',
+      //   is_add_margin: true,
+      //   collateral_assets: {
+      //     [CollateralAsset.HypercoreSpotBTC]: collateralAmount,
+      //   },
+      // });
       dispatchEvent(new Event('corss-margin-refresh'));
       setIsOpen(false);
       form.reset();
