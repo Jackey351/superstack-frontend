@@ -29,6 +29,7 @@ import { defaultProviderList } from './SelectProvider';
 import { useMoonPay } from '@/context/moonpay';
 import { Loader2 } from 'lucide-react';
 import { useCardDeposit } from '@/hooks/use-card-deposit';
+import { IS_PROD_ENV } from '@/constants';
 
 const CardDeposit: FC = () => {
   const t = useTranslations();
@@ -168,8 +169,8 @@ const CardDeposit: FC = () => {
       Number(depositAmount) >= 2 &&
       Number(depositAmount) < 20
     ) {
-      setSelectedProviderName('Moonpay');
-      // setSelectedProviderName('Coinbase');
+      // setSelectedProviderName('Moonpay');
+      setSelectedProviderName(IS_PROD_ENV ? 'Moonpay' : 'Coinbase');
       // // setUserSelectedProviderName('Coinbase');
       // setShowBestPrice(!!coinbaseOnrampQuote);
       return;
@@ -188,8 +189,9 @@ const CardDeposit: FC = () => {
         Number(coinbaseOnrampQuote.purchase_amount.value) >=
         moonpayOnrampQuote.quoteCurrencyAmount
       ) {
-        setSelectedProviderName('Moonpay');
-        // setSelectedProviderName('Coinbase');
+        // setSelectedProviderName('Moonpay');
+        setSelectedProviderName(IS_PROD_ENV ? 'Moonpay' : 'Coinbase');
+
         // if (!userSelectedProviderName) {
         //   setShowBestPrice(true);
         // } else {

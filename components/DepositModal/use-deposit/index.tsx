@@ -38,7 +38,7 @@ import { useAtom } from 'jotai';
 import { useTranslations } from 'next-intl';
 import { useSelectedDepositToken } from '../store/useSelectedDepositToken';
 import { useDepositEvmUsde } from './depositEvmUsde';
-import { useDepositHyperEvmToken } from './depositHyperEvmToken';
+// import { useDepositHyperEvmToken } from './depositHyperEvmToken';
 import {
   getAccountIndex,
   getAccountInfo,
@@ -47,6 +47,10 @@ import {
 } from '@/services/lighter';
 import { requestChangeKey } from '@/api/lighter';
 import { retry } from '@/lib/retry';
+import useDepositWithDebridge from './useDepositWithDebridge';
+import { useGas } from '@/services/evm/hooks/useGas';
+// import { evmWalletService } from '@/services/evm';
+// import { evmWalletService } from '@/services/evm';
 
 let timeout: NodeJS.Timeout | undefined;
 export function _setTimeout(_timeout: NodeJS.Timeout) {
@@ -71,6 +75,7 @@ export function useDeposit() {
   const accountInfo = getAccountInfo();
   const ethereumAddress = receiptWallet?.ethereumAddress;
   const solanaAddress = receiptWallet?.solanaAddress;
+  const handleGas = useGas();
 
   const [isFreshHyperliquidAccount, setIsFreshHyperliquidAccount] =
     useState(false);
@@ -83,10 +88,11 @@ export function useDeposit() {
   const { depositSolToken } = useDepositSolToken();
   const { transferUsdc } = useDepositEvmUsdc();
   const { bridgeEvmUsde } = useDepositEvmUsde();
-  const { transferHyperEvmToken } = useDepositHyperEvmToken();
+  // const { transferHyperEvmToken } = useDepositHyperEvmToken();
   const [selectedChain] = useSelectedChain();
   const [targetChain] = useTargetChain();
   const handleBridge = useBridge();
+  const { buildQuoteAndSend } = useDepositWithDebridge();
   const t = useTranslations();
   // const ethForwardAddress =
   //   walletInfo?.wallets.find(
@@ -304,12 +310,13 @@ export function useDeposit() {
     ); // or can not deposit again;
 
     // Reset deposit status
-    // setTimeout(() => {
-    //   setDepositStatus({
-    //     status: DepositStatus.IDLE,
-    //   });
-    // }, 5000);
-  }, [form, selectedToken?.usdPrice, setDepositAmount]);
+    const timeout = setTimeout(() => {
+      setDepositStatus({
+        status: DepositStatus.IDLE,
+      });
+    }, 5000);
+    _setTimeout(timeout);
+  }, [form, selectedToken?.usdPrice, setDepositAmount, setDepositStatus]);
 
   useEffect(() => {
     window.addEventListener('deposit-finished', () => {
@@ -340,7 +347,6 @@ export function useDeposit() {
 
     setIsLoading(true);
     // setShowResult(true);
-
     try {
       if (timeout !== undefined) {
         clearTimeout(timeout);
@@ -355,10 +361,11 @@ export function useDeposit() {
         selectedChain === ChainType.SOLANA ? 'Solana' : selectedChain;
       const totalSteps =
         targetChain === ChainType.HYPERCORE ||
-        targetChain === ChainType.HYPERCORE_SPOT ||
-        targetChain === ChainType.LIGHTER
-          ? 3
-          : 1;
+        targetChain === ChainType.HYPERCORE_SPOT
+          ? 2
+          : targetChain === ChainType.LIGHTER
+            ? 3
+            : 1;
 
       const toChainName =
         targetChain === ChainType.HYPERCORE
@@ -433,38 +440,101 @@ export function useDeposit() {
             }
           }, 5000);
         } else {
-          await depositSolToken(
-            selectedToken.address,
-            value.core.pay.amountInNativeDecimals,
-            selectedToken.decimals,
-            () => {
+          if (targetChain === ChainType.LIGHTER) {
+            await depositSolToken(
+              selectedToken.address,
+              value.core.pay.amountInNativeDecimals,
+              selectedToken.decimals,
+              () => {
+                setDepositStatus({
+                  status: DepositStatus.DEPOSITING,
+                  currentStep: 2,
+                  totalSteps,
+                  fromChainName,
+                  toChainName,
+                });
+              },
+              targetChain === ChainType.LIGHTER
+                ? undefined
+                : targetChain === ChainType.HYPERCORE ||
+                    targetChain === ChainType.HYPERCORE_SPOT
+                  ? forward1SolanaAddress!
+                  : receiptWallet.solanaAddress!,
+              targetChain === ChainType.LIGHTER
+                ? solanaForwardAddress
+                : undefined,
+            );
+          } else {
+            if (!selectedToken.address) {
+              return;
+            }
+            if (Number(value.core.pay.amountInNative) > 5500000) {
+              await depositSolToken(
+                selectedToken.address,
+                value.core.pay.amountInNativeDecimals,
+                selectedToken.decimals,
+                () => {
+                  setDepositStatus({
+                    status: DepositStatus.DEPOSITING,
+                    currentStep: 2,
+                    totalSteps,
+                    fromChainName,
+                    toChainName,
+                  });
+                },
+                targetChain === ChainType.HYPERCORE ||
+                  targetChain === ChainType.HYPERCORE_SPOT
+                  ? forward1SolanaAddress!
+                  : receiptWallet.solanaAddress!,
+              );
               setDepositStatus({
-                status: DepositStatus.DEPOSITING,
-                currentStep: 2,
+                status: DepositStatus.BRIDGING,
+                currentStep: 3,
                 totalSteps,
-                fromChainName,
                 toChainName,
               });
-            },
-            targetChain === ChainType.LIGHTER
-              ? undefined
-              : targetChain === ChainType.HYPERCORE ||
-                  targetChain === ChainType.HYPERCORE_SPOT
-                ? forward1SolanaAddress!
-                : receiptWallet.solanaAddress!,
-            targetChain === ChainType.LIGHTER
-              ? solanaForwardAddress
-              : undefined,
-          );
-
-          setDepositStatus({
-            status: DepositStatus.BRIDGING,
-            currentStep: 3,
-            totalSteps,
-            toChainName,
-          });
+            } else {
+              await handleGas();
+              // await evmWalletService.transfer(
+              //   ARBITRUM_HYPERCORE_BRIDGE,
+              //   '5',
+              //   HYPERLIQUID_USDC_MINT,
+              //   'USDC',
+              // );
+              // return;
+              await buildQuoteAndSend({
+                toAddress: receiptWallet.ethereumAddress!,
+                amountInNativeDecimals: value.core.pay.amountInNativeDecimals,
+                sourceChain: selectedChain,
+                targetChain,
+                selectedToken,
+                setSigningStatus: () => {
+                  setDepositStatus({
+                    status: DepositStatus.SIGNING,
+                    currentStep: 1,
+                    totalSteps,
+                  });
+                },
+                setBridgingStatus: () => {
+                  setDepositStatus({
+                    status: DepositStatus.BRIDGING,
+                    currentStep: 2,
+                    totalSteps,
+                    fromChainName,
+                    toChainName,
+                  });
+                },
+              });
+            }
+          }
 
           if (targetChain === ChainType.LIGHTER) {
+            setDepositStatus({
+              status: DepositStatus.BRIDGING,
+              currentStep: 3,
+              totalSteps,
+              toChainName,
+            });
             const source_chain_id = '101';
             await new Promise((r) => {
               getBridgeStatusInterval = setInterval(async () => {
@@ -564,27 +634,7 @@ export function useDeposit() {
             }
           }, 5000);
         }
-      } else if (selectedChain === ChainType.HYPEREVM) {
-        const txId = await transferHyperEvmToken(
-          selectedChain!,
-          selectedToken,
-          value.core.pay.amountInNative,
-          targetChain,
-        );
-        setTxResult({ txId: txId ?? '', chain: selectedChain! });
-        setIsFreshHyperliquidAccount(false);
-        refetchTokenBalance?.();
-        setDepositStatus({
-          status: DepositStatus.COMPLETED,
-          token: selectedToken?.symbol ?? '',
-          amount: value.core.pay.amountInNative,
-        });
-        timeout = setTimeout(() => {
-          setDepositStatus({
-            status: DepositStatus.IDLE,
-          });
-        }, 5000);
-      } else {
+      } else if (targetChain === ChainType.LIGHTER) {
         // for evm， only usdc is supported now. Transfer usedc to evm forward address
         const txId = await transferUsdc(
           selectedChain!,
@@ -597,7 +647,86 @@ export function useDeposit() {
         setTxResult({ txId: txId ?? '', chain: selectedChain! });
         setIsFreshHyperliquidAccount(false);
         refetchTokenBalance?.();
+      } else {
+        if (Number(value.core.pay.amountInNative) > 5500000) {
+          // for evm， only usdc is supported now. Transfer usedc to evm forward address
+          const txId = await transferUsdc(
+            selectedChain!,
+            evmForward1Address!,
+            value.core.pay.amountInNative,
+            selectedToken.decimals,
+          );
+          setTxResult({ txId: txId ?? '', chain: selectedChain! });
+          setIsFreshHyperliquidAccount(false);
+          refetchTokenBalance?.();
+        } else {
+          // await evmWalletService.transfer(
+          //   ARBITRUM_HYPERCORE_BRIDGE,
+          //   '5',
+          //   HYPERLIQUID_USDC_MINT,
+          //   'USDC',
+          // );
+          await handleGas();
+          await buildQuoteAndSend({
+            toAddress: receiptWallet.ethereumAddress!,
+            amountInNativeDecimals: value.core.pay.amountInNativeDecimals,
+            sourceChain: selectedChain,
+            targetChain,
+            selectedToken,
+            setSigningStatus: () => {
+              setDepositStatus({
+                status: DepositStatus.SIGNING,
+                currentStep: 1,
+                totalSteps,
+              });
+            },
+            setBridgingStatus: () => {
+              setDepositStatus({
+                status: DepositStatus.BRIDGING,
+                currentStep: 2,
+                totalSteps,
+                fromChainName,
+                toChainName,
+              });
+            },
+          });
+        }
       }
+
+      // else if (selectedChain === ChainType.HYPEREVM) {
+      //   const txId = await transferHyperEvmToken(
+      //     selectedChain!,
+      //     selectedToken,
+      //     value.core.pay.amountInNative,
+      //     targetChain,
+      //   );
+      //   setTxResult({ txId: txId ?? '', chain: selectedChain! });
+      //   setIsFreshHyperliquidAccount(false);
+      //   refetchTokenBalance?.();
+      //   setDepositStatus({
+      //     status: DepositStatus.COMPLETED,
+      //     token: selectedToken?.symbol ?? '',
+      //     amount: value.core.pay.amountInNative,
+      //   });
+      //   timeout = setTimeout(() => {
+      //     setDepositStatus({
+      //       status: DepositStatus.IDLE,
+      //     });
+      //   }, 5000);
+      // } else {
+      //   // for evm， only usdc is supported now. Transfer usedc to evm forward address
+      //   const txId = await transferUsdc(
+      //     selectedChain!,
+      //     targetChain === ChainType.LIGHTER
+      //       ? evmForwardAddress
+      //       : evmForward1Address!,
+      //     value.core.pay.amountInNative,
+      //     selectedToken.decimals,
+      //   );
+      //   setTxResult({ txId: txId ?? '', chain: selectedChain! });
+      //   setIsFreshHyperliquidAccount(false);
+      //   refetchTokenBalance?.();
+      // }
 
       // trigger deposit status confirm timeout
       window.dispatchEvent(new Event('deposit-status-confirm-timeout'));
@@ -612,14 +741,17 @@ export function useDeposit() {
       // });
 
       setSelectedTokenId('');
-      if (
-        selectedChain === ChainType.SOLANA &&
-        selectedToken?.address !== SOLANA_MINT
-      ) {
-      } else {
-        //reset status
-        handleFinish();
-      }
+
+      handleFinish();
+
+      // if (
+      //   selectedChain === ChainType.SOLANA &&
+      //   selectedToken?.address !== SOLANA_MINT
+      // ) {
+      // } else {
+      //   //reset status
+      //   handleFinish();
+      // }
     } catch (error) {
       console.error('error', error);
       const errorMessage = formatBridgeErrorMessage(error);
@@ -628,8 +760,18 @@ export function useDeposit() {
       // Set error status
       setDepositStatus({
         status: DepositStatus.ERROR,
+        ...(typeof error === 'object' &&
+          error !== null &&
+          'message' in error &&
+          typeof error.message === 'string' &&
+          (error.message.includes('has insufficient gas on Arbitrum') ||
+            error.message.includes(
+              'below HyperLiquid’s 5 USDC minimum deposit requirement',
+            )) && {
+            message: String(error.message),
+          }),
       });
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setDepositStatus({
           status: DepositStatus.IDLE,
         });
@@ -691,7 +833,7 @@ export function useDeposit() {
       setDepositStatus({
         status: DepositStatus.ERROR,
       });
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setDepositStatus({
           status: DepositStatus.IDLE,
         });

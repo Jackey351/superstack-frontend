@@ -967,6 +967,11 @@
   "Crypto Wallets": "Crypto Wallets",
   "Half": "Half",
   "Logout": "Logout",
+  "Superstack is upgrading": "Superstack is upgrading",
+  "upgrading_tip_part1": "During the upgrade, access is limited to users with an access code. If you have funds on Superstack, please",
+  "upgrading_tip_part2": "to receive an access code.",
+  "Enter access code": "Enter access code",
+  "Enter the access code to continue": "Enter the access code to continue",
   "Enter reflink": "Enter reflink",
   "Invalid reflink": "Invalid reflink",
   "Is something wrong?": "Is something wrong?",
@@ -1098,5 +1103,6 @@
   "Filled Size": "Filled Size",
   "Closed": "Closed",
   "Opened": "Opened",
-  "Close Price": "Close Price"
+  "Close Price": "Close Price",
+  "Amount Too Large": "Amount Too Large"
 }

@@ -12,7 +12,10 @@ import AnnouncementDetailDialog from './AnnouncementDetailDialog';
 import { useWaitlist } from '@/hooks/use-waitlist';
 import { IS_PROD_ENV } from '@/constants';
 import { useWallet } from 'superstack-wallet-sdk';
-import { isInvitedAtom } from '@/components/InviteCode';
+import {
+  isInvitedAtom,
+  isAccessCodeAuthorizedAtom,
+} from '@/components/InviteCode';
 import { useAtom } from 'jotai';
 
 const pageSize = 1000;
@@ -24,6 +27,7 @@ const AnnouncementNotification = () => {
   const { myWaitList } = useWaitlist();
   const { wallet } = useWallet();
   const [isInvited] = useAtom(isInvitedAtom);
+  const [isAccessCodeAuthorized] = useAtom(isAccessCodeAuthorizedAtom);
 
   const { data: announcements } = useQuery({
     queryKey: ['announcements', { limit: pageSize, offset, order: 'desc' }],
@@ -87,7 +91,13 @@ const AnnouncementNotification = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [containerRef.current]);
 
-  if (!announcement || isFetchingCWI || !wallet?.address || !isInvited) {
+  if (
+    !announcement ||
+    isFetchingCWI ||
+    !wallet?.address ||
+    !isInvited ||
+    !isAccessCodeAuthorized
+  ) {
     return;
   }
 

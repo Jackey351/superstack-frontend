@@ -968,6 +968,11 @@
   "Crypto Wallets": "加密钱包",
   "Half": "半",
   "Logout": "退出登录",
+  "Superstack is upgrading": "Superstack 正在升级",
+  "upgrading_tip_part1": "在升级期间，访问仅限于拥有访问代码的用户。如果您在 Superstack 上有资金，请",
+  "upgrading_tip_part2": "以获取访问代码。",
+  "Enter access code": "输入访问代码",
+  "Enter the access code to continue": "输入访问代码以继续",
   "Enter reflink": "输入推荐链接",
   "Invalid reflink": "推荐链接无效",
   "Is something wrong?": "遇到问题了吗？",
@@ -1098,5 +1103,6 @@
   "Filled Size": "Filled Size",
   "Closed": "Closed",
   "Opened": "Opened",
-  "Close Price": "Close Price"
+  "Close Price": "Close Price",
+  "Amount Too Large": "Amount Too Large"
 }

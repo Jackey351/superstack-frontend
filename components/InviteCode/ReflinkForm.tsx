@@ -23,7 +23,8 @@ const ReflinkForm: React.FC<{
   const { isBindingReflink, bindReflinkData } = useRefLink();
   const { wallet } = useActiveWallet();
 
-  const handleContinue = async () => {
+  const handleContinue = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     bindReflinkData(wallet?.solanaAddress ?? '', code, fetchInviteStatus);
   };
 
@@ -74,32 +75,39 @@ const ReflinkForm: React.FC<{
                 <CloseIcon />
               </button>
             </div>
-            <InputField
-              label={'Reflink...'}
-              value={reflink}
-              onChange={setReflink}
-              showLableIfHasValue={false}
-              error={reflink && !code ? t('Invalid reflink') : undefined}
-              className="w-full pt-4.5 pb-4"
-            />
-            <Button
-              className="h-10 w-full rounded-[100px]"
-              disabled={isBindingReflink || !reflink || !code}
-              onClick={handleContinue}
+            <form
+              onSubmit={handleContinue}
+              className="flex w-full flex-col items-center"
             >
-              {isBindingReflink && <Loader2 className="size-4 animate-spin" />}
-              {t('Continue')}
-            </Button>
-            <div className="w-full pt-2.5 text-xs text-slate-500">
-              {t('Is something wrong?')}{' '}
-              <Link
-                href="https://t.me/superstack_xyz"
-                target="_blank"
-                className="underline underline-offset-2"
+              <InputField
+                label={'Reflink...'}
+                value={reflink}
+                onChange={setReflink}
+                showLableIfHasValue={false}
+                error={reflink && !code ? t('Invalid reflink') : undefined}
+                className="w-full pt-4.5 pb-4"
+              />
+              <Button
+                type="submit"
+                className="h-10 w-full rounded-[100px]"
+                disabled={isBindingReflink || !reflink || !code}
               >
-                {t('Contact us')}
-              </Link>
-            </div>
+                {isBindingReflink && (
+                  <Loader2 className="size-4 animate-spin" />
+                )}
+                {t('Continue')}
+              </Button>
+              <div className="w-full pt-2.5 text-xs text-slate-500">
+                {t('Is something wrong?')}{' '}
+                <Link
+                  href="https://t.me/superstack_xyz"
+                  target="_blank"
+                  className="underline underline-offset-2"
+                >
+                  {t('Contact us')}
+                </Link>
+              </div>
+            </form>
           </div>
         </div>
       ) : null}

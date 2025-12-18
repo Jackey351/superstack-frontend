@@ -202,4 +202,3 @@ export function useLiquidationPrice({
 
   return liquidationPrice;
 }
-
