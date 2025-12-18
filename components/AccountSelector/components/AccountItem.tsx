@@ -4,6 +4,8 @@ import CopyIcon from '../../CopyIcon';
 import { useActiveWallet } from '@/context/wallet';
 import { Check } from 'lucide-react';
 import { useAccountSelector } from '../context';
+import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 
 const AccountItem: FC<{
   address: string;
@@ -11,25 +13,27 @@ const AccountItem: FC<{
   showAddress: boolean;
   showCheck: boolean;
 }> = ({ address, accountName, showAddress, showCheck }) => {
+  const t = useTranslations();
   const { wallet, setWallet } = useActiveWallet();
   const { setAccountSelectorOpen } = useAccountSelector();
 
   const handleSelect = useCallback(
-    (value: string) => (e: MouseEvent) => {
+    (value: string, name: string) => (e: MouseEvent) => {
       e.stopPropagation();
       e.preventDefault();
       setWallet({
         ethereumAddress: value,
       });
+      toast.success(t('switch_to_account', { accountName: name }));
       setAccountSelectorOpen(false);
     },
-    [setWallet, setAccountSelectorOpen],
+    [setWallet, setAccountSelectorOpen, t],
   );
 
   return (
     <div
       className="flex cursor-pointer items-center justify-between px-3 py-2.5 hover:bg-white/4"
-      onClick={handleSelect(address)}
+      onClick={handleSelect(address, accountName)}
     >
       <div>{accountName}</div>
       <div className="flex items-center justify-end gap-2">

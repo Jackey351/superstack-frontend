@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
-import { X, Settings } from 'lucide-react';
+import { X, Settings, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import AccountName from './AccountName';
 import VaultIcon from '@/public/vault.svg';
@@ -48,11 +48,17 @@ const Header = () => {
                   : accountName}
             </span>
             <AccountSelector
-              showAddress={false}
-              showCheck
               open={accountSelectorOpen}
               onOpenChange={setAccountSelectorOpen}
-              showWalletTrigger={false}
+              trigger={
+                <ChevronDown
+                  className={`size-4 cursor-pointer transition-colors duration-200 ${
+                    accountSelectorOpen
+                      ? 'text-slate-50'
+                      : 'text-slate-500 hover:text-slate-50'
+                  }`}
+                />
+              }
             />
           </div>
         </div>

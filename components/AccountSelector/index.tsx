@@ -5,14 +5,11 @@ import Content from './Content';
 const AccountSelector: FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  showWalletTrigger: boolean;
-  showAddress: boolean;
-  showCheck: boolean;
-  onClickWalletTrigger?: () => void;
-}> = ({ open, onOpenChange }) => {
+  trigger: React.ReactNode;
+}> = ({ open, onOpenChange, trigger }) => {
   return (
     <AccountSelectorProvider open={open} setOpen={onOpenChange}>
-      <Content />
+      <Content trigger={trigger} />
     </AccountSelectorProvider>
   );
 };

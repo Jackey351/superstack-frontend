@@ -286,7 +286,6 @@
   "Error converting": "변환 오류",
   "Error loading data": "Error loading data",
   "Esp_Liq_Price": "예상 청산 가격",
-  "Est. Liquidation Price": "예상 청산 가격",
   "Estimated APR": "예상 연이율 (APR)",
   "Estimated_closed_PnL": "예상 확정 손익",
   "EUR (SEPA)": "EUR (SEPA)",
@@ -1100,5 +1099,8 @@
   "Unified": "Unified",
   "basic_account_description": "For standard trading. Cross-margin is not supported yet",
   "unified_account_description": "For margin trading. All eligible assets are used for margin",
-  "Amount Too Large": "Amount Too Large"
+  "Amount Too Large": "Amount Too Large",
+  "contact us": "contact us",
+  "account_created": "Account Created: {accountName}",
+  "creating_account": "Creating account"
 }

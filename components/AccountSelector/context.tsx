@@ -7,7 +7,9 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { toast } from 'sonner';
 import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useTranslations } from 'next-intl';
 
 export enum AccountMode {
   BASIC = 'basic',
@@ -52,6 +54,7 @@ export const AccountSelectorProvider: FC<{
   open: boolean;
   setOpen: (open: boolean) => void;
 }> = ({ children, open, setOpen }) => {
+  const t = useTranslations();
   const { wallet } = useActiveWallet();
   const [createAccountOpen, setCreateAccountOpen] = useState(false);
   const [mode, setMode] = useState<AccountMode | null>(null);
@@ -66,17 +69,23 @@ export const AccountSelectorProvider: FC<{
       return;
     }
     setIsLoading(true);
+    const loadingToast = toast.loading(t('creating_account'));
     try {
-      const res = await wallet.createSubAccount(accountName);
-      console.log('res: ', res);
+      await wallet.createSubAccount(accountName);
+      toast.success(t('account_created', { accountName }), {
+        id: loadingToast,
+      });
     } catch (error) {
       console.error(error);
+      toast.error((error as Error)?.message || String(error), {
+        id: loadingToast,
+      });
     } finally {
       setIsLoading(false);
       setOpen(false);
       setCreateAccountOpen(false);
     }
-  }, [accountName, setOpen, wallet]);
+  }, [accountName, setOpen, t, wallet]);
 
   useEffect(() => {
     if (!open) {

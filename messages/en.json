@@ -289,7 +289,6 @@
   "Error converting": "Error converting",
   "Error loading data": "Error loading data",
   "Esp_Liq_Price": "Esp. Liq Price",
-  "Est. Liquidation Price": "Est. Liquidation Price",
   "Estimated APR": "Est. APR",
   "Estimated_closed_PnL": "Estimated closed PnL",
   "EUR (SEPA)": "EUR (SEPA)",
@@ -1111,5 +1110,8 @@
   "Unified": "Unified",
   "basic_account_description": "For standard trading. Cross-margin is not supported yet",
   "unified_account_description": "For margin trading. All eligible assets are used for margin",
-  "Amount Too Large": "Amount Too Large"
+  "Amount Too Large": "Amount Too Large",
+  "contact us": "contact us",
+  "account_created": "Account Created: {accountName}",
+  "creating_account": "Creating account"
 }

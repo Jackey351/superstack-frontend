@@ -181,7 +181,6 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
 
   const handleSetWallet = useCallback(
     (newWallet: { ethereumAddress: string }) => {
-      console.log('newWallet: ', newWallet);
       setWallet((prev) => {
         if (!prev) {
           throw new Error('Wallet is not initialized');

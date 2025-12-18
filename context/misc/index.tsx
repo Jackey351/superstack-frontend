@@ -1,5 +1,5 @@
 import { setWalletAddress } from '@/lib/request';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useWallet } from 'superstack-wallet-sdk';
 import { atom, useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import {
@@ -12,6 +12,8 @@ import {
   // useRef,
   useState,
 } from 'react';
+import { useActiveWallet } from '../wallet';
+import { useVault } from '@/hooks/use-vault';
 
 export const MiscContext = createContext<{
   instantTradeOpen: boolean;
@@ -43,16 +45,50 @@ export const scrollTopRecordAtom = atom<{
 export const MiscProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { wallet } = useActiveWallet();
+  const { wallet, hyperliquidSubAccounts } = useActiveWallet();
+  const {
+    vault: { userLeadingVaults },
+  } = useVault();
+  const { walletInfo } = useWallet();
   const [instantTradeOpen, setInstantTradeOpen] = useAtom(instantTradeOpenAtom);
   const [accountName, setAccountName] = useState('Account');
   const [isWalletReady, setIsWalletReady] = useAtom(isWalletReadyAtom);
   // const tokenTableInnerVirtualListContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const accountName = wallet?.getWallet()?.account_info?.name ?? 'Account';
+    let accountName = '';
+    if (wallet?.isHyperliquidMainEthereumAddress) {
+      const accountIndex =
+        walletInfo?.wallets.find((w) => w.address === wallet?.ethereumAddress)
+          ?.account_index ?? -1;
+      if (accountIndex === 0) {
+        accountName = walletInfo?.account_info.name ?? 'Main';
+      } else if (accountIndex > 0) {
+        accountName =
+          walletInfo?.account_info.sub_accounts.find(
+            (w) => w.account_index === accountIndex,
+          )?.name ?? '';
+      }
+    } else if (wallet?.isHyperliquidSubAccountEthereumAddress) {
+      accountName =
+        hyperliquidSubAccounts.find(
+          (subAccount) => subAccount.subAccountUser === wallet?.ethereumAddress,
+        )?.name ?? '';
+    } else if (wallet?.isHyperliquidVaultEthereumAddress) {
+      accountName =
+        userLeadingVaults.data.find(
+          (vault) => vault.address === wallet?.ethereumAddress,
+        )?.name ?? '';
+    }
     setAccountName(accountName);
-  }, [wallet]);
+  }, [
+    wallet,
+    hyperliquidSubAccounts,
+    userLeadingVaults,
+    walletInfo?.wallets,
+    walletInfo?.account_info.name,
+    walletInfo?.account_info.sub_accounts,
+  ]);
   useEffect(() => {
     if (wallet?.solanaAddress) {
       setWalletAddress(wallet.solanaAddress);
