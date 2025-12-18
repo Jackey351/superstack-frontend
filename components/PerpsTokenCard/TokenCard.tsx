@@ -6,6 +6,7 @@ import CheckIcon from '@/public/check.svg';
 import { FC, useCallback } from 'react';
 import HyperliquidIcon from '../HyperliquidIcon';
 import LighterIcon from '@/components/LighterIcon';
+import { IS_PROD_ENV } from '@/constants';
 
 const TokenCard: FC<{
   name?: string;
@@ -53,7 +54,7 @@ const TokenCard: FC<{
       )}
       <div className="flex items-center gap-3.5">
         <PerpsIcon
-          chain={chain}
+          chain={!IS_PROD_ENV ? chain : undefined}
           coin={name}
           imageUrl={imageUrl}
           className="size-8 shrink-0 rounded-full"
