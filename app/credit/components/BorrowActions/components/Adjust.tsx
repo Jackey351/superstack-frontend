@@ -5,7 +5,6 @@ import { cn } from '@/lib/utils';
 import { useBorrowActionsContext } from '../context';
 import { Button } from '@/components/ui/button';
 import AdjustAmountInput from './AdjustAmountInput';
-import { CollateralAsset } from 'superstack-wallet-sdk';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import BigNumber from 'bignumber.js';
 
@@ -45,9 +44,7 @@ const Adjust = () => {
         label: t('Total Margin'),
         value: numbro(
           BigNumber(
-            currentPosition?.collateral_assets?.[
-              CollateralAsset.HypercoreSpotBTC
-            ]?.amount ?? '0',
+            currentPosition?.collateral_assets?.['BTC']?.amount ?? '0',
           ).toString(),
         ).format({
           mantissa: selectedCollateralToken?.hyperevmDecimals ?? 10,

@@ -14,7 +14,6 @@ import {
 import { useAtomValue } from 'jotai';
 import { tokenListAtom } from '@/components/ActiveWallet/atoms';
 import BigNumber from 'bignumber.js';
-import { CollateralAsset } from 'superstack-wallet-sdk';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import { isAxiosError } from 'axios';
 
@@ -49,24 +48,22 @@ const Repay = () => {
     }>
   >(() => {
     return [
-      {
-        label: t('Total Debt'),
-        value: numbro(
-          BigNumber(calculator.repayQuote?.repay_amount ?? '0').toString(),
-        ).format({
-          mantissa: 2,
-          thousandSeparated: true,
-        }),
-        valueSuffix: ' USDC',
-        valueClassName: 'text-slate-50',
-      },
+      // {
+      //   label: t('Total Debt'),
+      //   value: numbro(
+      //     BigNumber(calculator.repayQuote?.repay_amount ?? '0').toString(),
+      //   ).format({
+      //     mantissa: 2,
+      //     thousandSeparated: true,
+      //   }),
+      //   valueSuffix: ' USDC',
+      //   valueClassName: 'text-slate-50',
+      // },
       {
         label: t('Returned Collateral Amount'),
         value: numbro(
           BigNumber(
-            currentPosition?.collateral_assets?.[
-              CollateralAsset.HypercoreSpotBTC
-            ]?.amount ?? '0',
+            currentPosition?.collateral_assets?.['BTC']?.amount ?? '0',
           ).toString(),
         ).format({
           mantissa: selectedCollateralToken?.hyperevmDecimals ?? 10,
@@ -77,7 +74,6 @@ const Repay = () => {
       },
     ];
   }, [
-    calculator.repayQuote?.repay_amount,
     currentPosition?.collateral_assets,
     t,
     selectedCollateralToken?.hyperevmDecimals,

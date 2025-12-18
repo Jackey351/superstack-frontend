@@ -8,7 +8,6 @@ import SubAccountIcon from '@/public/person.svg';
 import { useActiveWallet } from '@/context/wallet';
 import { useVault } from '@/hooks/use-vault';
 import AccountSelector from '@/components/AccountSelector';
-import { useActiveWalletContext } from '@/components/ActiveWallet/context';
 import { useMisc } from '@/hooks/use-misc';
 
 const Header = () => {
@@ -18,30 +17,16 @@ const Header = () => {
   } = useVault();
   const { wallet, hyperliquidSubAccounts } = useActiveWallet();
   const [accountSelectorOpen, setAccountSelectorOpen] = useState(false);
-  const hasMultipleAccounts =
-    userLeadingVaults.data.length > 0 || hyperliquidSubAccounts.length > 0;
   const { accountName } = useMisc();
-  const { drawerAnimationEnded } = useActiveWalletContext();
 
   const handleClose = useCallback(() => {
     window.dispatchEvent(new Event('wallet-close'));
-  }, []);
-  const handleMouseEnter = useCallback(() => {
-    if (!hasMultipleAccounts || !drawerAnimationEnded) return;
-    setAccountSelectorOpen(true);
-  }, [hasMultipleAccounts, drawerAnimationEnded]);
-  const handleMouseLeave = useCallback(() => {
-    setAccountSelectorOpen(false);
   }, []);
 
   return (
     <div className="flex items-center justify-between px-4">
       <div className="flex items-center justify-center gap-2.5 py-1">
-        <div
-          className="flex items-center gap-2"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-        >
+        <div className="flex items-center gap-2">
           {wallet?.isHyperliquidVaultEthereumAddress ? (
             <VaultIcon className="size-5 text-slate-500" />
           ) : wallet?.isHyperliquidSubAccountEthereumAddress ? (
@@ -62,15 +47,13 @@ const Header = () => {
                     )?.name
                   : accountName}
             </span>
-            {hasMultipleAccounts && (
-              <AccountSelector
-                showAddress={false}
-                showCheck
-                open={accountSelectorOpen}
-                onOpenChange={setAccountSelectorOpen}
-                showWalletTrigger={false}
-              />
-            )}
+            <AccountSelector
+              showAddress={false}
+              showCheck
+              open={accountSelectorOpen}
+              onOpenChange={setAccountSelectorOpen}
+              showWalletTrigger={false}
+            />
           </div>
         </div>
         <AccountName />

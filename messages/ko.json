@@ -1093,5 +1093,12 @@
   "Closed": "Closed",
   "Opened": "Opened",
   "Close Price": "Close Price",
+  "Create Account": "Create Account",
+  "Select Account Mode": "Select Account Mode",
+  "Set Account Name": "Set Account Name",
+  "Basic": "Basic",
+  "Unified": "Unified",
+  "basic_account_description": "For standard trading. Cross-margin is not supported yet",
+  "unified_account_description": "For margin trading. All eligible assets are used for margin",
   "Amount Too Large": "Amount Too Large"
 }

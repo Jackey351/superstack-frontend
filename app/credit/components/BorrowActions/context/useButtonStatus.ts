@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { UseFormReturn } from 'react-hook-form';
 import { BorrowActionsType } from './types';
 import { z } from 'zod';
@@ -7,12 +8,6 @@ import BigNumber from 'bignumber.js';
 import { useMemo } from 'react';
 import { TokenView } from '@/services/OrderService/types';
 import { useTranslations } from 'next-intl';
-import {
-  CrossMarginGeneralInfoResponse,
-  CrossMarginRepayQuoteResponse,
-  CrossMarginBorrowQuoteResponse,
-  UserOpenPositionsResponse,
-} from 'superstack-wallet-sdk';
 import { usePriceInfo } from './usePriceInfo';
 import { MIN_BORROW_AMOUNT } from '.';
 
@@ -29,11 +24,11 @@ export const useButtonStatus = ({
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
   selectedCollateralToken: TokenView | null;
-  currentPosition: UserOpenPositionsResponse['positions'][number] | undefined;
+  currentPosition: any | undefined;
   priceInfo: ReturnType<typeof usePriceInfo>;
-  generalInfo: CrossMarginGeneralInfoResponse | undefined;
-  borrowQuote: CrossMarginBorrowQuoteResponse | undefined;
-  repayQuote: CrossMarginRepayQuoteResponse | undefined;
+  generalInfo: any | undefined;
+  borrowQuote: any | undefined;
+  repayQuote: any | undefined;
 }) => {
   const t = useTranslations();
   const payAmountInNative = form.watch('core.pay.amountInNative');

@@ -7,7 +7,10 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { useActiveWallet as useSuperstackWalletActiveWallet } from 'superstack-wallet-sdk';
+import {
+  Network,
+  useActiveWallet as useSuperstackWalletActiveWallet,
+} from 'superstack-wallet-sdk';
 import { hyperliquidService } from '@/services/hyperliquid';
 import {
   QueryObserverResult,
@@ -19,6 +22,7 @@ import { requestSession, SessionResponse } from '@/api/telegram';
 import { accessTokenAtom } from '../referral';
 import { atom, useSetAtom, useAtom } from 'jotai';
 import { useQueryUserLeadingVaults } from '../vault/hyperliquid/hooks/useQueryUserLeadingVaults';
+import { useWallet } from 'superstack-wallet-sdk';
 
 export interface ActiveWalletInfo {
   userId: string | null;
@@ -103,11 +107,7 @@ type RefetchHyperliquidSubAccountsResponse = QueryObserverResult<
 >;
 export interface WalletContext {
   wallet?: ActiveWalletInfo;
-  setWallet: (
-    wallet:
-      | { solanaAddress: string; forwardSolanaAddress: string }
-      | { ethereumAddress: string },
-  ) => void;
+  setWallet: (wallet: { ethereumAddress: string }) => void;
   hyperliquidSubAccounts: NonNullable<SubAccountsResponse>;
   refetchHyperliquidSubAccounts: (
     options?: RefetchOptions,
@@ -133,7 +133,11 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { wallet: superstackWallet } = useSuperstackWalletActiveWallet();
+  const { walletInfo } = useWallet();
   const [wallet, setWallet] = useState<WalletContext['wallet']>();
+  const [currentMainAccount, setCurrentMainAccount] = useState<
+    string | undefined
+  >();
   const [, setAccessToken] = useAtom(accessTokenAtom);
   const setActiveWallet = useSetAtom(activeWalletAtom);
 
@@ -156,15 +160,15 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
   } = useQuery({
     queryKey: [
       'sub-accounts-list',
-      { user: (superstackWallet?.ethereumAddress ?? '') as `0x${string}` },
+      { user: (currentMainAccount ?? '') as `0x${string}` },
     ],
     queryFn: ({ queryKey: [, params] }) =>
       hyperliquidService.infoClient.subAccounts(params),
-    enabled: !!superstackWallet?.ethereumAddress,
+    enabled: !!currentMainAccount,
   });
 
   const { data: userLeadingVaults = [], status: userLeadingVaultsStatus } =
-    useQueryUserLeadingVaults(superstackWallet?.ethereumAddress);
+    useQueryUserLeadingVaults(currentMainAccount);
 
   const handleRefetchHyperliquidSubAccounts = useCallback(() => {
     return new Promise<RefetchHyperliquidSubAccountsResponse>((resolve) => {
@@ -176,13 +180,8 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
   }, [refetchHyperliquidSubAccounts]);
 
   const handleSetWallet = useCallback(
-    (
-      newWallet:
-        | { solanaAddress: string; forwardSolanaAddress: string }
-        | {
-            ethereumAddress: string;
-          },
-    ) => {
+    (newWallet: { ethereumAddress: string }) => {
+      console.log('newWallet: ', newWallet);
       setWallet((prev) => {
         if (!prev) {
           throw new Error('Wallet is not initialized');
@@ -196,7 +195,21 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
         let ethereumAddress = prev.ethereumAddress;
         if ('ethereumAddress' in newWallet) {
           ethereumAddress = newWallet.ethereumAddress as `0x${string}`;
+          const maybeMainAccount = walletInfo?.wallets.find(
+            (w) => w.address.toLowerCase() === ethereumAddress.toLowerCase(),
+          );
           if (
+            maybeMainAccount &&
+            maybeMainAccount.network === Network.Ethereum &&
+            (maybeMainAccount.wallet_set === 'Main' ||
+              maybeMainAccount.wallet_set.startsWith('Secondary-')) &&
+            maybeMainAccount.is_enabled
+          ) {
+            isHyperliquidMainEthereumAddress = true;
+            isHyperliquidSubAccountEthereumAddress = false;
+            isHyperliquidVaultEthereumAddress = false;
+            setCurrentMainAccount(maybeMainAccount.address);
+          } else if (
             userLeadingVaults.some(
               (vault) => vault.address === newWallet.ethereumAddress,
             )
@@ -228,7 +241,7 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
         } as ActiveWalletInfo;
       });
     },
-    [hyperliquidSubAccounts, userLeadingVaults],
+    [hyperliquidSubAccounts, userLeadingVaults, walletInfo?.wallets],
   );
   useEffect(() => {
     if (!wallet?.ethereumAddress || !window) return;
@@ -243,6 +256,7 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
       !superstackWallet?.solanaAddress
     ) {
       setWallet(undefined);
+      setCurrentMainAccount(undefined);
       return;
     }
     localStorage.setItem('userId', superstackWallet.id!);
@@ -269,8 +283,9 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     if (
       userLeadingVaultsStatus !== 'success' ||
       hyperliquidSubAccountsStatus !== 'success'
-    )
+    ) {
       return;
+    }
     const isVaultAddressValid = userLeadingVaults.some(
       (vault) => vault.address === initialHLWalletType?.ethereumAddress,
     );
@@ -317,6 +332,11 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     setActiveWallet(wallet);
   }, [wallet, setActiveWallet]);
+  useEffect(() => {
+    if (!currentMainAccount && superstackWallet?.ethereumAddress) {
+      setCurrentMainAccount(superstackWallet?.ethereumAddress);
+    }
+  }, [superstackWallet?.ethereumAddress, currentMainAccount]);
 
   const values = useMemo(() => {
     return {

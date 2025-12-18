@@ -2,17 +2,18 @@ import { useQueryCrossMarginHistory } from '@/app/credit/hooks/useQueryCrossMarg
 import { useTranslations } from 'next-intl';
 import numbro from 'numbro';
 import { useMemo } from 'react';
-import { CollateralAsset, UserHistoryResponse } from 'superstack-wallet-sdk';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeCell, DateTimeHeader } from '../../cells/DateTime';
 
-type TableRow = UserHistoryResponse['positions'][number];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TableRow = any;
 
 export function useCreditPositionHistory() {
   const t = useTranslations();
   const { data: crossMarginHistory, isLoading } = useQueryCrossMarginHistory();
   const positionHistory = useMemo(
-    () => crossMarginHistory?.positions ?? [],
+    // () => crossMarginHistory?.positions ?? [],
+    () => [],
     [crossMarginHistory],
   );
 
@@ -49,20 +50,21 @@ export function useCreditPositionHistory() {
       },
       {
         header: <BasicTextHeader title={t('Margin Amount')} align="left" />,
-        cell: (row: TableRow) => {
-          return (
-            row.collateral_assets[CollateralAsset.HypercoreSpotBTC] && (
-              <span>
-                {numbro(
-                  row.collateral_assets[CollateralAsset.HypercoreSpotBTC]
-                    .amount,
-                ).format({
-                  thousandSeparated: true,
-                })}{' '}
-                BTC
-              </span>
-            )
-          );
+        cell: () => {
+          return <span>-</span>;
+          // return (
+          //   row.collateral_assets[CollateralAsset.HypercoreSpotBTC] && (
+          //     <span>
+          //       {numbro(
+          //         row.collateral_assets[CollateralAsset.HypercoreSpotBTC]
+          //           .amount,
+          //       ).format({
+          //         thousandSeparated: true,
+          //       })}{' '}
+          //       BTC
+          //     </span>
+          //   )
+          // );
         },
       },
       {

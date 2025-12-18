@@ -29,10 +29,7 @@ import IconEthereum from '@/public/icon-ethereum.svg';
 import HyperliquidIcon from '@/components/HyperliquidIcon';
 import CopyIcon from '@/components/CopyIcon';
 import { useVault } from '@/hooks/use-vault';
-import { cn } from '@/lib/utils';
 import numbro from 'numbro';
-import { CollateralAsset } from 'superstack-wallet-sdk';
-import { CREDIT_ASSET_MAP } from '@/app/credit/constants';
 
 export const activityTypeMap = {
   sub_account_transfer: 'Transfer',
@@ -180,450 +177,455 @@ const ActivityDetails = () => {
           activity.metadata?.to_address) && (
           <div className="mb-5 text-center">
             <div className="text-[28px]">
-              {['borrow', 'repay'].includes(activity.activity_type) ? (
-                <div className="flex flex-col items-center">
-                  <div className={cn('text-[28px] text-green-400')}>
+              {
+                // ['borrow', 'repay'].includes(activity.activity_type) ? (
+                //   <div className="flex flex-col items-center">
+                //     <div className={cn('text-[28px] text-green-400')}>
+                //       +
+                //       {formatNumber({
+                //         amount:
+                //           activity.activity_type === 'borrow'
+                //             ? (activity.metadata?.borrowed_amount ?? 0)
+                //             : (activity.metadata?.collateral_assets?.[
+                //                 CollateralAsset.HypercoreSpotBTC
+                //               ] ?? 0),
+                //         thousandSeparated: true,
+                //       })}{' '}
+                //       {activity.activity_type === 'borrow'
+                //         ? CREDIT_ASSET_MAP.borrow[
+                //             activity.metadata?.borrowed_asset ?? ''
+                //           ]
+                //         : CREDIT_ASSET_MAP.collateral[
+                //             CollateralAsset.HypercoreSpotBTC
+                //           ]}
+                //     </div>
+                //     <div className={cn('text-xl text-slate-400')}>
+                //       -
+                //       {formatNumber({
+                //         amount:
+                //           activity.activity_type === 'borrow'
+                //             ? (activity.metadata?.new_collateral_assets?.[
+                //                 CollateralAsset.HypercoreSpotBTC
+                //               ] ?? 0)
+                //             : (activity.metadata?.borrowed_amount ?? 0),
+                //         thousandSeparated: true,
+                //         optionalMantissa: true,
+                //       })}{' '}
+                //       {activity.activity_type === 'borrow'
+                //         ? CREDIT_ASSET_MAP.collateral[
+                //             CollateralAsset.HypercoreSpotBTC
+                //           ]
+                //         : CREDIT_ASSET_MAP.borrow[
+                //             activity.metadata?.borrowed_asset ?? ''
+                //           ]}
+                //     </div>
+                //   </div>
+                // ) : ['add_margin'].includes(activity.activity_type) ? (
+                //   <div className="flex flex-col items-center">
+                //     <div className={cn('text-xl text-slate-400')}>
+                //       -
+                //       {formatNumber({
+                //         amount:
+                //           activity.metadata?.added_collateral_assets?.[
+                //             CollateralAsset.HypercoreSpotBTC
+                //           ] ?? 0,
+                //         optionalMantissa: true,
+                //       })}{' '}
+                //       {
+                //         CREDIT_ASSET_MAP.collateral[
+                //           CollateralAsset.HypercoreSpotBTC
+                //         ]
+                //       }
+                //     </div>
+                //   </div>
+                // ) : ['liquidation'].includes(activity.activity_type) ? (
+                //   <div className="flex flex-col items-center">
+                //     <div className={cn('text-xl text-slate-400')}>
+                //       -
+                //       {formatNumber({
+                //         amount:
+                //           activity.metadata?.collateral_assets?.[
+                //             CollateralAsset.HypercoreSpotBTC
+                //           ] ?? 0,
+                //         optionalMantissa: true,
+                //       })}{' '}
+                //       {
+                //         CREDIT_ASSET_MAP.collateral[
+                //           CollateralAsset.HypercoreSpotBTC
+                //         ]
+                //       }
+                //     </div>
+                //   </div>
+                // ) :
+                activity.activity_type === 'sub_account_transfer' ? (
+                  <div className="">
+                    {formatNumber({
+                      amount:
+                        Number(activity.token_ui_amount ?? 0) -
+                        Number(activity.fee ?? 0),
+                      trimMantissa: true,
+                      decimalsCount: activity.token_decimals ?? 6,
+                    })}{' '}
+                    {activity.token_symbol}
+                    {activity.token_symbol === 'USDC'
+                      ? activity.metadata?.transfer_type ===
+                        'sub_account_transfer'
+                        ? '(Perps)'
+                        : '(Crypto)'
+                      : ''}
+                  </div>
+                ) : ['vault_create', 'vault_deposit', 'stake'].includes(
+                    activity.activity_type,
+                  ) ? (
+                  <div className="text-slate-400">
+                    {formatNumber({
+                      amount: Number(activity.token_ui_amount ?? 0),
+                      trimMantissa: true,
+                      decimalsCount: activity.token_decimals ?? 6,
+                    })}{' '}
+                    {activity.token_symbol}
+                  </div>
+                ) : ['vault_withdraw', 'unstake'].includes(
+                    activity.activity_type,
+                  ) ? (
+                  <div className="text-slate-400">
+                    {formatNumber({
+                      amount: Number(
+                        (() => {
+                          if (
+                            activity.activity_type === 'vault_withdraw' &&
+                            activity.metadata?.event_type ===
+                              'vault_withdrawal_processed'
+                          ) {
+                            return activity.base_ui_amount ?? 0;
+                          }
+                          return activity.token_ui_amount ?? 0;
+                        })(),
+                      ),
+                      trimMantissa: true,
+                      decimalsCount: activity.token_decimals ?? 6,
+                    })}{' '}
+                    {(() => {
+                      if (
+                        activity.activity_type === 'vault_withdraw' &&
+                        activity.metadata?.event_type ===
+                          'vault_withdrawal_processed'
+                      ) {
+                        return activity.base_symbol ?? activity.base_mint ?? '';
+                      }
+                      return activity.token_symbol ?? activity.token_mint ?? '';
+                    })()}
+                  </div>
+                ) : activity.activity_type === 'receive' ||
+                  activity.category === 'deposit' ? (
+                  <div className="text-green-400">
                     +
                     {formatNumber({
                       amount:
-                        activity.activity_type === 'borrow'
-                          ? (activity.metadata?.borrowed_amount ?? 0)
-                          : (activity.metadata?.collateral_assets?.[
-                              CollateralAsset.HypercoreSpotBTC
-                            ] ?? 0),
-                      thousandSeparated: true,
+                        numeral(
+                          (activity.token_ui_amount || activity.usd_value) ?? 0,
+                        )
+                          .subtract(activity.fee ?? 0)
+                          .value() ?? 0,
+                      optionalMantissa: true,
                     })}{' '}
-                    {activity.activity_type === 'borrow'
-                      ? CREDIT_ASSET_MAP.borrow[
-                          activity.metadata?.borrowed_asset ?? ''
-                        ]
-                      : CREDIT_ASSET_MAP.collateral[
-                          CollateralAsset.HypercoreSpotBTC
-                        ]}
+                    {formatTokenAddressOrSymbol(
+                      activity.token_symbol ?? activity.token_mint ?? '',
+                    )}
                   </div>
-                  <div className={cn('text-xl text-slate-400')}>
+                ) : activity.activity_type === 'send' ||
+                  activity.category === 'withdraw' ? (
+                  <div className="text-white">
                     -
                     {formatNumber({
                       amount:
-                        activity.activity_type === 'borrow'
-                          ? (activity.metadata?.new_collateral_assets?.[
-                              CollateralAsset.HypercoreSpotBTC
-                            ] ?? 0)
-                          : (activity.metadata?.borrowed_amount ?? 0),
-                      thousandSeparated: true,
+                        numeral(activity.token_ui_amount ?? 0)
+                          .add(activity.fee ?? 0)
+                          .value() ?? 0,
                       optionalMantissa: true,
                     })}{' '}
-                    {activity.activity_type === 'borrow'
-                      ? CREDIT_ASSET_MAP.collateral[
-                          CollateralAsset.HypercoreSpotBTC
-                        ]
-                      : CREDIT_ASSET_MAP.borrow[
-                          activity.metadata?.borrowed_asset ?? ''
-                        ]}
+                    {formatTokenAddressOrSymbol(
+                      activity.token_symbol ?? activity.token_mint ?? '',
+                    )}
                   </div>
-                </div>
-              ) : ['add_margin'].includes(activity.activity_type) ? (
-                <div className="flex flex-col items-center">
-                  <div className={cn('text-xl text-slate-400')}>
-                    -
-                    {formatNumber({
-                      amount:
-                        activity.metadata?.added_collateral_assets?.[
-                          CollateralAsset.HypercoreSpotBTC
-                        ] ?? 0,
-                      optionalMantissa: true,
-                    })}{' '}
-                    {
-                      CREDIT_ASSET_MAP.collateral[
-                        CollateralAsset.HypercoreSpotBTC
-                      ]
-                    }
-                  </div>
-                </div>
-              ) : ['liquidation'].includes(activity.activity_type) ? (
-                <div className="flex flex-col items-center">
-                  <div className={cn('text-xl text-slate-400')}>
-                    -
-                    {formatNumber({
-                      amount:
-                        activity.metadata?.collateral_assets?.[
-                          CollateralAsset.HypercoreSpotBTC
-                        ] ?? 0,
-                      optionalMantissa: true,
-                    })}{' '}
-                    {
-                      CREDIT_ASSET_MAP.collateral[
-                        CollateralAsset.HypercoreSpotBTC
-                      ]
-                    }
-                  </div>
-                </div>
-              ) : activity.activity_type === 'sub_account_transfer' ? (
-                <div className="">
-                  {formatNumber({
-                    amount:
-                      Number(activity.token_ui_amount ?? 0) -
-                      Number(activity.fee ?? 0),
-                    trimMantissa: true,
-                    decimalsCount: activity.token_decimals ?? 6,
-                  })}{' '}
-                  {activity.token_symbol}
-                  {activity.token_symbol === 'USDC'
-                    ? activity.metadata?.transfer_type ===
-                      'sub_account_transfer'
-                      ? '(Perps)'
-                      : '(Crypto)'
-                    : ''}
-                </div>
-              ) : ['vault_create', 'vault_deposit', 'stake'].includes(
-                  activity.activity_type,
-                ) ? (
-                <div className="text-slate-400">
-                  {formatNumber({
-                    amount: Number(activity.token_ui_amount ?? 0),
-                    trimMantissa: true,
-                    decimalsCount: activity.token_decimals ?? 6,
-                  })}{' '}
-                  {activity.token_symbol}
-                </div>
-              ) : ['vault_withdraw', 'unstake'].includes(
-                  activity.activity_type,
-                ) ? (
-                <div className="text-slate-400">
-                  {formatNumber({
-                    amount: Number(
-                      (() => {
-                        if (
-                          activity.activity_type === 'vault_withdraw' &&
-                          activity.metadata?.event_type ===
-                            'vault_withdrawal_processed'
-                        ) {
-                          return activity.base_ui_amount ?? 0;
-                        }
-                        return activity.token_ui_amount ?? 0;
-                      })(),
-                    ),
-                    trimMantissa: true,
-                    decimalsCount: activity.token_decimals ?? 6,
-                  })}{' '}
-                  {(() => {
-                    if (
-                      activity.activity_type === 'vault_withdraw' &&
-                      activity.metadata?.event_type ===
-                        'vault_withdrawal_processed'
-                    ) {
-                      return activity.base_symbol ?? activity.base_mint ?? '';
-                    }
-                    return activity.token_symbol ?? activity.token_mint ?? '';
-                  })()}
-                </div>
-              ) : activity.activity_type === 'receive' ||
-                activity.category === 'deposit' ? (
-                <div className="text-green-400">
-                  +
-                  {formatNumber({
-                    amount:
-                      numeral(
-                        (activity.token_ui_amount || activity.usd_value) ?? 0,
-                      )
-                        .subtract(activity.fee ?? 0)
-                        .value() ?? 0,
-                    optionalMantissa: true,
-                  })}{' '}
-                  {formatTokenAddressOrSymbol(
-                    activity.token_symbol ?? activity.token_mint ?? '',
-                  )}
-                </div>
-              ) : activity.activity_type === 'send' ||
-                activity.category === 'withdraw' ? (
-                <div className="text-white">
-                  -
-                  {formatNumber({
-                    amount:
-                      numeral(activity.token_ui_amount ?? 0)
-                        .add(activity.fee ?? 0)
-                        .value() ?? 0,
-                    optionalMantissa: true,
-                  })}{' '}
-                  {formatTokenAddressOrSymbol(
-                    activity.token_symbol ?? activity.token_mint ?? '',
-                  )}
-                </div>
-              ) : activity.activity_type === 'spot_trade' &&
-                activity.order_type !== 'limit' ? (
-                <div className="flex flex-col items-center justify-center">
-                  {(((activity?.metadata?.trade_type === 'MarketSell' ||
-                    activity.category === 'sell' ||
-                    activity.category === 'buy') &&
-                    activity.buy_amount) ||
-                    activity.token_ui_amount) && (
-                    <div
-                      className={`text-right ${
-                        activity.category === 'market_sell' ||
+                ) : activity.activity_type === 'spot_trade' &&
+                  activity.order_type !== 'limit' ? (
+                  <div className="flex flex-col items-center justify-center">
+                    {(((activity?.metadata?.trade_type === 'MarketSell' ||
+                      activity.category === 'sell' ||
+                      activity.category === 'buy') &&
+                      activity.buy_amount) ||
+                      activity.token_ui_amount) && (
+                      <div
+                        className={`text-right ${
+                          activity.category === 'market_sell' ||
+                          activity.category === 'sell' ||
+                          activity.metadata?.trade_type === 'MarketSell'
+                            ? 'text-slate-400'
+                            : 'text-green-400'
+                        }`}
+                      >
+                        {activity.category === 'market_sell' ||
                         activity.category === 'sell' ||
                         activity.metadata?.trade_type === 'MarketSell'
-                          ? 'text-slate-400'
-                          : 'text-green-400'
-                      }`}
-                    >
-                      {activity.category === 'market_sell' ||
-                      activity.category === 'sell' ||
-                      activity.metadata?.trade_type === 'MarketSell'
-                        ? '-'
-                        : '+'}
-                      {formatNumber({
-                        amount:
-                          numeral(
-                            activity?.metadata?.trade_type === 'MarketSell'
-                              ? (activity.buy_amount ?? 0)
-                              : (activity.token_ui_amount ??
-                                  (activity.price &&
-                                    activity.usd_value &&
-                                    numeral(activity.usd_value).divide(
-                                      activity.price,
-                                    )) ??
-                                  0),
-                          )
-                            .subtract(
-                              activity.metadata?.trade_type === 'MarketSell' ||
-                                activity.metadata?.trade_type === 'MarketBuy' ||
-                                activity.metadata?.trade_type === 'spot' ||
-                                activity.category === 'sell' ||
-                                activity.category === 'buy'
-                                ? 0
-                                : (activity.fee ?? 0),
+                          ? '-'
+                          : '+'}
+                        {formatNumber({
+                          amount:
+                            numeral(
+                              activity?.metadata?.trade_type === 'MarketSell'
+                                ? (activity.buy_amount ?? 0)
+                                : (activity.token_ui_amount ??
+                                    (activity.price &&
+                                      activity.usd_value &&
+                                      numeral(activity.usd_value).divide(
+                                        activity.price,
+                                      )) ??
+                                    0),
                             )
-                            .value() ?? 0,
+                              .subtract(
+                                activity.metadata?.trade_type ===
+                                  'MarketSell' ||
+                                  activity.metadata?.trade_type ===
+                                    'MarketBuy' ||
+                                  activity.metadata?.trade_type === 'spot' ||
+                                  activity.category === 'sell' ||
+                                  activity.category === 'buy'
+                                  ? 0
+                                  : (activity.fee ?? 0),
+                              )
+                              .value() ?? 0,
+                          optionalMantissa: true,
+                        })}{' '}
+                        {activity?.metadata?.trade_type === 'MarketSell'
+                          ? formatTokenAddressOrSymbol(activity.buy_token)
+                          : formatTokenAddressOrSymbol(
+                              activity.token ?? activity.token_symbol,
+                            )}
+                      </div>
+                    )}
+                    {(((activity?.metadata?.trade_type === 'MarketSell' ||
+                      activity.category === 'sell' ||
+                      activity?.metadata?.trade_type === 'MarketBuy' ||
+                      activity.category === 'buy') &&
+                      activity.sell_amount &&
+                      activity.sell_token) ||
+                      activity.usd_value) && (
+                      <div
+                        className={`text-right text-base ${
+                          activity.category === 'market_sell' ||
+                          activity.category === 'sell' ||
+                          activity.metadata?.trade_type === 'MarketSell'
+                            ? 'text-green-400'
+                            : 'text-slate-400'
+                        }`}
+                      >
+                        {activity.category === 'market_sell' ||
+                        activity.category === 'sell' ||
+                        activity.metadata?.trade_type === 'MarketSell'
+                          ? '+'
+                          : '-'}
+                        {formatNumber({
+                          amount:
+                            numeral(
+                              activity?.metadata?.trade_type === 'MarketSell' ||
+                                activity?.metadata?.trade_type === 'MarketBuy'
+                                ? activity.sell_amount
+                                : activity.usd_value,
+                            )
+                              // .add(activity.fee ?? 0)
+                              .value() ?? 0,
+                          optionalMantissa: true,
+                        })}{' '}
+                        {activity?.metadata?.trade_type === 'MarketSell' ||
+                        activity?.metadata?.trade_type === 'MarketBuy'
+                          ? formatTokenAddressOrSymbol(activity.sell_token)
+                          : 'USDC'}
+                      </div>
+                    )}
+                  </div>
+                ) : activity.activity_type === 'spot_trade' &&
+                  activity.order_type === 'limit' ? (
+                  <>
+                    {activity.metadata?.event_type === 'create_order' && (
+                      <div className={`text-[28px] ${'text-slate-400'}`}>
+                        -
+                        {formatNumber({
+                          amount:
+                            numeral(activity?.sell_amount)
+                              // .add(activity.fee ?? 0)
+                              .value() ?? 0,
+                          optionalMantissa: true,
+                        })}{' '}
+                        {formatTokenAddressOrSymbol(activity.sell_token)}
+                      </div>
+                    )}
+                    {activity.metadata?.event_type === 'trade' && (
+                      <div className={`text-[28px] ${'text-green-400'}`}>
+                        +
+                        {formatNumber({
+                          amount:
+                            numeral(activity?.buy_amount)
+                              // .subtract(activity.fee ?? 0)
+                              .value() ?? 0,
+                          optionalMantissa: true,
+                        })}{' '}
+                        {formatTokenAddressOrSymbol(activity.buy_token)}
+                      </div>
+                    )}
+                    {activity.metadata?.event_type === 'cancel_order' && (
+                      <div className={`text-[28px] ${'text-green-400'}`}>
+                        +
+                        {formatNumber({
+                          amount:
+                            numeral(activity?.sell_amount)
+                              // .subtract(activity.fee ?? 0)
+                              .value() ?? 0,
+                          optionalMantissa: true,
+                        })}{' '}
+                        {formatTokenAddressOrSymbol(activity.sell_token)}
+                      </div>
+                    )}
+                  </>
+                ) : activity.activity_type === 'perp_trade' ? (
+                  <div
+                    className={`flex items-center justify-center gap-2 ${activity.category === 'close_position' || activity?.metadata?.direction?.includes('Close') || activity?.metadata?.dir?.includes('Close') || activity?.metadata?.position_action?.includes('Close') || activity?.metadata?.trade_type === 'MarketSell' ? 'text-green-400' : 'text-slate-50'}`}
+                  >
+                    {activity.category === 'open_position' ||
+                    activity?.category === 'market_buy' ||
+                    activity?.metadata?.trade_type === 'MarketBuy' ||
+                    (activity?.category !== 'close_position' &&
+                      activity?.category !== 'market_sell' &&
+                      activity?.metadata?.trade_type !== 'MarketSell' &&
+                      (activity?.metadata?.direction?.includes('Open') ||
+                        activity?.metadata?.dir?.includes('Open') ||
+                        activity?.metadata?.position_action?.includes('Open')))
+                      ? '-'
+                      : '+'}
+                    {formatNumber({
+                      amount:
+                        activity?.metadata?.trade_type === 'MarketBuy' ||
+                        activity?.metadata?.trade_type === 'MarketSell'
+                          ? (activity.sell_amount ?? 0)
+                          : (numeral(activity.usd_value)
+                              .divide(activity.leverage?.replace('x', '') ?? 1)
+                              .add(activity?.metadata?.closedPnl ?? 0)
+                              [
+                                activity.category === 'open_position' ||
+                                activity?.category === 'market_buy' ||
+                                (activity?.category !== 'close_position' &&
+                                  activity?.category !== 'market_sell' &&
+                                  (activity?.metadata?.direction?.includes(
+                                    'Open',
+                                  ) ||
+                                    activity?.metadata?.dir?.includes('Open') ||
+                                    activity?.metadata?.position_action?.includes(
+                                      'Open',
+                                    )))
+                                  ? 'add'
+                                  : 'subtract'
+                              ](activity.fee ?? 0)
+                              .value() ?? 0),
+                      optionalMantissa: true,
+                    })}{' '}
+                    {(activity.side === 'Sell' ||
+                    activity?.metadata?.direction === 'Close Long' ||
+                    activity?.metadata?.dir === 'Close Long' ||
+                    activity?.metadata?.direction === 'Open Short' ||
+                    activity?.metadata?.dir === 'Open Short' ||
+                    activity?.metadata?.position_action === 'Close Long' ||
+                    activity?.metadata?.position_action === 'Open Short'
+                      ? formatTokenAddressOrSymbol(activity.buy_token)
+                      : formatTokenAddressOrSymbol(activity.sell_token)) ??
+                      'USDC'}
+                    {/* <ArrowIcon />
+                  {activity.buy_token} */}
+                  </div>
+                ) : activity?.activity_type === 'margin_change' &&
+                  activity.change !== undefined ? (
+                  <div
+                    className={`text-md text-righ ${activity.isPositive ? 'text-green-400' : 'text-slate-400'}`}
+                  >
+                    {activity.isPositive ? '+' : '-'}
+                    {formatNumber({
+                      amount: Math.abs(activity.change) ?? 0,
+                      optionalMantissa: true,
+                    })}{' '}
+                    {activity.base_mint}
+                  </div>
+                ) : activity.category === 'transfer' ? (
+                  <div className="flex items-center justify-center gap-2 text-white">
+                    {formatNumber({
+                      amount:
+                        numeral(activity.token_ui_amount ?? 0)
+                          .subtract(activity.fee ?? 0)
+                          .value() ?? 0,
+                      optionalMantissa: true,
+                    })}{' '}
+                    {formatTokenAddressOrSymbol(
+                      activity.token_symbol ?? activity.token_mint,
+                    )}
+                  </div>
+                ) : activity.activity_type === 'swap' ? (
+                  <div className="flex flex-col items-center justify-center">
+                    {/* {activity.token_symbol ?? activity.token_mint} <ArrowIcon />
+                  {activity.base_symbol ?? activity.base_mint} */}
+                    <div className={`text-md text-right text-green-400`}>
+                      +
+                      {formatNumber({
+                        amount: activity.buy_amount ?? 0,
                         optionalMantissa: true,
                       })}{' '}
-                      {activity?.metadata?.trade_type === 'MarketSell'
-                        ? formatTokenAddressOrSymbol(activity.buy_token)
-                        : formatTokenAddressOrSymbol(
-                            activity.token ?? activity.token_symbol,
-                          )}
+                      {formatTokenAddressOrSymbol(activity.buy_token)}
+                      {!activity.from_address &&
+                        !activity.to_address &&
+                        activity.buy_token === 'USDC' &&
+                        activity.metadata?.account_type && (
+                          <span className="pb-1 pl-1">{`(${activity.metadata?.account_type === 'perp' ? t('Perps') : t('Spot')})`}</span>
+                        )}
+                      {activity.from_address &&
+                        activity.to_address &&
+                        activity.buy_token === 'USDC' &&
+                        isEVMAddress(activity.to_address) &&
+                        (!activity.metadata?.account_type ||
+                        activity.metadata?.account_type === 'perp' ? (
+                          <span className="pb-1 pl-1">({t('Perps')})</span>
+                        ) : activity.metadata?.account_type === 'spot' ? (
+                          <span className="pb-1 pl-1">({t('Spot')})</span>
+                        ) : null)}
                     </div>
-                  )}
-                  {(((activity?.metadata?.trade_type === 'MarketSell' ||
-                    activity.category === 'sell' ||
-                    activity?.metadata?.trade_type === 'MarketBuy' ||
-                    activity.category === 'buy') &&
-                    activity.sell_amount &&
-                    activity.sell_token) ||
-                    activity.usd_value) && (
                     <div
                       className={`text-right text-base ${
                         activity.category === 'market_sell' ||
-                        activity.category === 'sell' ||
                         activity.metadata?.trade_type === 'MarketSell'
                           ? 'text-green-400'
                           : 'text-slate-400'
                       }`}
                     >
-                      {activity.category === 'market_sell' ||
-                      activity.category === 'sell' ||
-                      activity.metadata?.trade_type === 'MarketSell'
-                        ? '+'
-                        : '-'}
-                      {formatNumber({
-                        amount:
-                          numeral(
-                            activity?.metadata?.trade_type === 'MarketSell' ||
-                              activity?.metadata?.trade_type === 'MarketBuy'
-                              ? activity.sell_amount
-                              : activity.usd_value,
-                          )
-                            // .add(activity.fee ?? 0)
-                            .value() ?? 0,
-                        optionalMantissa: true,
-                      })}{' '}
-                      {activity?.metadata?.trade_type === 'MarketSell' ||
-                      activity?.metadata?.trade_type === 'MarketBuy'
-                        ? formatTokenAddressOrSymbol(activity.sell_token)
-                        : 'USDC'}
-                    </div>
-                  )}
-                </div>
-              ) : activity.activity_type === 'spot_trade' &&
-                activity.order_type === 'limit' ? (
-                <>
-                  {activity.metadata?.event_type === 'create_order' && (
-                    <div className={`text-[28px] ${'text-slate-400'}`}>
                       -
                       {formatNumber({
-                        amount:
-                          numeral(activity?.sell_amount)
-                            // .add(activity.fee ?? 0)
-                            .value() ?? 0,
+                        amount: activity.sell_amount ?? 0,
                         optionalMantissa: true,
                       })}{' '}
                       {formatTokenAddressOrSymbol(activity.sell_token)}
+                      {!activity.from_address &&
+                        !activity.to_address &&
+                        activity.metadata?.account_type && (
+                          <span className="pb-1 pl-1">{`(${activity.metadata?.account_type === 'perp' ? t('Spot') : t('Perps')})`}</span>
+                        )}
+                      {activity.from_address &&
+                        activity.to_address &&
+                        isEVMAddress(activity.from_address) &&
+                        (!activity.metadata?.account_type ||
+                        activity.metadata?.account_type === 'perp' ? (
+                          <span className="pb-1 pl-1">({t('Perps')})</span>
+                        ) : activity.metadata?.account_type === 'spot' ? (
+                          <span className="pb-1 pl-1">({t('Spot')})</span>
+                        ) : null)}
                     </div>
-                  )}
-                  {activity.metadata?.event_type === 'trade' && (
-                    <div className={`text-[28px] ${'text-green-400'}`}>
-                      +
-                      {formatNumber({
-                        amount:
-                          numeral(activity?.buy_amount)
-                            // .subtract(activity.fee ?? 0)
-                            .value() ?? 0,
-                        optionalMantissa: true,
-                      })}{' '}
-                      {formatTokenAddressOrSymbol(activity.buy_token)}
-                    </div>
-                  )}
-                  {activity.metadata?.event_type === 'cancel_order' && (
-                    <div className={`text-[28px] ${'text-green-400'}`}>
-                      +
-                      {formatNumber({
-                        amount:
-                          numeral(activity?.sell_amount)
-                            // .subtract(activity.fee ?? 0)
-                            .value() ?? 0,
-                        optionalMantissa: true,
-                      })}{' '}
-                      {formatTokenAddressOrSymbol(activity.sell_token)}
-                    </div>
-                  )}
-                </>
-              ) : activity.activity_type === 'perp_trade' ? (
-                <div
-                  className={`flex items-center justify-center gap-2 ${activity.category === 'close_position' || activity?.metadata?.direction?.includes('Close') || activity?.metadata?.dir?.includes('Close') || activity?.metadata?.position_action?.includes('Close') || activity?.metadata?.trade_type === 'MarketSell' ? 'text-green-400' : 'text-slate-50'}`}
-                >
-                  {activity.category === 'open_position' ||
-                  activity?.category === 'market_buy' ||
-                  activity?.metadata?.trade_type === 'MarketBuy' ||
-                  (activity?.category !== 'close_position' &&
-                    activity?.category !== 'market_sell' &&
-                    activity?.metadata?.trade_type !== 'MarketSell' &&
-                    (activity?.metadata?.direction?.includes('Open') ||
-                      activity?.metadata?.dir?.includes('Open') ||
-                      activity?.metadata?.position_action?.includes('Open')))
-                    ? '-'
-                    : '+'}
-                  {formatNumber({
-                    amount:
-                      activity?.metadata?.trade_type === 'MarketBuy' ||
-                      activity?.metadata?.trade_type === 'MarketSell'
-                        ? (activity.sell_amount ?? 0)
-                        : (numeral(activity.usd_value)
-                            .divide(activity.leverage?.replace('x', '') ?? 1)
-                            .add(activity?.metadata?.closedPnl ?? 0)
-                            [
-                              activity.category === 'open_position' ||
-                              activity?.category === 'market_buy' ||
-                              (activity?.category !== 'close_position' &&
-                                activity?.category !== 'market_sell' &&
-                                (activity?.metadata?.direction?.includes(
-                                  'Open',
-                                ) ||
-                                  activity?.metadata?.dir?.includes('Open') ||
-                                  activity?.metadata?.position_action?.includes(
-                                    'Open',
-                                  )))
-                                ? 'add'
-                                : 'subtract'
-                            ](activity.fee ?? 0)
-                            .value() ?? 0),
-                    optionalMantissa: true,
-                  })}{' '}
-                  {(activity.side === 'Sell' ||
-                  activity?.metadata?.direction === 'Close Long' ||
-                  activity?.metadata?.dir === 'Close Long' ||
-                  activity?.metadata?.direction === 'Open Short' ||
-                  activity?.metadata?.dir === 'Open Short' ||
-                  activity?.metadata?.position_action === 'Close Long' ||
-                  activity?.metadata?.position_action === 'Open Short'
-                    ? formatTokenAddressOrSymbol(activity.buy_token)
-                    : formatTokenAddressOrSymbol(activity.sell_token)) ??
-                    'USDC'}
-                  {/* <ArrowIcon />
-                  {activity.buy_token} */}
-                </div>
-              ) : activity?.activity_type === 'margin_change' &&
-                activity.change !== undefined ? (
-                <div
-                  className={`text-md text-righ ${activity.isPositive ? 'text-green-400' : 'text-slate-400'}`}
-                >
-                  {activity.isPositive ? '+' : '-'}
-                  {formatNumber({
-                    amount: Math.abs(activity.change) ?? 0,
-                    optionalMantissa: true,
-                  })}{' '}
-                  {activity.base_mint}
-                </div>
-              ) : activity.category === 'transfer' ? (
-                <div className="flex items-center justify-center gap-2 text-white">
-                  {formatNumber({
-                    amount:
-                      numeral(activity.token_ui_amount ?? 0)
-                        .subtract(activity.fee ?? 0)
-                        .value() ?? 0,
-                    optionalMantissa: true,
-                  })}{' '}
-                  {formatTokenAddressOrSymbol(
-                    activity.token_symbol ?? activity.token_mint,
-                  )}
-                </div>
-              ) : activity.activity_type === 'swap' ? (
-                <div className="flex flex-col items-center justify-center">
-                  {/* {activity.token_symbol ?? activity.token_mint} <ArrowIcon />
-                  {activity.base_symbol ?? activity.base_mint} */}
-                  <div className={`text-md text-right text-green-400`}>
-                    +
-                    {formatNumber({
-                      amount: activity.buy_amount ?? 0,
-                      optionalMantissa: true,
-                    })}{' '}
-                    {formatTokenAddressOrSymbol(activity.buy_token)}
-                    {!activity.from_address &&
-                      !activity.to_address &&
-                      activity.buy_token === 'USDC' &&
-                      activity.metadata?.account_type && (
-                        <span className="pb-1 pl-1">{`(${activity.metadata?.account_type === 'perp' ? t('Perps') : t('Spot')})`}</span>
-                      )}
-                    {activity.from_address &&
-                      activity.to_address &&
-                      activity.buy_token === 'USDC' &&
-                      isEVMAddress(activity.to_address) &&
-                      (!activity.metadata?.account_type ||
-                      activity.metadata?.account_type === 'perp' ? (
-                        <span className="pb-1 pl-1">({t('Perps')})</span>
-                      ) : activity.metadata?.account_type === 'spot' ? (
-                        <span className="pb-1 pl-1">({t('Spot')})</span>
-                      ) : null)}
                   </div>
-                  <div
-                    className={`text-right text-base ${
-                      activity.category === 'market_sell' ||
-                      activity.metadata?.trade_type === 'MarketSell'
-                        ? 'text-green-400'
-                        : 'text-slate-400'
-                    }`}
-                  >
-                    -
-                    {formatNumber({
-                      amount: activity.sell_amount ?? 0,
-                      optionalMantissa: true,
-                    })}{' '}
-                    {formatTokenAddressOrSymbol(activity.sell_token)}
-                    {!activity.from_address &&
-                      !activity.to_address &&
-                      activity.metadata?.account_type && (
-                        <span className="pb-1 pl-1">{`(${activity.metadata?.account_type === 'perp' ? t('Spot') : t('Perps')})`}</span>
-                      )}
-                    {activity.from_address &&
-                      activity.to_address &&
-                      isEVMAddress(activity.from_address) &&
-                      (!activity.metadata?.account_type ||
-                      activity.metadata?.account_type === 'perp' ? (
-                        <span className="pb-1 pl-1">({t('Perps')})</span>
-                      ) : activity.metadata?.account_type === 'spot' ? (
-                        <span className="pb-1 pl-1">({t('Spot')})</span>
-                      ) : null)}
-                  </div>
-                </div>
-              ) : null}
+                ) : null
+              }
             </div>
           </div>
         )}
@@ -660,7 +662,7 @@ const ActivityDetails = () => {
                 </span>
               </div>
             )}
-            {['add_margin'].includes(activity.activity_type) && (
+            {/* {['add_margin'].includes(activity.activity_type) && (
               <>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-slate-500">
@@ -723,7 +725,7 @@ const ActivityDetails = () => {
                   </span>
                 </div>
               </>
-            )}
+            )} */}
             {(((activity.activity_type === 'receive' ||
               activity.category === 'deposit') &&
               activity.metadata?.from_address) ||

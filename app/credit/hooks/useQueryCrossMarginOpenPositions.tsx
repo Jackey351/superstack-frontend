@@ -12,8 +12,10 @@ export const useQueryCrossMarginOpenPositions = ({
 
   const { refetch, data, isLoading } = useQuery({
     queryKey: ['credit-margin-open-positions'],
-    queryFn: () => wallet?.getCrossMarginOpenPositions(),
-    enabled: Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
+    queryFn: () => undefined,
+    // queryFn: () => wallet?.getCrossMarginOpenPositions(),
+    enabled:
+      false && Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
   });
 
   useEffect(() => {
