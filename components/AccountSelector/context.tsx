@@ -53,7 +53,6 @@ export const AccountSelectorProvider: FC<{
   setOpen: (open: boolean) => void;
 }> = ({ children, open, setOpen }) => {
   const { wallet } = useActiveWallet();
-  console.log('wallet: ', wallet);
   const [createAccountOpen, setCreateAccountOpen] = useState(false);
   const [mode, setMode] = useState<AccountMode | null>(null);
   const [accountName, setAccountName] = useState('');
