@@ -7,7 +7,7 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import BigNumber from 'bignumber.js';
 import { useActiveWallet } from '@/context/wallet';
-import { requestBuildLighterTransaction } from '@/api/lighter';
+import { useActiveWallet as useSuperstackWallet } from 'superstack-wallet-sdk';
 import { getMainAccountInfo, lighterService } from '@/services/lighter';
 import { recordLighterTransferActivity } from '@/api/activity';
 
@@ -27,6 +27,7 @@ export const useSubmit = () => {
   const amountInNative = form.watch('core.pay.amountInNative');
   const t = useTranslations();
   const { refetchHyperliquidSubAccounts } = useActiveWallet();
+  const { wallet } = useSuperstackWallet();
   const mainAccountInfo = getMainAccountInfo();
 
   const handleSubmit = useCallback(
@@ -55,25 +56,27 @@ export const useSubmit = () => {
             account_index: selectedAccountIndex,
             api_key_index: 0,
           });
-          const res = await requestBuildLighterTransaction({
-            type: 'transfer',
-            usdc_amount: Number(amountInNative),
-            from_account_index:
-              (type === SubAccountTransferType.Deposit
-                ? mainAccountInfo?.account_index
-                : selectedAccountIndex) ?? 0,
-            to_account_index:
-              (type === SubAccountTransferType.Deposit
-                ? selectedAccountIndex
-                : mainAccountInfo?.account_index) ?? 0,
-            api_key_index: 0,
-            expired_at: Date.now() + 10 * 60 * 1000,
-            nonce,
-            account_index: selectedAccountIndex,
+          const res = await wallet?.lighterBuildTransaction({
+            type: 'Transfer',
+            data: {
+              usdc_amount: Number(amountInNative),
+              from_account_index:
+                (type === SubAccountTransferType.Deposit
+                  ? mainAccountInfo?.account_index
+                  : selectedAccountIndex) ?? 0,
+              to_account_index:
+                (type === SubAccountTransferType.Deposit
+                  ? selectedAccountIndex
+                  : mainAccountInfo?.account_index) ?? 0,
+              api_key_index: 0,
+              expired_at: Date.now() + 10 * 60 * 1000,
+              nonce,
+              account_index: selectedAccountIndex,
+            },
           });
           await lighterService.sendTx({
-            tx_type: res.tx_type,
-            tx_info: res.tx_info,
+            tx_type: res?.tx_type ?? 0,
+            tx_info: res?.tx_info ?? '',
           });
           recordLighterTransferActivity(selectedAccountIndex);
         } else if (selectedToken?.isHyperPerpsUSDC) {

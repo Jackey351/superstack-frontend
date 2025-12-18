@@ -38,18 +38,15 @@ import { useAtom } from 'jotai';
 import { useTranslations } from 'next-intl';
 import { useSelectedDepositToken } from '../store/useSelectedDepositToken';
 import { useDepositEvmUsde } from './depositEvmUsde';
-// import { useDepositHyperEvmToken } from './depositHyperEvmToken';
 import {
   getAccountIndex,
   getAccountInfo,
   getForwardAddress,
   lighterService,
 } from '@/services/lighter';
-import { requestChangeKey } from '@/api/lighter';
 import { retry } from '@/lib/retry';
 import useDepositWithDebridge from './useDepositWithDebridge';
 import { useGas } from '@/services/evm/hooks/useGas';
-// import { evmWalletService } from '@/services/evm';
 // import { evmWalletService } from '@/services/evm';
 
 let timeout: NodeJS.Timeout | undefined;
@@ -207,14 +204,19 @@ export function useDeposit() {
     if (retryRequestChangeKeyStr) {
       const retryRequestChangeKey = JSON.parse(retryRequestChangeKeyStr);
       if (retryRequestChangeKey) {
-        retry(() => requestChangeKey(accountIndex))
+        retry(() =>
+          receiptWallet?.lighterChangeKey({
+            lighter_account_index: accountIndex!,
+            wallet_address: receiptWallet?.ethereumAddress,
+          }),
+        )
           .then(() => {
             localStorage.removeItem('retry_request_change_key');
           })
           .catch(() => {});
       }
     }
-  }, [accountIndex]);
+  }, [accountIndex, receiptWallet]);
 
   useEffect(() => {
     const accountOpening = async () => {
@@ -239,7 +241,12 @@ export function useDeposit() {
           );
           const accountIndex = accountList[0].account_index;
           try {
-            await retry(() => requestChangeKey(accountIndex));
+            await retry(() =>
+              receiptWallet?.lighterChangeKey({
+                lighter_account_index: accountIndex!,
+                wallet_address: receiptWallet?.ethereumAddress,
+              }),
+            );
             localStorage.removeItem('retry_request_change_key');
           } catch (_error) {
             localStorage.setItem(
@@ -589,7 +596,12 @@ export function useDeposit() {
                   );
                   const accountIndex = accountList[0].account_index;
                   try {
-                    await retry(() => requestChangeKey(accountIndex));
+                    await retry(() =>
+                      receiptWallet?.lighterChangeKey({
+                        lighter_account_index: accountIndex!,
+                        wallet_address: receiptWallet?.ethereumAddress,
+                      }),
+                    );
                     localStorage.removeItem('retry_request_change_key');
                   } catch (_error) {
                     localStorage.setItem(

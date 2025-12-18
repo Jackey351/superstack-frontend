@@ -185,6 +185,7 @@ export function useClosePosition() {
             .abs()
             .times(Number(params.percent) / 100);
           const res = await closeLighterPerpsPosition({
+            wallet: cliqueWallet,
             token,
             size: formatPerpsSize(size, token.sizeDecimals),
             slippagePercent: Number(currentPreset.perpsSlippage),

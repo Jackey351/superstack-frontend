@@ -55,7 +55,7 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
         interval = undefined;
       }
     };
-  }, [wallet?.ethereumAddress]);
+  }, [wallet, wallet?.ethereumAddress]);
 
   useEffect(() => {
     if (
@@ -72,7 +72,7 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
       async () => Promise.resolve(),
       (accountIndex: number) => lighterService.getAuthToken(accountIndex),
     );
-  }, [lighterAccountInfo?.account_index, ws]);
+  }, [lighterAccountInfo?.account_index, wallet, ws]);
 
   return (
     <LighterContext.Provider value={{}}>{children}</LighterContext.Provider>

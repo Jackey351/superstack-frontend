@@ -16,6 +16,7 @@ import { useIsExported } from '@/context/exported';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { useLighterAccount } from '@/services/lighter';
 import { makeLighterPerpsStopLossOrder } from './makeLighterPerpsStopLossOrder';
+import { useActiveWallet as useSuperstackWallet } from 'superstack-wallet-sdk';
 
 export function usePlaceStopLossOrder({
   orderType,
@@ -32,6 +33,7 @@ export function usePlaceStopLossOrder({
   const lighterAccountInfo = useLighterAccount();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
+  const { wallet: superstackWallet } = useSuperstackWallet();
   const { perpsFee } = useHyperliquidAccountInfo();
   const { spotSettings } = useSettings();
   const buyType = tradeAction.intent === TradeIntent.Open ? 'Buy' : 'Sell';
@@ -78,6 +80,7 @@ export function usePlaceStopLossOrder({
         }
         case TokenChain.LighterPerps: {
           const res = await makeLighterPerpsStopLossOrder({
+            wallet: superstackWallet!,
             orderType,
             token,
             values: form.getValues(),
@@ -96,20 +99,21 @@ export function usePlaceStopLossOrder({
       }
     },
     [
-      currentPreset,
-      form,
       isExported,
-      orderType,
-      token,
-      perpsFee.maker,
-      perpsFee.taker,
-      t,
-      tradeAction,
       wallet?.ethereumAddress,
       wallet?.solanaAddress,
       wallet?.isHyperliquidMainEthereumAddress,
       wallet?.userId,
-      lighterAccountInfo,
+      token,
+      t,
+      orderType,
+      form,
+      tradeAction,
+      currentPreset,
+      perpsFee.maker,
+      perpsFee.taker,
+      superstackWallet,
+      lighterAccountInfo?.account_index,
     ],
   );
 

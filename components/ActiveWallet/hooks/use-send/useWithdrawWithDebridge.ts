@@ -93,14 +93,12 @@ export default function useWithdrawWithDebridge() {
       const allowancePayload = await createDlnOrderTx(params);
 
       const spender = allowancePayload.tx.allowanceTarget;
-      console.log({ spender });
       if (!spender) {
         throw new Error(
           "Transaction request is missing the 'to' address (spender).",
         );
       }
       setSigningStatus?.();
-      console.log(selectedToken.address, wallet?.ethereumAddress);
       const allowance = await publicClient?.readContract({
         address: selectedToken.address as `0x${string}`,
         abi: erc20Abi,
@@ -108,12 +106,10 @@ export default function useWithdrawWithDebridge() {
         args: [wallet?.ethereumAddress as `0x${string}`, spender],
       });
       const allowanceValue = allowancePayload.tx.allowanceValue;
-      console.log({ allowance, allowanceValue }, BigInt(allowanceValue));
       if (
         (allowance as bigint) < BigInt(allowanceValue)
         // BigInt(amountInNativeDecimals)
       ) {
-        console.log(1111);
         // const tx = await writeContractAsync({
         //   address: selectedToken.address as `0x${string}`,
         //   abi: erc20Abi,
@@ -154,7 +150,7 @@ export default function useWithdrawWithDebridge() {
           approveTx =
             `0x${Buffer.from(bytes).toString('hex')}` as `0x${string}`;
         } catch (error) {
-          throw new Error(`Failed to send deposit transaction: ${error}`);
+          throw new Error(`Failed to buildTransaction: ${error}`);
         }
 
         if (!approveTx) {
