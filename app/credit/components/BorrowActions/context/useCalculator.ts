@@ -60,7 +60,9 @@ export function useCalculator({
     // queryFn: ({ queryKey: [, params] }) => {
     //   return wallet?.getCrossMarginRepayQuote(params);
     // },
+    queryFn: () => undefined,
     enabled:
+      false &&
       !!wallet &&
       !!currentPosition?.position_id &&
       type === BorrowActionsType.Repay &&

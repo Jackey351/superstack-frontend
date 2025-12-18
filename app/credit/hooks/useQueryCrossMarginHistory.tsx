@@ -12,8 +12,10 @@ export const useQueryCrossMarginHistory = ({
 
   const { refetch, data, isLoading } = useQuery({
     queryKey: ['credit-margin-history'],
+    queryFn: () => undefined,
     // queryFn: () => wallet?.getCrossMarginHistory(),
-    enabled: Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
+    enabled:
+      false && Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
   });
 
   useEffect(() => {

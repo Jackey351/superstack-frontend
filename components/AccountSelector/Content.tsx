@@ -10,8 +10,11 @@ import { useAccountSelector } from './context';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import CreateAccountDialog from './components/CreateAccount';
+import { Network, useWallet } from 'superstack-wallet-sdk';
+import { Separator } from '../ui/separator';
 
 const AccountSelectorContent = () => {
+  const { walletInfo } = useWallet();
   const { accountSelectorOpen, setAccountSelectorOpen, setCreateAccountOpen } =
     useAccountSelector();
   const t = useTranslations();
@@ -34,7 +37,23 @@ const AccountSelectorContent = () => {
           sideOffset={9}
         >
           <div className="flex w-full flex-col text-sm">
-            <AccountGroup mainAccountAddress={''} />
+            {walletInfo?.wallets
+              .filter(
+                (w) =>
+                  w.network === Network.Ethereum &&
+                  (w.wallet_set === 'Main' ||
+                    w.wallet_set.startsWith('Secondary-')) &&
+                  w.is_enabled,
+              )
+              .map((w, index) => (
+                <div key={w.address}>
+                  {index !== 0 && <Separator className="bg-white-200" />}
+                  <AccountGroup
+                    key={w.address}
+                    mainAccountAddress={w.address}
+                  />
+                </div>
+              ))}
             <div className="px-3">
               <Button
                 className="mb-3 w-full rounded-full"

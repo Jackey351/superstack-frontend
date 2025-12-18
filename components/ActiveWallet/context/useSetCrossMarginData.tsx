@@ -37,7 +37,8 @@ export const useSetCrossMarginData = () => {
         },
       },
     ],
-    enabled: Boolean(availableCollateral && wallet),
+    queryFn: () => undefined,
+    enabled: false && Boolean(availableCollateral && wallet),
     // queryFn: ({ queryKey: [, params] }) =>
     //   wallet?.getCrossMarginBorrowQuote(params),
     refetchInterval: 30000,
