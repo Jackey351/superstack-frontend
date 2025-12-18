@@ -13,7 +13,12 @@ import {
 } from '@/constants';
 // import { createSolanaRpcSubscriptions, address } from '@solana/kit';
 import { createPublicClient, formatEther, http } from 'viem';
-import { AccountInfo, ParsedAccountData, PublicKey } from '@solana/web3.js';
+import {
+  AccountInfo,
+  Connection,
+  ParsedAccountData,
+  PublicKey,
+} from '@solana/web3.js';
 import { HyperliquidSpotBalance } from '@/services/hyperliquid';
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 
@@ -55,8 +60,16 @@ export function useBalance({
   // ] = useState(20000);
   const { wallet } = useActiveWallet();
   const { data: solBalanceRes = '0', refetch: refetchSolBalance } = useQuery({
-    queryKey: ['solana-balance'],
-    queryFn: () => wallet?.getSolanaBalance(),
+    queryKey: ['solana-balance', wallet?.solanaAddress ?? ''],
+    queryFn: async ({ queryKey: [, address] }) => {
+      if (!address) return '0';
+      const connection = new Connection(
+        process.env.NEXT_PUBLIC_SOLANA_RPC_URL!,
+        'confirmed',
+      );
+      const balance = await connection.getBalance(new PublicKey(address));
+      return String(balance);
+    },
     enabled: !!wallet?.solanaAddress,
     // refetchInterval: solBalanceRefetchInterval,
   });

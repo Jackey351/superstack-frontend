@@ -81,7 +81,7 @@ declare module '@tanstack/react-query' {
       | ['search-spot-markets', string]
       | ['trench-data', TrenchDataParams]
       | ['hyperliquid-account-info']
-      | ['solana-balance']
+      | ['solana-balance', string]
       | ['sol-price']
       | ['hype-balance', string]
       | ['solana-token-accounts', string | undefined | null]
