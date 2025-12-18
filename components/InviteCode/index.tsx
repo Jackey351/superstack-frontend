@@ -295,18 +295,24 @@ const InviteCode = () => {
   //     </div>
   //   );
   // }
-  if (isInvited || isLoading || isOpen) {
+  if (isLoading || isOpen) {
     return;
   }
 
-  // Show access code modal first if not authorized, then reflink modal
+  // Access code is required for everyone (even existing invited users)
   if (!isAccessCodeAuthorized) {
     return (
       <AccessCodeForm onAccessGranted={() => setIsAccessCodeAuthorized(true)} />
     );
   }
 
-  return <ReflinkForm fetchInviteStatus={fetchInviteStatus} />;
+  // Only show reflink form if not yet invited
+  if (!isInvited) {
+    return <ReflinkForm fetchInviteStatus={fetchInviteStatus} />;
+  }
+
+  // Both checks passed - user has access code AND is invited
+  return null;
 
   return (
     <>

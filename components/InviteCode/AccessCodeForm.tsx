@@ -10,6 +10,7 @@ import InputField from '../InputField';
 import { Button } from '../ui/button';
 import { bindAccessCode } from '@/api/auth';
 import { toast } from 'sonner';
+import Link from 'next/link';
 
 const AccessCodeForm: React.FC<{
   onAccessGranted: () => void;
@@ -22,7 +23,9 @@ const AccessCodeForm: React.FC<{
   const [error, setError] = useState('');
   const [isChecking, setIsChecking] = useState(false);
 
-  const handleContinue = async () => {
+  const handleContinue = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+
     if (!wallet?.solanaAddress) {
       setError('Wallet address not found');
       return;
@@ -71,27 +74,40 @@ const AccessCodeForm: React.FC<{
                 <CloseIcon />
               </button>
             </div>
-            <div className="w-full pt-2 text-left text-sm text-slate-400">
-              {t('upgrading_tip')}
-            </div>
-            <InputField
-              label={'Access code...'}
-              value={accessCode}
-              onChange={(value) => {
-                setAccessCode(value);
-                setError('');
-              }}
-              showLableIfHasValue={false}
-              error={error}
-              className="w-full pt-4.5 pb-4"
-            />
-            <Button
-              className="h-10 w-full rounded-[100px]"
-              disabled={isChecking || !accessCode.trim()}
-              onClick={handleContinue}
+            <form
+              onSubmit={handleContinue}
+              className="flex w-full flex-col items-center"
             >
-              {t('Continue')}
-            </Button>
+              <div className="w-full pt-2 text-left text-sm text-slate-400">
+                {t('upgrading_tip_part1')}{' '}
+                <Link
+                  href="https://t.me/superstack_xyz"
+                  target="_blank"
+                  className="text-brand-primary underline underline-offset-2"
+                >
+                  {t('contact us')}
+                </Link>{' '}
+                {t('upgrading_tip_part2')}
+              </div>
+              <InputField
+                label={'Access code...'}
+                value={accessCode}
+                onChange={(value) => {
+                  setAccessCode(value);
+                  setError('');
+                }}
+                showLableIfHasValue={false}
+                error={error}
+                className="w-full pt-4.5 pb-4"
+              />
+              <Button
+                type="submit"
+                className="h-10 w-full rounded-[100px]"
+                disabled={isChecking || !accessCode.trim()}
+              >
+                {t('Continue')}
+              </Button>
+            </form>
           </div>
         </div>
       ) : null}
