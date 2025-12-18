@@ -8,6 +8,7 @@ import {
 import BigNumber from 'bignumber.js';
 import { useQuery } from '@tanstack/react-query';
 import {
+  SOL_DECIMALS,
   // SOL_DECIMALS,
   SOLANA_USDC_MINT,
 } from '@/constants';
@@ -18,6 +19,7 @@ import {
   Connection,
   ParsedAccountData,
   PublicKey,
+  LAMPORTS_PER_SOL,
 } from '@solana/web3.js';
 import { HyperliquidSpotBalance } from '@/services/hyperliquid';
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
@@ -68,7 +70,10 @@ export function useBalance({
         'confirmed',
       );
       const balance = await connection.getBalance(new PublicKey(address));
-      return String(balance);
+      return BigNumber(balance)
+        .div(LAMPORTS_PER_SOL)
+        .decimalPlaces(SOL_DECIMALS)
+        .toString();
     },
     enabled: !!wallet?.solanaAddress,
     // refetchInterval: solBalanceRefetchInterval,
