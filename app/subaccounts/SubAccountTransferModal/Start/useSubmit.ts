@@ -136,6 +136,7 @@ export const useSubmit = () => {
       mainAccountInfo?.account_index,
       amountInUSD,
       refetchHyperliquidSubAccounts,
+      wallet,
     ],
   );
 

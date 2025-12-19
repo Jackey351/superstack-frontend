@@ -10,11 +10,11 @@ type TableRow = any;
 
 export function useCreditPositionHistory() {
   const t = useTranslations();
-  const { data: crossMarginHistory, isLoading } = useQueryCrossMarginHistory();
+  const { data: _crossMarginHistory, isLoading } = useQueryCrossMarginHistory();
   const positionHistory = useMemo(
     // () => crossMarginHistory?.positions ?? [],
     () => [],
-    [crossMarginHistory],
+    [],
   );
 
   const columns = useMemo(() => {

@@ -57,12 +57,12 @@ export const LTVStatusBadge = ({
 
 export function useCreditPositions() {
   const t = useTranslations();
-  const { data: positionsResponse, isLoading: isLoading } =
+  const { data: _positionsResponse, isLoading: isLoading } =
     useQueryCrossMarginOpenPositions();
   const positions = useMemo(
     // () => positionsResponse?.positions ?? [],
     () => [],
-    [positionsResponse],
+    [],
   );
   const isMobile = useIsMobile();
   console.log('isMobile', isMobile);

@@ -13,11 +13,11 @@ import { creditPositionsAtom } from '../atoms';
 // import { AccountTokenChain } from './useAccountTokenList';
 
 export function useCollateralTokenList() {
-  const { hyperCoreMarketData } = useHyperliquidMarketData();
-  const creditPositions = useAtomValue(creditPositionsAtom);
-  const spotMetaCtxs = useAtomValue(spotMetaCtxsByCoinNameAtom);
-  const btcMetaCtx = useMemo(() => spotMetaCtxs?.['UBTC'], [spotMetaCtxs]);
-  const spotAsset = useAtomValue(spotAssetAtom);
+  const _hyperCoreMarketData = useHyperliquidMarketData();
+  const _creditPositions = useAtomValue(creditPositionsAtom);
+  const _spotMetaCtxs = useAtomValue(spotMetaCtxsByCoinNameAtom);
+  const _btcMetaCtx = useMemo(() => _spotMetaCtxs?.['UBTC'], [_spotMetaCtxs]);
+  const _spotAsset = useAtomValue(spotAssetAtom);
 
   return useMemo(() => {
     return [];
@@ -79,10 +79,5 @@ export function useCollateralTokenList() {
     //     };
     //   })
     //   .filter(truthy);
-  }, [
-    creditPositions.positions,
-    btcMetaCtx?.universe,
-    hyperCoreMarketData,
-    spotAsset,
-  ]);
+  }, []);
 }

@@ -81,7 +81,7 @@ const AccountTable: FC<{
         }),
       );
     },
-    [setWallet, t],
+    [setWallet, superstackWallet, t],
   );
   const columns = useMemo(() => {
     return [

@@ -266,7 +266,7 @@ export function useDeposit() {
     getBridgeStatusInterval = setInterval(() => {
       accountOpening();
     }, 5000);
-  }, [ethereumAddress]);
+  }, [ethereumAddress, receiptWallet]);
 
   const handleChangeAmount = useCallback(
     (inputValue: string) => {

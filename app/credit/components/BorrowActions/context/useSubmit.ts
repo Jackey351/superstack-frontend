@@ -21,7 +21,7 @@ export function useSubmit({
   setIsOpen,
   borrowQuote,
   repayQuote,
-  currentPosition,
+  currentPosition, // eslint-disable-line @typescript-eslint/no-unused-vars
   repaySelectedToken,
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
@@ -126,15 +126,7 @@ export function useSubmit({
     } finally {
       setIsLoading(false);
     }
-  }, [
-    wallet,
-    repayQuote,
-    t,
-    repaySelectedToken,
-    currentPosition?.position_id,
-    setIsOpen,
-    form,
-  ]);
+  }, [wallet, repayQuote, t, repaySelectedToken, setIsOpen, form]);
 
   const handleAdjust = useCallback(async () => {
     let toastId: string | number | undefined = undefined;
@@ -170,7 +162,7 @@ export function useSubmit({
     } finally {
       setIsLoading(false);
     }
-  }, [t, form, wallet, currentPosition?.position_id, setIsOpen]);
+  }, [t, form, setIsOpen]);
 
   return useMemo(() => {
     return {

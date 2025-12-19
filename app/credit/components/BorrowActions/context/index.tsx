@@ -55,7 +55,7 @@ export const BorrowActionsProvider: FC<{
   const currentPosition = useMemo(() => {
     return undefined;
     // return openPositionsResponse?.positions?.[0];
-  }, [openPositionsResponse]);
+  }, []);
   const tokenList = useAtomValue(tokenListAtom);
   const [repaySelectedTokenId, setRepaySelectedTokenId] = useState<
     string | null

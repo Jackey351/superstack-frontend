@@ -17,11 +17,11 @@ const operationTypeMap: Record<string, string> = {
 
 export function useCreditOrderHistory() {
   const t = useTranslations();
-  const { data: crossMarginHistory, isLoading } = useQueryCrossMarginHistory();
+  const { data: _crossMarginHistory, isLoading } = useQueryCrossMarginHistory();
   const operations = useMemo(
     // () => crossMarginHistory?.operations ?? [],
     () => [],
-    [crossMarginHistory],
+    [],
   );
 
   const columns = useMemo(() => {

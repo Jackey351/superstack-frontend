@@ -195,6 +195,7 @@ export const useDepositHyperEvmToken = () => {
       signTypedDataAsync,
       wallet?.ethereumAddress,
       tokenList,
+      evmForwardAddress,
     ],
   );
   return {

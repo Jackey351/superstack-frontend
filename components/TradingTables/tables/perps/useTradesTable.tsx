@@ -48,7 +48,7 @@ export interface TradeItem {
 
 export function usePerpsTradesTable({ enabled = true }: { enabled: boolean }) {
   const t = useTranslations();
-  const { tokenId } = useParsePerpsId();
+  const { tokenId: _tokenId } = useParsePerpsId();
   const {
     tradesData,
     tradesLoading,
@@ -134,7 +134,7 @@ export function usePerpsTradesTable({ enabled = true }: { enabled: boolean }) {
         getRawHeader: () => t('transaction_hash'),
       },
     ];
-  }, [tokenId, t]);
+  }, [t]);
 
   return {
     tradesColumns,

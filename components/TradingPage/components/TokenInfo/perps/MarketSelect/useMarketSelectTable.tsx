@@ -11,11 +11,11 @@ import FlashingCell from '@/components/FlashingCell';
 import { MarketSelectData } from './useMarketSelectData';
 
 export function useMarketSelectTable({
-  selectable,
-  showMarketName,
+  _selectable,
+  _showMarketName,
 }: {
-  selectable?: boolean;
-  showMarketName?: boolean;
+  _selectable?: boolean;
+  _showMarketName?: boolean;
 }) {
   const t = useTranslations();
 
@@ -225,7 +225,7 @@ export function useMarketSelectTable({
         },
       },
     ];
-  }, [selectable, showMarketName, t]);
+  }, [t]);
 
   return {
     columns,

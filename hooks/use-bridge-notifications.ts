@@ -181,7 +181,7 @@ export function useBridgeNotifications() {
         }
       }
     },
-    [setDepositStatus, targetChain],
+    [setDepositStatus, targetChain, wallet?.ethereumAddress],
   );
 
   const loadLatestBridgeNotification = useCallback(async () => {
