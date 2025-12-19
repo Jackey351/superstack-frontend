@@ -47,6 +47,7 @@ import {
 import { retry } from '@/lib/retry';
 import useDepositWithDebridge from './useDepositWithDebridge';
 import { useGas } from '@/services/evm/hooks/useGas';
+import { useDepositHyperEvmToken } from './depositHyperEvmToken';
 // import { evmWalletService } from '@/services/evm';
 
 let timeout: NodeJS.Timeout | undefined;
@@ -85,7 +86,7 @@ export function useDeposit() {
   const { depositSolToken } = useDepositSolToken();
   const { transferUsdc } = useDepositEvmUsdc();
   const { bridgeEvmUsde } = useDepositEvmUsde();
-  // const { transferHyperEvmToken } = useDepositHyperEvmToken();
+  const { transferHyperEvmToken } = useDepositHyperEvmToken();
   const [selectedChain] = useSelectedChain();
   const [targetChain] = useTargetChain();
   const handleBridge = useBridge();
@@ -659,6 +660,26 @@ export function useDeposit() {
         setTxResult({ txId: txId ?? '', chain: selectedChain! });
         setIsFreshHyperliquidAccount(false);
         refetchTokenBalance?.();
+      } else if (selectedChain === ChainType.HYPEREVM) {
+        const txId = await transferHyperEvmToken(
+          selectedChain!,
+          selectedToken,
+          value.core.pay.amountInNative,
+          targetChain,
+        );
+        setTxResult({ txId: txId ?? '', chain: selectedChain! });
+        setIsFreshHyperliquidAccount(false);
+        refetchTokenBalance?.();
+        setDepositStatus({
+          status: DepositStatus.COMPLETED,
+          token: selectedToken?.symbol ?? '',
+          amount: value.core.pay.amountInNative,
+        });
+        timeout = setTimeout(() => {
+          setDepositStatus({
+            status: DepositStatus.IDLE,
+          });
+        }, 5000);
       } else {
         if (Number(value.core.pay.amountInNative) > 5500000) {
           // for evm， only usdc is supported now. Transfer usedc to evm forward address
