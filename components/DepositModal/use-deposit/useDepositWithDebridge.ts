@@ -19,6 +19,8 @@ import { erc20Abi, formatUnits, Address } from 'viem';
 import { createDlnOrderTx, DlnOrder, getDlnOrderDetail } from '@/api/debridge';
 import { evmWalletService } from '@/services/evm';
 import { VersionedTransaction } from '@solana/web3.js';
+import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
+import { useActiveWallet } from 'superstack-wallet-sdk';
 
 const chainTypeToChainId = {
   [ChainType.SOLANA]: 7565164,
@@ -43,6 +45,7 @@ export default function useDepositWithDebridge() {
   const { switchChainAsync } = useSwitchChain();
   const [activeWalletAddress] = useActiveWalletAddress();
   const { connection } = useConnection();
+  const { wallet } = useActiveWallet();
   // const { permitEvmUsdc } = usePermitEvmUsdc();
   const [, setDepositStatus] = useDepositStatus();
 
@@ -237,6 +240,15 @@ export default function useDepositWithDebridge() {
           HYPERLIQUID_USDC_MINT,
           'USDC',
         );
+
+        if (targetChain === ChainType.HYPERCORE_SPOT) {
+          await collectHyperliquidBalance({
+            walletAddress: wallet?.ethereumAddress ?? '',
+            direction: 'toSpot',
+            amount: formattedAmount,
+          });
+        }
+
         setDepositStatus({
           status: DepositStatus.COMPLETED,
           token: selectedToken?.symbol ?? '',
