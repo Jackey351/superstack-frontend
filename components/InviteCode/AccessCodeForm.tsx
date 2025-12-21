@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useConnect, useWalletStatus } from 'superstack-wallet-sdk';
+import { useConnect } from 'superstack-wallet-sdk';
 import CloseIcon from '@/public/close.svg';
 import { useTranslations } from 'next-intl';
 import InputField from '../InputField';
@@ -13,7 +13,6 @@ const AccessCodeForm: React.FC<{
   onAccessGranted: () => void;
 }> = ({ onAccessGranted }) => {
   const t = useTranslations();
-  const { isAuthenticated } = useWalletStatus();
   const { disconnect } = useConnect();
   const { wallet } = useActiveWallet();
   const [accessCode, setAccessCode] = useState('');
@@ -57,7 +56,7 @@ const AccessCodeForm: React.FC<{
 
   return (
     <>
-      {isAuthenticated ? (
+      {wallet?.solanaAddress ? (
         <div className="absolute z-50 flex h-full w-full flex-col items-center justify-center gap-6">
           <div className="absolute inset-0 bg-black/25 backdrop-blur-[2px]"></div>
           <div

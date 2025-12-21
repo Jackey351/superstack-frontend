@@ -1,7 +1,6 @@
 'use client';
 
 import React, { FC, useEffect } from 'react';
-import { useWalletStatus } from 'superstack-wallet-sdk';
 import {
   Dialog,
   DialogContent,
@@ -24,10 +23,9 @@ const WalletConnect: FC<{
   isConnectWallet?: boolean;
 }> = ({ showSignInButton = true, signInButtonText, isConnectWallet }) => {
   const { isOpen, setIsOpen } = useWalletConnectContext();
-  const { wallet } = useActiveWallet();
+  const { wallet, isInitialized } = useActiveWallet();
   const { address } = useAccount();
   const [phantomEVMAddress] = useAtom(phantomEVMAddressAtom);
-  const { isInitialized } = useWalletStatus();
   // const { connect } = useConnect();
   const t = useTranslations();
 

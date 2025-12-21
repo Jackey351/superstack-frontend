@@ -2,7 +2,6 @@ import { createContext, useEffect } from 'react';
 import { atomWithStorage } from 'jotai/utils';
 import { fetchMyWaitlist, WaitlistResponse } from '@/api/waitlist';
 import { useQuery } from '@tanstack/react-query';
-import { useWalletStatus } from 'superstack-wallet-sdk';
 import { useAtom } from 'jotai';
 import { useActiveWallet } from '@/context/wallet';
 
@@ -46,8 +45,7 @@ export const WaitlistContextProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  const { wallet } = useActiveWallet();
-  const { isInitialized } = useWalletStatus();
+  const { wallet, isInitialized } = useActiveWallet();
   const [, setStep] = useAtom(WaitlistStepAtom);
   const [, setWaitlistForm] = useAtom(WaitlistFormAtom);
 
