@@ -3,14 +3,13 @@ import { useActiveWallet } from '@/context/wallet';
 import { useVault } from '@/hooks/use-vault';
 import { useTranslations } from 'next-intl';
 import AccountItem from './AccountItem';
-import { useWallet } from 'superstack-wallet-sdk';
 
 const AccountGroup: FC<{
   mainAccountAddress: string;
 }> = ({ mainAccountAddress }) => {
   const t = useTranslations();
   const { wallet, hyperliquidSubAccounts } = useActiveWallet();
-  const { walletInfo } = useWallet();
+  const { walletInfo } = useActiveWallet();
   const {
     vault: { userLeadingVaults },
   } = useVault();

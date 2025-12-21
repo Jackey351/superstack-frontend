@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { AccountToken } from '../ActiveWallet/context/useAccountTokenList';
 import { UseFormReturn } from 'react-hook-form';
 import { useBridge } from '@/services/OrderService/hooks/bridge/useBridge';
-import { useActiveWallet as useSuperstackActiveWallet } from 'superstack-wallet-sdk';
 // import { makeJupiterMarketOrder } from '@/services/OrderService/hooks/order/makeJupiterMarketOrder';
 // import { useSettings } from '@/hooks/use-settings';
 import BigNumber from 'bignumber.js';
@@ -44,7 +43,6 @@ export function useSwap({
   // );
   // const { spotSettings } = useSettings();
   // const currentPreset = spotSettings?.[spotSettings.currentPreset]?.fields?.Buy;
-  const { wallet: superstackWallet } = useSuperstackActiveWallet();
   const { wallet } = useActiveWallet();
   const [txResult, setTxResult] = useState({
     txId: '',
@@ -58,8 +56,9 @@ export function useSwap({
   const handleSwap = useCallback(async () => {
     if (
       disabled ||
-      !superstackWallet?.solanaAddress ||
-      !superstackWallet?.ethereumAddress ||
+      !wallet?.solanaAddress ||
+      !wallet?.ethereumAddress ||
+      !wallet?.walletAPI ||
       !selectedPayToken ||
       !targetChain
       // !selectedReceiveToken
@@ -80,7 +79,7 @@ export function useSwap({
           actualSendableAmountInNativeDecimals,
           actualSendableAmountInNative,
         } = await checkSolanaGas({
-          wallet: superstackWallet,
+          solanaAddress: wallet.solanaAddress,
           payAmountInNativeDecimals,
           transactionType: 'contract_call',
         });
@@ -203,10 +202,10 @@ export function useSwap({
 
         const res = await handleBridge({
           uiAmount: payAmountInNative,
-          sourceAddress: superstackWallet.ethereumAddress,
+          sourceAddress: wallet?.ethereumAddress,
           sourceNetwork: getSourceNetwork(selectedPayToken),
           targetNetwork: getTargetNetwork(targetChain),
-          targetAddress: superstackWallet.ethereumAddress,
+          targetAddress: wallet?.ethereumAddress,
         });
 
         if (
@@ -215,7 +214,7 @@ export function useSwap({
         ) {
           await new Promise((resolve) => setTimeout(resolve, 1000));
           await collectHyperliquidBalance({
-            walletAddress: superstackWallet.ethereumAddress,
+            walletAddress: wallet?.ethereumAddress,
             direction: 'toSpot',
             amount: BigNumber(res.paid)
               .decimalPlaces(2, BigNumber.ROUND_DOWN)
@@ -301,15 +300,16 @@ export function useSwap({
     }
   }, [
     disabled,
-    form,
-    handleBridge,
-    selectedPayToken,
-    setIsLoading,
-    setSwapStatus,
-    superstackWallet,
-    targetChain,
+    wallet?.solanaAddress,
     wallet?.ethereumAddress,
+    wallet?.walletAPI,
     wallet?.ethereumMainAddress,
+    selectedPayToken,
+    targetChain,
+    setIsLoading,
+    form,
+    setSwapStatus,
+    handleBridge,
   ]);
 
   const handleFinish = useCallback(() => {

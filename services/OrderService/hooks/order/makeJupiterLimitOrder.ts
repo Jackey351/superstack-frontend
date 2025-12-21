@@ -13,6 +13,7 @@ export async function makeJupiterLimitOrder({
   receiveToken,
   values,
   wallet,
+  solanaAddress,
 }: {
   payToken: TokenView;
   receiveToken: TokenView;
@@ -21,6 +22,7 @@ export async function makeJupiterLimitOrder({
     receiveAmountInNativeDecimals: string;
   };
   wallet: WalletClient;
+  solanaAddress: string;
 }) {
   try {
     const searchParams = new URLSearchParams(window.location.search);
@@ -36,9 +38,6 @@ export async function makeJupiterLimitOrder({
       payToken.balanceInNative,
     ).times(10 ** payToken.sizeDecimals);
 
-    if (!wallet.solanaAddress) {
-      throw new Error('Wallet not connected');
-    }
     if (
       payAmountInNativeDecimals.isNaN() ||
       payBalanceInNativeDecimals.isNaN() ||
@@ -70,8 +69,8 @@ export async function makeJupiterLimitOrder({
     const params: Parameters<typeof jupiterService.createLimitOrder>[0] = {
       inputMint: payToken.address,
       outputMint: receiveToken.address,
-      maker: wallet.solanaAddress, // sol address
-      payer: wallet.solanaAddress, // sol address
+      maker: solanaAddress, // sol address
+      payer: solanaAddress, // sol address
       params: {
         makingAmount: payAmountInNativeDecimals.toString(),
         takingAmount: receiveAmountInNativeDecimals.toString(),
@@ -92,10 +91,13 @@ export async function makeJupiterLimitOrder({
     const txBuf = Buffer.from(orderTx.transaction, 'base64');
     const transaction = VersionedTransaction.deserialize(txBuf);
 
-    const signedTransaction = await wallet.signSolanaTransaction(transaction);
+    const signedTransaction = await wallet.signSolanaTransaction(
+      transaction,
+      solanaAddress,
+    );
 
     const createSpotTradeRes = await createSpotTrade({
-      walletAddress: wallet.solanaAddress!,
+      walletAddress: solanaAddress,
       serializedTransaction: Buffer.from(
         signedTransaction.serialize(),
       ).toString('base64'),

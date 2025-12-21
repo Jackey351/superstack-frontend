@@ -1,6 +1,6 @@
 import { hyperliquidService } from '@/services/hyperliquid';
 import { useQuery } from '@tanstack/react-query';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 
 export const useVaultDetail = (
   vaultAddress: string,

@@ -9,7 +9,7 @@ import {
   TOKEN_2022_PROGRAM_ID,
 } from '@solana/spl-token';
 import { useCallback, useRef, useState } from 'react';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useBridge } from '@/services/OrderService/hooks/bridge/useBridge';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
@@ -18,8 +18,8 @@ import { fetchBridgeStatus } from '@/api/bridge';
 export function useBridgeSolUsdc() {
   const t = useTranslations();
   const [loading, setLoading] = useState(false);
-  const { wallet: activeWallet } = useActiveWallet();
-  const address = activeWallet?.forwardSolanaAddress;
+  const { wallet } = useActiveWallet();
+  const address = wallet?.forwardSolanaAddress;
   const handleBridge = useBridge();
   const loadingRef = useRef(false);
 

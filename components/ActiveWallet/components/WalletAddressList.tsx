@@ -2,7 +2,8 @@ import React, { FC, useMemo, useState } from 'react';
 import SolIcon from '@/components/SolIcon';
 // import HyperliquidIcon from '@/components/HyperliquidIcon';
 import copy from 'copy-to-clipboard';
-import { Network, useActiveWallet, useWallet } from 'superstack-wallet-sdk';
+import { Network } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Check } from 'lucide-react';
@@ -25,8 +26,7 @@ import { getForwardAddress } from '@/services/lighter';
 
 const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
   const t = useTranslations();
-  const { wallet } = useActiveWallet();
-  const { walletInfo } = useWallet();
+  const { wallet, walletInfo } = useActiveWallet();
   const [networkV2] = useNetworkV2();
   const evmForward1Address = walletInfo?.wallets.find(
     (item) =>

@@ -8,7 +8,6 @@ import {
   TokenView,
 } from '../../types';
 import { makeHyperCoreOrder } from './makeHyperCoreOrder';
-import { useActiveWallet as useActiveWalletClique } from 'superstack-wallet-sdk';
 import { useActiveWallet } from '@/context/wallet';
 import { makeHyperPerpsOrder } from './makeHyperPerpsOrder';
 import { useSettings } from '@/hooks/use-settings';
@@ -47,7 +46,6 @@ export function usePlaceMarketOrder({
   const lighterAccountInfo = useLighterAccount();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
-  const { wallet: cliqueWallet } = useActiveWalletClique();
   const { spotSettings } = useSettings();
   const { solBalance } = useBalance();
   const buyType = tradeAction.intent === TradeIntent.Open ? 'Buy' : 'Sell';
@@ -61,7 +59,11 @@ export function usePlaceMarketOrder({
       if (isExported) {
         throw new Error(t('restricted_from_export'));
       }
-      if (!wallet?.ethereumAddress || !wallet?.solanaAddress || !cliqueWallet) {
+      if (
+        !wallet?.ethereumAddress ||
+        !wallet?.solanaAddress ||
+        !wallet?.walletAPI
+      ) {
         throw new Error('Wallet not connected');
       }
       const steps: Array<OrderStep> = [handleCheckBridge()];
@@ -126,7 +128,7 @@ export function usePlaceMarketOrder({
             disabled: false,
             step: () => {
               return makeLighterPerpsOrder({
-                wallet: cliqueWallet,
+                wallet: wallet.walletAPI!,
                 orderType,
                 payToken,
                 receiveToken,
@@ -176,7 +178,9 @@ export function usePlaceMarketOrder({
                   payAmountInNative: values.core.pay.amountInNative,
                 },
                 tradeAction,
-                wallet: cliqueWallet,
+                solanaAddress: wallet.solanaAddress,
+                userId: wallet.userId ?? '',
+                wallet: wallet.walletAPI!,
                 dynamicSlippage: false,
                 slippagePercent: Number(currentPreset.spotSlippage),
                 priority: currentPreset.priority,
@@ -196,7 +200,7 @@ export function usePlaceMarketOrder({
                 receiveToken,
                 values: form.getValues(),
                 tradeAction,
-                wallet: cliqueWallet,
+                ethereumAddress: wallet.ethereumAddress,
                 slippagePercent: Number(currentPreset.spotSlippage),
               });
             },
@@ -217,7 +221,6 @@ export function usePlaceMarketOrder({
     [
       isExported,
       wallet,
-      cliqueWallet,
       payToken,
       receiveToken,
       handleCheckBridge,

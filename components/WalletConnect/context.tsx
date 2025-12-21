@@ -1,5 +1,10 @@
 import { reflinkCodeAtom } from '@/context/referral';
-import { useConnect, WalletClient, WalletInfo } from 'superstack-wallet-sdk';
+import {
+  Network,
+  useConnect,
+  WalletClient,
+  WalletInfo,
+} from 'superstack-wallet-sdk';
 import { useAtom } from 'jotai';
 import { usePathname } from 'next/navigation';
 import {
@@ -17,35 +22,22 @@ export const WalletConnectContext = createContext<{
   setIsOpen: (isOpen: boolean) => void;
   isEventListenerAdded: boolean;
   client: WalletClient | null;
-  clientBackup: WalletClient | null;
   isLoading?: boolean;
-  isLoadingBackup?: boolean;
   handleClose: () => void;
   loginFinishCallback?: (walletInfo: WalletInfo) => void;
-  loginFinishCallbackBackup?: (walletInfo: WalletInfo) => void;
 }>({
   isOpen: false,
   setIsOpen: () => {},
   isEventListenerAdded: false,
   client: null,
-  clientBackup: null,
   handleClose: () => {},
 });
 
 export const WalletConnectProvider: FC<{
   children: React.ReactNode;
-  isBackup?: boolean;
-}> = ({ children, isBackup }) => {
-  const [isOpen, setIsOpen] = useState(
-    !isBackup && !localStorage.getItem('userId'),
-  );
+}> = ({ children }) => {
+  const [isOpen, setIsOpen] = useState(!localStorage.getItem('userId'));
   const [innerWalletState, setInnerWalletState] = useState<{
-    client: WalletClient | null;
-    isLoading: boolean;
-    onClose: () => void;
-    onLogin: (walletInfo: WalletInfo) => void;
-  }>({ client: null, isLoading: false, onClose: () => {}, onLogin: () => {} });
-  const [innerWalletStateBackup, setInnerWalletStateBackup] = useState<{
     client: WalletClient | null;
     isLoading: boolean;
     onClose: () => void;
@@ -57,32 +49,27 @@ export const WalletConnectProvider: FC<{
   // const { bindReflink } = useReferral();
   const [reflinkCode] = useAtom(reflinkCodeAtom);
   const { bindReflinkData } = useRefLink();
-  const handleClose = useCallback(
-    (isBackup?: boolean) => {
-      // setIsOpen(false);
-      let address;
-      if (isBackup) {
-        // innerWalletStateBackup.onClose?.();
-        address = innerWalletStateBackup.client?.solanaAddress;
-      } else {
-        // innerWalletState.onClose?.();
-        address = innerWalletState.client?.solanaAddress;
-      }
+  const handleClose = useCallback(() => {
+    // setIsOpen(false);
+    const address = innerWalletState.client?.walletInfo?.wallets.find(
+      (wallet) =>
+        wallet.network === Network.Solana &&
+        wallet.account_index === 0 &&
+        wallet.wallet_set === 'Main',
+    )?.address;
 
-      if (!address) {
-        return;
-      }
-      if (reflinkCode) {
-        console.log('bindReflink');
-        bindReflinkData(address, reflinkCode);
-      }
-      // else if (enterWithoutCodeSuccess === undefined) {
-      //   console.log('handleEnterWithoutCode');
-      //   handleEnterWithoutCode(address);
-      // }
-    },
-    [innerWalletStateBackup, innerWalletState, reflinkCode, bindReflinkData],
-  );
+    if (!address) {
+      return;
+    }
+    if (reflinkCode) {
+      console.log('bindReflink');
+      bindReflinkData(address, reflinkCode);
+    }
+    // else if (enterWithoutCodeSuccess === undefined) {
+    //   console.log('handleEnterWithoutCode');
+    //   handleEnterWithoutCode(address);
+    // }
+  }, [innerWalletState, reflinkCode, bindReflinkData]);
 
   useEffect(() => {
     if (isConnecting) {
@@ -95,7 +82,6 @@ export const WalletConnectProvider: FC<{
         onClose?: () => void;
         onLogin?: (walletInfo: WalletInfo) => void;
       }>,
-      isBackup?: boolean,
     ) => {
       console.log('showLoginModal', e.detail);
       const walletServiceBaseUrl =
@@ -123,11 +109,7 @@ export const WalletConnectProvider: FC<{
         onLogin: e.detail.onLogin || (() => {}),
       };
 
-      if (isBackup) {
-        setInnerWalletStateBackup(state);
-      } else {
-        setInnerWalletState(state);
-      }
+      setInnerWalletState(state);
 
       if (pathname === '/portfolio') {
         setTimeout(() => {
@@ -135,33 +117,20 @@ export const WalletConnectProvider: FC<{
         }, 0);
       }
     };
-    const handleHideModal = (isBackup?: boolean) => {
-      handleClose(isBackup);
+    const handleHideModal = () => {
+      handleClose();
     };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const handleShowLoginModalMethod = (e: any) =>
-      handleShowLoginModal(e, isBackup);
-    const handleHideLoginModalMethod = () => handleHideModal(isBackup);
+    const handleShowLoginModalMethod = (e: any) => handleShowLoginModal(e);
+    const handleHideLoginModalMethod = () => handleHideModal();
 
-    window.addEventListener(
-      'showLoginModal' + (isBackup ? 'Backup' : ''),
-      handleShowLoginModalMethod,
-    );
-    window.addEventListener(
-      'hideModal' + (isBackup ? 'Backup' : ''),
-      handleHideLoginModalMethod,
-    );
+    window.addEventListener('showLoginModal', handleShowLoginModalMethod);
+    window.addEventListener('hideModal', handleHideLoginModalMethod);
     setIsEventListenerAdded(true);
 
     return () => {
-      window.removeEventListener(
-        'showLoginModal' + (isBackup ? 'Backup' : ''),
-        handleShowLoginModalMethod,
-      );
-      window.removeEventListener(
-        'hideModal' + (isBackup ? 'Backup' : ''),
-        handleHideLoginModalMethod,
-      );
+      window.removeEventListener('showLoginModal', handleShowLoginModalMethod);
+      window.removeEventListener('hideModal', handleHideLoginModalMethod);
       setIsEventListenerAdded(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -174,11 +143,8 @@ export const WalletConnectProvider: FC<{
         setIsOpen,
         isEventListenerAdded,
         client: innerWalletState.client,
-        clientBackup: innerWalletStateBackup.client,
         isLoading: innerWalletState.isLoading,
-        isLoadingBackup: innerWalletStateBackup.isLoading,
         loginFinishCallback: innerWalletState.onLogin,
-        loginFinishCallbackBackup: innerWalletStateBackup.onLogin,
         handleClose,
       }}
     >
@@ -187,22 +153,13 @@ export const WalletConnectProvider: FC<{
   );
 };
 
-export const useWalletConnectContext = (isBackup?: boolean) => {
-  const {
-    client,
-    clientBackup,
-    isLoading,
-    isLoadingBackup,
-    loginFinishCallback,
-    loginFinishCallbackBackup,
-    ...rest
-  } = useContext(WalletConnectContext);
+export const useWalletConnectContext = () => {
+  const { client, isLoading, loginFinishCallback, ...rest } =
+    useContext(WalletConnectContext);
   return {
-    client: isBackup ? clientBackup : client,
-    isLoading: isBackup ? isLoadingBackup : isLoading,
-    loginFinishCallback: isBackup
-      ? loginFinishCallbackBackup
-      : loginFinishCallback,
+    client: client,
+    isLoading: isLoading,
+    loginFinishCallback: loginFinishCallback,
     ...rest,
   };
 };

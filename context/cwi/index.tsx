@@ -6,10 +6,9 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { atom, useAtom } from 'jotai';
 import { createContext, FC, SetStateAction, useEffect } from 'react';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { accessTokenAtom } from '../referral';
 import { jwtDecode } from 'jwt-decode';
-import { useActiveWallet as useWallet } from '../wallet';
 
 export const CustomerIdAtom = atom<string | undefined>();
 
@@ -89,7 +88,7 @@ export const CWIContext = createContext<CWIContext>({
 export const CWIProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { wallet } = useActiveWallet();
+  const { wallet, refetchSession } = useActiveWallet();
   const [customerId, setCustomerId] = useAtom(CustomerIdAtom);
   const [isKYCDone, setIsKYCDone] = useAtom(IsKYCDoneAtom);
   const [transferId, setTransferId] = useAtom(TransferIdAtom);
@@ -102,7 +101,6 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
   const [isResetOpenOnMarketsPage, setIsResetOpenOnMarketsPage] = useAtom(
     resetOpenOnMarketsPageAtom,
   );
-  const { refetchSession } = useWallet();
 
   const { data: cwiData, isFetching: isFetchingCWI } = useQuery({
     queryKey: ['cwi', wallet?.solanaAddress ?? ''],
@@ -112,7 +110,7 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
   });
 
   useEffect(() => {
-    if (!wallet?.address) {
+    if (!wallet?.solanaAddress) {
       setCustomerId(undefined);
       setIsKYCDone(undefined);
       setTransferId(undefined);

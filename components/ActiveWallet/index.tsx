@@ -1,10 +1,7 @@
 'use client';
 
 import React, { FC, useCallback, useEffect, useState } from 'react';
-import {
-  useActiveWallet as useCliqueWalletActiveWallet,
-  useConnect,
-} from 'superstack-wallet-sdk';
+import { useConnect } from 'superstack-wallet-sdk';
 import { cn } from '@/lib/utils';
 import WalletDrawer from './WalletDrawer';
 import WalletAvatar from './components/WalletAvatar';
@@ -26,7 +23,6 @@ import {
   matchesShortcut,
   isInputElement,
 } from '@/lib/keyboard-shortcuts';
-import { hyperliquidService } from '@/services/hyperliquid';
 import { evmWalletService } from '@/services/evm';
 import { lighterService } from '@/services/lighter';
 
@@ -35,7 +31,6 @@ const ActiveWallet: FC<{
 }> = ({ className }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { disconnect } = useConnect();
-  const { wallet: cliqueWallet } = useCliqueWalletActiveWallet();
   const { wallet, hyperliquidSubAccounts } = useActiveWallet();
   const {
     vault: { userLeadingVaults },
@@ -55,19 +50,17 @@ const ActiveWallet: FC<{
     window.dispatchEvent(new Event('wallet-disconnected'));
     hypeSwapV3Service.setWallet(undefined);
     hyperEvmTransferService.setWallet(undefined);
-    hyperliquidService.orders.setWallet(undefined);
     evmWalletService.setWallet(undefined);
     lighterService.setWallet(undefined);
     localStorage.removeItem('userId');
   }, [disconnect, disconnectSolana, publicKey]);
 
   useEffect(() => {
-    hypeSwapV3Service.setWallet(cliqueWallet ?? undefined);
-    hyperEvmTransferService.setWallet(cliqueWallet ?? undefined);
-    hyperliquidService.orders.setWallet(cliqueWallet ?? undefined);
-    evmWalletService.setWallet(cliqueWallet ?? undefined);
-    lighterService.setWallet(cliqueWallet ?? undefined);
-  }, [cliqueWallet]);
+    hypeSwapV3Service.setWallet(wallet?.walletAPI ?? undefined);
+    hyperEvmTransferService.setWallet(wallet?.walletAPI ?? undefined);
+    evmWalletService.setWallet(wallet?.walletAPI ?? undefined);
+    lighterService.setWallet(wallet?.walletAPI ?? undefined);
+  }, [wallet?.walletAPI]);
 
   useEffect(() => {
     window.addEventListener('session-expired', () => {

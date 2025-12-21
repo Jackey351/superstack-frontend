@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { VaultActionsProvider } from './context';
 import { VaultActionsType } from './context/types';
 import VaultActionsContent from './VaultActionsContent';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useWalletConnectContext } from '@/components/WalletConnect/context';
 
 const VaultActionsModal: FC<{

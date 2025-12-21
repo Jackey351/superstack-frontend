@@ -1,9 +1,5 @@
 import React, { useState } from 'react';
-import {
-  useActiveWallet,
-  useConnect,
-  useWalletStatus,
-} from 'superstack-wallet-sdk';
+import { useConnect, useWalletStatus } from 'superstack-wallet-sdk';
 import CloseIcon from '@/public/close.svg';
 import { useTranslations } from 'next-intl';
 import InputField from '../InputField';
@@ -11,6 +7,7 @@ import { Button } from '../ui/button';
 import { bindAccessCode } from '@/api/auth';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { useActiveWallet } from '@/context/wallet';
 
 const AccessCodeForm: React.FC<{
   onAccessGranted: () => void;

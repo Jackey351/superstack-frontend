@@ -11,7 +11,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useMisc } from '@/hooks/use-misc';
 import { useEffect, useState } from 'react';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
@@ -33,7 +33,10 @@ export default function UpdateNameModal({ trigger }: UpdateNameModalProps) {
   const handleUpdateName = async () => {
     try {
       setIsLoading(true);
-      await wallet?.updateAccountName(name.trim());
+      await wallet?.walletAPI?.updateAccountName(
+        name.trim(),
+        wallet.accountIndex,
+      );
       setAccountName(name.trim());
       toast.success(t('account_name_updated_successfully'));
       setIsOpen(false);

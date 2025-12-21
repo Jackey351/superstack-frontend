@@ -1,7 +1,8 @@
 import React, { FC, useCallback, useEffect, useState } from 'react';
 import { Drawer } from '../ui/drawer';
 import WalletContent from './WalletContent';
-import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
+import { useConnect } from 'superstack-wallet-sdk';
 import { ActiveWalletProvider } from './context';
 
 const WalletDrawer: FC<{

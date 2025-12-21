@@ -11,12 +11,12 @@ import { fetchAnnouncements } from '@/api/announcement';
 import AnnouncementDetailDialog from './AnnouncementDetailDialog';
 import { useWaitlist } from '@/hooks/use-waitlist';
 import { IS_PROD_ENV } from '@/constants';
-import { useWallet } from 'superstack-wallet-sdk';
 import {
   isInvitedAtom,
   isAccessCodeAuthorizedAtom,
 } from '@/components/InviteCode';
 import { useAtom } from 'jotai';
+import { useActiveWallet } from '@/context/wallet';
 
 const pageSize = 1000;
 const AnnouncementNotification = () => {
@@ -25,7 +25,7 @@ const AnnouncementNotification = () => {
   const { extra, setExtra, updateCWI, isFetchingCWI } = useCWI();
   const [offset, setOffset] = useState(0);
   const { myWaitList } = useWaitlist();
-  const { wallet } = useWallet();
+  const { wallet } = useActiveWallet();
   const [isInvited] = useAtom(isInvitedAtom);
   const [isAccessCodeAuthorized] = useAtom(isAccessCodeAuthorizedAtom);
 
@@ -94,7 +94,7 @@ const AnnouncementNotification = () => {
   if (
     !announcement ||
     isFetchingCWI ||
-    !wallet?.address ||
+    !wallet?.ethereumAddress ||
     !isInvited ||
     !isAccessCodeAuthorized
   ) {

@@ -9,14 +9,16 @@ import BigNumber from 'bignumber.js';
 
 export async function sendSol({
   wallet,
+  fromAddress,
   toAddress,
   payAmountInNativeDecimals,
 }: {
   wallet: WalletClient;
+  fromAddress: string;
   toAddress: string;
   payAmountInNativeDecimals: string;
 }) {
-  const fromPubkey = new PublicKey(wallet.solanaAddress!);
+  const fromPubkey = new PublicKey(fromAddress);
   let toPubkey: PublicKey;
   try {
     toPubkey = new PublicKey(toAddress);
@@ -110,8 +112,10 @@ export async function sendSol({
       adjustedTransaction.feePayer = fromPubkey;
       adjustedTransaction.recentBlockhash = blockhash;
 
-      const signedTransaction =
-        await wallet.signSolanaTransaction(adjustedTransaction);
+      const signedTransaction = await wallet.signSolanaTransaction(
+        adjustedTransaction,
+        fromAddress,
+      );
       const txId = await wallet.sendSolanaTransaction(
         signedTransaction.serialize(),
       );
@@ -122,8 +126,10 @@ export async function sendSol({
   }
 
   // Normal case: sufficient balance
-  const signedTransaction =
-    await wallet.signSolanaTransaction(transferTransaction);
+  const signedTransaction = await wallet.signSolanaTransaction(
+    transferTransaction,
+    fromAddress,
+  );
   const txId = await wallet.sendSolanaTransaction(
     signedTransaction.serialize(),
   );

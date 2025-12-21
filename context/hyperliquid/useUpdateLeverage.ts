@@ -33,6 +33,7 @@ export function useUpdateLeverage() {
             vaultAddress: !wallet?.isHyperliquidMainEthereumAddress
               ? wallet?.ethereumAddress
               : undefined,
+            walletAddress: wallet?.ethereumAddress ?? '',
           },
         );
         if (resLeverage?.status !== 'ok') {

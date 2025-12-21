@@ -18,7 +18,7 @@ import CopyIcon from '@/public/content_copy.svg';
 import IconQrcode from '@/public/qr_code.svg';
 import { useQuery } from '@tanstack/react-query';
 import { useAtom, useAtomValue } from 'jotai';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import Link from 'next/link';
 import { useHyperunitEstimateFees } from '@/components/DepositModal/select-chain/useHyperunitEstimateFees';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';

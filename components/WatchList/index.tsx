@@ -1,9 +1,10 @@
 import React, { FC } from 'react';
-import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
+import { useConnect } from 'superstack-wallet-sdk';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 import { useTrackerContext } from '@/context/tracker';
+import { useActiveWallet } from '@/context/wallet';
 
 const Button = ({
   onClick,

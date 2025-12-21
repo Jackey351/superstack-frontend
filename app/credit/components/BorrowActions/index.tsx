@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { BorrowActionsProvider } from './context';
 import { BorrowActionsType } from './context/types';
 import BorrowActionsContent from './BorrowActionsContent';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useWalletConnectContext } from '@/components/WalletConnect/context';
 import { BaseToken } from '@/services/OrderService/types';
 import { TradingTokenParams } from '@/services/OrderService/hooks/useToken/types';

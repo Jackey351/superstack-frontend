@@ -18,42 +18,22 @@ import {
   UsdSendParameters,
   ApproveBuilderFeeParameters,
   TwapCancelParameters,
-  ExchangeClient,
   Withdraw3Parameters,
 } from '@nktkas/hyperliquid';
-import * as clique from 'superstack-wallet-sdk';
-import { HttpTransport } from './HttpTransport';
+import { WalletClient } from 'superstack-wallet-sdk';
 // import { IS_PROD_ENV } from '@/constants';
 
 export class OrderService {
   private isMainnet: boolean;
-  private exchangeClient: ExchangeClient | undefined;
-  private wallet: clique.WalletClient | undefined;
+  private wallet: WalletClient | undefined;
 
   constructor(isMainnet: boolean = false) {
     this.isMainnet = isMainnet;
   }
 
-  public setWallet(wallet?: clique.WalletClient): void {
-    if (!wallet) {
-      this.exchangeClient = undefined;
-      return;
-    }
-    this.wallet = wallet;
-    this.exchangeClient = new ExchangeClient({
-      wallet: {
-        signTypedData: wallet.viemSignerAdapter().signTypedData,
-        address: wallet.ethereumAddress! as `0x${string}`,
-      },
-      transport: new HttpTransport({
-        isTestnet: !this.isMainnet,
-      }),
-    });
-  }
-
   public async placeOrder(
     args: OrderParameters,
-    options: { vaultAddress?: `0x${string}` },
+    options: { vaultAddress?: `0x${string}`; walletAddress: string },
   ) {
     if (!this.wallet) {
       return;
@@ -65,6 +45,7 @@ export class OrderService {
       action: { ...args, type: 'order' },
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -74,7 +55,7 @@ export class OrderService {
 
   public async placeTWAPOrder(
     args: TwapOrderParameters,
-    options: { vaultAddress?: `0x${string}` },
+    options: { vaultAddress?: `0x${string}`; walletAddress: string },
   ) {
     if (!this.wallet) {
       return;
@@ -86,6 +67,7 @@ export class OrderService {
       action: { ...args, type: 'twapOrder' },
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -95,7 +77,7 @@ export class OrderService {
 
   public async updateLeverage(
     args: UpdateLeverageParameters,
-    options: { vaultAddress?: `0x${string}` },
+    options: { vaultAddress?: `0x${string}`; walletAddress: string },
   ) {
     if (!this.wallet) {
       return;
@@ -107,6 +89,7 @@ export class OrderService {
       action: { ...args, type: 'updateLeverage' },
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -116,7 +99,7 @@ export class OrderService {
 
   public async cancelOrder(
     params: Array<{ coinIndex: number; orderId: number }>,
-    options: { vaultAddress?: `0x${string}` },
+    options: { vaultAddress?: `0x${string}`; walletAddress: string },
   ) {
     if (!this.wallet) {
       return;
@@ -135,6 +118,7 @@ export class OrderService {
       action: { cancels: args, type: 'cancel' },
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -144,7 +128,7 @@ export class OrderService {
 
   async twapCancel(
     args: TwapCancelParameters,
-    options: { vaultAddress?: `0x${string}` },
+    options: { vaultAddress?: `0x${string}`; walletAddress: string },
   ) {
     if (!this.wallet) {
       return;
@@ -156,6 +140,7 @@ export class OrderService {
       action: { ...args, type: 'twapCancel' },
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -163,7 +148,10 @@ export class OrderService {
     return res;
   }
 
-  async createSubAccount(args: CreateSubAccountParameters) {
+  async createSubAccount(
+    args: CreateSubAccountParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -173,6 +161,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'createSubAccount' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -180,7 +169,10 @@ export class OrderService {
     return res;
   }
 
-  async subAccountModify(args: SubAccountModifyParameters) {
+  async subAccountModify(
+    args: SubAccountModifyParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -190,6 +182,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'subAccountModify' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -197,7 +190,10 @@ export class OrderService {
     return res;
   }
 
-  async subAccountTransfer(args: SubAccountTransferParameters) {
+  async subAccountTransfer(
+    args: SubAccountTransferParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -207,6 +203,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'subAccountTransfer' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -214,7 +211,10 @@ export class OrderService {
     return res;
   }
 
-  async subAccountSpotTransfer(args: SubAccountSpotTransferParameters) {
+  async subAccountSpotTransfer(
+    args: SubAccountSpotTransferParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -224,6 +224,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'subAccountSpotTransfer' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -231,7 +232,10 @@ export class OrderService {
     return res;
   }
 
-  async sendAsset(args: SendAssetParameters) {
+  async sendAsset(
+    args: SendAssetParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -245,6 +249,7 @@ export class OrderService {
         fromSubAccount: args.fromSubAccount ?? '',
       },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -252,7 +257,10 @@ export class OrderService {
     return res;
   }
 
-  async vaultTransfer(args: VaultTransferParameters) {
+  async vaultTransfer(
+    args: VaultTransferParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -262,6 +270,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'vaultTransfer' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -269,7 +278,7 @@ export class OrderService {
     return res;
   }
 
-  async cDeposit(args: CDepositParameters) {
+  async cDeposit(args: CDepositParameters, options: { walletAddress: string }) {
     if (!this.wallet) {
       return;
     }
@@ -279,6 +288,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'cDeposit' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -286,7 +296,10 @@ export class OrderService {
     return res;
   }
 
-  async tokenDelegate(args: TokenDelegateParameters) {
+  async tokenDelegate(
+    args: TokenDelegateParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -296,6 +309,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'tokenDelegate' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -303,7 +317,10 @@ export class OrderService {
     return res;
   }
 
-  async cWithdraw(args: CWithdrawParameters) {
+  async cWithdraw(
+    args: CWithdrawParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -313,6 +330,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'cWithdraw' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -320,7 +338,7 @@ export class OrderService {
     return res;
   }
 
-  async spotSend(args: SpotSendParameters) {
+  async spotSend(args: SpotSendParameters, options: { walletAddress: string }) {
     if (!this.wallet) {
       return;
     }
@@ -330,6 +348,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'spotSend' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -337,7 +356,10 @@ export class OrderService {
     return res;
   }
 
-  async userDexAbstraction(args: UserDexAbstractionParameters) {
+  async userDexAbstraction(
+    args: UserDexAbstractionParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -347,6 +369,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'userDexAbstraction' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -354,7 +377,10 @@ export class OrderService {
     return res;
   }
 
-  async createVault(args: CreateVaultParameters) {
+  async createVault(
+    args: CreateVaultParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -364,6 +390,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'createVault' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -371,7 +398,7 @@ export class OrderService {
     return res;
   }
 
-  async usdSend(args: UsdSendParameters) {
+  async usdSend(args: UsdSendParameters, options: { walletAddress: string }) {
     if (!this.wallet) {
       return;
     }
@@ -381,6 +408,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'usdSend' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -388,7 +416,10 @@ export class OrderService {
     return res;
   }
 
-  async approveBuilderFee(args: ApproveBuilderFeeParameters) {
+  async approveBuilderFee(
+    args: ApproveBuilderFeeParameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -398,6 +429,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'approveBuilderFee' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,
@@ -405,7 +437,10 @@ export class OrderService {
     return res;
   }
 
-  async withdraw3(args: Withdraw3Parameters) {
+  async withdraw3(
+    args: Withdraw3Parameters,
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -415,6 +450,7 @@ export class OrderService {
     const signatureResponse = await this.wallet.exchange({
       action: { ...args, type: 'withdraw3' },
       isMainnet: this.isMainnet,
+      walletAddress: options.walletAddress,
     });
     const res = await requestPostHyperliquidTransaction(
       signatureResponse.payload,

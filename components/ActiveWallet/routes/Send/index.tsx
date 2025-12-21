@@ -29,7 +29,7 @@ import {
 import { SOLANA_MINT } from '@/constants';
 import IconOpenLink from '@/public/icon-open-link.svg';
 import { useEffect, useMemo, useState } from 'react';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import TxResult from '../../components/TxResult';
 import { useSend } from '../../hooks/use-send';
 import AmountInput from './AmountInput';
@@ -226,7 +226,7 @@ const Send = ({
     ) {
       if (!forwardSolanaAddress) return;
       const token = await fetchCoinbaseToken(BridgeContract, 'USDC');
-      const partnerUserId = wallet?.id + '_' + Date.now();
+      const partnerUserId = wallet?.userId + '_' + Date.now();
       const redirectUrl = window.location.href;
       const offrampUrl = `https://pay.coinbase.com/v3/sell/input?sessionToken=${token}&partnerUserId=${partnerUserId}&presetCryptoAmount=${amount}&redirectUrl=${redirectUrl}`;
       const width = 600;
@@ -245,7 +245,7 @@ const Send = ({
         ].join(','),
       );
     } else {
-      if (!selectedExternalAccount || !wallet?.address) return;
+      if (!selectedExternalAccount || !wallet?.solanaAddress) return;
       // if (
       //   !selectedExternalAccount ||
       //   !wallet?.solanaAddress ||

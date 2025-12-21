@@ -1,5 +1,5 @@
 import { PublicKey } from '@solana/web3.js';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAccountTokenList } from '../use-account-token-list';
 // import { useLocation, useSearchParams } from 'react-router';
@@ -255,7 +255,12 @@ export function useSend(withdrawToType: WithdrawToType) {
 
   const handleSend = useCallback(
     async (toAddress = address) => {
-      if (!wallet?.solanaAddress || !selectedToken || !wallet.ethereumAddress) {
+      if (
+        !wallet?.solanaAddress ||
+        !selectedToken ||
+        !wallet.ethereumAddress ||
+        !wallet?.walletAPI
+      ) {
         return;
       }
       setIsLoading(true);
@@ -292,6 +297,7 @@ export function useSend(withdrawToType: WithdrawToType) {
             fromChainName: 'HyperCore',
           });
           txId = await hyperUnitWithdraw({
+            walletAddress: wallet.ethereumAddress,
             toChain: networkType,
             toAddress,
             tokenSymbol: selectedToken.symbol,
@@ -312,7 +318,8 @@ export function useSend(withdrawToType: WithdrawToType) {
                     toChainName: 'Solana',
                   });
                   txId = await sendSol({
-                    wallet,
+                    wallet: wallet?.walletAPI,
+                    fromAddress: wallet.solanaAddress,
                     toAddress,
                     payAmountInNativeDecimals:
                       value.core.pay.amountInNativeDecimals,
@@ -371,10 +378,15 @@ export function useSend(withdrawToType: WithdrawToType) {
                   } else {
                     const balance = await getBalance();
                     const hyperliquidResponse =
-                      await hyperliquidService.orders?.withdraw3({
-                        destination: wallet.ethereumAddress ?? '',
-                        amount: value.core.pay.amountInNative,
-                      });
+                      await hyperliquidService.orders?.withdraw3(
+                        {
+                          destination: wallet.ethereumAddress ?? '',
+                          amount: value.core.pay.amountInNative,
+                        },
+                        {
+                          walletAddress: wallet.ethereumAddress,
+                        },
+                      );
                     processHyperliquidError(hyperliquidResponse);
                     await watchBalance(balance);
                     const res = await buildQuoteAndSend({
@@ -423,8 +435,9 @@ export function useSend(withdrawToType: WithdrawToType) {
                   }
 
                   txId = await sendSolToken({
-                    wallet,
+                    wallet: wallet?.walletAPI,
                     tokenMintAddress: selectedToken.address,
+                    fromAddress: wallet.solanaAddress,
                     toAddress,
                     payAmountInNativeDecimals:
                       value.core.pay.amountInNativeDecimals,
@@ -443,6 +456,7 @@ export function useSend(withdrawToType: WithdrawToType) {
               });
               if (selectedToken.isHyperPerpsUSDC) {
                 txId = await sendHyperUSDCToEth({
+                  fromAddress: wallet.ethereumAddress,
                   toAddress: address,
                   payAmountInNative: value.core.pay.amountInNative,
                 });
@@ -458,6 +472,7 @@ export function useSend(withdrawToType: WithdrawToType) {
               // }
               else {
                 txId = await sendHypercoreSpot({
+                  walletAddress: wallet.ethereumAddress,
                   toAddress: address,
                   payAmountInNative: value.core.pay.amountInNative,
                   token: selectedToken,
@@ -507,7 +522,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                   account_index: accountIndex,
                   api_key_index: 0,
                 });
-                const res = await wallet.lighterBuildTransaction({
+                const res = await wallet?.walletAPI?.lighterBuildTransaction({
                   type: 'Withdraw',
                   data: {
                     usdc_amount: Number(value.core.pay.amountInNative),
@@ -556,19 +571,29 @@ export function useSend(withdrawToType: WithdrawToType) {
                     // });
                     const balance = await getBalance();
                     const hyperliquidResponse =
-                      await hyperliquidService.orders?.withdraw3({
-                        destination: toAddress,
-                        amount: value.core.pay.amountInNative,
-                      });
+                      await hyperliquidService.orders?.withdraw3(
+                        {
+                          destination: toAddress,
+                          amount: value.core.pay.amountInNative,
+                        },
+                        {
+                          walletAddress: wallet.ethereumAddress,
+                        },
+                      );
                     processHyperliquidError(hyperliquidResponse);
                     await watchBalance(balance);
                   } else {
                     const balance = await getBalance();
                     const hyperliquidResponse =
-                      await hyperliquidService.orders?.withdraw3({
-                        destination: wallet.ethereumAddress ?? '',
-                        amount: value.core.pay.amountInNative,
-                      });
+                      await hyperliquidService.orders?.withdraw3(
+                        {
+                          destination: wallet.ethereumAddress ?? '',
+                          amount: value.core.pay.amountInNative,
+                        },
+                        {
+                          walletAddress: wallet.ethereumAddress,
+                        },
+                      );
                     processHyperliquidError(hyperliquidResponse);
                     await watchBalance(balance);
                     const res = await buildQuoteAndSend({
@@ -593,6 +618,7 @@ export function useSend(withdrawToType: WithdrawToType) {
               });
               await handleGas();
               await sendHypercoreSpot({
+                walletAddress: wallet.ethereumAddress,
                 toAddress: selectedToken.systemAddress!,
                 payAmountInNative: value.core.pay.amountInNative,
                 token: selectedToken,

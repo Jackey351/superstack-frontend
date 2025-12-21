@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  useActiveWallet,
-  useConnect,
-  useWalletStatus,
-} from 'superstack-wallet-sdk';
+import { useConnect, useWalletStatus } from 'superstack-wallet-sdk';
 import CloseIcon from '@/public/close.svg';
 import { useTranslations } from 'next-intl';
 import InputField from '../InputField';
@@ -11,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useRefLink } from '@/hooks/use-ref-link';
 import Link from 'next/link';
+import { useActiveWallet } from '@/context/wallet';
 
 const ReflinkForm: React.FC<{
   fetchInviteStatus: (code?: string) => Promise<void>;

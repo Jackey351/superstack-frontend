@@ -3,8 +3,7 @@ import { InputOTPGroup, InputOTPSlot } from '../ui/input-otp';
 import { InputOTP } from '../ui/input-otp';
 import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp';
 import { cn } from '@/lib/utils';
-import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
-import { useWalletStatus } from 'superstack-wallet-sdk';
+import { useWalletStatus, useConnect } from 'superstack-wallet-sdk';
 import { Loader2 } from 'lucide-react';
 import {
   requestCheckWalletAuth,
@@ -26,6 +25,7 @@ import { atom, useAtom } from 'jotai';
 import ReflinkForm from './ReflinkForm';
 import AccessCodeForm from './AccessCodeForm';
 import { IS_PROD_ENV } from '@/constants';
+import { useActiveWallet } from '@/context/wallet';
 
 const enableWithoutCode =
   process.env.NEXT_PUBLIC_ENABLE_ENTER_WITHOUT_CODE === 'true';

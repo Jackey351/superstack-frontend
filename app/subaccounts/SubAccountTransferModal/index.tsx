@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { SubAccountTransferProvider } from './context';
 import { SubAccountTransferType } from './context/types';
 import Content from './Content';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useWalletConnectContext } from '@/components/WalletConnect/context';
 
 const SubAccountTransferModal: FC<{

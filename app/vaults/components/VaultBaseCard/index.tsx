@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import DisplayNumber from '@/components/DisplayNumber';
 import Link from 'next/link';
 import VaultActionsModal from '../VaultActions';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useWalletConnectContext } from '@/components/WalletConnect/context';
 
 const VaultBaseCard: FC<{

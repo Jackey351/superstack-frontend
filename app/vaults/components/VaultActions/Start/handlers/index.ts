@@ -13,7 +13,7 @@ import { withdrawToHyperliquidSpot } from './hyperliquid/withdrawToHyperliquidSp
 import { getToastMap } from './toastMap';
 import { useAfterSubmit } from './useAfterSubmit';
 import { useBeforeSubmit } from './useBeforeSubmit';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { depositToHyperbeat } from './hyperbeat/depositToHyperbeat';
 import { withdrawFromHyperbeat } from './hyperbeat/withdrawFromHyperbeat';
 import { AxiosError } from 'axios';
@@ -47,7 +47,7 @@ export const useSubmit = () => {
 
   const handleSubmit = useCallback(
     async (e: React.MouseEvent) => {
-      if (!stepIsValid || !wallet?.id || !wallet?.ethereumAddress) {
+      if (!stepIsValid || !wallet?.ethereumAddress || !wallet?.walletAPI) {
         return;
       }
       const { loadingToast, amount } = handleBeforeSubmit(e);
@@ -70,6 +70,7 @@ export const useSubmit = () => {
             await withdrawFromHyperliquidVault({
               selectedVaultAddress,
               amountInUSD,
+              walletAddress: wallet.ethereumAddress,
             });
             break;
           }
@@ -79,6 +80,7 @@ export const useSubmit = () => {
               amountInNativeDecimals,
               delegatorSummary,
               hypeWeiDecimals,
+              walletAddress: wallet.ethereumAddress,
             });
             break;
           }
@@ -86,12 +88,14 @@ export const useSubmit = () => {
             await unstakeFromHyperliquidValidator({
               selectedValidatorAddress,
               amountInNativeDecimals,
+              walletAddress: wallet.ethereumAddress,
             });
             break;
           }
           case VaultActionsType.WithdrawToSpot: {
             await withdrawToHyperliquidSpot({
               amountInNativeDecimals,
+              walletAddress: wallet.ethereumAddress,
             });
             break;
           }
@@ -101,7 +105,8 @@ export const useSubmit = () => {
               selectedVaultAddress,
               amountInNative,
               ensureGas: handleGas,
-              superstackWallet: wallet,
+              superstackWallet: wallet?.walletAPI,
+              walletAddress: wallet.ethereumAddress,
             });
             break;
           }
@@ -112,8 +117,9 @@ export const useSubmit = () => {
               selectedVaultAddress,
               amountInNative,
               ensureGas: handleGas,
-              superstackWallet: wallet,
+              superstackWallet: wallet?.walletAPI,
               mode: hyperbeatWithdrawType,
+              walletAddress: wallet.ethereumAddress,
             });
             break;
           }

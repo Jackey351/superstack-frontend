@@ -20,7 +20,7 @@ import { Check } from 'lucide-react';
 import copy from 'copy-to-clipboard';
 import { SelectChain } from './select-chain/SelectChain';
 import HyperliquidIcon from '../HyperliquidIcon';
-import { Network, useActiveWallet, useWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import CopyIcon from '@/components/CopyIcon';
 import { useTranslations } from 'next-intl';
 import SolanaWalletSelector, {
@@ -37,15 +37,11 @@ const WalletSelection: FC = () => {
   const [, setConnectedWalletType] = useConnectedWalletType();
   const [copiedAddress, setCopiedAddress] = useState<boolean>(false);
   const [targetChain, setTargetChain] = useTargetChain();
-  const { walletInfo } = useWallet();
   const [, setMetamaskAddress] = useMetamaskAddress();
   const [, setActiveWalletAddress] = useActiveWalletAddress();
   const [, setDepositStep] = useDepositStep();
 
-  const evmForward1Address = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Ethereum && item.wallet_set === 'Forward-1',
-  );
+  const evmForward1Address = wallet?.forwardEthereumAddress;
   const isEvmChain = [
     ChainType.ETHEREUM,
     ChainType.ARBITRUM,
@@ -170,7 +166,7 @@ const WalletSelection: FC = () => {
 
   const hyperCoreDepositAddress = useMemo(() => {
     if (targetChain === ChainType.SOLANA) {
-      return evmForward1Address?.address;
+      return evmForward1Address;
     }
     return wallet?.ethereumAddress;
   }, [targetChain, evmForward1Address, wallet?.ethereumAddress]);

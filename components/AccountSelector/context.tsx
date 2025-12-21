@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { toast } from 'sonner';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useTranslations } from 'next-intl';
 
 export enum AccountMode {
@@ -71,7 +71,7 @@ export const AccountSelectorProvider: FC<{
     setIsLoading(true);
     const loadingToast = toast.loading(t('creating_account'));
     try {
-      await wallet.createSubAccount(accountName);
+      await wallet.walletAPI?.createSubAccount(accountName);
       toast.success(t('account_created', { accountName }), {
         id: loadingToast,
       });

@@ -25,7 +25,7 @@ import {
 } from './store';
 import { useDeposit } from './use-deposit';
 
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 

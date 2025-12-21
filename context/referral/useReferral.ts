@@ -11,27 +11,21 @@ import {
 } from '@/api/referral';
 import { useQuery } from '@tanstack/react-query';
 import { Hex } from 'viem';
-import {
-  useActiveWallet,
-  useConnect,
-  useWalletBackup,
-} from 'superstack-wallet-sdk';
+import { useConnect } from 'superstack-wallet-sdk';
 import { toast } from 'sonner';
 import { AxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
 import { requestTelegramInfo } from '@/api/telegram';
 import { usePathname } from 'next/navigation';
+import { useActiveWallet } from '../wallet';
 
-export function useReferral(isBackup?: boolean) {
+export function useReferral() {
   const pathname = usePathname();
   const t = useTranslations();
   const { wallet } = useActiveWallet();
-  const { wallet: backupWallet } = useWalletBackup();
   const { connect } = useConnect();
 
-  const solanaAddress = isBackup
-    ? backupWallet?.solanaAddress
-    : wallet?.solanaAddress;
+  const solanaAddress = wallet?.solanaAddress;
 
   const {
     data: telegramInfoData,

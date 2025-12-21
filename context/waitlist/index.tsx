@@ -2,8 +2,9 @@ import { createContext, useEffect } from 'react';
 import { atomWithStorage } from 'jotai/utils';
 import { fetchMyWaitlist, WaitlistResponse } from '@/api/waitlist';
 import { useQuery } from '@tanstack/react-query';
-import { useActiveWallet, useWalletStatus } from 'superstack-wallet-sdk';
+import { useWalletStatus } from 'superstack-wallet-sdk';
 import { useAtom } from 'jotai';
+import { useActiveWallet } from '@/context/wallet';
 
 interface WaitlistContextProps {
   myWaitList?: WaitlistResponse[];
@@ -51,20 +52,26 @@ export const WaitlistContextProvider = ({
   const [, setWaitlistForm] = useAtom(WaitlistFormAtom);
 
   const { data: myWaitList } = useQuery({
-    queryKey: ['fetchMyWaitlist', wallet?.address ?? ''],
+    queryKey: ['fetchMyWaitlist', wallet?.solanaAddress ?? ''],
     queryFn: ({ queryKey: [, params] }) => fetchMyWaitlist(params),
     // gcTime: 0,
     // staleTime: 0,
   });
 
   useEffect(() => {
-    if (isInitialized && !wallet?.address) {
+    if (isInitialized && !wallet?.solanaAddress) {
       setStep(0);
       setWaitlistForm({});
     } else if (myWaitList?.[0]?.status === 0 || myWaitList?.[0]?.status === 1) {
       setStep(steps.length - 1);
     }
-  }, [isInitialized, myWaitList, setStep, setWaitlistForm, wallet?.address]);
+  }, [
+    isInitialized,
+    myWaitList,
+    setStep,
+    setWaitlistForm,
+    wallet?.solanaAddress,
+  ]);
 
   return (
     <WaitlistContext.Provider

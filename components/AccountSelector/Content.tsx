@@ -9,14 +9,15 @@ import { useAccountSelector } from './context';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import CreateAccountDialog from './components/CreateAccount';
-import { Network, useWallet } from 'superstack-wallet-sdk';
+import { Network } from 'superstack-wallet-sdk';
 import { Separator } from '../ui/separator';
 import { FC } from 'react';
+import { useActiveWallet } from '@/context/wallet';
 
 const AccountSelectorContent: FC<{
   trigger: React.ReactNode;
 }> = ({ trigger }) => {
-  const { walletInfo } = useWallet();
+  const { walletInfo } = useActiveWallet();
   const { accountSelectorOpen, setAccountSelectorOpen, setCreateAccountOpen } =
     useAccountSelector();
   const t = useTranslations();

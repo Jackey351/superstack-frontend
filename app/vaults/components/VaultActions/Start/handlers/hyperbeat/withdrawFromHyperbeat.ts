@@ -20,6 +20,7 @@ export async function withdrawFromHyperbeat({
   amountInNative,
   mode,
   superstackWallet,
+  walletAddress,
   ensureGas,
 }: {
   selectedToken: VaultActionsToken | null;
@@ -29,6 +30,7 @@ export async function withdrawFromHyperbeat({
   mode: 'instant' | 'classic';
   superstackWallet: WalletClient;
   ensureGas: ReturnType<typeof useGas>;
+  walletAddress: string;
 }) {
   if (!selectedToken) {
     throw new Error('Selected token is required');
@@ -78,6 +80,7 @@ export async function withdrawFromHyperbeat({
     let approveTx: `0x${string}` | undefined;
     try {
       const { raw_transaction } = await superstackWallet.buildTransaction({
+        wallet_address: walletAddress,
         type: 'HyperbeatVaultApprove',
         data: {
           vault_id: selectedVault.signKey,
@@ -120,6 +123,7 @@ export async function withdrawFromHyperbeat({
 
   try {
     const { raw_transaction } = await superstackWallet.buildTransaction({
+      wallet_address: walletAddress,
       type:
         mode === 'instant'
           ? 'HyperbeatVaultRedeemInstant'
@@ -155,7 +159,6 @@ export async function withdrawFromHyperbeat({
     withdrawReceipt = await hyperevmPublicClient.waitForTransactionReceipt({
       hash: withdrawTxHash,
     });
-    console.log('withdrawReceipt: ', withdrawReceipt);
     if (withdrawReceipt.status !== 'success') {
       throw new Error('Withdraw transaction failed');
     }
@@ -164,14 +167,12 @@ export async function withdrawFromHyperbeat({
         abi: erc20Abi,
         logs: withdrawReceipt.logs,
       });
-      console.log('logs: ', logs);
       const log = logs.find(
         (log) =>
           log.eventName === 'Transfer' &&
           log.address.toLowerCase() ===
             selectedDestinationToken.hyperevmAddress?.toLowerCase() &&
-          log.args.to.toLowerCase() ===
-            superstackWallet.ethereumAddress?.toLowerCase(),
+          log.args.to.toLowerCase() === walletAddress.toLowerCase(),
       );
       if (log) {
         receivedAmountInNative = formatUnits(
