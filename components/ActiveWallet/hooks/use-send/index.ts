@@ -53,6 +53,7 @@ import { sendHypercoreSpot } from './sendHypercoreSpot';
 import { useCWI } from '@/hooks/use-cwi';
 import { hyperEvmTransferService } from '@/services/hyperevm';
 import { useGas } from '@/services/hyperevm/hooks/useGas';
+import { useGas as useArbitrumGas } from '@/services/evm/hooks/useGas';
 import { getAccountIndex, lighterService } from '@/services/lighter';
 import { recordLighterWithdrawActivity } from '@/api/activity';
 import useWithdrawWithDebridge from './useWithdrawWithDebridge';
@@ -91,6 +92,8 @@ export function useSend(withdrawToType: WithdrawToType) {
   const resetBankWithdrawStatusTimeoutRef = useRef<NodeJS.Timeout>(undefined);
   const [timeout2, setTimeout2] = useTimeout();
   const handleGas = useGas();
+  const handleArbitrumGas = useArbitrumGas();
+
   const { buildQuoteAndSend } = useWithdrawWithDebridge();
   const publicClient = usePublicClient({ chainId: 42161 });
 
@@ -376,6 +379,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                       targetAddress: toAddress,
                     });
                   } else {
+                    await handleArbitrumGas();
                     const balance = await getBalance();
                     const hyperliquidResponse =
                       await hyperliquidService.orders?.withdraw3(
@@ -583,6 +587,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                     processHyperliquidError(hyperliquidResponse);
                     await watchBalance(balance);
                   } else {
+                    await handleArbitrumGas();
                     const balance = await getBalance();
                     const hyperliquidResponse =
                       await hyperliquidService.orders?.withdraw3(
@@ -726,6 +731,7 @@ export function useSend(withdrawToType: WithdrawToType) {
       t,
       accountIndex,
       handleGas,
+      handleArbitrumGas,
       setBankWithdrawStatus,
       setWithdrawId,
       updateCWI,
