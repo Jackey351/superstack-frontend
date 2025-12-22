@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { TokenChain } from '../../types';
-import { useActiveWallet as useCliqueWalletActiveWallet } from 'superstack-wallet-sdk';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { jupiterService } from '@/services/jupiter';
@@ -27,7 +26,6 @@ export type ICancelTwapOrderParams = Array<
 export function useCancelTwapOrder() {
   const t = useTranslations();
   const [isExported] = useIsExported();
-  const { wallet: cliqueWallet } = useCliqueWalletActiveWallet();
   const { wallet } = useActiveWallet();
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
 
@@ -36,7 +34,11 @@ export function useCancelTwapOrder() {
       if (isExported) {
         throw new Error(t('restricted_from_export'));
       }
-      if (!wallet?.ethereumAddress || !wallet?.solanaAddress || !cliqueWallet) {
+      if (
+        !wallet?.ethereumAddress ||
+        !wallet?.solanaAddress ||
+        !wallet?.walletAPI
+      ) {
         throw new Error('Wallet not connected');
       }
       const hyperliquidOrderParams: Array<{
@@ -85,6 +87,7 @@ export function useCancelTwapOrder() {
                 vaultAddress: !wallet.isHyperliquidMainEthereumAddress
                   ? wallet.ethereumAddress
                   : undefined,
+                walletAddress: wallet.ethereumAddress!,
               },
             );
             let error: string | undefined;
@@ -115,12 +118,15 @@ export function useCancelTwapOrder() {
               const txBuf = Buffer.from(i.tx, 'base64');
               const tx = VersionedTransaction.deserialize(txBuf);
               const signedTransaction =
-                await cliqueWallet.signSolanaTransaction(tx);
+                await wallet.walletAPI?.signSolanaTransaction(
+                  tx,
+                  wallet.solanaAddress,
+                );
 
               const createSpotTradeRes = await createSpotTrade({
                 walletAddress: wallet.solanaAddress!,
                 serializedTransaction: Buffer.from(
-                  signedTransaction.serialize(),
+                  signedTransaction?.serialize() ?? '',
                 ).toString('base64'),
               });
               const status = await fetchSpotTradeStatus({
@@ -142,8 +148,8 @@ export function useCancelTwapOrder() {
       isExported,
       wallet?.ethereumAddress,
       wallet?.solanaAddress,
+      wallet?.walletAPI,
       wallet?.isHyperliquidMainEthereumAddress,
-      cliqueWallet,
       t,
       perpsMarketData,
       hyperCoreMarketData.universe,

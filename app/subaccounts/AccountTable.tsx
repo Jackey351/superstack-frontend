@@ -25,7 +25,6 @@ import {
   setAccountIndex,
 } from '@/services/lighter';
 import { retry } from '@/lib/retry';
-import { useActiveWallet as useSuperstackWallet } from 'superstack-wallet-sdk';
 
 interface AccountTableData {
   isMaster: boolean;
@@ -42,7 +41,6 @@ const AccountTable: FC<{
   const t = useTranslations();
   const [data, setData] = useState<AccountTableData[]>([]);
   const { hyperliquidSubAccounts, wallet, setWallet } = useActiveWallet();
-  const { wallet: superstackWallet } = useSuperstackWallet();
   const { hyperliquidUserData } = useHyperliquidUserData(
     wallet?.ethereumMainAddress,
   );
@@ -62,7 +60,7 @@ const AccountTable: FC<{
         setAccountIndex(row.accountIndex);
         try {
           await retry(() =>
-            superstackWallet?.lighterChangeKey({
+            wallet?.walletAPI?.lighterChangeKey({
               lighter_account_index: row.accountIndex!,
               wallet_address: row.address,
             }),
@@ -81,7 +79,7 @@ const AccountTable: FC<{
         }),
       );
     },
-    [setWallet, superstackWallet, t],
+    [setWallet, wallet?.walletAPI, t],
   );
   const columns = useMemo(() => {
     return [

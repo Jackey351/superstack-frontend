@@ -28,10 +28,15 @@ export async function depositToHyperliquidVault({
   if (!selectedVaultAddress) {
     throw new Error('Selected vault address is required');
   }
-  const hyperliquidResponse = await hyperliquidService.orders?.vaultTransfer({
-    vaultAddress: selectedVaultAddress as `0x${string}`,
-    isDeposit: true,
-    usd: BigNumber(amountInUSD).times(1000000).decimalPlaces(0).toNumber(),
-  });
+  const hyperliquidResponse = await hyperliquidService.orders?.vaultTransfer(
+    {
+      vaultAddress: selectedVaultAddress as `0x${string}`,
+      isDeposit: true,
+      usd: BigNumber(amountInUSD).times(1000000).decimalPlaces(0).toNumber(),
+    },
+    {
+      walletAddress,
+    },
+  );
   processHyperliquidError(hyperliquidResponse);
 }

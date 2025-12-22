@@ -4,7 +4,7 @@ import { borrowActionsSchema } from '../schema';
 import { z } from 'zod';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { BorrowActionsType } from './types';
 import { isValidNumber } from '@/lib/isValidNumber';
 import BigNumber from 'bignumber.js';

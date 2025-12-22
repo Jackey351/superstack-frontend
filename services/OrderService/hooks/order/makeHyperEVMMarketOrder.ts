@@ -1,4 +1,3 @@
-import { WalletClient } from 'superstack-wallet-sdk';
 import { TokenView, OrderType, TradeIntent, TradeAction } from '../../types';
 import {
   createHyperEVMTrade,
@@ -16,7 +15,7 @@ export async function makeHyperEVMMarketOrder({
   receiveToken,
   values,
   tradeAction,
-  wallet,
+  ethereumAddress,
   slippagePercent,
 }: {
   orderType: OrderType;
@@ -24,7 +23,7 @@ export async function makeHyperEVMMarketOrder({
   receiveToken: TokenView;
   values: z.infer<typeof orderSchema>;
   tradeAction: TradeAction;
-  wallet: WalletClient;
+  ethereumAddress: string;
   slippagePercent: number;
 }) {
   try {
@@ -36,9 +35,6 @@ export async function makeHyperEVMMarketOrder({
     const receiveAmount = BigNumber(values.core.receive.amountInNative);
     const payBalance = BigNumber(payToken.balanceInNative);
 
-    if (!wallet.solanaAddress) {
-      throw new Error('Wallet not connected');
-    }
     if (
       payAmount.isNaN() ||
       payBalance.isNaN() ||
@@ -79,7 +75,7 @@ export async function makeHyperEVMMarketOrder({
     }
 
     const createSpotTradeRes = await createHyperEVMTrade({
-      walletAddress: wallet.ethereumAddress!,
+      walletAddress: ethereumAddress,
       serializedTransaction: res.signature,
       trade_details: {
         token_address: isOpenPosition ? receiveToken.address : payToken.address,

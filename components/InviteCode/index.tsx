@@ -3,8 +3,6 @@ import { InputOTPGroup, InputOTPSlot } from '../ui/input-otp';
 import { InputOTP } from '../ui/input-otp';
 import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp';
 import { cn } from '@/lib/utils';
-import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
-import { useWalletStatus } from 'superstack-wallet-sdk';
 import { Loader2 } from 'lucide-react';
 import {
   requestCheckWalletAuth,
@@ -26,6 +24,7 @@ import { atom, useAtom } from 'jotai';
 import ReflinkForm from './ReflinkForm';
 import AccessCodeForm from './AccessCodeForm';
 import { IS_PROD_ENV } from '@/constants';
+import { useActiveWallet } from '@/context/wallet';
 
 const enableWithoutCode =
   process.env.NEXT_PUBLIC_ENABLE_ENTER_WITHOUT_CODE === 'true';
@@ -39,9 +38,7 @@ const InviteCode = () => {
   const [isAccessCodeAuthorized, setIsAccessCodeAuthorized] = useAtom(
     isAccessCodeAuthorizedAtom,
   );
-  const { connect, disconnect } = useConnect();
-  const { wallet } = useActiveWallet();
-  const { isInitialized, isAuthenticated } = useWalletStatus();
+  const { wallet, isInitialized, connect, disconnect } = useActiveWallet();
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState(false);
   const [step, setStep] = useState(0);
@@ -57,14 +54,15 @@ const InviteCode = () => {
   const [reflinkCode] = useAtom(reflinkCodeAtom);
   const [, setEnterWithoutCodeSuccess] = useAtom(enterWithoutCodeSuccessAtom);
   const { handleEnterWithoutCode, bindReflinkData } = useRefLink();
+  const isAuthenticated = !!wallet?.solanaAddress;
 
   useEffect(() => {
-    if (reflinkCode && wallet?.solanaAddress) {
-      bindReflinkData(wallet?.solanaAddress, reflinkCode);
+    if (reflinkCode && wallet?.rootSolanaAddress) {
+      bindReflinkData(wallet?.rootSolanaAddress, reflinkCode);
       // fetchReferralNetwork({ wallet_address: wallet?.solanaAddress });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wallet?.solanaAddress, reflinkCode]);
+  }, [wallet?.rootSolanaAddress, reflinkCode]);
 
   // useEffect(() => {
   //   if (enterWithoutCodeSuccess === false && wallet?.solanaAddress) {
@@ -106,12 +104,12 @@ const InviteCode = () => {
   // };
 
   const checkAccessCode = useCallback(async () => {
-    if (!wallet?.solanaAddress) return;
+    if (!wallet?.rootSolanaAddress) return;
 
     setIsCheckingAccessCode(true);
     try {
       const res = await checkAccessCodeAuthorization({
-        wallet_address: wallet.solanaAddress,
+        wallet_address: wallet.rootSolanaAddress,
       });
 
       setIsAccessCodeAuthorized(res.status === 'Authorized');
@@ -121,13 +119,13 @@ const InviteCode = () => {
     } finally {
       setIsCheckingAccessCode(false);
     }
-  }, [setIsAccessCodeAuthorized, wallet?.solanaAddress]);
+  }, [setIsAccessCodeAuthorized, wallet?.rootSolanaAddress]);
 
   const fetchInviteStatus = useCallback(
     async (code?: string) => {
       setIsCheckingAuth(true);
       requestCheckWalletAuth({
-        wallet_address: wallet!.solanaAddress!,
+        wallet_address: wallet!.rootSolanaAddress!,
         invite_code: code,
       })
         .then((res) => {
@@ -219,7 +217,7 @@ const InviteCode = () => {
   useEffect(() => {
     if (isInitialized) {
       if (isAuthenticated) {
-        if (wallet?.solanaAddress) {
+        if (wallet?.rootSolanaAddress) {
           // Check both access code and invite status
           checkAccessCode();
           fetchInviteStatus();
@@ -240,13 +238,13 @@ const InviteCode = () => {
     isAuthenticated,
     isInitialized,
     setIsInvited,
-    wallet?.solanaAddress,
+    wallet?.rootSolanaAddress,
     setEnterWithoutCodeSuccess,
   ]);
 
   useEffect(() => {
     setCode('');
-  }, [wallet?.solanaAddress]);
+  }, [wallet?.rootSolanaAddress]);
 
   useEffect(() => {
     if (step === 1) {

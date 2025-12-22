@@ -32,6 +32,7 @@ export class EVMWalletService {
   }
 
   public async transfer(
+    from: string,
     to: string,
     amount: string,
     tokenAddress: string,
@@ -40,7 +41,7 @@ export class EVMWalletService {
   ): Promise<Address> {
     const publicClient = this.getPublicClient(chain);
 
-    if (!this.wallet?.ethereumAddress) {
+    if (!from || !this.wallet) {
       throw new Error('Wallet not connected');
     }
 
@@ -54,7 +55,7 @@ export class EVMWalletService {
           });
 
     const { raw_transaction } = await this.wallet?.transfer({
-      from: this.wallet?.ethereumAddress,
+      from,
       to,
       amount,
       ...(symbol !== 'ETH' && {

@@ -13,7 +13,6 @@ import { useCheckBridge } from './useCheckBridge';
 import { OrderStep, processOrder } from './processOrder';
 import { useLighterAccount } from '@/services/lighter';
 import { makeLighterTwapOrder } from './makeLighterTwapOrder';
-import { useActiveWallet as useSuperstackWallet } from 'superstack-wallet-sdk';
 
 export function usePlaceTwapOrder({
   payToken,
@@ -30,7 +29,6 @@ export function usePlaceTwapOrder({
   const lighterAccountInfo = useLighterAccount();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
-  const { wallet: superstackWallet } = useSuperstackWallet();
   const handleCheckBridge = useCheckBridge({ payToken, receiveToken, form });
 
   const placeTwapOrder = useCallback(
@@ -38,7 +36,11 @@ export function usePlaceTwapOrder({
       if (isExported) {
         throw new Error(t('restricted_from_export'));
       }
-      if (!wallet?.ethereumAddress || !wallet?.solanaAddress) {
+      if (
+        !wallet?.ethereumAddress ||
+        !wallet?.solanaAddress ||
+        !wallet?.walletAPI
+      ) {
         throw new Error('Wallet not connected');
       }
       const steps: Array<OrderStep> = [handleCheckBridge()];
@@ -70,7 +72,7 @@ export function usePlaceTwapOrder({
             disabled: false,
             step: () => {
               return makeLighterTwapOrder({
-                wallet: superstackWallet!,
+                wallet: wallet.walletAPI!,
                 payToken,
                 receiveToken,
                 values: form.getValues(),
@@ -104,7 +106,7 @@ export function usePlaceTwapOrder({
       payToken,
       form,
       tradeAction,
-      superstackWallet,
+      wallet?.walletAPI,
       lighterAccountInfo?.account_index,
     ],
   );

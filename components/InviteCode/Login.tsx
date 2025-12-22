@@ -1,16 +1,17 @@
 import React, { useEffect } from 'react';
 import { useWalletConnectContext } from '../WalletConnect/context';
 import WalletConnectRoutes from '../WalletConnect/Routes';
+import { useActiveWallet } from '@/context/wallet';
 
 const Login = ({ isInvited }: { isInvited: boolean }) => {
-  const { isOpen, setIsOpen } = useWalletConnectContext();
+  const { isOpen } = useWalletConnectContext();
+  const { connect } = useActiveWallet();
 
   useEffect(() => {
     if (!isInvited) {
-      console.log(34535);
-      setIsOpen(true);
+      connect();
     }
-  }, [isInvited, setIsOpen]);
+  }, [isInvited, connect]);
 
   if (!isOpen) {
     return null;

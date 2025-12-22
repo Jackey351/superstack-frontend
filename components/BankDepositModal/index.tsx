@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 
 // import { useState } from 'react';
 // import { fetchCoinbaseToken } from '@/api/buyToken';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 // import {
 //   getOnrampBuyUrl,
 //   GetOnrampUrlWithSessionTokenParams,

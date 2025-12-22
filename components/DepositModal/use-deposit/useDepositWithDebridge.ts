@@ -20,7 +20,7 @@ import { createDlnOrderTx, DlnOrder, getDlnOrderDetail } from '@/api/debridge';
 import { evmWalletService } from '@/services/evm';
 import { VersionedTransaction } from '@solana/web3.js';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 
 const chainTypeToChainId = {
   [ChainType.SOLANA]: 7565164,
@@ -89,6 +89,7 @@ export default function useDepositWithDebridge() {
 
       const amount = formatUnits(BigInt(amountInNativeDecimals), 6);
       await evmWalletService.transfer(
+        wallet?.ethereumAddress ?? '',
         ARBITRUM_HYPERCORE_BRIDGE,
         amount,
         HYPERLIQUID_USDC_MINT,
@@ -235,6 +236,7 @@ export default function useDepositWithDebridge() {
         }
         const formattedAmount = formatUnits(BigInt(amount), 6);
         await evmWalletService.transfer(
+          wallet?.ethereumAddress ?? '',
           ARBITRUM_HYPERCORE_BRIDGE,
           formattedAmount,
           HYPERLIQUID_USDC_MINT,

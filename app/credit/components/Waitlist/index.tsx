@@ -10,7 +10,7 @@ import { Loader2 } from 'lucide-react';
 import CopyIcon from '@/components/CopyIcon';
 import Copy from '@/public/content_copy.svg';
 import { useTranslations } from 'next-intl';
-import { useActiveWallet, useWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { toast } from 'sonner';
 import { useAtom } from 'jotai';
 // import { useWallet as useSolanaWallet } from '@solana/wallet-adapter-react';
@@ -41,8 +41,7 @@ export default function Waitlist() {
   const input = useRef<HTMLInputElement>(null);
   const [referralUrlSuffix, setReferralUrlSuffix] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { wallet } = useActiveWallet();
-  const { connect } = useWallet();
+  const { wallet, connect } = useActiveWallet();
   const t = useTranslations();
   const { disconnect } = useDisconnect();
   const { setIsOpen } = useConnectWalletContext();
@@ -76,7 +75,7 @@ export default function Waitlist() {
   const next = async () => {
     if (step === 4) {
       try {
-        await createOrUpdateWaitlist(wallet?.address ?? '', {
+        await createOrUpdateWaitlist(wallet?.ethereumAddress ?? '', {
           feature: 'cross_margin',
           bind_wallet: waitlistForm.evmAddress,
           // bind_telegram: telegramInfoData?.telegram_user?.username,

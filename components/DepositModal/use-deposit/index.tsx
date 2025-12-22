@@ -2,7 +2,6 @@ import { SOLANA_MINT, SOLANA_USDC_MINT } from '@/constants';
 import { defaultValues } from '@/services/OrderService/formSchema';
 import { useTradeCalculator } from '@/services/OrderService/hooks/use-trade-calculator';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useActiveWallet, useWallet, Network } from 'superstack-wallet-sdk';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
@@ -47,6 +46,7 @@ import {
 import { retry } from '@/lib/retry';
 import useDepositWithDebridge from './useDepositWithDebridge';
 import { useGas } from '@/services/evm/hooks/useGas';
+import { useActiveWallet } from '@/context/wallet';
 import { useDepositHyperEvmToken } from './depositHyperEvmToken';
 // import { evmWalletService } from '@/services/evm';
 
@@ -57,7 +57,6 @@ export function _setTimeout(_timeout: NodeJS.Timeout) {
 let getBridgeStatusInterval: NodeJS.Timeout | undefined;
 
 export function useDeposit() {
-  const { walletInfo } = useWallet();
   const { wallet: receiptWallet } = useActiveWallet();
   const [activeWalletAddress] = useActiveWalletAddress();
   const [selectedTokenInfo] = useSelectedDepositToken();
@@ -97,14 +96,8 @@ export function useDeposit() {
   //     (item) => item.network === 'Ethereum' && item.wallet_set === 'Forward-0',
   //   )?.address ?? '';
 
-  const evmForward1Address = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Ethereum && item.wallet_set === 'Forward-1',
-  )?.address;
-  const forward1SolanaAddress = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Solana && item.wallet_set === 'Forward-1',
-  )?.address;
+  const evmForward1Address = receiptWallet?.forwardEthereumAddress;
+  const forward1SolanaAddress = receiptWallet?.forwardSolanaAddress;
 
   const { data: tokenSelectionList, refetch: refetchTokenBalance } =
     useWalletTokenList();
@@ -206,7 +199,7 @@ export function useDeposit() {
       const retryRequestChangeKey = JSON.parse(retryRequestChangeKeyStr);
       if (retryRequestChangeKey) {
         retry(() =>
-          receiptWallet?.lighterChangeKey({
+          receiptWallet?.walletAPI?.lighterChangeKey({
             lighter_account_index: accountIndex!,
             wallet_address: receiptWallet?.ethereumAddress,
           }),
@@ -243,7 +236,7 @@ export function useDeposit() {
           const accountIndex = accountList[0].account_index;
           try {
             await retry(() =>
-              receiptWallet?.lighterChangeKey({
+              receiptWallet?.walletAPI?.lighterChangeKey({
                 lighter_account_index: accountIndex!,
                 wallet_address: receiptWallet?.ethereumAddress,
               }),
@@ -598,7 +591,7 @@ export function useDeposit() {
                   const accountIndex = accountList[0].account_index;
                   try {
                     await retry(() =>
-                      receiptWallet?.lighterChangeKey({
+                      receiptWallet?.walletAPI?.lighterChangeKey({
                         lighter_account_index: accountIndex!,
                         wallet_address: receiptWallet?.ethereumAddress,
                       }),

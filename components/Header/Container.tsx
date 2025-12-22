@@ -20,7 +20,6 @@ import { useSearchParams } from 'next/navigation';
 import LanguageMenu from '../LanguageMenu';
 import { useGeoBlocking } from '@/context/geoblocking';
 import { GeoBlockedDialog } from '../GeoBlockedDialog';
-import { useActiveWallet as useCliqueWalletActiveWallet } from 'superstack-wallet-sdk';
 import { useWalletConnectContext } from '../WalletConnect/context';
 import { useCWI } from '@/hooks/use-cwi';
 import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
@@ -42,9 +41,8 @@ const HeaderContainer = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [setTrackerOpen]);
   const { wallet } = useActiveWallet();
-  const { wallet: cliqueWallet } = useCliqueWalletActiveWallet();
   const { isOpen } = useWalletConnectContext();
-  const isWalletConnected = !!cliqueWallet?.address && !isOpen;
+  const isWalletConnected = !!wallet?.solanaAddress && !isOpen;
   const isMobile = useIsMobile();
   const [isExported] = useIsExported();
   const { geoBlocked } = useGeoBlocking();

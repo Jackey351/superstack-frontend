@@ -7,13 +7,7 @@ import CryptoWallets from './routes/cryptoWallets';
 import Loading from './routes/loading';
 import { useWalletConnectContext } from './context';
 
-const AnimatedRoutes = ({
-  isBackup,
-  isConnectWallet,
-}: {
-  isBackup?: boolean;
-  isConnectWallet?: boolean;
-}) => {
+const AnimatedRoutes = ({ isConnectWallet }: { isConnectWallet?: boolean }) => {
   const location = useLocation();
   const isInitialRender = useRef(true);
 
@@ -60,11 +54,8 @@ const AnimatedRoutes = ({
             <Route
               path="/"
               element={
-                isBackup || isConnectWallet ? (
-                  <CryptoWallets
-                    isBackup={isBackup}
-                    isConnectWallet={isConnectWallet}
-                  />
+                isConnectWallet ? (
+                  <CryptoWallets isConnectWallet={isConnectWallet} />
                 ) : (
                   <Home />
                 )
@@ -81,17 +72,15 @@ const AnimatedRoutes = ({
 };
 
 const WalletConnectRoutes = ({
-  isBackup,
   isConnectWallet,
 }: {
-  isBackup?: boolean;
   isConnectWallet?: boolean;
 }) => {
   const { isLoading } = useWalletConnectContext();
 
   return (
     <MemoryRouter initialEntries={isLoading ? ['/loading'] : ['/']}>
-      <AnimatedRoutes isBackup={isBackup} isConnectWallet={isConnectWallet} />
+      <AnimatedRoutes isConnectWallet={isConnectWallet} />
     </MemoryRouter>
   );
 };

@@ -8,8 +8,9 @@ import {
   useState,
 } from 'react';
 import { toast } from 'sonner';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useTranslations } from 'next-intl';
+import { Network } from 'superstack-wallet-sdk';
 
 export enum AccountMode {
   BASIC = 'basic',
@@ -55,13 +56,13 @@ export const AccountSelectorProvider: FC<{
   setOpen: (open: boolean) => void;
 }> = ({ children, open, setOpen }) => {
   const t = useTranslations();
-  const { wallet } = useActiveWallet();
+  const { wallet, setWallet } = useActiveWallet();
   const [createAccountOpen, setCreateAccountOpen] = useState(false);
   const [mode, setMode] = useState<AccountMode | null>(null);
   const [accountName, setAccountName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState<CreateAccountStep>(
-    CreateAccountStep.SELECT_MODE,
+    CreateAccountStep.SET_ACCOUNT_NAME,
   );
 
   const onSubmit = useCallback(async () => {
@@ -71,10 +72,31 @@ export const AccountSelectorProvider: FC<{
     setIsLoading(true);
     const loadingToast = toast.loading(t('creating_account'));
     try {
-      await wallet.createSubAccount(accountName);
-      toast.success(t('account_created', { accountName }), {
-        id: loadingToast,
-      });
+      const res = await wallet.walletAPI?.createSubAccount(accountName);
+      setTimeout(() => {
+        const accountIndex =
+          res?.account_info.sub_accounts.find(
+            (subAccount) => subAccount.name === accountName,
+          )?.account_index ?? -1;
+        const account = res?.wallets.find(
+          (wallet) =>
+            wallet.account_index === accountIndex &&
+            wallet.network === Network.Ethereum &&
+            wallet.wallet_set.startsWith('Secondary-'),
+        )?.address;
+        if (account) {
+          setWallet({
+            ethereumAddress: account,
+          });
+          toast.success(t('switch_to_account', { accountName }), {
+            id: loadingToast,
+          });
+        } else {
+          toast.success(t('account_created', { accountName }), {
+            id: loadingToast,
+          });
+        }
+      }, 200);
     } catch (error) {
       console.error(error);
       toast.error((error as Error)?.message || String(error), {
@@ -85,12 +107,19 @@ export const AccountSelectorProvider: FC<{
       setOpen(false);
       setCreateAccountOpen(false);
     }
-  }, [accountName, setOpen, t, wallet]);
+  }, [
+    accountName,
+    setOpen,
+    setWallet,
+    t,
+    wallet?.solanaAddress,
+    wallet?.walletAPI,
+  ]);
 
   useEffect(() => {
     if (!open) {
       setIsLoading(false);
-      setCurrentStep(CreateAccountStep.SELECT_MODE);
+      setCurrentStep(CreateAccountStep.SET_ACCOUNT_NAME);
       setMode(null);
       setAccountName('');
     }

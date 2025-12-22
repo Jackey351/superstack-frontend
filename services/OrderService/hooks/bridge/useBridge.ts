@@ -1,6 +1,6 @@
 import { fetchBridgeStatus, requestBridge } from '@/api/bridge';
 import { useActiveWalletAddress } from '@/components/DepositModal/store';
-import { Network, useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -11,6 +11,7 @@ import { LAST_BRIDGE_TX_ID } from '@/constants';
 import { AxiosError } from 'axios';
 import { signMessageV2 } from '@/api/signV2';
 import { v4 as uuidv4 } from 'uuid';
+import { Network } from 'superstack-wallet-sdk';
 
 export type BridgeNetwork =
   | 'solana'
@@ -54,7 +55,7 @@ export function useBridge() {
       depositTxHash?: string;
     }) => {
       if (
-        !wallet?.id ||
+        !wallet?.userId ||
         !wallet.forwardSolanaAddress ||
         !wallet.solanaAddress ||
         !wallet.ethereumAddress
@@ -97,7 +98,7 @@ export function useBridge() {
       //   wallet,
       // });
       const signature = await signMessageV2({
-        user_id: wallet.id,
+        user_id: wallet.userId,
         address:
           ethereumAddress && ethereumAddress.startsWith('0x')
             ? ethereumAddress.toLowerCase()
@@ -108,7 +109,7 @@ export function useBridge() {
         },
       });
       const requestBridgeParams: Parameters<typeof requestBridge>[0] = {
-        user_id: wallet.id,
+        user_id: wallet.userId,
         user_address: normalizedSourceAddress,
         user_network: sourceNetwork,
         target_address: normalizedTargetAddress,
@@ -190,7 +191,7 @@ export function useBridge() {
       normalizeAddress,
       wallet?.ethereumAddress,
       wallet?.forwardSolanaAddress,
-      wallet?.id,
+      wallet?.userId,
       wallet?.solanaAddress,
     ],
   );

@@ -18,7 +18,7 @@ export async function makeLighterScaleOrder({
   receiveToken,
   values,
   tradeAction,
-  // walletAddress,
+  walletAddress,
   vaultAddress,
   t,
   fee,
@@ -152,6 +152,7 @@ export async function makeLighterScaleOrder({
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress,
+      walletAddress,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

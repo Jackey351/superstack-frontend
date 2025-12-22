@@ -1,9 +1,9 @@
 import React, { FC } from 'react';
-import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 import { useTrackerContext } from '@/context/tracker';
+import { useActiveWallet } from '@/context/wallet';
 
 const Button = ({
   onClick,
@@ -34,9 +34,8 @@ const Button = ({
 const Watchlist: FC<{
   triggerClassName?: string;
 }> = ({ triggerClassName }) => {
-  const { wallet } = useActiveWallet();
+  const { wallet, connect } = useActiveWallet();
   const isWalletConnected = !!wallet?.solanaAddress;
-  const { connect } = useConnect();
   const { setTrackerOpen } = useTrackerContext();
 
   const handleClick = () => {

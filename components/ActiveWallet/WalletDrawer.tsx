@@ -1,7 +1,7 @@
 import React, { FC, useCallback, useEffect, useState } from 'react';
 import { Drawer } from '../ui/drawer';
 import WalletContent from './WalletContent';
-import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { ActiveWalletProvider } from './context';
 
 const WalletDrawer: FC<{
@@ -10,8 +10,7 @@ const WalletDrawer: FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }> = ({ trigger, initialPath, open, onOpenChange }) => {
-  const { wallet } = useActiveWallet();
-  const { connect } = useConnect();
+  const { wallet, connect } = useActiveWallet();
   const [drawerAnimationEnded, setDrawerAnimationEnded] = useState(false);
 
   const handleOpenChange = useCallback(

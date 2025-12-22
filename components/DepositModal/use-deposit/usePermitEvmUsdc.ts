@@ -10,7 +10,7 @@ import { ChainType } from '../store';
 import { getEvmChain, getEvmChainId, getEvmUsdcContractAddress } from './utils';
 import USDCAbi from '../USDCAbi.json';
 import { buildPermitSignMessage } from './buildPermitSignMessage';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { useWalletClient } from 'wagmi';

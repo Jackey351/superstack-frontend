@@ -13,7 +13,7 @@ import {
   getEvmUsdcContractAddress,
   getChainName,
 } from './utils';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { getAccountInfo, lighterService } from '@/services/lighter';
 import { recordLighterDepositActivity } from '@/api/activity';
 import { _setTimeout } from '.';
@@ -85,7 +85,7 @@ export const useDepositEvmUsdc = () => {
           const accountIndex = accountList[0].account_index;
           try {
             await retry(() =>
-              wallet.lighterChangeKey({
+              wallet?.walletAPI?.lighterChangeKey({
                 lighter_account_index: accountIndex!,
                 wallet_address: wallet?.ethereumAddress,
               }),
@@ -245,7 +245,7 @@ export const useDepositEvmUsdc = () => {
               const accountIndex = accountList[0].account_index;
               try {
                 await retry(() =>
-                  wallet.lighterChangeKey({
+                  wallet?.walletAPI?.lighterChangeKey({
                     lighter_account_index: accountIndex!,
                     wallet_address: evmAddress,
                   }),

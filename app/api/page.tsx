@@ -10,7 +10,6 @@ import { useContext } from 'react';
 import APITable from '@/components/TradingTables/components/TradingTable';
 import Link from 'next/link';
 import { useActiveWallet } from '@/context/wallet';
-import { useWalletConnectContext } from '@/components/WalletConnect/context';
 import { cn } from '@/lib/utils';
 
 export default function APIPage() {
@@ -25,9 +24,8 @@ export default function APIPage() {
 function APIMainComponent() {
   const t = useTranslations();
   const { setIsOpen } = useCreateAPIContext();
-  const { setIsOpen: setIsConnectDialogOpen } = useWalletConnectContext();
 
-  const { wallet } = useActiveWallet();
+  const { wallet, connect } = useActiveWallet();
   const { columns, data, loading, error } = useContext(APITableContext);
 
   return (
@@ -57,8 +55,7 @@ function APIMainComponent() {
           className="h-9 rounded-md px-3 font-medium"
           onClick={() => {
             if (!wallet?.solanaAddress) {
-              // connect();
-              setIsConnectDialogOpen(true);
+              connect();
               return;
             }
             setIsOpen(true);

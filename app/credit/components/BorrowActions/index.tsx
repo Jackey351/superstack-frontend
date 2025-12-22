@@ -4,8 +4,7 @@ import { cn } from '@/lib/utils';
 import { BorrowActionsProvider } from './context';
 import { BorrowActionsType } from './context/types';
 import BorrowActionsContent from './BorrowActionsContent';
-import { useActiveWallet } from 'superstack-wallet-sdk';
-import { useWalletConnectContext } from '@/components/WalletConnect/context';
+import { useActiveWallet } from '@/context/wallet';
 import { BaseToken } from '@/services/OrderService/types';
 import { TradingTokenParams } from '@/services/OrderService/hooks/useToken/types';
 
@@ -17,13 +16,12 @@ const BorrowActionsModal: FC<{
   collateralToken?: TradingTokenParams;
   borrowToken?: BaseToken;
 }> = ({ trigger, type, open, onOpenChange, collateralToken, borrowToken }) => {
-  const { wallet } = useActiveWallet();
+  const { wallet, connect } = useActiveWallet();
   const [isOpen, setIsOpen] = useState(open || false);
-  const { setIsOpen: setIsOpenWalletConnect } = useWalletConnectContext();
 
   const handleOpenChange = (isOpen: boolean) => {
     if (isOpen && !wallet?.ethereumAddress) {
-      setIsOpenWalletConnect(true);
+      connect();
       return;
     }
     setIsOpen(isOpen);

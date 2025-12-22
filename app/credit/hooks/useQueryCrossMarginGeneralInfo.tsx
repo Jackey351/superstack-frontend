@@ -1,6 +1,6 @@
 import { IS_PROD_UAT_ENV } from '@/constants';
 import { useQuery } from '@tanstack/react-query';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 
 export const useQueryCrossMarginGeneralInfo = ({
   enabled = true,

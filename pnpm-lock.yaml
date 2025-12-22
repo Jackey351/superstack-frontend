@@ -356,8 +356,8 @@ importers:
         specifier: ^2.0.7
         version: 2.0.7(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       superstack-wallet-sdk:
-        specifier: 0.5.10
-        version: 0.5.10(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(typescript@5.9.2)(utf-8-validate@5.0.10)(zod@4.1.5)
+        specifier: 0.6.0
+        version: 0.6.0(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(typescript@5.9.2)(utf-8-validate@5.0.10)(zod@4.1.5)
       tailwind-merge:
         specifier: ^3.3.1
         version: 3.3.1
@@ -8893,8 +8893,8 @@ packages:
     resolution: {integrity: sha512-WZzIx3rC1CvbMDloLsVw0lkZVKJWbrkJ0k1ghKFmcnPrW1+jWbgTkTEWVtD9lMdmI4jZEz40+naBxl1dCUhXXw==}
     engines: {node: '>=14.16'}
 
-  superstack-wallet-sdk@0.5.10:
-    resolution: {integrity: sha512-BzcvgISZA7TDjHdD5AUrR+p+HiuiMPDIf3+uAc+wa+s05HihgAYdxR660maQUOBQwPp/PuA5knk2XUW6FaLvqQ==}
+  superstack-wallet-sdk@0.6.0:
+    resolution: {integrity: sha512-2V7a1lcd4Fbol97W9W3Gxd4vd6wScEXJ3Kp9lv74ucFp5NCPiUUHvdTuFcNvk6GlbBTg7CRz5hpjbV2RWS8BHw==}
     peerDependencies:
       '@solana/web3.js': ^1.73.0
       react: '>=16.8.0'
@@ -21420,7 +21420,7 @@ snapshots:
       function-timeout: 0.1.1
       time-span: 5.1.0
 
-  superstack-wallet-sdk@0.5.10(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(typescript@5.9.2)(utf-8-validate@5.0.10)(zod@4.1.5):
+  superstack-wallet-sdk@0.6.0(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(typescript@5.9.2)(utf-8-validate@5.0.10)(zod@4.1.5):
     dependencies:
       '@solana/wallet-adapter-base': 0.9.27(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
       '@solana/web3.js': 1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)

@@ -14,7 +14,7 @@ import {
   getCustomerById,
   getNoahOnboardSessionUrl,
 } from '@/api/noah';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { Hex } from 'viem';
@@ -22,19 +22,19 @@ import { Hex } from 'viem';
 const Noah = () => {
   const [noahStep, setNoahStep] = useNoahStep();
   const { wallet } = useActiveWallet();
-  const walletId = wallet?.id ?? '';
+  const walletId = wallet?.userId ?? '';
   const [isVerificationPending, setIsVerificationPending] = useState(false);
 
   const { data: customer, isLoading: isCustomerLoading } = useQuery({
     queryKey: ['noah-customer', walletId],
     queryFn: ({ queryKey: [, id] }) => getCustomerById(id),
-    enabled: !!wallet?.id,
+    enabled: !!wallet?.userId,
     refetchInterval: (latestData) =>
       latestData.state.data?.Verification.Status !== 'Approved' ? 5000 : false,
   });
 
   const { data: hostedURL, isLoading: isOnboardPending } = useQuery({
-    queryKey: ['noah-onboarding', wallet?.id as string],
+    queryKey: ['noah-onboarding', wallet?.userId as string],
     queryFn: ({ queryKey: [, id] }) =>
       getNoahOnboardSessionUrl(
         id,
@@ -42,7 +42,7 @@ const Noah = () => {
           ? 'https://test.superstack.xyz'
           : location.origin,
       ),
-    enabled: !!wallet?.id && customer === null,
+    enabled: !!wallet?.userId && customer === null,
   });
 
   const { data: bankAccountInfo, isLoading: isDepositLoading } = useQuery({
@@ -59,7 +59,7 @@ const Noah = () => {
       }),
     enabled: !!(
       customer?.Verification.Status === 'Approved' &&
-      wallet?.id &&
+      wallet?.userId &&
       wallet?.forwardSolanaAddress
     ),
   });

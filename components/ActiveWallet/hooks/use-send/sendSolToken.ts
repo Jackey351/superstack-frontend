@@ -6,17 +6,19 @@ import BigNumber from 'bignumber.js';
 export async function sendSolToken({
   wallet,
   tokenMintAddress,
+  fromAddress,
   toAddress,
   payAmountInNativeDecimals,
   decimals,
 }: {
   wallet: WalletClient;
   tokenMintAddress: string;
+  fromAddress: string;
   toAddress: string;
   payAmountInNativeDecimals: string;
   decimals: number;
 }) {
-  const fromPubkey = new PublicKey(wallet.solanaAddress!);
+  const fromPubkey = new PublicKey(fromAddress);
   let toPubkey: PublicKey;
   try {
     toPubkey = new PublicKey(toAddress);
@@ -94,7 +96,10 @@ export async function sendSolToken({
 
   transaction.feePayer = fromPubkey;
 
-  const signedTransaction = await wallet.signSolanaTransaction(transaction);
+  const signedTransaction = await wallet.signSolanaTransaction(
+    transaction,
+    fromAddress,
+  );
   const txId = await wallet.sendSolanaTransaction(
     signedTransaction.serialize(),
   );

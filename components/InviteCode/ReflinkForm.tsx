@@ -1,9 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import {
-  useActiveWallet,
-  useConnect,
-  useWalletStatus,
-} from 'superstack-wallet-sdk';
 import CloseIcon from '@/public/close.svg';
 import { useTranslations } from 'next-intl';
 import InputField from '../InputField';
@@ -11,17 +6,16 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useRefLink } from '@/hooks/use-ref-link';
 import Link from 'next/link';
+import { useActiveWallet } from '@/context/wallet';
 
 const ReflinkForm: React.FC<{
   fetchInviteStatus: (code?: string) => Promise<void>;
 }> = ({ fetchInviteStatus }) => {
   const t = useTranslations();
-  const { isAuthenticated } = useWalletStatus();
-  const { disconnect } = useConnect();
+  const { wallet, disconnect } = useActiveWallet();
   const [reflink, setReflink] = useState('');
   const [code, setCode] = useState('');
   const { isBindingReflink, bindReflinkData } = useRefLink();
-  const { wallet } = useActiveWallet();
 
   const handleContinue = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -61,7 +55,7 @@ const ReflinkForm: React.FC<{
 
   return (
     <>
-      {isAuthenticated ? (
+      {wallet?.solanaAddress ? (
         <div className="absolute z-50 flex h-full w-full flex-col items-center justify-center gap-6">
           <div className="absolute inset-0 bg-black/25 backdrop-blur-[2px]"></div>
           <div

@@ -8,15 +8,9 @@ import { useLoginWallets } from '../../useLoginWallets';
 import { useNavigate } from 'react-router';
 import { useTranslations } from 'next-intl';
 
-const CryptoWallets = ({
-  isBackup,
-  isConnectWallet,
-}: {
-  isBackup?: boolean;
-  isConnectWallet?: boolean;
-}) => {
+const CryptoWallets = ({ isConnectWallet }: { isConnectWallet?: boolean }) => {
   const { walletOptions, handleWalletConnect, loginIng, selectedWalletName } =
-    useLoginWallets(isBackup);
+    useLoginWallets();
   const navigate = useNavigate();
   const t = useTranslations();
   return (
@@ -24,12 +18,10 @@ const CryptoWallets = ({
       className={cn('flex w-full flex-col items-center overflow-y-auto p-4')}
     >
       <div className="relative mb-5 flex w-full items-center justify-center gap-2">
-        {!isBackup && (
-          <div onClick={() => navigate('/')} className="absolute left-0">
-            <ArrowLeft className="size-4 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
-          </div>
-        )}
-        <span>{isBackup ? 'Connect' : 'Crypto'} Wallets</span>
+        <div onClick={() => navigate('/')} className="absolute left-0">
+          <ArrowLeft className="size-4 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
+        </div>
+        <span>Crypto Wallets</span>
       </div>
       <div className="flex w-full flex-col gap-2">
         {walletOptions.map((option) => (

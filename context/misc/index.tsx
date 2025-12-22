@@ -1,5 +1,4 @@
 import { setWalletAddress } from '@/lib/request';
-import { useWallet } from 'superstack-wallet-sdk';
 import { atom, useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import {
@@ -25,7 +24,7 @@ export const MiscContext = createContext<{
 }>({
   instantTradeOpen: false,
   setInstantTradeOpen: () => {},
-  accountName: 'Account',
+  accountName: 'Main',
   setAccountName: () => {},
   isWalletReady: false,
   // tokenTableInnerVirtualListContainerRef: { current: null },
@@ -49,9 +48,9 @@ export const MiscProvider: FC<{ children: React.ReactNode }> = ({
   const {
     vault: { userLeadingVaults },
   } = useVault();
-  const { walletInfo } = useWallet();
+  const { walletInfo } = useActiveWallet();
   const [instantTradeOpen, setInstantTradeOpen] = useAtom(instantTradeOpenAtom);
-  const [accountName, setAccountName] = useState('Account');
+  const [accountName, setAccountName] = useState('Main');
   const [isWalletReady, setIsWalletReady] = useAtom(isWalletReadyAtom);
   // const tokenTableInnerVirtualListContainerRef = useRef<HTMLDivElement>(null);
 

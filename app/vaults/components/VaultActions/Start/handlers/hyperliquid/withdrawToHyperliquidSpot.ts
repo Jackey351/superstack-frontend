@@ -4,11 +4,18 @@ import BigNumber from 'bignumber.js';
 
 export async function withdrawToHyperliquidSpot({
   amountInNativeDecimals,
+  walletAddress,
 }: {
   amountInNativeDecimals: string;
+  walletAddress: string;
 }) {
-  const hyperliquidResponse = await hyperliquidService.orders?.cWithdraw({
-    wei: BigNumber(amountInNativeDecimals).toNumber(),
-  });
+  const hyperliquidResponse = await hyperliquidService.orders?.cWithdraw(
+    {
+      wei: BigNumber(amountInNativeDecimals).toNumber(),
+    },
+    {
+      walletAddress,
+    },
+  );
   processHyperliquidError(hyperliquidResponse);
 }

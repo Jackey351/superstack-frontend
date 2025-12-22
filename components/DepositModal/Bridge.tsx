@@ -14,7 +14,6 @@ import {
   getBridgeKYCLinks,
   getTransferDetail,
 } from '@/api/bridge.xyz';
-import { Network, useWallet } from 'superstack-wallet-sdk';
 import { useQuery } from '@tanstack/react-query';
 import BaseInfo from './bridge-steps/BaseInfo';
 import { useTranslations } from 'next-intl';
@@ -24,15 +23,13 @@ import { formatUnderlinedString } from '@/lib/utils';
 import Loading from '../ActiveWallet/routes/Loading';
 import { useCWI } from '@/hooks/use-cwi';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useActiveWallet } from '@/context/wallet';
 
 const Bridge = () => {
   const [, setDepositStep] = useDepositStep();
   const [bridgeStep, setBridgeStep] = useBridgeStep();
-  const { walletInfo } = useWallet();
-  const forward1SolanaAddress = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Solana && item.wallet_set === 'Forward-1',
-  )?.address;
+  const { wallet } = useActiveWallet();
+  const forward1SolanaAddress = wallet?.forwardSolanaAddress;
   const t = useTranslations();
   const [selectedPaymentRail, setSelectedPaymentRail] =
     useState<string>('USD (ACH)');

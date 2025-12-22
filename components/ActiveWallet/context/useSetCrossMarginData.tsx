@@ -4,7 +4,7 @@ import { getLTVStatus } from '@/lib/ltvStatus';
 import { useQuery } from '@tanstack/react-query';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useEffect, useMemo } from 'react';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import {
   creditGeneralInfoAtom,
   creditMaxBorrowAmountAtom,

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useEffect } from 'react';
 import { IS_PROD_UAT_ENV } from '@/constants';
 

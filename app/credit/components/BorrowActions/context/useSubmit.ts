@@ -7,7 +7,7 @@ import { TokenView } from '@/services/OrderService/types';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { AxiosError } from 'axios';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';

@@ -13,12 +13,14 @@ export async function hyperUnitWithdraw({
   tokenSymbol,
   tokenAddress,
   payAmountInNative,
+  walletAddress,
 }: {
   toChain: NetworkType;
   toAddress: string;
   tokenSymbol: string;
   tokenAddress: string;
   payAmountInNative: string;
+  walletAddress: string;
 }) {
   try {
     const assetId = getUnitTokenAssetId(tokenSymbol);
@@ -44,11 +46,16 @@ export async function hyperUnitWithdraw({
       throw new Error('Invalid address');
     }
 
-    const res = await hyperliquidService.orders?.spotSend({
-      amount: payAmountInNative,
-      destination: genAddress.address as Hex,
-      token: `${tokenSymbol}:${tokenAddress as Hex}`,
-    });
+    const res = await hyperliquidService.orders?.spotSend(
+      {
+        amount: payAmountInNative,
+        destination: genAddress.address as Hex,
+        token: `${tokenSymbol}:${tokenAddress as Hex}`,
+      },
+      {
+        walletAddress: walletAddress,
+      },
+    );
 
     if (res?.status === 'ok') {
       return '';

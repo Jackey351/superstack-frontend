@@ -15,7 +15,7 @@ import {
   useDepositStatus,
 } from '../store';
 import { getEvmChainId, getChainName } from './utils';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
 import { wagmiConfig } from '@/context/wagmi';
@@ -206,11 +206,16 @@ export const useDepositHyperEvmToken = () => {
             isSpotUSDC(token.address),
           )!;
 
-          await superstackHyperliquidService.orders?.spotSend({
-            amount: payAmountInNative,
-            destination: activeWalletAddress as Address,
-            token: `${spotUSDC.symbol}:${spotUSDC.address as Address}`,
-          });
+          await superstackHyperliquidService.orders?.spotSend(
+            {
+              amount: payAmountInNative,
+              destination: activeWalletAddress as Address,
+              token: `${spotUSDC.symbol}:${spotUSDC.address as Address}`,
+            },
+            {
+              walletAddress: activeWalletAddress,
+            },
+          );
 
           await collectHyperliquidBalance({
             walletAddress: activeWalletAddress,

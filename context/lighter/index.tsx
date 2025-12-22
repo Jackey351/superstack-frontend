@@ -5,7 +5,7 @@ import {
   initializeLighterForwardAddress,
 } from '@/services/lighter/useLighter';
 import { createContext, FC, useEffect } from 'react';
-import { useWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { IS_PROD_UAT_ENV, isHyperliquidTestnet } from '@/constants';
 import { lighterService, useLighterAccount } from '@/services/lighter';
 
@@ -16,7 +16,7 @@ let interval: NodeJS.Timeout | undefined;
 export const LighterProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { wallet } = useWallet();
+  const { wallet } = useActiveWallet();
   const lighterAccountInfo = useLighterAccount();
   const ws = useLighterWebsocket((state) => state.ws);
 
