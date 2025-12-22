@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useConnect } from 'superstack-wallet-sdk';
 import CloseIcon from '@/public/close.svg';
 import { useTranslations } from 'next-intl';
 import InputField from '../InputField';
@@ -13,11 +12,10 @@ const ReflinkForm: React.FC<{
   fetchInviteStatus: (code?: string) => Promise<void>;
 }> = ({ fetchInviteStatus }) => {
   const t = useTranslations();
-  const { disconnect } = useConnect();
+  const { wallet, disconnect } = useActiveWallet();
   const [reflink, setReflink] = useState('');
   const [code, setCode] = useState('');
   const { isBindingReflink, bindReflinkData } = useRefLink();
-  const { wallet } = useActiveWallet();
 
   const handleContinue = async (e?: React.FormEvent) => {
     e?.preventDefault();

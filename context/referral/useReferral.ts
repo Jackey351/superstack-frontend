@@ -11,7 +11,6 @@ import {
 } from '@/api/referral';
 import { useQuery } from '@tanstack/react-query';
 import { Hex } from 'viem';
-import { useConnect } from 'superstack-wallet-sdk';
 import { toast } from 'sonner';
 import { AxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
@@ -22,8 +21,7 @@ import { useActiveWallet } from '../wallet';
 export function useReferral() {
   const pathname = usePathname();
   const t = useTranslations();
-  const { wallet } = useActiveWallet();
-  const { connect } = useConnect();
+  const { wallet, connect } = useActiveWallet();
 
   const solanaAddress = wallet?.solanaAddress;
 

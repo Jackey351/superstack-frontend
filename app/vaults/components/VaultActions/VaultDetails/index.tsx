@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/form';
 import { toast } from 'sonner';
 import { useActiveWallet } from '@/context/wallet';
-import { useConnect } from 'superstack-wallet-sdk';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import BigNumber from 'bignumber.js';
@@ -21,8 +20,7 @@ import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/
 import { useVault } from '@/hooks/use-vault';
 
 const VaultDetails = () => {
-  const { wallet } = useActiveWallet();
-  const { connect } = useConnect();
+  const { wallet, connect } = useActiveWallet();
   const [isLoading, setIsLoading] = useState(false);
   const [nameIsFocused, setNameIsFocused] = useState(false);
   const [descriptionIsFocused, setDescriptionIsFocused] = useState(false);

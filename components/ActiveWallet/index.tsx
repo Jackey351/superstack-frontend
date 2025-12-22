@@ -1,7 +1,6 @@
 'use client';
 
 import React, { FC, useCallback, useEffect, useState } from 'react';
-import { useConnect } from 'superstack-wallet-sdk';
 import { cn } from '@/lib/utils';
 import WalletDrawer from './WalletDrawer';
 import WalletAvatar from './components/WalletAvatar';
@@ -25,13 +24,13 @@ import {
 } from '@/lib/keyboard-shortcuts';
 import { evmWalletService } from '@/services/evm';
 import { lighterService } from '@/services/lighter';
+import { hyperliquidService } from '@/services/hyperliquid';
 
 const ActiveWallet: FC<{
   className?: string;
 }> = ({ className }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { disconnect } = useConnect();
-  const { wallet, hyperliquidSubAccounts } = useActiveWallet();
+  const { wallet, disconnect, hyperliquidSubAccounts } = useActiveWallet();
   const {
     vault: { userLeadingVaults },
   } = useVault();
@@ -52,6 +51,7 @@ const ActiveWallet: FC<{
     hyperEvmTransferService.setWallet(undefined);
     evmWalletService.setWallet(undefined);
     lighterService.setWallet(undefined);
+    hyperliquidService.orders.setWallet(undefined);
     localStorage.removeItem('userId');
   }, [disconnect, disconnectSolana, publicKey]);
 
@@ -60,6 +60,7 @@ const ActiveWallet: FC<{
     hyperEvmTransferService.setWallet(wallet?.walletAPI ?? undefined);
     evmWalletService.setWallet(wallet?.walletAPI ?? undefined);
     lighterService.setWallet(wallet?.walletAPI ?? undefined);
+    hyperliquidService.orders.setWallet(wallet?.walletAPI ?? undefined);
   }, [wallet?.walletAPI]);
 
   useEffect(() => {

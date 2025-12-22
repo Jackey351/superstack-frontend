@@ -11,7 +11,6 @@ import { toast } from 'sonner';
 import ExternalLink from '@/public/external_link.svg';
 // import { requestTelegramBindV2 } from '@/api/telegram';
 import { useActiveWallet } from '@/context/wallet';
-import { useConnect } from 'superstack-wallet-sdk';
 // import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -38,8 +37,7 @@ declare global {
 
 export default function RewardsPage() {
   const t = useTranslations();
-  const { wallet } = useActiveWallet();
-  const { connect } = useConnect();
+  const { wallet, connect } = useActiveWallet();
   const [referralUrlPrefix, setReferralUrlPrefix] = useState('');
   const [referralUrlSuffix, setReferralUrlSuffix] = useState('');
   const [isEdit, setIsEdit] = useState(false);

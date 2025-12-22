@@ -31,6 +31,14 @@ export class OrderService {
     this.isMainnet = isMainnet;
   }
 
+  public setWallet(wallet?: WalletClient): void {
+    if (!wallet) {
+      this.wallet = undefined;
+      return;
+    }
+    this.wallet = wallet;
+  }
+
   public async placeOrder(
     args: OrderParameters,
     options: { vaultAddress?: `0x${string}`; walletAddress: string },

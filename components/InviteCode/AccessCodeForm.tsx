@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useConnect } from 'superstack-wallet-sdk';
 import CloseIcon from '@/public/close.svg';
 import { useTranslations } from 'next-intl';
 import InputField from '../InputField';
@@ -13,8 +12,7 @@ const AccessCodeForm: React.FC<{
   onAccessGranted: () => void;
 }> = ({ onAccessGranted }) => {
   const t = useTranslations();
-  const { disconnect } = useConnect();
-  const { wallet } = useActiveWallet();
+  const { wallet, disconnect } = useActiveWallet();
   const [accessCode, setAccessCode] = useState('');
   const [error, setError] = useState('');
   const [isChecking, setIsChecking] = useState(false);
