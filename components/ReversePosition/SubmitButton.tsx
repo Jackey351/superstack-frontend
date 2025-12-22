@@ -34,7 +34,7 @@ const SubmitButton: FC<{
       onClick={handleSubmit}
       disabled={isLoading}
       variant={buttonVariant}
-      className="h-10 w-full rounded-md py-0 text-base font-medium text-black"
+      className="h-10 w-full rounded-full py-0 text-base font-medium text-black"
     >
       {isLoading && <Loader2 className="size-4 animate-spin" />}
       {buttonText}

@@ -123,7 +123,7 @@ const SaveButton: FC<{
   return (
     <Button
       variant="secondary"
-      className="flex-1 gap-1"
+      className="flex-1 gap-1 rounded-full"
       onClick={handleSave}
       disabled={saving}
     >

@@ -32,10 +32,15 @@ const AccountItem: FC<{
 
   return (
     <div
-      className="flex cursor-pointer items-center justify-between px-3 py-2.5 hover:bg-white/4"
+      className="flex cursor-pointer items-center justify-between p-3 hover:bg-white/4"
       onClick={handleSelect(address, accountName)}
     >
-      <div>{accountName}</div>
+      <div className="flex items-center gap-2">
+        {accountName}
+        {wallet?.ethereumAddress === address && showCheck && (
+          <Check className="text-brand-primary size-4" />
+        )}
+      </div>
       <div className="flex items-center justify-end gap-2">
         {showAddress && (
           <div className="group">
@@ -46,9 +51,6 @@ const AccountItem: FC<{
               iconClassName="text-slate-500 group-hover:text-slate-50 transition-colors duration-200"
             />
           </div>
-        )}
-        {wallet?.ethereumAddress === address && showCheck && (
-          <Check className="text-brand-primary size-4" />
         )}
       </div>
     </div>
