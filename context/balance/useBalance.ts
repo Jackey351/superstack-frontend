@@ -75,7 +75,7 @@ export function useBalance({
         .decimalPlaces(SOL_DECIMALS)
         .toString();
     },
-    enabled: !!wallet?.solanaAddress,
+    enabled: !!wallet?.solanaAddress && false,
     // refetchInterval: solBalanceRefetchInterval,
   });
   const { data: hypeBalance = '0' } = useQuery({
