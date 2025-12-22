@@ -349,7 +349,7 @@ export function convertSymbolToDisplaySymbol(symbol: string) {
   if (symbol === 'XMR1') {
     return 'XMR';
   }
-  if (symbol === 'DZ') {
+  if (symbol === 'DZ' || symbol === 'UDZ') {
     return '2Z';
   }
   return symbol;

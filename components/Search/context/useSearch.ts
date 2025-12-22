@@ -23,6 +23,7 @@ import {
 import { useSpotsData } from './useSpotsData';
 import { usePathname } from 'next/navigation';
 import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
+import { getDisplaySymbolAndName } from '@/lib/utils';
 
 export enum SearchMode {
   All = 'All',
@@ -161,11 +162,20 @@ export function useSearch() {
 
     if (keywords) {
       hypercoreSpotsData.forEach((spot) => {
+        const [displaySymbol] = getDisplaySymbolAndName(spot.symbol, spot.name);
         const isMatchSymbol = spot.symbol?.toLowerCase().includes(keywords);
+        const isMatchDisplaySymbol = displaySymbol
+          ?.toLowerCase()
+          .includes(keywords);
         const isMatchFullname = spot.name?.toLowerCase().includes(keywords);
         const isMatchAddress = spot.tokenMint?.toLowerCase() === keywords;
 
-        if (isMatchSymbol || isMatchFullname || isMatchAddress) {
+        if (
+          isMatchSymbol ||
+          isMatchFullname ||
+          isMatchAddress ||
+          isMatchDisplaySymbol
+        ) {
           data.push(spot);
         }
       });
