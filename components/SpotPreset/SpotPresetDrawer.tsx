@@ -17,7 +17,6 @@ import { spotPresetFormSchema } from './formSchema';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
 import { useActiveWallet } from '@/context/wallet';
-import { useWalletConnectContext } from '../WalletConnect/context';
 
 const SpotPresetDrawer: FC<{
   trigger: React.ReactNode;
@@ -31,8 +30,7 @@ const SpotPresetDrawer: FC<{
     resolver: zodResolver(spotPresetFormSchema),
     defaultValues: spotSettings,
   });
-  const { wallet } = useActiveWallet();
-  const { setIsOpen } = useWalletConnectContext();
+  const { wallet, connect } = useActiveWallet();
   const handleSave = useCallback(
     (values: z.infer<typeof spotPresetFormSchema>) => {
       const newSettings = mergeWith(values, spotSettings, (obj, src) => {
@@ -68,7 +66,7 @@ const SpotPresetDrawer: FC<{
         asChild
         onClick={(e) => {
           if (!wallet?.solanaAddress) {
-            setIsOpen(true);
+            connect();
             e.preventDefault();
           }
         }}

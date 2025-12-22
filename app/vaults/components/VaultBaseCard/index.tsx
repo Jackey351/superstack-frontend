@@ -9,7 +9,6 @@ import DisplayNumber from '@/components/DisplayNumber';
 import Link from 'next/link';
 import VaultActionsModal from '../VaultActions';
 import { useActiveWallet } from '@/context/wallet';
-import { useWalletConnectContext } from '@/components/WalletConnect/context';
 
 const VaultBaseCard: FC<{
   imageUrl?: string;
@@ -48,20 +47,19 @@ const VaultBaseCard: FC<{
   href,
   cardClickAction,
 }) => {
-  const { setIsOpen } = useWalletConnectContext();
-  const { wallet } = useActiveWallet();
+  const { wallet, connect } = useActiveWallet();
   const [vaultActionsModalOpen, setVaultActionsModalOpen] =
     useState<VaultActionsType | null>(null);
 
   const handleCardClick = useCallback(() => {
     if (cardClickAction) {
       if (!wallet?.solanaAddress) {
-        setIsOpen(true);
+        connect();
         return;
       }
       setVaultActionsModalOpen(cardClickAction.type);
     }
-  }, [cardClickAction, setIsOpen, wallet?.solanaAddress]);
+  }, [cardClickAction, connect, wallet?.solanaAddress]);
 
   const title = (
     <div className="flex justify-between gap-4 overflow-hidden">
@@ -101,7 +99,7 @@ const VaultBaseCard: FC<{
                   e.stopPropagation();
                   e.preventDefault();
                   if (!wallet?.solanaAddress) {
-                    setIsOpen(true);
+                    connect();
                     return;
                   }
                   setVaultActionsModalOpen(action.type);

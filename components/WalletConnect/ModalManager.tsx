@@ -7,8 +7,9 @@ export class ModalManager implements IModalManager {
     onClose?: () => void;
     onLogin?: (walletInfo: WalletInfo) => void;
   }) {
-    console.log('showLoginModal');
-    dispatchEvent(new CustomEvent('showLoginModal', { detail: params }));
+    setTimeout(() => {
+      dispatchEvent(new CustomEvent('showLoginModal', { detail: params }));
+    }, 0);
   }
 
   hideModal() {

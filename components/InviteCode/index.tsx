@@ -3,7 +3,6 @@ import { InputOTPGroup, InputOTPSlot } from '../ui/input-otp';
 import { InputOTP } from '../ui/input-otp';
 import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp';
 import { cn } from '@/lib/utils';
-import { useConnect } from 'superstack-wallet-sdk';
 import { Loader2 } from 'lucide-react';
 import {
   requestCheckWalletAuth,
@@ -39,8 +38,7 @@ const InviteCode = () => {
   const [isAccessCodeAuthorized, setIsAccessCodeAuthorized] = useAtom(
     isAccessCodeAuthorizedAtom,
   );
-  const { connect, disconnect } = useConnect();
-  const { wallet, isInitialized } = useActiveWallet();
+  const { wallet, isInitialized, connect, disconnect } = useActiveWallet();
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState(false);
   const [step, setStep] = useState(0);

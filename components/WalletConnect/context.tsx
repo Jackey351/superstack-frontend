@@ -1,12 +1,6 @@
 import { reflinkCodeAtom } from '@/context/referral';
-import {
-  Network,
-  useConnect,
-  WalletClient,
-  WalletInfo,
-} from 'superstack-wallet-sdk';
+import { Network, WalletClient, WalletInfo } from 'superstack-wallet-sdk';
 import { useAtom } from 'jotai';
-import { usePathname } from 'next/navigation';
 import {
   createContext,
   FC,
@@ -16,6 +10,7 @@ import {
   useState,
 } from 'react';
 import { useRefLink } from '@/hooks/use-ref-link';
+import { useActiveWallet } from '@/context/wallet';
 
 export const WalletConnectContext = createContext<{
   isOpen: boolean;
@@ -36,15 +31,14 @@ export const WalletConnectContext = createContext<{
 export const WalletConnectProvider: FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
-  const [isOpen, setIsOpen] = useState(!localStorage.getItem('userId'));
+  const [isOpen, setIsOpen] = useState(false);
+  const { connect } = useActiveWallet();
   const [innerWalletState, setInnerWalletState] = useState<{
     client: WalletClient | null;
     isLoading: boolean;
     onClose: () => void;
     onLogin: (walletInfo: WalletInfo) => void;
   }>({ client: null, isLoading: false, onClose: () => {}, onLogin: () => {} });
-  const { isConnecting } = useConnect();
-  const pathname = usePathname();
   const [isEventListenerAdded, setIsEventListenerAdded] = useState(false);
   // const { bindReflink } = useReferral();
   const [reflinkCode] = useAtom(reflinkCodeAtom);
@@ -72,9 +66,11 @@ export const WalletConnectProvider: FC<{
   }, [innerWalletState, reflinkCode, bindReflinkData]);
 
   useEffect(() => {
-    if (isConnecting) {
-      return;
+    if (!localStorage.getItem('userId')) {
+      connect();
     }
+  }, [connect]);
+  useEffect(() => {
     const handleShowLoginModal = (
       e: CustomEvent<{
         client: WalletClient;
@@ -83,7 +79,6 @@ export const WalletConnectProvider: FC<{
         onLogin?: (walletInfo: WalletInfo) => void;
       }>,
     ) => {
-      console.log('showLoginModal', e.detail);
       const walletServiceBaseUrl =
         process.env.NEXT_PUBLIC_WALLET_BASE_URL ??
         'https://wallet-service.test.superstack.xyz';
@@ -110,31 +105,33 @@ export const WalletConnectProvider: FC<{
       };
 
       setInnerWalletState(state);
-
-      if (pathname === '/portfolio') {
-        setTimeout(() => {
-          setIsOpen(true);
-        }, 0);
+      const urlParams = new URLSearchParams(window.location.search);
+      const walletOauthProvider = urlParams.get('wallet_oauth_provider');
+      if (!walletOauthProvider) {
+        setIsOpen(true);
       }
     };
     const handleHideModal = () => {
       handleClose();
     };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const handleShowLoginModalMethod = (e: any) => handleShowLoginModal(e);
     const handleHideLoginModalMethod = () => handleHideModal();
 
-    window.addEventListener('showLoginModal', handleShowLoginModalMethod);
+    window.addEventListener(
+      'showLoginModal',
+      handleShowLoginModal as EventListener,
+    );
     window.addEventListener('hideModal', handleHideLoginModalMethod);
     setIsEventListenerAdded(true);
 
     return () => {
-      window.removeEventListener('showLoginModal', handleShowLoginModalMethod);
+      window.removeEventListener(
+        'showLoginModal',
+        handleShowLoginModal as EventListener,
+      );
       window.removeEventListener('hideModal', handleHideLoginModalMethod);
       setIsEventListenerAdded(false);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handleClose, isConnecting]);
+  }, [handleClose]);
 
   return (
     <WalletConnectContext.Provider

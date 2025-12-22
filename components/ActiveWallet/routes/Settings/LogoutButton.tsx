@@ -16,6 +16,7 @@ const LogoutButton = () => {
       disconnectSolana();
     }
     window.dispatchEvent(new Event('wallet-disconnected'));
+    localStorage.removeItem('userId');
   }, [disconnect, disconnectSolana, publicKey]);
 
   return (

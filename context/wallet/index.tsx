@@ -9,6 +9,7 @@ import {
 } from 'react';
 import {
   Network,
+  useConnect,
   useWallet,
   useWalletStatus,
   WalletClient,
@@ -125,6 +126,9 @@ export interface WalletContext {
     options?: RefetchOptions,
   ) => Promise<QueryObserverResult<SessionResponse, Error>>;
   isInitialized: boolean;
+  connect: () => void;
+  disconnect: () => void;
+  isConnecting: boolean;
 }
 
 export const activeWalletAtom = atom<WalletContext['wallet']>();
@@ -139,6 +143,9 @@ export const WalletContext = createContext<WalletContext>({
   refetchSession: async () =>
     ({}) as QueryObserverResult<SessionResponse, Error>,
   isInitialized: false,
+  connect: () => {},
+  disconnect: () => {},
+  isConnecting: false,
 });
 
 export const WalletProvider: FC<{ children: React.ReactNode }> = ({
@@ -146,11 +153,12 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
 }) => {
   const { walletInfo, wallet: walletAPI } = useWallet();
   const { isInitialized: isSDKInitialized } = useWalletStatus();
+  const { connect, disconnect, isConnecting } = useConnect();
   const [isInitialized, setIsInitialized] = useState(false);
   const [wallet, setWallet] = useState<WalletContext['wallet']>();
   const [currentMainAccount, setCurrentMainAccount] = useState<
     string | undefined
-  >();
+  >('');
   const [, setAccessToken] = useAtom(accessTokenAtom);
   const setActiveWallet = useSetAtom(activeWalletAtom);
 
@@ -280,7 +288,13 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     }
   }, [currentMainAccount, walletInfo, isSDKInitialized]);
   useEffect(() => {
-    if (!isSDKInitialized) return;
+    if (!isSDKInitialized || currentMainAccount === '') return;
+    if (
+      userLeadingVaultsStatus !== 'success' ||
+      hyperliquidSubAccountsStatus !== 'success'
+    ) {
+      return;
+    }
     setIsInitialized(true);
     if (!walletInfo?.id) {
       setWallet(undefined);
@@ -351,12 +365,6 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
       );
     } catch {}
 
-    if (
-      userLeadingVaultsStatus !== 'success' ||
-      hyperliquidSubAccountsStatus !== 'success'
-    ) {
-      return;
-    }
     const isVaultAddressValid = userLeadingVaults.some(
       (vault) => vault.address === initialHLWalletType?.ethereumAddress,
     );
@@ -413,6 +421,9 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
       refetchHyperliquidSubAccounts: handleRefetchHyperliquidSubAccounts,
       refetchSession,
       isInitialized,
+      connect,
+      disconnect,
+      isConnecting,
     };
   }, [
     wallet,
@@ -422,6 +433,9 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     handleRefetchHyperliquidSubAccounts,
     refetchSession,
     isInitialized,
+    connect,
+    disconnect,
+    isConnecting,
   ]);
 
   return (
