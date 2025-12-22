@@ -38,8 +38,10 @@ export interface AccountToken {
   isSolanaUSDC: boolean;
   isSOL: boolean;
   isHYPE: boolean;
+  tokenId?: string;
   tokenAddress?: string;
   systemAddress?: string;
+  protocolAddress?: string;
 }
 
 export enum AccountTokenChain {
@@ -189,8 +191,15 @@ export const hyperEVMTokenAddressMap = {
     tokenAddress: '0x9b498C3c8A0b8CD8BA1D9851d40D186F1872b44E',
     systemAddress: '0x2000000000000000000000000000000000000001',
   },
+  USDC: {
+    address: '0x6d1e7cde53ba9467b783cb7c530ce054',
+    tokenAddress: '0xb88339cb7199b77e23db6e890353e22632ba630f',
+    protocolAddress: '0x6B9E773128f453f5c2C60935Ee2DE2CBc5390A24', // deposit
+    systemAddress: '0x2000000000000000000000000000000000000000', // withdraw
+  },
   HYPE: {
     address: '0x0d01dc56dcaaca66ad901c959b4011ec',
+    tokenAddress: undefined,
     systemAddress: '0x2222222222222222222222222222222222222222',
   },
 };

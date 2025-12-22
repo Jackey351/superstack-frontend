@@ -50,8 +50,6 @@ const Footer = memo(() => {
           {isWalletConnected && (
             <>
               <Separator orientation="vertical" className="bg-white-300 !h-4" />
-              <Watchlist />
-              <Separator orientation="vertical" className="bg-white-300 !h-4" />
               <AccountSelector
                 open={accountSelectorOpen}
                 onOpenChange={setAccountSelectorOpen}
@@ -65,11 +63,13 @@ const Footer = memo(() => {
                         : 'text-slate-500 hover:text-slate-50',
                     )}
                   >
-                    <AccountIcon className="size-3" />
+                    <AccountIcon className="size-2.5" />
                     <span className="text-sm">{accountName}</span>
                   </div>
                 }
               />
+              <Separator orientation="vertical" className="bg-white-300 !h-4" />
+              <Watchlist />
               {/* <Separator orientation="vertical" className="bg-white-300 !h-4" /> */}
               {/* <SpotPresetSelector
                 side={SpotPresetSide.BUY}

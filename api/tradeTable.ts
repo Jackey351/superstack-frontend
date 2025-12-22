@@ -361,6 +361,6 @@ export interface PerpsHolder {
 
 export function fetchPerpsHolders(perpId: string) {
   return request.get<{ holders: PerpsHolder[]; total: number }>(
-    `/api/perps/holders/${perpId}`,
+    `/api/perps/holders/hyperliquid/${perpId}`,
   );
 }

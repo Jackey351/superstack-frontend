@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import CreateAccountDialog from './components/CreateAccount';
 import { Network } from 'superstack-wallet-sdk';
-import { Separator } from '../ui/separator';
 import { FC } from 'react';
 import { useActiveWallet } from '@/context/wallet';
 
@@ -40,16 +39,15 @@ const AccountSelectorContent: FC<{
                     w.wallet_set.startsWith('Secondary-')) &&
                   w.is_enabled,
               )
-              .map((w, index) => (
+              .map((w) => (
                 <div key={w.address}>
-                  {index !== 0 && <Separator className="bg-white-200" />}
                   <AccountGroup
                     key={w.address}
                     mainAccountAddress={w.address}
                   />
                 </div>
               ))}
-            <div className="px-3">
+            <div className="px-3 pt-1">
               <Button
                 className="mb-3 w-full rounded-full"
                 variant="blue"

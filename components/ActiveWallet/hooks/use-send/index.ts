@@ -12,7 +12,7 @@ import {
   isSolanaUSDC,
   isPerpsUSDC,
 } from '@/constants';
-import { erc20Abi, formatUnits, isAddress } from 'viem';
+import { Address, erc20Abi, formatUnits, isAddress } from 'viem';
 import { sendSol } from './sendSol';
 import { sendSolToken } from './sendSolToken';
 import { useBridge } from '@/services/OrderService/hooks/bridge/useBridge';
@@ -60,6 +60,8 @@ import useWithdrawWithDebridge from './useWithdrawWithDebridge';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { usePublicClient } from 'wagmi';
+import { getEvmUsdcContractAddress } from '@/components/DepositModal/use-deposit/utils';
+import { ChainType } from '@/components/DepositModal/store';
 
 let timeout: NodeJS.Timeout | undefined;
 
@@ -96,25 +98,33 @@ export function useSend(withdrawToType: WithdrawToType) {
 
   const { buildQuoteAndSend } = useWithdrawWithDebridge();
   const publicClient = usePublicClient({ chainId: 42161 });
+  const publicHyperEVMClient = usePublicClient({ chainId: 999 });
 
-  const getBalance = useCallback(async () => {
-    if (!publicClient) {
-      return;
-    }
-    const res = await publicClient.readContract({
-      address: HYPERLIQUID_USDC_MINT,
-      functionName: 'balanceOf',
-      abi: erc20Abi,
-      args: [wallet?.ethereumAddress as `0x${string}`],
-    });
-    return formatUnits(res, 6);
-  }, [publicClient, wallet?.ethereumAddress]);
+  const getBalance = useCallback(
+    async (isHyperEVM?: boolean) => {
+      if (isHyperEVM ? !publicHyperEVMClient : !publicClient) {
+        return;
+      }
+      const res = await (
+        isHyperEVM ? publicHyperEVMClient : publicClient
+      )!.readContract({
+        address: getEvmUsdcContractAddress(
+          isHyperEVM ? ChainType.HYPEREVM : ChainType.ARBITRUM,
+        ) as Address,
+        functionName: 'balanceOf',
+        abi: erc20Abi,
+        args: [wallet?.ethereumAddress as `0x${string}`],
+      });
+      return formatUnits(res, 6);
+    },
+    [publicClient, publicHyperEVMClient, wallet?.ethereumAddress],
+  );
 
   const watchBalance = useCallback(
-    async (previousBalance?: string) => {
+    async (previousBalance?: string, isHyperEVM?: boolean) => {
       await new Promise((resolve) => {
         const interval = setInterval(async () => {
-          const balance = await getBalance();
+          const balance = await getBalance(isHyperEVM);
           if (previousBalance !== balance) {
             clearInterval(interval);
             resolve('');
@@ -622,12 +632,24 @@ export function useSend(withdrawToType: WithdrawToType) {
                 fromChainName: 'HyperCore',
               });
               await handleGas();
+              if (selectedToken.isHyperPerpsUSDC) {
+                await collectHyperliquidBalance({
+                  walletAddress: wallet.ethereumAddress!,
+                  direction: 'toSpot',
+                  amount: value.core.pay.amountInNative,
+                });
+              }
+              const balance = await getBalance(true);
               await sendHypercoreSpot({
                 walletAddress: wallet.ethereumAddress,
                 toAddress: selectedToken.systemAddress!,
                 payAmountInNative: value.core.pay.amountInNative,
-                token: selectedToken,
+                token: {
+                  ...selectedToken,
+                  address: selectedToken.tokenId ?? selectedToken.address,
+                },
               });
+              await watchBalance(balance, true);
               txId = await hyperEvmTransferService.transfer(
                 toAddress,
                 value.core.pay.amountInNative,

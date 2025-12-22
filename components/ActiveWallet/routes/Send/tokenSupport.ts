@@ -87,6 +87,7 @@ const getSupportedTokensByNetwork = (networkType: NetworkType) => {
         'SPX6900',
         'JEFF',
         'PURR',
+        'USDC',
         'HYPE',
       ];
     case NetworkType.ETHEREUM:

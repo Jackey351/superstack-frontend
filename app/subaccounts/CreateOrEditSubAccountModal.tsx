@@ -179,7 +179,7 @@ const CreateOrEditSubAccountModal: FC<{
             maxLength={20}
           />
           <Button
-            className="h-10 w-full"
+            className="h-10 w-full rounded-full"
             onClick={handleSubmit}
             disabled={isLoading || !name.trim()}
           >
