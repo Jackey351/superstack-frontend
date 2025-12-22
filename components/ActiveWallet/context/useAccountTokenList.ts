@@ -147,7 +147,7 @@ export function useAccountTokenList() {
           })
           .then((res) => res.value);
       },
-      enabled: !!solanaAddress,
+      enabled: !!solanaAddress && false,
       // refetchInterval: 10000,
     });
   const { data: tokenInfoList = [] } = useQuery({

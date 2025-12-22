@@ -74,15 +74,16 @@ export const useTransferUsdcToSol = () => {
     }
   }, [solanaAddress, wallet]);
 
-  useEffect(() => {
-    checkAndTransferUsdcToSol();
-    return () => {
-      if (intervalRef.current) {
-        clearTimeout(intervalRef.current);
-        intervalRef.current = null;
-      }
-    };
-  }, [checkAndTransferUsdcToSol]);
+  // useEffect(() => {
+  //   checkAndTransferUsdcToSol();
+  //   return () => {
+  //     if (intervalRef.current) {
+  //       clearTimeout(intervalRef.current);
+  //       intervalRef.current = null;
+  //     }
+  //   };
+  // }, [checkAndTransferUsdcToSol]);
+
   useEffect(() => {
     handleBridgeRef.current = handleBridge;
     solToUsdcRef.current = solToUsdc;

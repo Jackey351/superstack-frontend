@@ -346,8 +346,11 @@ export function convertSymbolToDisplaySymbol(symbol: string) {
   if (symbol === 'LINK0') {
     return 'LINK';
   }
-  if (symbol === 'BZEC') {
-    return 'ZEC';
+  if (symbol === 'XMR1') {
+    return 'XMR';
+  }
+  if (symbol === 'DZ') {
+    return '2Z';
   }
   return symbol;
 }
