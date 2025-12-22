@@ -203,6 +203,18 @@ export function useAccountTokenList() {
         .toString(),
       displayWithdrawableAmount: hyperUsdcWithdrawable,
       withdrawable: hyperUsdcWithdrawable,
+      tokenId:
+        hyperEVMTokenAddressMap[
+          prev.symbol as keyof typeof hyperEVMTokenAddressMap
+        ]?.address,
+      tokenAddress:
+        hyperEVMTokenAddressMap[
+          prev.symbol as keyof typeof hyperEVMTokenAddressMap
+        ]?.tokenAddress,
+      systemAddress:
+        hyperEVMTokenAddressMap[
+          prev.symbol as keyof typeof hyperEVMTokenAddressMap
+        ]?.systemAddress,
     }));
   }, [hyperUsdcTotal, hyperUsdcWithdrawable]);
 
@@ -245,6 +257,18 @@ export function useAccountTokenList() {
         .toString(),
       withdrawable: amount,
       displayWithdrawableAmount: amount,
+      tokenId:
+        hyperEVMTokenAddressMap[
+          prev.symbol as keyof typeof hyperEVMTokenAddressMap
+        ]?.address,
+      tokenAddress:
+        hyperEVMTokenAddressMap[
+          prev.symbol as keyof typeof hyperEVMTokenAddressMap
+        ]?.tokenAddress,
+      systemAddress:
+        hyperEVMTokenAddressMap[
+          prev.symbol as keyof typeof hyperEVMTokenAddressMap
+        ]?.systemAddress,
     }));
   }, [hypercorePositionsData]);
 
