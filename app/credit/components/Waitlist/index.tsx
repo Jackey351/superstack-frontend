@@ -22,7 +22,6 @@ import ConnectWalletDialog from './ConnectWalletDialog';
 import { useConnectWalletContext } from './ConnectWalletContext';
 import { useDisconnect } from 'wagmi';
 import { WaitlistStepAtom, WaitlistFormAtom, steps } from '@/context/waitlist';
-import { useConnect } from 'superstack-wallet-sdk';
 
 export default function Waitlist() {
   const [step, setStep] = useAtom(WaitlistStepAtom);
@@ -42,8 +41,7 @@ export default function Waitlist() {
   const input = useRef<HTMLInputElement>(null);
   const [referralUrlSuffix, setReferralUrlSuffix] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { wallet } = useActiveWallet();
-  const { connect } = useConnect();
+  const { wallet, connect } = useActiveWallet();
   const t = useTranslations();
   const { disconnect } = useDisconnect();
   const { setIsOpen } = useConnectWalletContext();
