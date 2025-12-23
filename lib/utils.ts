@@ -357,8 +357,9 @@ export function convertSymbolToDisplaySymbol(symbol: string) {
 
 export function getDisplaySymbolAndName(name: string, fullName: string) {
   try {
-    const displaySymbol = convertSymbolToDisplaySymbol(name);
-    return removeUnitPrefix(displaySymbol, fullName);
+    const [displaySymbol, _fullName] = removeUnitPrefix(name, fullName);
+    const _displaySymbol = convertSymbolToDisplaySymbol(displaySymbol);
+    return [_displaySymbol, _fullName];
   } catch (error) {
     console.error('Error getting display symbol and name', error);
     return [name, fullName];
