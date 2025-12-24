@@ -83,6 +83,9 @@ const AccessCodeForm: React.FC<{
                 </Link>{' '}
                 {t('upgrading_tip_part2')}
               </div>
+              <div className="w-full pt-4 text-sm text-slate-500">
+                {t('UID')}: {wallet?.userId}
+              </div>
               <InputField
                 label={'Access code...'}
                 value={accessCode}
@@ -92,7 +95,7 @@ const AccessCodeForm: React.FC<{
                 }}
                 showLableIfHasValue={false}
                 error={error}
-                className="w-full pt-4.5 pb-4"
+                className="w-full pt-4 pb-4"
               />
               <Button
                 type="submit"

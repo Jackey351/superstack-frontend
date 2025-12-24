@@ -74,7 +74,7 @@ function DialogContent({
         {!hideCloseButton && (
           <DialogPrimitive.Close
             className={cn(
-              "ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 cursor-pointer rounded-xs text-slate-500 transition-colors duration-200 hover:text-slate-50 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+              "ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4.5 right-4 cursor-pointer rounded-xs text-slate-500 transition-colors duration-200 hover:text-slate-50 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
               props.closeclassname,
             )}
           >
