@@ -574,7 +574,7 @@ export default function Waitlist() {
                   <button
                     onClick={back}
                     disabled={step === 0}
-                    className="border-white-100 bg-white-300 h-10 w-full cursor-pointer rounded-lg border px-4 text-sm text-slate-200 transition-colors duration-200 hover:bg-white/8 disabled:opacity-50"
+                    className="border-white-100 bg-white-300 h-10 w-full cursor-pointer rounded-full border px-4 text-sm text-slate-200 transition-colors duration-200 hover:bg-white/8 disabled:opacity-50"
                   >
                     {t(`Back`)}
                   </button>
@@ -593,12 +593,12 @@ export default function Waitlist() {
                         amount: waitlistForm.amount,
                         telegram: telegramInfoData?.telegram_user?.username,
                       })}
-                      className="bg-brand-primary/75 enabled:hover:bg-brand-primary/90 h-10 w-full rounded-lg px-6 text-sm font-medium transition-colors duration-200 enabled:cursor-pointer disabled:opacity-50"
+                      className="bg-brand-primary/75 enabled:hover:bg-brand-primary/90 h-10 w-full rounded-full px-6 text-sm font-medium transition-colors duration-200 enabled:cursor-pointer disabled:opacity-50"
                     >
                       {t(step === steps.length - 2 ? 'Submit' : 'Next')}
                     </button>
                   ) : (
-                    <button className="bg-brand-primary/75 hover:bg-brand-primary/90 h-10 w-full rounded-lg px-6 text-sm font-medium transition-colors duration-200">
+                    <button className="bg-brand-primary/75 hover:bg-brand-primary/90 h-10 w-full rounded-full px-6 text-sm font-medium transition-colors duration-200">
                       {t('Done')}
                     </button>
                   )}

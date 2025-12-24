@@ -64,7 +64,7 @@ const WalletConnect: FC<{
         {...(isConnectWallet && { onOpenChange: setIsOpen })}
       >
         <DialogContent
-          className="bg-white-100-gradient border-white-200 h-auto w-full p-0 backdrop-blur-[50px] md:w-[360px] [&>button]:hidden"
+          className="bg-white-100-gradient border-white-200 h-auto w-full rounded-2xl p-0 backdrop-blur-[50px] md:w-[360px] [&>button]:hidden"
           overlayclassname="bg-black/25 backdrop-blur-[2px]"
         >
           <DialogHeader className="hidden">

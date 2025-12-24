@@ -38,7 +38,7 @@ const AccountItem: FC<{
       <div className="flex items-center gap-2">
         {accountName}
         {wallet?.ethereumAddress === address && showCheck && (
-          <Check className="text-brand-primary size-4" />
+          <Check className="text-brand-primary size-3.5" />
         )}
       </div>
       <div className="flex items-center justify-end gap-2">
@@ -46,7 +46,7 @@ const AccountItem: FC<{
           <div className="group">
             <CopyIcon
               value={address}
-              displayText={formatAddress(address, 4, 4, false)}
+              displayText={formatAddress(address, 4, 4)}
               textClassName="text-slate-500 group-hover:text-slate-50 transition-colors duration-200"
               iconClassName="text-slate-500 group-hover:text-slate-50 transition-colors duration-200"
             />

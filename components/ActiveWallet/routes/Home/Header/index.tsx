@@ -26,42 +26,40 @@ const Header = () => {
   return (
     <div className="flex items-center justify-between px-4">
       <div className="flex items-center justify-center gap-2.5 py-1">
-        <div className="flex items-center gap-2">
-          {wallet?.isHyperliquidVaultEthereumAddress ? (
-            <VaultIcon className="size-5 text-slate-500" />
-          ) : wallet?.isHyperliquidSubAccountEthereumAddress ? (
-            <SubAccountIcon className="size-3 text-slate-500" />
-          ) : (
-            <WalletAvatar className="size-5" />
-          )}
-          <div className="flex items-center gap-2">
-            <span className="cursor-pointer text-base">
-              {wallet?.isHyperliquidVaultEthereumAddress
-                ? userLeadingVaults.data.find(
-                    (vault) => vault.address === wallet?.ethereumAddress,
-                  )?.name
-                : wallet?.isHyperliquidSubAccountEthereumAddress
-                  ? hyperliquidSubAccounts.find(
-                      (subAccount) =>
-                        subAccount.subAccountUser === wallet?.ethereumAddress,
+        <AccountSelector
+          open={accountSelectorOpen}
+          onOpenChange={setAccountSelectorOpen}
+          trigger={
+            <div className="group flex cursor-pointer items-center gap-2">
+              {wallet?.isHyperliquidVaultEthereumAddress ? (
+                <VaultIcon className="size-5 text-slate-500" />
+              ) : wallet?.isHyperliquidSubAccountEthereumAddress ? (
+                <SubAccountIcon className="size-3 text-slate-500" />
+              ) : (
+                <WalletAvatar className="size-5" />
+              )}
+              <span className="text-base">
+                {wallet?.isHyperliquidVaultEthereumAddress
+                  ? userLeadingVaults.data.find(
+                      (vault) => vault.address === wallet?.ethereumAddress,
                     )?.name
-                  : accountName}
-            </span>
-            <AccountSelector
-              open={accountSelectorOpen}
-              onOpenChange={setAccountSelectorOpen}
-              trigger={
-                <ChevronDown
-                  className={`size-4 cursor-pointer transition-colors duration-200 ${
-                    accountSelectorOpen
-                      ? 'text-slate-50'
-                      : 'text-slate-500 hover:text-slate-50'
-                  }`}
-                />
-              }
-            />
-          </div>
-        </div>
+                  : wallet?.isHyperliquidSubAccountEthereumAddress
+                    ? hyperliquidSubAccounts.find(
+                        (subAccount) =>
+                          subAccount.subAccountUser === wallet?.ethereumAddress,
+                      )?.name
+                    : accountName}
+              </span>
+              <ChevronDown
+                className={`size-4 transition-colors duration-200 ${
+                  accountSelectorOpen
+                    ? 'text-slate-50'
+                    : 'text-slate-500 group-hover:text-slate-50'
+                }`}
+              />
+            </div>
+          }
+        />
         <AccountName />
       </div>
       <div className="flex items-center gap-4">
