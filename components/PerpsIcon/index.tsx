@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { cn } from '@/lib/utils';
-import { FC, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import HyperliquidIcon from '../HyperliquidIcon';
 import Image from 'next/image';
 import { TokenChain } from '@/services/OrderService/types';
@@ -19,18 +19,20 @@ const whiteIcons = [
   'BIGTIME',
 ];
 
-export const getPerpsIconUrl = (coin: string, useProxy = false) => {
+export const getPerpsIconUrl = (coin: string, useProxy = false): string[] => {
   let name = coin;
   if (name?.startsWith('k')) {
     name = name.slice(1);
   }
 
-  const originalUrl = `https://app.hyperliquid.xyz/coins/${name}.svg`;
-  const finalUrl = useProxy
-    ? `/api/image-proxy?url=${encodeURIComponent(originalUrl)}`
-    : originalUrl;
+  const urls = [
+    `https://app.hyperliquid.xyz/coins/${name}.svg`,
+    `https://static.superstack.xyz/files/perp-images/${name}.png`,
+  ];
 
-  return finalUrl;
+  return useProxy
+    ? urls.map((url) => `/api/image-proxy?url=${encodeURIComponent(url)}`)
+    : urls;
 };
 
 const PerpsIcon: FC<{
@@ -40,12 +42,23 @@ const PerpsIcon: FC<{
   imageUrl?: string;
   useProxy?: boolean;
 }> = ({ coin, className, chain, imageUrl, useProxy = false }) => {
-  const imgUrl = useMemo(
-    () => imageUrl || getPerpsIconUrl(coin, useProxy),
-    [coin, useProxy, imageUrl],
-  );
+  const imgUrls = useMemo(() => {
+    const urls: string[] = [];
+    if (imageUrl) {
+      urls.push(imageUrl);
+    }
+    urls.push(...getPerpsIconUrl(coin, useProxy));
+    return urls;
+  }, [coin, useProxy, imageUrl]);
 
-  const [imageLoadError, setImageLoadError] = useState(false);
+  const [currentUrlIndex, setCurrentUrlIndex] = useState(0);
+
+  useEffect(() => {
+    setCurrentUrlIndex(0);
+  }, [imgUrls]);
+
+  const imgUrl = imgUrls[currentUrlIndex];
+  const imageLoadError = currentUrlIndex >= imgUrls.length;
 
   const defaultImg = (
     <div
@@ -90,7 +103,8 @@ const PerpsIcon: FC<{
         defaultImg
       ) : (
         <Image
-          onError={() => setImageLoadError(true)}
+          unoptimized
+          onError={() => setCurrentUrlIndex((i) => i + 1)}
           src={imgUrl}
           alt={coin}
           fill
