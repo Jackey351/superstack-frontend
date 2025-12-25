@@ -124,7 +124,11 @@ const SubmitButton: FC<{
   }
 
   return (
-    <Button onClick={handleSubmit} disabled={disabled} className="h-10">
+    <Button
+      onClick={handleSubmit}
+      disabled={disabled}
+      className="h-10 rounded-full"
+    >
       {isLoading && <Loader2 className="size-4 animate-spin" />}
       {text}
     </Button>

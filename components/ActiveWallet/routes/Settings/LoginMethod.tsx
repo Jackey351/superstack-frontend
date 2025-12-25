@@ -1,18 +1,15 @@
-import {
-  LoginType,
-  SocialType,
-  useActiveWallet as useCliqueWalletActiveWallet,
-} from 'superstack-wallet-sdk';
+import { LoginType, SocialType } from 'superstack-wallet-sdk';
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
+import { useActiveWallet } from '@/context/wallet';
 
 const LoginMethod = () => {
   const t = useTranslations();
-  const { wallet: cliqueWallet } = useCliqueWalletActiveWallet();
+  const { walletInfo } = useActiveWallet();
 
   const socialInfo = useMemo(() => {
     let info = '';
-    const socialLinks = cliqueWallet?.social_links as Record<string, string>[];
+    const socialLinks = walletInfo?.social_links as Record<string, string>[];
     if (socialLinks && socialLinks[0]) {
       const key = Object.keys(socialLinks[0])[0] as LoginType;
       switch (key) {
@@ -37,12 +34,11 @@ const LoginMethod = () => {
       }
     }
     if (!info) {
-      const socialInfos = cliqueWallet?.getWallet()?.social_infos;
+      const socialInfos = walletInfo?.social_infos;
       if (socialInfos && socialInfos[0]) {
         const key = Object.keys(socialInfos[0])[0] as SocialType;
         switch (key) {
           case 'Google':
-          case 'Email':
             info = socialInfos[0][key].email ?? '';
             break;
           case 'Twitter':
@@ -54,7 +50,7 @@ const LoginMethod = () => {
       }
     }
     return info;
-  }, [cliqueWallet]);
+  }, [walletInfo]);
 
   return (
     <div className="flex h-14 items-center justify-between px-4">

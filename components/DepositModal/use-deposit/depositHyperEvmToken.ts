@@ -15,7 +15,7 @@ import {
   useDepositStatus,
 } from '../store';
 import { getEvmChainId, getChainName } from './utils';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
 import { wagmiConfig } from '@/context/wagmi';
@@ -78,29 +78,89 @@ export const useDepositHyperEvmToken = () => {
         decimals!,
       );
 
+      const handleUSDC = async () => {
+        const allowance = await publicClient?.readContract({
+          address: token.tokenAddress as Address,
+          abi: erc20Abi,
+          functionName: 'allowance',
+          args: [
+            activeWalletAddress as Address,
+            token.protocolAddress as Address,
+          ],
+        });
+
+        if (
+          allowance !== undefined &&
+          allowance < BigInt(payAmountInNativeDecimals)
+        ) {
+          const tx = await writeContractAsync({
+            address: token.tokenAddress as Address,
+            abi: erc20Abi,
+            functionName: 'approve',
+            args: [token.protocolAddress as Address, payAmountInNativeDecimals],
+          });
+          // wait for approve
+          const receipt = await publicClient?.waitForTransactionReceipt({
+            hash: tx as Address,
+          });
+
+          if (!receipt || receipt.status !== 'success') {
+            throw new Error('Transaction failed');
+          }
+        }
+
+        return await writeContractAsync({
+          address: token.protocolAddress as Address,
+          abi: [
+            {
+              inputs: [
+                {
+                  internalType: 'uint256',
+                  name: 'amount',
+                  type: 'uint256',
+                },
+                {
+                  internalType: 'uint32',
+                  name: 'destinationDex',
+                  type: 'uint32',
+                },
+              ],
+              name: 'deposit',
+              outputs: [],
+              stateMutability: 'nonpayable',
+              type: 'function',
+            },
+          ],
+          functionName: 'deposit',
+          args: [payAmountInNativeDecimals, 4294967295],
+        });
+      };
+
       const tx =
         token.symbol === 'HYPE'
           ? await sendTransactionAsync({
               to: token.systemAddress as Address,
               value: payAmountInNativeDecimals,
             })
-          : await writeContractAsync({
-              address: token.tokenAddress as Address,
-              abi: erc20Abi,
-              functionName: 'transfer',
-              args: [
-                (targetChain === ChainType.LIGHTER
-                  ? evmForwardAddress
-                  : token.systemAddress) as Address,
-                payAmountInNativeDecimals,
-              ],
-            });
+          : token.symbol === 'USDC'
+            ? await handleUSDC()
+            : await writeContractAsync({
+                address: token.tokenAddress as Address,
+                abi: erc20Abi,
+                functionName: 'transfer',
+                args: [
+                  (targetChain === ChainType.LIGHTER
+                    ? evmForwardAddress
+                    : token.systemAddress) as Address,
+                  payAmountInNativeDecimals,
+                ],
+              });
 
       const receipt = await publicClient?.waitForTransactionReceipt({
         hash: tx as Address,
       });
 
-      if (!receipt) {
+      if (!receipt || receipt.status !== 'success') {
         throw new Error('Transaction failed');
       }
 
@@ -146,11 +206,16 @@ export const useDepositHyperEvmToken = () => {
             isSpotUSDC(token.address),
           )!;
 
-          await superstackHyperliquidService.orders?.spotSend({
-            amount: payAmountInNative,
-            destination: activeWalletAddress as Address,
-            token: `${spotUSDC.symbol}:${spotUSDC.address as Address}`,
-          });
+          await superstackHyperliquidService.orders?.spotSend(
+            {
+              amount: payAmountInNative,
+              destination: activeWalletAddress as Address,
+              token: `${spotUSDC.symbol}:${spotUSDC.address as Address}`,
+            },
+            {
+              walletAddress: activeWalletAddress,
+            },
+          );
 
           await collectHyperliquidBalance({
             walletAddress: activeWalletAddress,
@@ -195,6 +260,7 @@ export const useDepositHyperEvmToken = () => {
       signTypedDataAsync,
       wallet?.ethereumAddress,
       tokenList,
+      evmForwardAddress,
     ],
   );
   return {

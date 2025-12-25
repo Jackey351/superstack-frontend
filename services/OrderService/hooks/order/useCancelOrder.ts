@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { TokenChain } from '../../types';
-import { useActiveWallet as useActiveWalletClique } from 'superstack-wallet-sdk';
 import { useActiveWallet } from '@/context/wallet';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
@@ -38,7 +37,6 @@ export function useCancelOrder() {
   const t = useTranslations();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
-  const { wallet: cliqueWallet } = useActiveWalletClique();
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
 
   const cancelOrder = useCallback(
@@ -46,7 +44,11 @@ export function useCancelOrder() {
       if (isExported) {
         throw new Error(t('restricted_from_export'));
       }
-      if (!wallet?.ethereumAddress || !wallet?.solanaAddress || !cliqueWallet) {
+      if (
+        !wallet?.ethereumAddress ||
+        !wallet?.solanaAddress ||
+        !wallet?.walletAPI
+      ) {
         throw new Error('Wallet not connected');
       }
       const hyperliquidOrderParams: Array<{
@@ -96,6 +98,7 @@ export function useCancelOrder() {
             vaultAddress: !wallet.isHyperliquidMainEthereumAddress
               ? wallet.ethereumAddress
               : undefined,
+            walletAddress: wallet.ethereumAddress!,
           },
         );
         processHyperliquidError(res);
@@ -113,12 +116,15 @@ export function useCancelOrder() {
               const txBuf = Buffer.from(i.tx, 'base64');
               const tx = VersionedTransaction.deserialize(txBuf);
               const signedTransaction =
-                await cliqueWallet.signSolanaTransaction(tx);
+                await wallet.walletAPI?.signSolanaTransaction(
+                  tx,
+                  wallet.solanaAddress,
+                );
 
               const createSpotTradeRes = await createSpotTrade({
                 walletAddress: wallet.solanaAddress!,
                 serializedTransaction: Buffer.from(
-                  signedTransaction.serialize(),
+                  signedTransaction?.serialize() ?? '',
                 ).toString('base64'),
               });
               const status = await fetchSpotTradeStatus({
@@ -136,14 +142,7 @@ export function useCancelOrder() {
       }
       dispatchEvent(new Event('trade-success'));
     },
-    [
-      hyperCoreMarketData.universe,
-      perpsMarketData,
-      wallet,
-      isExported,
-      t,
-      cliqueWallet,
-    ],
+    [hyperCoreMarketData.universe, perpsMarketData, wallet, isExported, t],
   );
 
   return cancelOrder;

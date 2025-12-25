@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { Button } from '../ui/button';
 import { useCoinPrice } from '@/hooks/use-coin-price';
 import { useBalance } from '@/hooks/use-balance';
@@ -58,7 +58,7 @@ const WithdrawModal: FC<{ trigger: ReactNode }> = ({ trigger }) => {
     [],
   );
   const handleWithdraw = useCallback(async () => {
-    if (!wallet?.solanaAddress) {
+    if (!wallet?.solanaAddress || !wallet?.walletAPI) {
       return;
     }
     if (!solInput) {
@@ -87,9 +87,13 @@ const WithdrawModal: FC<{ trigger: ReactNode }> = ({ trigger }) => {
         }),
       );
       transferTransaction.feePayer = fromPubkey;
-      const signedTransaction =
-        await wallet.signSolanaTransaction(transferTransaction);
-      await wallet.sendSolanaTransaction(signedTransaction.serialize());
+      const signedTransaction = await wallet?.walletAPI?.signSolanaTransaction(
+        transferTransaction,
+        wallet?.solanaAddress,
+      );
+      await wallet?.walletAPI?.sendSolanaTransaction(
+        signedTransaction.serialize(),
+      );
       toast.success(t('Withdrawal successful'));
     } catch (error) {
       console.error('Error withdrawing: ', (error as Error)?.message);

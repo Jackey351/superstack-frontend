@@ -1,5 +1,4 @@
-import { useActiveWallet, useWallet } from 'superstack-wallet-sdk';
-import { Network } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { QRCode } from 'react-qrcode-logo';
 import {
   useSelectedChain,
@@ -24,15 +23,8 @@ export const QrCode = () => {
   const t = useTranslations();
   const [selectedChain] = useSelectedChain();
   const { wallet } = useActiveWallet();
-  const { walletInfo } = useWallet();
-  const evmForward1Address = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Ethereum && item.wallet_set === 'Forward-1',
-  );
-  const forward1SolanaAddress = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Solana && item.wallet_set === 'Forward-1',
-  );
+  const evmForward1Address = wallet?.forwardEthereumAddress;
+  const forward1SolanaAddress = wallet?.forwardSolanaAddress;
   const solanaAddress = wallet?.solanaAddress;
   const [copied, setCopied] = useState<boolean>(false);
   const [targetChain] = useTargetChain();
@@ -73,14 +65,14 @@ export const QrCode = () => {
           ? hyperunitAddress
           : networkV2 === NetworkV2.Lighter
             ? solanaForwardAddress
-            : forward1SolanaAddress?.address;
+            : forward1SolanaAddress;
     }
     return networkV2 === NetworkV2.Lighter
       ? evmForwardAddress
-      : evmForward1Address?.address;
+      : evmForward1Address;
   }, [
-    evmForward1Address?.address,
-    forward1SolanaAddress?.address,
+    evmForward1Address,
+    forward1SolanaAddress,
     hyperunitAddress,
     hyperunitToken,
     networkV2,

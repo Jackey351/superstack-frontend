@@ -13,7 +13,7 @@ export async function makeHyperTwapOrder({
   receiveToken,
   values,
   tradeAction,
-  // walletAddress,
+  walletAddress,
   vaultAddress,
   t,
 }: {
@@ -107,6 +107,7 @@ export async function makeHyperTwapOrder({
       },
       {
         vaultAddress,
+        walletAddress,
       },
     );
     if (isDryRun || isDev) {

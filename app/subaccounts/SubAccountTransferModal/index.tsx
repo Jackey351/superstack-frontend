@@ -4,8 +4,7 @@ import { cn } from '@/lib/utils';
 import { SubAccountTransferProvider } from './context';
 import { SubAccountTransferType } from './context/types';
 import Content from './Content';
-import { useActiveWallet } from 'superstack-wallet-sdk';
-import { useWalletConnectContext } from '@/components/WalletConnect/context';
+import { useActiveWallet } from '@/context/wallet';
 
 const SubAccountTransferModal: FC<{
   trigger?: React.ReactNode;
@@ -22,13 +21,12 @@ const SubAccountTransferModal: FC<{
   initialAccountAddress,
   initialAccountIndex,
 }) => {
-  const { wallet } = useActiveWallet();
+  const { wallet, connect } = useActiveWallet();
   const [isOpen, setIsOpen] = useState(open || false);
-  const { setIsOpen: setIsOpenWalletConnect } = useWalletConnectContext();
 
   const handleOpenChange = (isOpen: boolean) => {
     if (isOpen && !wallet?.ethereumAddress) {
-      setIsOpenWalletConnect(true);
+      connect();
       return;
     }
     setIsOpen(isOpen);

@@ -17,27 +17,19 @@ const Actions = () => {
   const t = useTranslations();
   const [isExported] = useIsExported();
 
-  if (isExported) {
-    return (
-      <div className="mx-3 flex h-15 flex-col items-center justify-center gap-1 rounded-lg bg-white/4 px-4 text-center text-sm text-slate-400">
-        <p>{t('restricted_from_export')}</p>
-      </div>
-    );
-  }
-
   const depositTrigger = (
     <Button
       variant="secondary"
       className={cn(
         'flex h-15 flex-1 flex-col items-center justify-center gap-1 rounded-lg',
         {
-          'opacity-40': !wallet?.isHyperliquidMainEthereumAddress,
+          'opacity-40': !wallet?.isHyperliquidMainEthereumAddress || isExported,
         },
       )}
-      asChild
-      disabled={!wallet?.isHyperliquidMainEthereumAddress}
+      asChild={!isExported}
+      disabled={!wallet?.isHyperliquidMainEthereumAddress || isExported}
     >
-      <div>
+      <div className="flex flex-col items-center justify-center">
         <div className="h-5">
           <BuyIcon className="size-5.5" />
         </div>
@@ -57,7 +49,7 @@ const Actions = () => {
       asChild
       disabled={!wallet?.isHyperliquidMainEthereumAddress}
     >
-      <div>
+      <div className="flex flex-col items-center justify-center">
         <div className="h-5">
           <SendIcon className="size-5" />
         </div>
@@ -71,13 +63,13 @@ const Actions = () => {
       className={cn(
         'flex h-15 flex-1 flex-col items-center justify-center gap-1 rounded-lg',
         {
-          'opacity-40': wallet?.isHyperliquidVaultEthereumAddress,
+          'opacity-40': wallet?.isHyperliquidVaultEthereumAddress || isExported,
         },
       )}
-      asChild
-      disabled={wallet?.isHyperliquidVaultEthereumAddress}
+      asChild={!isExported}
+      disabled={wallet?.isHyperliquidVaultEthereumAddress || isExported}
     >
-      <div>
+      <div className="flex flex-col items-center justify-center">
         <div className="h-5">
           <SwapIcon className="size-5.5" />
         </div>
@@ -88,23 +80,30 @@ const Actions = () => {
   const unavailableMessage = t('Unavailable for vault/sub accounts');
 
   return (
-    <div className="flex gap-2 px-3 pb-4">
-      {!wallet?.isHyperliquidMainEthereumAddress ? (
-        <Tooltip trigger={depositTrigger}>{unavailableMessage}</Tooltip>
-      ) : (
-        <DepositModal trigger={depositTrigger} />
+    <>
+      <div className="flex gap-2 px-3 pb-4">
+        {!wallet?.isHyperliquidMainEthereumAddress ? (
+          <Tooltip trigger={depositTrigger}>{unavailableMessage}</Tooltip>
+        ) : (
+          <DepositModal trigger={depositTrigger} />
+        )}
+        {!wallet?.isHyperliquidMainEthereumAddress ? (
+          <Tooltip trigger={withdrawTrigger}>{unavailableMessage}</Tooltip>
+        ) : (
+          <WithdrawToModal trigger={withdrawTrigger} isExported={isExported} />
+        )}
+        {wallet?.isHyperliquidVaultEthereumAddress ? (
+          <Tooltip trigger={swapTrigger}>{unavailableMessage}</Tooltip>
+        ) : (
+          <SwapModal trigger={swapTrigger} />
+        )}
+      </div>
+      {isExported && (
+        <div className="mx-3 mb-4 flex h-7 w-fit items-center rounded-lg border border-white/4 bg-white/4 px-2.5 py-1 text-xs text-white backdrop-blur-[25px]">
+          <p>{t('restricted_from_export')}</p>
+        </div>
       )}
-      {!wallet?.isHyperliquidMainEthereumAddress ? (
-        <Tooltip trigger={withdrawTrigger}>{unavailableMessage}</Tooltip>
-      ) : (
-        <WithdrawToModal trigger={withdrawTrigger} />
-      )}
-      {wallet?.isHyperliquidVaultEthereumAddress ? (
-        <Tooltip trigger={swapTrigger}>{unavailableMessage}</Tooltip>
-      ) : (
-        <SwapModal trigger={swapTrigger} />
-      )}
-    </div>
+    </>
   );
 };
 

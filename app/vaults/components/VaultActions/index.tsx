@@ -4,8 +4,7 @@ import { cn } from '@/lib/utils';
 import { VaultActionsProvider } from './context';
 import { VaultActionsType } from './context/types';
 import VaultActionsContent from './VaultActionsContent';
-import { useActiveWallet } from 'superstack-wallet-sdk';
-import { useWalletConnectContext } from '@/components/WalletConnect/context';
+import { useActiveWallet } from '@/context/wallet';
 
 const VaultActionsModal: FC<{
   trigger?: React.ReactNode;
@@ -22,13 +21,12 @@ const VaultActionsModal: FC<{
   initialVaultAddress,
   initialValidatorAddress,
 }) => {
-  const { wallet } = useActiveWallet();
+  const { wallet, connect } = useActiveWallet();
   const [isOpen, setIsOpen] = useState(open || false);
-  const { setIsOpen: setIsOpenWalletConnect } = useWalletConnectContext();
 
   const handleOpenChange = (isOpen: boolean) => {
     if (isOpen && !wallet?.ethereumAddress) {
-      setIsOpenWalletConnect(true);
+      connect();
       return;
     }
     setIsOpen(isOpen);

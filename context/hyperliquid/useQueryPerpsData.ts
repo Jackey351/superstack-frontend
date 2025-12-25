@@ -106,9 +106,11 @@ export const useQueryPerpsData = () => {
   const { data: initialPerpsMetaDataByDex, status } = useQuery({
     queryKey: ['perps-markets-data'],
     queryFn: async () => {
-      const res = await hyperliquidService.infoClient.allPerpMetas();
-      const [meta, ...hip3Meta] = res;
-
+      const res = await Promise.all([
+        hyperliquidService.infoClient.allPerpMetas(),
+        hyperliquidService.infoClient.perpDexs(),
+      ]);
+      const [[meta, ...hip3Meta], dexMap] = res;
       const result = new Map<
         string,
         {
@@ -125,9 +127,7 @@ export const useQueryPerpsData = () => {
         ],
       ]);
       hip3Meta.forEach((meta, index) => {
-        const dex = Object.values(HYPERLIQUID_EXTRA_DEX_MAP).find(
-          (dex) => dex.index === index,
-        );
+        const dex = dexMap[index + 1];
         if (dex) {
           result.set(dex.name, {
             meta,

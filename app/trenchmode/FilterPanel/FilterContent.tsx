@@ -128,12 +128,12 @@ const FilterContent: FC<{
         <DrawerFooter className="mt-auto flex h-15 flex-row items-center justify-between gap-2 border-t">
           <Button
             variant="secondary"
-            className="flex-1 rounded-md"
+            className="flex-1 rounded-full"
             onClick={handleReset}
           >
             Reset
           </Button>
-          <Button className="flex-1 rounded-md" onClick={handleApply}>
+          <Button className="flex-1 rounded-full" onClick={handleApply}>
             Save
           </Button>
         </DrawerFooter>

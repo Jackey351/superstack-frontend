@@ -5,9 +5,8 @@ import React, {
   useRef,
   useEffect,
 } from 'react';
-import { LoginType } from 'superstack-wallet-sdk';
 import { useConnect, useAccount, useSignMessage, useDisconnect } from 'wagmi';
-import { useLoginModal } from 'superstack-wallet-sdk';
+import { useLoginModal, LoginType } from 'superstack-wallet-sdk';
 import { PhantomWalletName } from '@solana/wallet-adapter-phantom';
 import { useWallet as useSolanaWallet } from '@solana/wallet-adapter-react';
 import { useTranslations } from 'next-intl';
@@ -50,10 +49,10 @@ export type GetChallengeWalletType =
   | 'coinbase'
   | 'phantom';
 
-export const useLoginWallets = (isBackup?: boolean) => {
+export const useLoginWallets = () => {
   const t = useTranslations();
   const { client, loginFinishCallback, handleClose } =
-    useWalletConnectContext(isBackup);
+    useWalletConnectContext();
   const { handleGetChallenge, handleLoginWithChallenge } = useLoginModal({
     client: client!,
     isOpen: true,
@@ -149,7 +148,6 @@ export const useLoginWallets = (isBackup?: boolean) => {
               wallet_address: publicKey?.toString() ?? '',
               challenge: challengeResponse.challenge,
               signature: bs58.encode(signature),
-              isBackup,
             });
             setRecentLoginWallet(name);
           }
@@ -196,13 +194,11 @@ export const useLoginWallets = (isBackup?: boolean) => {
       evmSignMessage,
       handleGetChallenge,
       handleLoginWithChallenge,
-      isBackup,
       publicKey,
       setRecentLoginWallet,
       signMessage,
     ],
   );
-  console.log('wallets: ', wallets);
   useEffect(() => {
     if (isSelectWallet && solanaWallet) {
       solanaConnect()

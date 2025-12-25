@@ -2,19 +2,26 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { Hex } from 'viem';
 
 export async function sendHyperUSDCToEth({
+  fromAddress,
   toAddress,
   payAmountInNative,
 }: {
+  fromAddress: string;
   toAddress: string;
   payAmountInNative: string;
 }) {
   try {
     // await collectHyperliquidBalance(walletAddress, 'toPerps');
 
-    const res = await hyperliquidService.orders?.usdSend({
-      amount: payAmountInNative,
-      destination: toAddress as Hex,
-    });
+    const res = await hyperliquidService.orders?.usdSend(
+      {
+        amount: payAmountInNative,
+        destination: toAddress as Hex,
+      },
+      {
+        walletAddress: fromAddress,
+      },
+    );
 
     if (res?.status === 'ok') {
       return '';

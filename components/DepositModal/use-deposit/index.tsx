@@ -2,7 +2,6 @@ import { SOLANA_MINT, SOLANA_USDC_MINT } from '@/constants';
 import { defaultValues } from '@/services/OrderService/formSchema';
 import { useTradeCalculator } from '@/services/OrderService/hooks/use-trade-calculator';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useActiveWallet, useWallet, Network } from 'superstack-wallet-sdk';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
@@ -38,18 +37,17 @@ import { useAtom } from 'jotai';
 import { useTranslations } from 'next-intl';
 import { useSelectedDepositToken } from '../store/useSelectedDepositToken';
 import { useDepositEvmUsde } from './depositEvmUsde';
-// import { useDepositHyperEvmToken } from './depositHyperEvmToken';
 import {
   getAccountIndex,
   getAccountInfo,
   getForwardAddress,
   lighterService,
 } from '@/services/lighter';
-import { requestChangeKey } from '@/api/lighter';
 import { retry } from '@/lib/retry';
 import useDepositWithDebridge from './useDepositWithDebridge';
 import { useGas } from '@/services/evm/hooks/useGas';
-// import { evmWalletService } from '@/services/evm';
+import { useActiveWallet } from '@/context/wallet';
+import { useDepositHyperEvmToken } from './depositHyperEvmToken';
 // import { evmWalletService } from '@/services/evm';
 
 let timeout: NodeJS.Timeout | undefined;
@@ -59,7 +57,6 @@ export function _setTimeout(_timeout: NodeJS.Timeout) {
 let getBridgeStatusInterval: NodeJS.Timeout | undefined;
 
 export function useDeposit() {
-  const { walletInfo } = useWallet();
   const { wallet: receiptWallet } = useActiveWallet();
   const [activeWalletAddress] = useActiveWalletAddress();
   const [selectedTokenInfo] = useSelectedDepositToken();
@@ -88,7 +85,7 @@ export function useDeposit() {
   const { depositSolToken } = useDepositSolToken();
   const { transferUsdc } = useDepositEvmUsdc();
   const { bridgeEvmUsde } = useDepositEvmUsde();
-  // const { transferHyperEvmToken } = useDepositHyperEvmToken();
+  const { transferHyperEvmToken } = useDepositHyperEvmToken();
   const [selectedChain] = useSelectedChain();
   const [targetChain] = useTargetChain();
   const handleBridge = useBridge();
@@ -99,14 +96,8 @@ export function useDeposit() {
   //     (item) => item.network === 'Ethereum' && item.wallet_set === 'Forward-0',
   //   )?.address ?? '';
 
-  const evmForward1Address = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Ethereum && item.wallet_set === 'Forward-1',
-  )?.address;
-  const forward1SolanaAddress = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Solana && item.wallet_set === 'Forward-1',
-  )?.address;
+  const evmForward1Address = receiptWallet?.forwardEthereumAddress;
+  const forward1SolanaAddress = receiptWallet?.forwardSolanaAddress;
 
   const { data: tokenSelectionList, refetch: refetchTokenBalance } =
     useWalletTokenList();
@@ -207,14 +198,19 @@ export function useDeposit() {
     if (retryRequestChangeKeyStr) {
       const retryRequestChangeKey = JSON.parse(retryRequestChangeKeyStr);
       if (retryRequestChangeKey) {
-        retry(() => requestChangeKey(accountIndex))
+        retry(() =>
+          receiptWallet?.walletAPI?.lighterChangeKey({
+            lighter_account_index: accountIndex!,
+            wallet_address: receiptWallet?.ethereumAddress,
+          }),
+        )
           .then(() => {
             localStorage.removeItem('retry_request_change_key');
           })
           .catch(() => {});
       }
     }
-  }, [accountIndex]);
+  }, [accountIndex, receiptWallet]);
 
   useEffect(() => {
     const accountOpening = async () => {
@@ -239,7 +235,12 @@ export function useDeposit() {
           );
           const accountIndex = accountList[0].account_index;
           try {
-            await retry(() => requestChangeKey(accountIndex));
+            await retry(() =>
+              receiptWallet?.walletAPI?.lighterChangeKey({
+                lighter_account_index: accountIndex!,
+                wallet_address: receiptWallet?.ethereumAddress,
+              }),
+            );
             localStorage.removeItem('retry_request_change_key');
           } catch (_error) {
             localStorage.setItem(
@@ -259,7 +260,7 @@ export function useDeposit() {
     getBridgeStatusInterval = setInterval(() => {
       accountOpening();
     }, 5000);
-  }, [ethereumAddress]);
+  }, [ethereumAddress, receiptWallet]);
 
   const handleChangeAmount = useCallback(
     (inputValue: string) => {
@@ -589,7 +590,12 @@ export function useDeposit() {
                   );
                   const accountIndex = accountList[0].account_index;
                   try {
-                    await retry(() => requestChangeKey(accountIndex));
+                    await retry(() =>
+                      receiptWallet?.walletAPI?.lighterChangeKey({
+                        lighter_account_index: accountIndex!,
+                        wallet_address: receiptWallet?.ethereumAddress,
+                      }),
+                    );
                     localStorage.removeItem('retry_request_change_key');
                   } catch (_error) {
                     localStorage.setItem(
@@ -647,6 +653,26 @@ export function useDeposit() {
         setTxResult({ txId: txId ?? '', chain: selectedChain! });
         setIsFreshHyperliquidAccount(false);
         refetchTokenBalance?.();
+      } else if (selectedChain === ChainType.HYPEREVM) {
+        const txId = await transferHyperEvmToken(
+          selectedChain!,
+          selectedToken,
+          value.core.pay.amountInNative,
+          targetChain,
+        );
+        setTxResult({ txId: txId ?? '', chain: selectedChain! });
+        setIsFreshHyperliquidAccount(false);
+        refetchTokenBalance?.();
+        setDepositStatus({
+          status: DepositStatus.COMPLETED,
+          token: selectedToken?.symbol ?? '',
+          amount: value.core.pay.amountInNative,
+        });
+        timeout = setTimeout(() => {
+          setDepositStatus({
+            status: DepositStatus.IDLE,
+          });
+        }, 5000);
       } else {
         if (Number(value.core.pay.amountInNative) > 5500000) {
           // for evm， only usdc is supported now. Transfer usedc to evm forward address

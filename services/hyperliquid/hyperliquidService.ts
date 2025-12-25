@@ -72,7 +72,7 @@ export class HyperliquidService {
 
   // Subscribe to all mids
   public async subscribeToAllMids(callback: (data: AllMidsWsEvent) => void) {
-    return await this.subscriptionClient.allMids(callback);
+    return await this.subscriptionClient.allMids({ dex: 'ALL_DEXS' }, callback);
   }
 
   // Subscribe to market data updates

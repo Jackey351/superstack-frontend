@@ -4,13 +4,12 @@
 import { Card, CardContent } from '@/components/ui/card';
 import SocialGraphIcon from '@/public/social_graph.svg';
 import RefMobile from '@/public/ref_mobile.png';
-import Copy from '@/public/content_copy.svg';
 import { useReferral } from '@/hooks/use-referral';
 import { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import ExternalLink from '@/public/external_link.svg';
 // import { requestTelegramBindV2 } from '@/api/telegram';
-import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 // import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -37,8 +36,7 @@ declare global {
 
 export default function RewardsPage() {
   const t = useTranslations();
-  const { wallet } = useActiveWallet();
-  const { connect } = useConnect();
+  const { wallet, connect } = useActiveWallet();
   const [referralUrlPrefix, setReferralUrlPrefix] = useState('');
   const [referralUrlSuffix, setReferralUrlSuffix] = useState('');
   const [isEdit, setIsEdit] = useState(false);
@@ -440,17 +438,22 @@ export default function RewardsPage() {
                     />
                   )}
                 </div>
-                <div className="flex items-center justify-center rounded-lg border border-white/2 bg-white/5 p-3">
-                  {isEdit ? (
-                    <div className={'size-4 [&_svg]:size-[18px]'}>
-                      <Copy className="text-slate-500" />
-                    </div>
-                  ) : (
-                    <CopyIcon
-                      value={`${referralUrlPrefix}${referralUrlSuffix}`}
-                      className="text-white [&_svg]:size-[18px]"
-                    />
+                <div
+                  className={cn(
+                    'rounded-lg border border-white/2 bg-white/5',
+                    !isEdit &&
+                      'transition-colors duration-200 hover:bg-white/8',
+                    isEdit && 'pointer-events-none',
                   )}
+                >
+                  <CopyIcon
+                    value={`${referralUrlPrefix}${referralUrlSuffix}`}
+                    className="!size-auto p-3"
+                    iconClassName={cn(
+                      '!size-[18px]',
+                      isEdit ? 'text-slate-500' : 'text-white',
+                    )}
+                  />
                 </div>
               </div>
               <div className={errorType === -1 ? 'invisible h-4' : ''}>

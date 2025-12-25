@@ -4,24 +4,23 @@ import {
   Transaction,
   Connection,
 } from '@solana/web3.js';
-import { WalletClient } from 'superstack-wallet-sdk';
 import BigNumber from 'bignumber.js';
 import { SOL_DECIMALS } from '@/constants';
 
 export async function checkSolanaGas({
-  wallet,
+  solanaAddress,
   payAmountInNativeDecimals,
   transactionType,
   toAddress,
   contractCallFeeMultiplier = 2,
 }: {
-  wallet: WalletClient;
+  solanaAddress: string;
   payAmountInNativeDecimals: string;
   transactionType: 'transfer' | 'contract_call';
   toAddress?: string;
   contractCallFeeMultiplier?: number;
 }) {
-  const fromPubkey = new PublicKey(wallet.solanaAddress!);
+  const fromPubkey = new PublicKey(solanaAddress);
 
   // Validate parameters based on transaction type
   if (transactionType === 'transfer' && !toAddress) {

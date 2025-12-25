@@ -1,5 +1,4 @@
 import { Button } from '@/components/ui/button';
-import { useWalletConnectContext } from '@/components/WalletConnect/context';
 import { useSettings } from '@/hooks/use-settings';
 import { isValidNumber } from '@/lib/isValidNumber';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
@@ -13,15 +12,14 @@ const QuickTradeButton: FC = () => {
   const [tradeLoading, setTradeLoading] = useState(false);
   const { calculator, placeMarketOrder } = useOrderService();
   const { quickTradeSettings } = useSettings();
-  const { setIsOpen } = useWalletConnectContext();
-  const { wallet } = useActiveWallet();
+  const { wallet, connect } = useActiveWallet();
 
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
       e.preventDefault();
       if (!wallet?.solanaAddress) {
-        setIsOpen(true);
+        connect();
         return;
       }
       calculator.handlePayAmountInUSDChange({
@@ -40,7 +38,7 @@ const QuickTradeButton: FC = () => {
       calculator,
       placeMarketOrder,
       quickTradeSettings.buy,
-      setIsOpen,
+      connect,
       wallet?.solanaAddress,
     ],
   );

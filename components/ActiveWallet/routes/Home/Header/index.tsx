@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
-import { X, Settings } from 'lucide-react';
+import { X, Settings, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import AccountName from './AccountName';
 import VaultIcon from '@/public/vault.svg';
@@ -8,7 +8,6 @@ import SubAccountIcon from '@/public/person.svg';
 import { useActiveWallet } from '@/context/wallet';
 import { useVault } from '@/hooks/use-vault';
 import AccountSelector from '@/components/AccountSelector';
-import { useActiveWalletContext } from '@/components/ActiveWallet/context';
 import { useMisc } from '@/hooks/use-misc';
 
 const Header = () => {
@@ -18,61 +17,49 @@ const Header = () => {
   } = useVault();
   const { wallet, hyperliquidSubAccounts } = useActiveWallet();
   const [accountSelectorOpen, setAccountSelectorOpen] = useState(false);
-  const hasMultipleAccounts =
-    userLeadingVaults.data.length > 0 || hyperliquidSubAccounts.length > 0;
   const { accountName } = useMisc();
-  const { drawerAnimationEnded } = useActiveWalletContext();
 
   const handleClose = useCallback(() => {
     window.dispatchEvent(new Event('wallet-close'));
-  }, []);
-  const handleMouseEnter = useCallback(() => {
-    if (!hasMultipleAccounts || !drawerAnimationEnded) return;
-    setAccountSelectorOpen(true);
-  }, [hasMultipleAccounts, drawerAnimationEnded]);
-  const handleMouseLeave = useCallback(() => {
-    setAccountSelectorOpen(false);
   }, []);
 
   return (
     <div className="flex items-center justify-between px-4">
       <div className="flex items-center justify-center gap-2.5 py-1">
-        <div
-          className="flex items-center gap-2"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-        >
-          {wallet?.isHyperliquidVaultEthereumAddress ? (
-            <VaultIcon className="size-5 text-slate-500" />
-          ) : wallet?.isHyperliquidSubAccountEthereumAddress ? (
-            <SubAccountIcon className="size-3 text-slate-500" />
-          ) : (
-            <WalletAvatar className="size-5" />
-          )}
-          <div className="flex items-center gap-2">
-            <span className="cursor-pointer text-base">
-              {wallet?.isHyperliquidVaultEthereumAddress
-                ? userLeadingVaults.data.find(
-                    (vault) => vault.address === wallet?.ethereumAddress,
-                  )?.name
-                : wallet?.isHyperliquidSubAccountEthereumAddress
-                  ? hyperliquidSubAccounts.find(
-                      (subAccount) =>
-                        subAccount.subAccountUser === wallet?.ethereumAddress,
+        <AccountSelector
+          open={accountSelectorOpen}
+          onOpenChange={setAccountSelectorOpen}
+          trigger={
+            <div className="group flex cursor-pointer items-center gap-2">
+              {wallet?.isHyperliquidVaultEthereumAddress ? (
+                <VaultIcon className="size-5 text-slate-500" />
+              ) : wallet?.isHyperliquidSubAccountEthereumAddress ? (
+                <SubAccountIcon className="size-3 text-slate-500" />
+              ) : (
+                <WalletAvatar className="size-5" />
+              )}
+              <span className="text-base">
+                {wallet?.isHyperliquidVaultEthereumAddress
+                  ? userLeadingVaults.data.find(
+                      (vault) => vault.address === wallet?.ethereumAddress,
                     )?.name
-                  : accountName}
-            </span>
-            {hasMultipleAccounts && (
-              <AccountSelector
-                showAddress={false}
-                showCheck
-                open={accountSelectorOpen}
-                onOpenChange={setAccountSelectorOpen}
-                showWalletTrigger={false}
+                  : wallet?.isHyperliquidSubAccountEthereumAddress
+                    ? hyperliquidSubAccounts.find(
+                        (subAccount) =>
+                          subAccount.subAccountUser === wallet?.ethereumAddress,
+                      )?.name
+                    : accountName}
+              </span>
+              <ChevronDown
+                className={`size-4 transition-colors duration-200 ${
+                  accountSelectorOpen
+                    ? 'text-slate-50'
+                    : 'text-slate-500 group-hover:text-slate-50'
+                }`}
               />
-            )}
-          </div>
-        </div>
+            </div>
+          }
+        />
         <AccountName />
       </div>
       <div className="flex items-center gap-4">

@@ -1,5 +1,5 @@
-import * as clique from 'superstack-wallet-sdk';
 import * as viem from 'viem';
+import { WalletClient } from 'superstack-wallet-sdk';
 
 // Uniswap V3 SwapRouter ABI
 const SWAP_ROUTER_ABI = [
@@ -11,13 +11,15 @@ const SWAP_ROUTER_ABI = [
 const SWAP_ROUTER_ADDRESS = '0x4E2960a8cd19B467b82d26D83fAcb0fAE26b094D';
 
 export class HyperSwapV3Service {
-  private wallet?: clique.WalletClient;
+  private wallet?: WalletClient;
+  private ethereumAddress?: `0x${string}`;
 
-  constructor(wallet?: clique.WalletClient) {
+  constructor(wallet?: WalletClient, ethereumAddress?: `0x${string}`) {
     this.wallet = wallet;
+    this.ethereumAddress = ethereumAddress;
   }
 
-  public setWallet(wallet?: clique.WalletClient): void {
+  public setWallet(wallet?: WalletClient): void {
     if (!wallet) {
       this.wallet = undefined;
       return;
@@ -120,7 +122,7 @@ export class HyperSwapV3Service {
             tokenIn,
             tokenOut,
             fee,
-            recipient: this.wallet.ethereumAddress,
+            recipient: this.ethereumAddress,
             deadline: swapDeadline,
             amountIn: amountInWei,
             amountOutMinimum: amountOutMinWei,

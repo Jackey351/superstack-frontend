@@ -1,21 +1,17 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { UseFormReturn } from 'react-hook-form';
 import { borrowActionsSchema } from '../schema';
 import { z } from 'zod';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  CollateralAsset,
-  CrossMarginBorrowQuoteResponse,
-  UserOpenPositionsResponse,
-  useActiveWallet,
-} from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { BorrowActionsType } from './types';
 import { isValidNumber } from '@/lib/isValidNumber';
 import BigNumber from 'bignumber.js';
 import { USD_DECIMALS } from '@/constants';
 import { TokenView } from '@/services/OrderService/types';
 import { MIN_BORROW_AMOUNT } from '.';
-import { from, NEVER, Subject } from 'rxjs';
+import { NEVER, Subject } from 'rxjs';
 import { filter, tap, switchMap } from 'rxjs/operators';
 
 export function useCalculator({
@@ -27,13 +23,13 @@ export function useCalculator({
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
-  currentPosition: UserOpenPositionsResponse['positions'][number] | undefined;
+  currentPosition: any | undefined;
   selectedCollateralToken: TokenView | null;
   isOpen: boolean;
 }) {
   const { wallet } = useActiveWallet();
   const [borrowQuote, setBorrowQuote] = useState<{
-    quote: CrossMarginBorrowQuoteResponse | undefined;
+    quote: any | undefined;
     error: Error | undefined;
     isFetching: boolean;
   }>({
@@ -61,21 +57,23 @@ export function useCalculator({
         position_id: currentPosition?.position_id ?? '',
       },
     ],
-    queryFn: ({ queryKey: [, params] }) => {
-      return wallet?.getCrossMarginRepayQuote(params);
-    },
+    // queryFn: ({ queryKey: [, params] }) => {
+    //   return wallet?.getCrossMarginRepayQuote(params);
+    // },
+    queryFn: () => undefined,
     enabled:
+      false &&
       !!wallet &&
       !!currentPosition?.position_id &&
       type === BorrowActionsType.Repay &&
       isOpen,
-    refetchInterval: (query) => {
-      const expiresAt = query.state.data?.expires_at;
-      if (!expiresAt) return 30000;
-      const now = Date.now();
-      const diff = Math.max(expiresAt - now - 5000, 30000);
-      return diff;
-    },
+    // refetchInterval: (query) => {
+    //   const expiresAt = query.state.data?.expires_at;
+    //   if (!expiresAt) return 30000;
+    //   const now = Date.now();
+    //   const diff = Math.max(expiresAt - now - 5000, 30000);
+    //   return diff;
+    // },
   });
 
   const handleBorrowCollateralAmountInUSDChange = useCallback(
@@ -207,15 +205,16 @@ export function useCalculator({
             isFetching: true,
           });
         }),
-        switchMap((value) => {
+        switchMap(() => {
           if (!wallet) {
             return NEVER;
           }
-          return from(
-            wallet?.getCrossMarginBorrowQuote({
-              collateral_assets: { [CollateralAsset.HypercoreSpotBTC]: value },
-            }),
-          );
+          return NEVER;
+          // return from(
+          //   wallet?.getCrossMarginBorrowQuote({
+          //     collateral_assets: { [CollateralAsset.HypercoreSpotBTC]: value },
+          //   }),
+          // );
         }),
       )
       .subscribe({
@@ -223,15 +222,15 @@ export function useCalculator({
           if (borrowQuoteRefreshTimer.current) {
             clearTimeout(borrowQuoteRefreshTimer.current);
           }
-          borrowQuoteRefreshTimer.current = setTimeout(
-            () => {
-              collateralAmountSubject.current.next(
-                result.collateral_asset_infos[CollateralAsset.HypercoreSpotBTC]
-                  .amount,
-              );
-            },
-            Math.min(Math.max(result.expires_at - Date.now() - 5000, 0), 30000),
-          );
+          // borrowQuoteRefreshTimer.current = setTimeout(
+          //   () => {
+          //     collateralAmountSubject.current.next(
+          //       result.collateral_asset_infos[CollateralAsset.HypercoreSpotBTC]
+          //         .amount,
+          //     );
+          //   },
+          //   Math.min(Math.max(result.expires_at - Date.now() - 5000, 0), 30000),
+          // );
           setBorrowQuote({
             quote: result,
             error: undefined,

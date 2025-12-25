@@ -64,7 +64,8 @@ export function useGetSolUsdcBalance(
   }, [address]);
 
   useEffect(() => {
-    if (enabled) {
+    // not support solana
+    if (enabled && false) {
       getSolUsdcBalance();
     }
   }, [address, getSolUsdcBalance, enabled]);

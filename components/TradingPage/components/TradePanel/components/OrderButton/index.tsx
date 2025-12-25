@@ -9,7 +9,6 @@ import { useTranslations } from 'next-intl';
 import { useButtonStatus } from './useButtonStatus';
 import { useIsExported } from '@/context/exported';
 import Tooltip from '@/components/Tooltip';
-import { useWalletConnectContext } from '@/components/WalletConnect/context';
 import { useTradingPageContext } from '@/components/TradingPage/context';
 
 const OrderButton: FC<{
@@ -18,8 +17,7 @@ const OrderButton: FC<{
 }> = ({ className, setLoading }) => {
   const t = useTranslations();
   const [isMounted, setIsMounted] = useState(false);
-  const { wallet } = useActiveWallet();
-  const { setIsOpen } = useWalletConnectContext();
+  const { wallet, connect } = useActiveWallet();
   const { setCurrentBaseToken } = useTradingPageContext();
   const {
     placeMarketOrder,
@@ -44,7 +42,7 @@ const OrderButton: FC<{
       try {
         if (!wallet?.solanaAddress) {
           // connect();
-          setIsOpen(true);
+          connect();
           return;
         }
 
@@ -108,7 +106,7 @@ const OrderButton: FC<{
       placeStopLossOrder,
       placeTwapOrder,
       setCurrentBaseToken,
-      setIsOpen,
+      connect,
       setLoading,
       tradingToken.availableBasePayTokens,
       tradingToken.chain,

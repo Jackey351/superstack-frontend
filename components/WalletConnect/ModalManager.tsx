@@ -6,17 +6,13 @@ export class ModalManager implements IModalManager {
     isLoading?: boolean;
     onClose?: () => void;
     onLogin?: (walletInfo: WalletInfo) => void;
-    isBackup?: boolean;
   }) {
-    console.log('showLoginModal' + (params.isBackup ? 'Backup' : ''));
-    dispatchEvent(
-      new CustomEvent('showLoginModal' + (params.isBackup ? 'Backup' : ''), {
-        detail: params,
-      }),
-    );
+    setTimeout(() => {
+      dispatchEvent(new CustomEvent('showLoginModal', { detail: params }));
+    }, 0);
   }
 
-  hideModal(isBackup?: boolean) {
-    dispatchEvent(new CustomEvent('hideModal' + (isBackup ? 'Backup' : '')));
+  hideModal() {
+    dispatchEvent(new CustomEvent('hideModal'));
   }
 }

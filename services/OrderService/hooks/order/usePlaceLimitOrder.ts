@@ -8,7 +8,6 @@ import {
   OrderType,
 } from '../../types';
 import { makeHyperCoreOrder } from './makeHyperCoreOrder';
-import { useActiveWallet as useActiveWalletClique } from 'superstack-wallet-sdk';
 import { useActiveWallet } from '@/context/wallet';
 import { makeHyperPerpsOrder } from './makeHyperPerpsOrder';
 import { makeJupiterLimitOrder } from './makeJupiterLimitOrder';
@@ -47,7 +46,6 @@ export function usePlaceLimitOrder({
   const lighterAccountInfo = useLighterAccount();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
-  const { wallet: cliqueWallet } = useActiveWalletClique();
   const { spotSettings } = useSettings();
   const handleBridge = useBridge();
   const handleCheckBridge = useCheckBridge({ payToken, receiveToken, form });
@@ -60,7 +58,11 @@ export function usePlaceLimitOrder({
       if (isExported) {
         throw new Error(t('restricted_from_export'));
       }
-      if (!wallet?.ethereumAddress || !wallet?.solanaAddress || !cliqueWallet) {
+      if (
+        !wallet?.ethereumAddress ||
+        !wallet?.solanaAddress ||
+        !wallet?.walletAPI
+      ) {
         throw new Error('Wallet not connected');
       }
 
@@ -125,6 +127,7 @@ export function usePlaceLimitOrder({
             disabled: false,
             step: () => {
               return makeLighterPerpsOrder({
+                wallet: wallet.walletAPI!,
                 orderType,
                 payToken,
                 receiveToken,
@@ -176,7 +179,8 @@ export function usePlaceLimitOrder({
                   receiveAmountInNativeDecimals:
                     values.core.receive.amountInNativeDecimals,
                 },
-                wallet: cliqueWallet,
+                wallet: wallet.walletAPI!,
+                solanaAddress: wallet.solanaAddress,
               });
             },
             toastMessage: t('Placing_order_message'),
@@ -209,7 +213,6 @@ export function usePlaceLimitOrder({
       t,
       tradeAction,
       wallet,
-      cliqueWallet,
       handleCheckBridge,
       lighterAccountInfo,
     ],

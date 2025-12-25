@@ -1,7 +1,9 @@
 'use client';
 
-import { Network } from 'superstack-wallet-sdk';
-import { WalletProvider as CliqueWalletProvider } from 'superstack-wallet-sdk';
+import {
+  WalletProvider as CliqueWalletProvider,
+  Network,
+} from 'superstack-wallet-sdk';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ModalManager } from '@/components/WalletConnect/ModalManager';
 import utc from 'dayjs/plugin/utc';

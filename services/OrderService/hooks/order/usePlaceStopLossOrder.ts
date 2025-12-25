@@ -78,6 +78,7 @@ export function usePlaceStopLossOrder({
         }
         case TokenChain.LighterPerps: {
           const res = await makeLighterPerpsStopLossOrder({
+            wallet: wallet.walletAPI!,
             orderType,
             token,
             values: form.getValues(),
@@ -96,20 +97,21 @@ export function usePlaceStopLossOrder({
       }
     },
     [
-      currentPreset,
-      form,
       isExported,
-      orderType,
-      token,
-      perpsFee.maker,
-      perpsFee.taker,
-      t,
-      tradeAction,
       wallet?.ethereumAddress,
       wallet?.solanaAddress,
       wallet?.isHyperliquidMainEthereumAddress,
       wallet?.userId,
-      lighterAccountInfo,
+      token,
+      t,
+      orderType,
+      form,
+      tradeAction,
+      currentPreset,
+      perpsFee.maker,
+      perpsFee.taker,
+      wallet?.walletAPI,
+      lighterAccountInfo?.account_index,
     ],
   );
 

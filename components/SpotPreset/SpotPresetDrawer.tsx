@@ -6,7 +6,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import PresetSettingIcon from '@/public/preset_setting.svg';
 import SpotPresetDrawerContent from './SpotPresetDrawerContent';
 import { SpotPresetSide } from './formSchema';
 import { mergeWith } from 'lodash-es';
@@ -17,7 +16,6 @@ import { spotPresetFormSchema } from './formSchema';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
 import { useActiveWallet } from '@/context/wallet';
-import { useWalletConnectContext } from '../WalletConnect/context';
 
 const SpotPresetDrawer: FC<{
   trigger: React.ReactNode;
@@ -31,8 +29,7 @@ const SpotPresetDrawer: FC<{
     resolver: zodResolver(spotPresetFormSchema),
     defaultValues: spotSettings,
   });
-  const { wallet } = useActiveWallet();
-  const { setIsOpen } = useWalletConnectContext();
+  const { wallet, connect } = useActiveWallet();
   const handleSave = useCallback(
     (values: z.infer<typeof spotPresetFormSchema>) => {
       const newSettings = mergeWith(values, spotSettings, (obj, src) => {
@@ -68,7 +65,7 @@ const SpotPresetDrawer: FC<{
         asChild
         onClick={(e) => {
           if (!wallet?.solanaAddress) {
-            setIsOpen(true);
+            connect();
             e.preventDefault();
           }
         }}
@@ -81,12 +78,9 @@ const SpotPresetDrawer: FC<{
         }}
         className="bg-white-100-gradient border-white-200 flex max-w-[400px]! flex-col p-0 backdrop-blur-[50px]"
       >
-        <DialogHeader className="border-white-200 flex h-12 justify-center border-b px-4 py-3">
-          <DialogTitle>
-            <div className="flex items-center gap-2">
-              <PresetSettingIcon className="mb-0.5 size-3.5 flex-shrink-0 text-slate-50" />
-              <span className="text-base font-normal">{t('Settings')}</span>
-            </div>
+        <DialogHeader className="border-white-200 flex h-[48px] w-full justify-center border-b">
+          <DialogTitle className="relative flex w-full items-center justify-center px-5 pt-0.5 text-base font-normal">
+            {t('Settings')}
           </DialogTitle>
         </DialogHeader>
         <div className="flex flex-1 flex-col overflow-hidden px-1">

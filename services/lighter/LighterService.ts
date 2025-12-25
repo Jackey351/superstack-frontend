@@ -10,8 +10,8 @@ import {
   OrderBookDetail,
 } from './types';
 import { isHyperliquidTestnet } from '@/constants';
-import { requestLighterAuth } from '@/api/lighter';
 import { Deposit, Order, Transfer, Withdraw } from '@/api/activity';
+import { WalletClient } from 'superstack-wallet-sdk';
 // import { requestLighterAuth } from '@/api/lighter';
 
 export class LighterService {
@@ -23,8 +23,13 @@ export class LighterService {
     number | string,
     { token: string; expiresAt: number }
   >();
+  private wallet?: WalletClient;
 
   constructor() {}
+
+  public setWallet(wallet?: WalletClient): void {
+    this.wallet = wallet;
+  }
 
   async getOrderBooks() {
     const response = await fetch(`${this.basePath}/api/v1/orderBooks`);
@@ -354,6 +359,9 @@ export class LighterService {
     | undefined
   > {
     try {
+      if (!this.wallet) {
+        return;
+      }
       const auth = this.auth.get(account_index);
       const expiresInMs = 60 * 60 * 1000;
       if (auth && expiresInMs + Date.now() < auth.expiresAt) {
@@ -362,15 +370,18 @@ export class LighterService {
           expiresAt: auth.expiresAt,
         };
       }
-      const authInfo = await requestLighterAuth({
-        account_index,
+      const authInfo = await this.wallet.lighterAuth({
+        lighter_account_index: account_index,
         expires_in_ms: expiresInMs,
       });
       this.auth.set(account_index, {
         token: authInfo.auth,
-        expiresAt: authInfo.expiresAt,
+        expiresAt: authInfo.expires_at,
       });
-      return authInfo;
+      return {
+        auth: authInfo.auth,
+        expiresAt: authInfo.expires_at,
+      };
     } catch (error) {
       console.error('Failed to initialize auth:', error);
     }

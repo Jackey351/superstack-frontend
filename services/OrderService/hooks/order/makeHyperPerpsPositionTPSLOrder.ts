@@ -16,7 +16,7 @@ export async function makeHyperPerpsPositionTPSLOrder({
   slippagePercent,
   alreadyHasTPOrder,
   alreadyHasSLOrder,
-  // walletAddress,
+  walletAddress,
   vaultAddress,
   t,
   fee,
@@ -148,6 +148,7 @@ export async function makeHyperPerpsPositionTPSLOrder({
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress,
+      walletAddress,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

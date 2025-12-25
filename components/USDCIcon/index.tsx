@@ -12,6 +12,7 @@ const USDCIcon: FC<{
 }> = ({ className, imgProps }) => {
   return (
     <Image
+      unoptimized
       src={USDCImage}
       alt="usdc"
       className={cn('size-4', className)}

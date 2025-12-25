@@ -4,13 +4,11 @@ import { IntlFunc } from '@/types';
 import { PERPS_MIN_ORDER_SIZE_IN_USD } from '@/constants';
 import { orderSchema } from '../../formSchema';
 import z from 'zod';
-import {
-  LighterOrderAction,
-  requestBuildLighterTransaction,
-} from '@/api/lighter';
 import { lighterService } from '@/services/lighter';
+import { LighterOrderParams, WalletClient } from 'superstack-wallet-sdk';
 
 export async function makeLighterTwapOrder({
+  wallet,
   payToken,
   receiveToken,
   values,
@@ -19,6 +17,7 @@ export async function makeLighterTwapOrder({
   accountIndex,
   apiKeyIndex,
 }: {
+  wallet: WalletClient;
   payToken: TokenView;
   receiveToken: TokenView;
   values: z.infer<typeof orderSchema>;
@@ -91,24 +90,32 @@ export async function makeLighterTwapOrder({
       account_index: accountIndex,
       api_key_index: 0,
     });
-    const placeOrderParams: LighterOrderAction = {
-      type: 'order',
-      market_index: receiveToken.lighterMarketId,
-      base_amount: Number(size),
-      price: 0,
-      side: isLongOrder ? 'buy' : 'sell',
-      order_type: 'twap',
-      from_account_index: accountIndex,
-      api_key_index: apiKeyIndex,
-      nonce,
-      account_index: accountIndex,
+    const placeOrderParams = {
+      type: 'Order',
+      data: {
+        market_index: receiveToken.lighterMarketId,
+        base_amount: Number(size),
+        price: 0,
+        side: isLongOrder ? 'buy' : 'sell',
+        order_type: 'twap',
+        from_account_index: accountIndex,
+        api_key_index: apiKeyIndex,
+        nonce,
+        account_index: accountIndex,
+        expired_at: Date.now() + 10 * 60 * 1000,
+      },
     };
 
     if (isDryRun || isDev) {
       console.log('[Place Order Params] ', placeOrderParams);
     }
 
-    const txResponse = await requestBuildLighterTransaction(placeOrderParams);
+    const txResponse = await wallet.lighterBuildTransaction(
+      placeOrderParams as {
+        type: 'Order';
+        data: LighterOrderParams;
+      },
+    );
 
     if (isDryRun || isDev) {
       console.log('[PlaceOrder TX Response] ', txResponse);

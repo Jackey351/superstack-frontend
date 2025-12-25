@@ -6,19 +6,26 @@ export async function sendHypercoreSpot({
   toAddress,
   payAmountInNative,
   token,
+  walletAddress,
 }: {
   toAddress: string;
   payAmountInNative: string;
   token: AccountToken;
+  walletAddress: string;
 }) {
   try {
     // await collectHyperliquidBalance(walletAddress, 'toPerps');
 
-    const res = await hyperliquidService.orders?.spotSend({
-      amount: payAmountInNative,
-      destination: toAddress as Hex,
-      token: `${token.symbol}:${token.address as Hex}`,
-    });
+    const res = await hyperliquidService.orders?.spotSend(
+      {
+        amount: payAmountInNative,
+        destination: toAddress as Hex,
+        token: `${token.symbol}:${token.address as Hex}`,
+      },
+      {
+        walletAddress: walletAddress,
+      },
+    );
 
     if (res?.status === 'ok') {
       return '';

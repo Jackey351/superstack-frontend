@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import { LeverageType, TokenChain, TradeIntent, TradeSide } from '../../types';
-import { useActiveWallet as useActiveWalletClique } from 'superstack-wallet-sdk';
 import { useSettings } from '@/hooks/use-settings';
 import { closeHyperPerpsPosition } from './closeHyperPerpsPosition';
 import { closeHyperCorePosition } from './closeHyperCorePosition';
@@ -56,7 +55,6 @@ export function useClosePosition() {
   const lighterState = useLighter();
   const { wallet } = useActiveWallet();
   const lighterAccountInfo = useLighterAccount();
-  const { wallet: cliqueWallet } = useActiveWalletClique();
   const baseTokenList = useBaseTokenList(
     {
       symbol: '',
@@ -78,7 +76,11 @@ export function useClosePosition() {
       if (isExported) {
         throw new Error(t('restricted_from_export'));
       }
-      if (!wallet?.ethereumAddress || !wallet?.solanaAddress || !cliqueWallet) {
+      if (
+        !wallet?.ethereumAddress ||
+        !wallet?.solanaAddress ||
+        !wallet?.walletAPI
+      ) {
         throw new Error('Wallet not connected');
       }
       switch (params.chain) {
@@ -185,6 +187,7 @@ export function useClosePosition() {
             .abs()
             .times(Number(params.percent) / 100);
           const res = await closeLighterPerpsPosition({
+            wallet: wallet.walletAPI,
             token,
             size: formatPerpsSize(size, token.sizeDecimals),
             slippagePercent: Number(currentPreset.perpsSlippage),
@@ -234,7 +237,9 @@ export function useClosePosition() {
                   side: TradeSide.Long,
                   intent: TradeIntent.Close,
                 },
-                wallet: cliqueWallet,
+                wallet: wallet.walletAPI,
+                solanaAddress: wallet.solanaAddress,
+                userId: wallet.userId ?? '',
                 dynamicSlippage: false,
                 slippagePercent: Number(currentPreset.spotSlippage),
                 priority: currentPreset.priority,
@@ -262,7 +267,8 @@ export function useClosePosition() {
                     .decimalPlaces(0, BigNumber.ROUND_DOWN)
                     .toString(),
                 },
-                wallet: cliqueWallet,
+                solanaAddress: wallet.solanaAddress,
+                wallet: wallet.walletAPI!,
               });
               dispatchEvent(new Event('trade-success'));
               return res;
@@ -291,7 +297,6 @@ export function useClosePosition() {
       spotFee.taker,
       t,
       wallet,
-      cliqueWallet,
       lighterState,
       lighterAccountInfo,
     ],

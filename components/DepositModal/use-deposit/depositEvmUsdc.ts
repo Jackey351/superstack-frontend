@@ -13,10 +13,9 @@ import {
   getEvmUsdcContractAddress,
   getChainName,
 } from './utils';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { getAccountInfo, lighterService } from '@/services/lighter';
 import { recordLighterDepositActivity } from '@/api/activity';
-import { requestChangeKey } from '@/api/lighter';
 import { _setTimeout } from '.';
 import { retry } from '@/lib/retry';
 // import { useBridge } from '@/services/OrderService/hooks/bridge/useBridge';
@@ -85,7 +84,12 @@ export const useDepositEvmUsdc = () => {
           );
           const accountIndex = accountList[0].account_index;
           try {
-            await retry(() => requestChangeKey(accountIndex));
+            await retry(() =>
+              wallet?.walletAPI?.lighterChangeKey({
+                lighter_account_index: accountIndex!,
+                wallet_address: wallet?.ethereumAddress,
+              }),
+            );
             localStorage.removeItem('retry_request_change_key');
           } catch (_error) {
             localStorage.setItem(
@@ -105,7 +109,7 @@ export const useDepositEvmUsdc = () => {
     getBridgeStatusInterval = setInterval(() => {
       accountOpening();
     }, 5000);
-  }, [wallet?.ethereumAddress]);
+  }, [wallet, wallet?.ethereumAddress]);
 
   const transferUsdc = useCallback(
     async (
@@ -240,7 +244,12 @@ export const useDepositEvmUsdc = () => {
               );
               const accountIndex = accountList[0].account_index;
               try {
-                await retry(() => requestChangeKey(accountIndex));
+                await retry(() =>
+                  wallet?.walletAPI?.lighterChangeKey({
+                    lighter_account_index: accountIndex!,
+                    wallet_address: evmAddress,
+                  }),
+                );
                 localStorage.removeItem('retry_request_change_key');
               } catch (_error) {
                 localStorage.setItem(
@@ -296,6 +305,7 @@ export const useDepositEvmUsdc = () => {
       return tx;
     },
     [
+      wallet,
       evmAddress,
       chainId,
       setDepositStatus,
@@ -303,7 +313,6 @@ export const useDepositEvmUsdc = () => {
       targetChain,
       publicClient,
       switchChainAsync,
-      wallet?.ethereumAddress,
       accountInfo,
     ],
   );

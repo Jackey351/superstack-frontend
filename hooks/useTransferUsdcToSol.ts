@@ -1,4 +1,4 @@
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 
 import { useCallback, useEffect, useRef } from 'react';
 import { useGetSolUsdcBalance } from '@/components/DepositModal/use-deposit/getSolUsdcBalance';
@@ -34,7 +34,9 @@ export const useTransferUsdcToSol = () => {
       if (!solanaAddress) return;
       if (isPendingRef.current) return;
       isPendingRef.current = true;
-      const solBalance = await wallet.getSolanaBalance();
+      const solBalance = await wallet?.walletAPI?.getSolanaBalance(
+        wallet?.solanaAddress ?? '',
+      );
       const solUsdc = await getSolUsdcBalanceRef.current();
       const solUsdcBalance = BigNumber(solUsdc.displayAmount).toNumber();
       let usdcAmountToTransfer = BigNumber(solToUsdcRef.current)
@@ -72,15 +74,16 @@ export const useTransferUsdcToSol = () => {
     }
   }, [solanaAddress, wallet]);
 
-  useEffect(() => {
-    checkAndTransferUsdcToSol();
-    return () => {
-      if (intervalRef.current) {
-        clearTimeout(intervalRef.current);
-        intervalRef.current = null;
-      }
-    };
-  }, [checkAndTransferUsdcToSol]);
+  // useEffect(() => {
+  //   checkAndTransferUsdcToSol();
+  //   return () => {
+  //     if (intervalRef.current) {
+  //       clearTimeout(intervalRef.current);
+  //       intervalRef.current = null;
+  //     }
+  //   };
+  // }, [checkAndTransferUsdcToSol]);
+
   useEffect(() => {
     handleBridgeRef.current = handleBridge;
     solToUsdcRef.current = solToUsdc;

@@ -2,7 +2,7 @@ import { usePublicClient } from 'wagmi';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
 import { HYPERLIQUID_USDC_MINT, SOLANA_USDC_MINT } from '@/constants';
 import { createDlnOrderTx, DlnOrder, getDlnOrderDetail } from '@/api/debridge';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { NetworkType } from '@/components/WithdrawToModal/store';
 import { erc20Abi, formatUnits } from 'viem';
 import bs58 from 'bs58';
@@ -58,7 +58,7 @@ export default function useWithdrawWithDebridge() {
   }) => {
     let withdrawTx: `0x${string}` | undefined;
 
-    if (!wallet) {
+    if (!wallet || !wallet.walletAPI) {
       throw new Error('Wallet is not connected');
     }
 
@@ -93,14 +93,12 @@ export default function useWithdrawWithDebridge() {
       const allowancePayload = await createDlnOrderTx(params);
 
       const spender = allowancePayload.tx.allowanceTarget;
-      console.log({ spender });
       if (!spender) {
         throw new Error(
           "Transaction request is missing the 'to' address (spender).",
         );
       }
       setSigningStatus?.();
-      console.log(selectedToken.address, wallet?.ethereumAddress);
       const allowance = await publicClient?.readContract({
         address: selectedToken.address as `0x${string}`,
         abi: erc20Abi,
@@ -108,12 +106,10 @@ export default function useWithdrawWithDebridge() {
         args: [wallet?.ethereumAddress as `0x${string}`, spender],
       });
       const allowanceValue = allowancePayload.tx.allowanceValue;
-      console.log({ allowance, allowanceValue }, BigInt(allowanceValue));
       if (
         (allowance as bigint) < BigInt(allowanceValue)
         // BigInt(amountInNativeDecimals)
       ) {
-        console.log(1111);
         // const tx = await writeContractAsync({
         //   address: selectedToken.address as `0x${string}`,
         //   abi: erc20Abi,
@@ -140,21 +136,24 @@ export default function useWithdrawWithDebridge() {
         try {
           const amount = formatUnits(allowanceValue, 6);
 
-          const { raw_transaction } = await wallet.buildTransaction({
-            type: 'Erc20Approve',
-            data: {
-              chain_id: chainTypeToChainId[sourceChain],
-              token: HYPERLIQUID_USDC_MINT,
-              spender,
-              amount,
-              decimals: 6,
+          const { raw_transaction } = await wallet?.walletAPI?.buildTransaction(
+            {
+              wallet_address: wallet?.ethereumAddress,
+              type: 'Erc20Approve',
+              data: {
+                chain_id: chainTypeToChainId[sourceChain],
+                token: HYPERLIQUID_USDC_MINT,
+                spender,
+                amount,
+                decimals: 6,
+              },
             },
-          });
+          );
           const bytes = bs58.decode(raw_transaction);
           approveTx =
             `0x${Buffer.from(bytes).toString('hex')}` as `0x${string}`;
         } catch (error) {
-          throw new Error(`Failed to send deposit transaction: ${error}`);
+          throw new Error(`Failed to buildTransaction: ${error}`);
         }
 
         if (!approveTx) {
@@ -195,29 +194,31 @@ export default function useWithdrawWithDebridge() {
       // }
 
       setBridgingStatus?.();
-      const { raw_transaction, metadata } = await wallet.buildTransaction({
-        type: 'DeBridgeDlnOrderTx',
-        data: {
-          request: {
-            srcChainId: chainTypeToChainId[sourceChain],
-            dstChainId: chainTypeToChainId[targetChain],
-            srcChainTokenIn: selectedToken.address,
-            srcChainTokenInAmount: amountInNativeDecimals,
-            dstChainTokenOut:
-              targetChain === NetworkType.SOLANA
-                ? SOLANA_USDC_MINT
-                : (getEvmUsdcContractAddress(
-                    networkTypeToChainType[targetChain],
-                  ) ?? ''),
-            dstChainTokenOutAmount: 'auto',
-            dstChainTokenOutRecipient: toAddress,
-            dstChainOrderAuthorityAddress: toAddress,
-            senderAddress: wallet?.ethereumAddress ?? null,
-            srcChainOrderAuthorityAddress: wallet?.ethereumAddress ?? null,
-            // prependOperatingExpenses: true,
+      const { raw_transaction, metadata } =
+        await wallet?.walletAPI?.buildTransaction({
+          wallet_address: wallet?.ethereumAddress,
+          type: 'DeBridgeDlnOrderTx',
+          data: {
+            request: {
+              srcChainId: chainTypeToChainId[sourceChain],
+              dstChainId: chainTypeToChainId[targetChain],
+              srcChainTokenIn: selectedToken.address,
+              srcChainTokenInAmount: amountInNativeDecimals,
+              dstChainTokenOut:
+                targetChain === NetworkType.SOLANA
+                  ? SOLANA_USDC_MINT
+                  : (getEvmUsdcContractAddress(
+                      networkTypeToChainType[targetChain],
+                    ) ?? ''),
+              dstChainTokenOutAmount: 'auto',
+              dstChainTokenOutRecipient: toAddress,
+              dstChainOrderAuthorityAddress: toAddress,
+              senderAddress: wallet?.ethereumAddress ?? null,
+              srcChainOrderAuthorityAddress: wallet?.ethereumAddress ?? null,
+              // prependOperatingExpenses: true,
+            },
           },
-        },
-      });
+        });
 
       const bytes = bs58.decode(raw_transaction);
       withdrawTx = `0x${Buffer.from(bytes).toString('hex')}` as `0x${string}`;

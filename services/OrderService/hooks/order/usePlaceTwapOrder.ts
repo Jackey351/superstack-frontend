@@ -36,7 +36,11 @@ export function usePlaceTwapOrder({
       if (isExported) {
         throw new Error(t('restricted_from_export'));
       }
-      if (!wallet?.ethereumAddress || !wallet?.solanaAddress) {
+      if (
+        !wallet?.ethereumAddress ||
+        !wallet?.solanaAddress ||
+        !wallet?.walletAPI
+      ) {
         throw new Error('Wallet not connected');
       }
       const steps: Array<OrderStep> = [handleCheckBridge()];
@@ -68,6 +72,7 @@ export function usePlaceTwapOrder({
             disabled: false,
             step: () => {
               return makeLighterTwapOrder({
+                wallet: wallet.walletAPI!,
                 payToken,
                 receiveToken,
                 values: form.getValues(),
@@ -91,15 +96,18 @@ export function usePlaceTwapOrder({
       return result;
     },
     [
-      wallet,
-      payToken,
+      isExported,
+      wallet?.ethereumAddress,
+      wallet?.solanaAddress,
+      wallet?.isHyperliquidMainEthereumAddress,
+      handleCheckBridge,
       receiveToken,
+      t,
+      payToken,
       form,
       tradeAction,
-      t,
-      isExported,
-      handleCheckBridge,
-      lighterAccountInfo,
+      wallet?.walletAPI,
+      lighterAccountInfo?.account_index,
     ],
   );
 

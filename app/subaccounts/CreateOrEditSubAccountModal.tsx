@@ -1,4 +1,3 @@
-import { requestBuildLighterTransaction } from '@/api/lighter';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -21,7 +20,6 @@ import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { FC, useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { useWallet } from 'superstack-wallet-sdk';
 
 const CreateOrEditSubAccountModal: FC<{
   trigger: React.ReactNode;
@@ -29,12 +27,11 @@ const CreateOrEditSubAccountModal: FC<{
   subAccountAddress?: string;
 }> = ({ initialName, subAccountAddress, trigger }) => {
   const t = useTranslations();
-  const { refetchHyperliquidSubAccounts } = useActiveWallet();
+  const { refetchHyperliquidSubAccounts, wallet } = useActiveWallet();
   const [name, setName] = useState(initialName ?? '');
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const lighterAccountList = getAccountList();
-  const { wallet } = useWallet();
 
   const createLighterSubaccount = useCallback(
     async (metadata: { name: string; description: string }) => {
@@ -44,17 +41,19 @@ const CreateOrEditSubAccountModal: FC<{
           account_index: accountIndex,
           api_key_index: 0,
         });
-        const res = await requestBuildLighterTransaction({
-          type: 'create_sub_account',
-          from_account_index: accountIndex,
-          api_key_index: 0,
-          expired_at: Date.now() + 10 * 60 * 1000,
-          nonce,
-          account_index: accountIndex,
+        const res = await wallet?.walletAPI?.lighterBuildTransaction({
+          type: 'CreateSubAccount',
+          data: {
+            from_account_index: accountIndex,
+            api_key_index: 0,
+            expired_at: Date.now() + 10 * 60 * 1000,
+            nonce,
+            account_index: accountIndex,
+          },
         });
         await lighterService.sendTx({
-          tx_type: res?.tx_type,
-          tx_info: res?.tx_info,
+          tx_type: res?.tx_type ?? 0,
+          tx_info: res?.tx_info ?? '',
         });
         const accountList = await initializeAccountInfo(
           wallet?.ethereumAddress ?? '',
@@ -73,7 +72,7 @@ const CreateOrEditSubAccountModal: FC<{
         toast.error(t('lighter_sub_account_created_failed'));
       }
     },
-    [lighterAccountList, t, wallet?.ethereumAddress],
+    [lighterAccountList, t, wallet?.ethereumAddress, wallet?.walletAPI],
   );
 
   const handleSubmit = useCallback(async () => {
@@ -87,19 +86,29 @@ const CreateOrEditSubAccountModal: FC<{
         throw t('sub_account_name_length_restriction');
       }
       if (subAccountAddress) {
-        const res = await hyperliquidService.orders?.subAccountModify({
-          subAccountUser: subAccountAddress as `0x${string}`,
-          name: finalName,
-        });
+        const res = await hyperliquidService.orders?.subAccountModify(
+          {
+            subAccountUser: subAccountAddress as `0x${string}`,
+            name: finalName,
+          },
+          {
+            walletAddress: wallet?.ethereumAddress ?? '',
+          },
+        );
         await refetchHyperliquidSubAccounts();
         processHyperliquidError(res);
         toast.success(t('sub_account_updated_successfully'), {
           id: loadingToast,
         });
       } else {
-        const res = await hyperliquidService.orders?.createSubAccount({
-          name: finalName,
-        });
+        const res = await hyperliquidService.orders?.createSubAccount(
+          {
+            name: finalName,
+          },
+          {
+            walletAddress: wallet?.ethereumAddress ?? '',
+          },
+        );
         if (!IS_PROD_ENV) {
           const subAccounts = await refetchHyperliquidSubAccounts();
           const subAccountUser = subAccounts.data?.find(
@@ -138,6 +147,7 @@ const CreateOrEditSubAccountModal: FC<{
     refetchHyperliquidSubAccounts,
     name,
     createLighterSubaccount,
+    wallet?.ethereumAddress,
   ]);
 
   useEffect(() => {
@@ -154,7 +164,7 @@ const CreateOrEditSubAccountModal: FC<{
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="bg-white-100-gradient border-white-200 top-auto bottom-0 left-0 max-h-[50vh] w-full max-w-none! translate-x-0 translate-y-0 gap-0 overflow-y-auto border p-0 backdrop-blur-[50px] sm:top-[50%] sm:bottom-1/2 sm:bottom-auto sm:left-[50%] sm:max-h-none sm:w-[400px]! sm:translate-x-[-50%] sm:-translate-y-1/2">
         <DialogHeader className="border-white-200 mt-1 flex h-[48px] w-full justify-center border-b">
-          <DialogTitle className="relative flex w-full items-center px-5 text-base font-normal">
+          <DialogTitle className="relative flex w-full items-center justify-center px-5 text-base font-normal">
             {subAccountAddress
               ? t('Update Sub Account Name')
               : t('Create Sub Account')}
@@ -169,7 +179,7 @@ const CreateOrEditSubAccountModal: FC<{
             maxLength={20}
           />
           <Button
-            className="h-10 w-full"
+            className="h-10 w-full rounded-full"
             onClick={handleSubmit}
             disabled={isLoading || !name.trim()}
           >

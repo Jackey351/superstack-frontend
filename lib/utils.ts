@@ -337,25 +337,25 @@ export function removeUnitPrefix(symbol: string, fullName: string) {
 }
 
 export function convertSymbolToDisplaySymbol(symbol: string) {
-  if (symbol === 'AAVE0') {
-    return 'AAVE';
-  }
-  if (symbol === 'AVAX0') {
-    return 'AVAX';
-  }
-  if (symbol === 'LINK0') {
-    return 'LINK';
-  }
-  if (symbol === 'BZEC') {
-    return 'ZEC';
-  }
-  return symbol;
+  const symbolMap = {
+    AAVE0: 'AAVE',
+    AVAX0: 'AVAX',
+    BZEC: 'ZEC',
+    HPENGU: 'PENGU',
+    LINK0: 'LINK',
+    XMR1: 'XMR',
+    DZ: '2Z',
+    UDZ: '2Z',
+  };
+
+  return symbolMap[symbol as keyof typeof symbolMap] ?? symbol;
 }
 
 export function getDisplaySymbolAndName(name: string, fullName: string) {
   try {
-    const displaySymbol = convertSymbolToDisplaySymbol(name);
-    return removeUnitPrefix(displaySymbol, fullName);
+    const [displaySymbol, _fullName] = removeUnitPrefix(name, fullName);
+    const _displaySymbol = convertSymbolToDisplaySymbol(displaySymbol);
+    return [_displaySymbol, _fullName];
   } catch (error) {
     console.error('Error getting display symbol and name', error);
     return [name, fullName];

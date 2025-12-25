@@ -7,7 +7,6 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import BigNumber from 'bignumber.js';
 import { useActiveWallet } from '@/context/wallet';
-import { requestBuildLighterTransaction } from '@/api/lighter';
 import { getMainAccountInfo, lighterService } from '@/services/lighter';
 import { recordLighterTransferActivity } from '@/api/activity';
 
@@ -26,7 +25,7 @@ export const useSubmit = () => {
   const amountInUSD = form.watch('core.pay.amountInUSD');
   const amountInNative = form.watch('core.pay.amountInNative');
   const t = useTranslations();
-  const { refetchHyperliquidSubAccounts } = useActiveWallet();
+  const { wallet, refetchHyperliquidSubAccounts } = useActiveWallet();
   const mainAccountInfo = getMainAccountInfo();
 
   const handleSubmit = useCallback(
@@ -55,45 +54,57 @@ export const useSubmit = () => {
             account_index: selectedAccountIndex,
             api_key_index: 0,
           });
-          const res = await requestBuildLighterTransaction({
-            type: 'transfer',
-            usdc_amount: Number(amountInNative),
-            from_account_index:
-              (type === SubAccountTransferType.Deposit
-                ? mainAccountInfo?.account_index
-                : selectedAccountIndex) ?? 0,
-            to_account_index:
-              (type === SubAccountTransferType.Deposit
-                ? selectedAccountIndex
-                : mainAccountInfo?.account_index) ?? 0,
-            api_key_index: 0,
-            expired_at: Date.now() + 10 * 60 * 1000,
-            nonce,
-            account_index: selectedAccountIndex,
+          const res = await wallet?.walletAPI?.lighterBuildTransaction({
+            type: 'Transfer',
+            data: {
+              usdc_amount: Number(amountInNative),
+              from_account_index:
+                (type === SubAccountTransferType.Deposit
+                  ? mainAccountInfo?.account_index
+                  : selectedAccountIndex) ?? 0,
+              to_account_index:
+                (type === SubAccountTransferType.Deposit
+                  ? selectedAccountIndex
+                  : mainAccountInfo?.account_index) ?? 0,
+              api_key_index: 0,
+              expired_at: Date.now() + 10 * 60 * 1000,
+              nonce,
+              account_index: selectedAccountIndex,
+            },
           });
           await lighterService.sendTx({
-            tx_type: res.tx_type,
-            tx_info: res.tx_info,
+            tx_type: res?.tx_type ?? 0,
+            tx_info: res?.tx_info ?? '',
           });
           recordLighterTransferActivity(selectedAccountIndex);
         } else if (selectedToken?.isHyperPerpsUSDC) {
           hyperliquidResponse =
-            await hyperliquidService.orders?.subAccountTransfer({
-              isDeposit: type === SubAccountTransferType.Deposit,
-              subAccountUser: selectedAccountAddress,
-              usd: BigNumber(amountInUSD)
-                .times(1000000)
-                .decimalPlaces(0)
-                .toNumber(),
-            });
+            await hyperliquidService.orders?.subAccountTransfer(
+              {
+                isDeposit: type === SubAccountTransferType.Deposit,
+                subAccountUser: selectedAccountAddress,
+                usd: BigNumber(amountInUSD)
+                  .times(1000000)
+                  .decimalPlaces(0)
+                  .toNumber(),
+              },
+              {
+                walletAddress: wallet?.ethereumAddress ?? '',
+              },
+            );
         } else {
           hyperliquidResponse =
-            await hyperliquidService.orders?.subAccountSpotTransfer({
-              isDeposit: type === SubAccountTransferType.Deposit,
-              subAccountUser: selectedAccountAddress,
-              token: `${selectedToken?.symbol}:${selectedToken?.address}`,
-              amount: amountInNative,
-            });
+            await hyperliquidService.orders?.subAccountSpotTransfer(
+              {
+                isDeposit: type === SubAccountTransferType.Deposit,
+                subAccountUser: selectedAccountAddress,
+                token: `${selectedToken?.symbol}:${selectedToken?.address}`,
+                amount: amountInNative,
+              },
+              {
+                walletAddress: wallet?.ethereumAddress ?? '',
+              },
+            );
         }
         processHyperliquidError(hyperliquidResponse);
         toast.success(
@@ -133,6 +144,7 @@ export const useSubmit = () => {
       mainAccountInfo?.account_index,
       amountInUSD,
       refetchHyperliquidSubAccounts,
+      wallet,
     ],
   );
 

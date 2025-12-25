@@ -1,15 +1,13 @@
-import {
-  LighterOrderAction,
-  requestBuildLighterTransaction,
-} from '@/api/lighter';
 import { PERPS_MIN_ORDER_SIZE_IN_USD } from '@/constants';
 import { formatPerpsPrice } from '@/lib/perpsPriceFormatter';
 import { lighterService } from '@/services/lighter';
 import { TokenView } from '@/services/OrderService/types';
 import { IntlFunc } from '@/types';
 import BigNumber from 'bignumber.js';
+import { LighterOrderParams, WalletClient } from 'superstack-wallet-sdk';
 
 export async function closeLighterPerpsPosition(params: {
+  wallet: WalletClient;
   token: TokenView;
   size: string;
   limitPriceInUSD: string;
@@ -73,17 +71,20 @@ export async function closeLighterPerpsPosition(params: {
       account_index: params.accountIndex,
       api_key_index: 0,
     });
-    const placeOrderParams: LighterOrderAction = {
-      type: 'order',
-      market_index: params.token.lighterMarketId,
-      base_amount: Number(size),
-      price: Number(price),
-      side: params.shouldPlaceLongOrder ? 'buy' : 'sell',
-      order_type: params.type === 'limit' ? 'limit' : 'market',
-      from_account_index: params.accountIndex,
-      api_key_index: 0,
-      nonce: nonce,
-      account_index: params.accountIndex,
+    const placeOrderParams = {
+      type: 'Order',
+      data: {
+        market_index: params.token.lighterMarketId,
+        base_amount: Number(size),
+        price: Number(price),
+        side: params.shouldPlaceLongOrder ? 'buy' : 'sell',
+        order_type: params.type === 'limit' ? 'limit' : 'market',
+        from_account_index: params.accountIndex,
+        api_key_index: 0,
+        nonce: nonce,
+        account_index: params.accountIndex,
+        expired_at: Date.now() + 10 * 60 * 1000,
+      },
     };
 
     if (isDryRun || isDev) {
@@ -93,7 +94,12 @@ export async function closeLighterPerpsPosition(params: {
       }
     }
 
-    const txResponse = await requestBuildLighterTransaction(placeOrderParams);
+    const txResponse = await params.wallet.lighterBuildTransaction(
+      placeOrderParams as {
+        type: 'Order';
+        data: LighterOrderParams;
+      },
+    );
     if (isDryRun || isDev) {
       console.log('[PlaceOrder TX Response] ', txResponse);
       if (isDryRun) {
