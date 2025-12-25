@@ -1,6 +1,5 @@
 import React from 'react';
 import { useSearchContext } from '../../context/useSearchContext';
-import { SearchMode } from '../../context/useSearch';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router';
 import { ChevronRight } from 'lucide-react';
@@ -21,27 +20,25 @@ const SearchResultAll = () => {
     handleHoverOnRow,
     highlightedSource,
   } = useHighlighted({
-    spotsData: searchResult[SearchMode.Spots].spotsData.slice(0, 4),
-    perpsData: searchResult[SearchMode.Perps].perpsData.slice(0, 4),
-    poolsData: searchResult[SearchMode.Pools].poolsData.slice(0, 4),
-    vaultsData: searchResult[SearchMode.Vaults].vaultsData.slice(0, 4),
+    spotsData: searchResult.crypto.spotsData.slice(0, 4),
+    perpsData: searchResult.crypto.perpsData.slice(0, 4),
+    poolsData: searchResult.pools.poolsData.slice(0, 4),
+    vaultsData: searchResult.vaults.vaultsData.slice(0, 4),
   });
 
   if (
-    searchResult[SearchMode.Perps].perpsData.length === 0 &&
-    !searchResult[SearchMode.Perps].isLoading &&
-    searchResult[SearchMode.Spots].spotsData.length === 0 &&
-    !searchResult[SearchMode.Spots].isLoading &&
-    searchResult[SearchMode.Pools].poolsData.length === 0 &&
-    !searchResult[SearchMode.Pools].isLoading
+    searchResult.crypto.perpsData.length === 0 &&
+    searchResult.crypto.spotsData.length === 0 &&
+    !searchResult.crypto.isLoadingSpotsData &&
+    searchResult.pools.poolsData.length === 0
   ) {
     return <TokenTableEmptyPlaceholder />;
   }
 
   return (
     <div className="flex flex-col gap-3 overflow-y-auto">
-      {(searchResult[SearchMode.Spots].spotsData.length > 0 ||
-        searchResult[SearchMode.Spots].isLoading) && (
+      {(searchResult.crypto.spotsData.length > 0 ||
+        searchResult.crypto.isLoadingSpotsData) && (
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4">
             <span>Tokens</span>
@@ -56,8 +53,8 @@ const SearchResultAll = () => {
           </div>
           <SpotTable
             scrollable={false}
-            spotsData={searchResult[SearchMode.Spots].spotsData.slice(0, 4)}
-            isLoading={searchResult[SearchMode.Spots].isLoading}
+            spotsData={searchResult.crypto.spotsData.slice(0, 4)}
+            isLoading={searchResult.crypto.isLoadingSpotsData}
             highlightedRowIndex={
               highlightedType === 'spot' ? highlightedRowIndex : undefined
             }
@@ -66,8 +63,7 @@ const SearchResultAll = () => {
           />
         </div>
       )}
-      {(searchResult[SearchMode.Pools].poolsData.length > 0 ||
-        searchResult[SearchMode.Pools].isLoading) && (
+      {searchResult.pools.poolsData.length > 0 && (
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4">
             <span>Pools</span>
@@ -82,8 +78,8 @@ const SearchResultAll = () => {
           </div>
           <PoolsTable
             scrollable={false}
-            poolsData={searchResult[SearchMode.Pools].poolsData.slice(0, 4)}
-            isLoading={searchResult[SearchMode.Pools].isLoading}
+            poolsData={searchResult.pools.poolsData.slice(0, 4)}
+            isLoading={false}
             highlightedRowIndex={
               highlightedType === 'pools' ? highlightedRowIndex : undefined
             }
@@ -92,11 +88,10 @@ const SearchResultAll = () => {
           />
         </div>
       )}
-      {(searchResult[SearchMode.Perps].perpsData.length > 0 ||
-        searchResult[SearchMode.Perps].isLoading) && (
+      {searchResult.crypto.perpsData.length > 0 && (
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4">
-            <span>Perps</span>(
+            <span>Perps</span>
             <Button
               variant="text"
               className="gap-0"
@@ -105,17 +100,16 @@ const SearchResultAll = () => {
               <span>More</span>
               <ChevronRight />
             </Button>
-            )
           </div>
           <PerpsTable
             scrollable={false}
             perpsData={
-              searchResult[SearchMode.Perps].perpsData.slice(
+              searchResult.crypto.perpsData.slice(
                 0,
                 4,
               ) as (PerpsSearchTableData & PerpsTableDataWithExtra)[]
             }
-            isLoading={searchResult[SearchMode.Perps].isLoading}
+            isLoading={false}
             highlightedRowIndex={
               highlightedType === 'perps' ? highlightedRowIndex : undefined
             }

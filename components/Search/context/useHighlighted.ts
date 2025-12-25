@@ -19,7 +19,7 @@ import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
 
 // Tab order for left/right navigation
 const getTabOrder = (hasVaults: boolean): SearchMode[] => {
-  const tabs = [SearchMode.Spots, SearchMode.Perps];
+  const tabs = [SearchMode.Crypto];
   if (hasVaults) tabs.push(SearchMode.Vaults);
   return tabs;
 };
@@ -41,13 +41,16 @@ export function useHighlighted({
   const { onClose } = useSearchContext();
   const { updateWatchlist, tokenWatchlist, poolWatchlist, perpsWatchlist } =
     useContext(WatchlistContext);
+  const { cryptoSubMode } = useSearchContext();
   const dataRows = useMemo(() => {
-    if (mode === SearchMode.Spots) {
-      return spotsData.map((i) => ({ type: 'spot', data: i }));
+    if (mode === SearchMode.Crypto) {
+      if (cryptoSubMode === 'spot') {
+        return spotsData.map((i) => ({ type: 'spot', data: i }));
+      } else {
+        return perpsData.map((i) => ({ type: 'perps', data: i }));
+      }
     } else if (mode === SearchMode.Pools) {
       return poolsData.map((i) => ({ type: 'pools', data: i }));
-    } else if (mode === SearchMode.Perps) {
-      return perpsData.map((i) => ({ type: 'perps', data: i }));
     } else if (mode === SearchMode.Vaults) {
       return vaultsData.map((i) => ({ type: 'vaults', data: i }));
     } else {
@@ -58,7 +61,7 @@ export function useHighlighted({
         ...vaultsData.map((i) => ({ type: 'vaults', data: i })),
       ];
     }
-  }, [spotsData, perpsData, poolsData, vaultsData, mode]);
+  }, [spotsData, perpsData, poolsData, vaultsData, mode, cryptoSubMode]);
   const [innerHighlightedRowIndex, setInnerHighlightedRowIndex] =
     useState<number>(0);
   const [highlightedSource, setHighlightedSource] = useState<
@@ -128,7 +131,7 @@ export function useHighlighted({
         e.preventDefault();
         const tabOrder = getTabOrder(hasVaultsRef.current);
         const currentIndex = tabOrder.indexOf(
-          modeRef.current ?? SearchMode.Spots,
+          modeRef.current ?? SearchMode.Crypto,
         );
         const prevIndex = Math.max(0, currentIndex - 1);
         setModeRef.current(tabOrder[prevIndex]);
@@ -137,7 +140,7 @@ export function useHighlighted({
         e.preventDefault();
         const tabOrder = getTabOrder(hasVaultsRef.current);
         const currentIndex = tabOrder.indexOf(
-          modeRef.current ?? SearchMode.Spots,
+          modeRef.current ?? SearchMode.Crypto,
         );
         const nextIndex = Math.min(tabOrder.length - 1, currentIndex + 1);
         setModeRef.current(tabOrder[nextIndex]);

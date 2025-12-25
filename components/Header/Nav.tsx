@@ -55,13 +55,6 @@ const Nav: FC<{
         highlightWhenExactMatch: true,
       },
       {
-        name: t('Perps'),
-        href: '/perps',
-        visible: true,
-        authRequired: false,
-        highlightWhenExactMatch: true,
-      },
-      {
         name: t('balance_page_title'),
         href: `/portfolio`,
         query: {

@@ -1,6 +1,5 @@
 import React from 'react';
 import { useSearchContext } from '../../context/useSearchContext';
-import { SearchMode } from '../../context/useSearch';
 // import { ChevronLeft } from 'lucide-react';
 // import { useNavigate } from 'react-router';
 import { useHighlighted } from '../../context/useHighlighted';
@@ -19,13 +18,10 @@ const SearchResultVault = () => {
     spotsData: [],
     perpsData: [],
     poolsData: [],
-    vaultsData: searchResult[SearchMode.Vaults].vaultsData,
+    vaultsData: searchResult.vaults.vaultsData,
   });
 
-  if (
-    searchResult[SearchMode.Vaults].vaultsData.length === 0 &&
-    !searchResult[SearchMode.Vaults].isLoading
-  ) {
+  if (searchResult.vaults.vaultsData.length === 0) {
     return <TokenTableEmptyPlaceholder />;
   }
 
@@ -36,11 +32,11 @@ const SearchResultVault = () => {
           <div onClick={() => navigate('/search/all')}>
             <ChevronLeft className="size-4 cursor-pointer text-slate-500 hover:text-slate-50" />
           </div>
-          <span>Perps</span>
+          <span>Vaults</span>
         </div> */}
         <VaultTable
-          vaultsData={searchResult[SearchMode.Vaults].vaultsData}
-          isLoading={searchResult[SearchMode.Vaults].isLoading}
+          vaultsData={searchResult.vaults.vaultsData}
+          isLoading={false}
           highlightedRowIndex={
             highlightedType === 'vaults' ? highlightedRowIndex : undefined
           }

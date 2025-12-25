@@ -2,7 +2,7 @@ import { SearchPoolsData, SearchSpotData } from '@/api/markets';
 import { useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { createContext, FC, useCallback, useEffect, useState } from 'react';
-import { SearchMode, useSearch } from './useSearch';
+import { SearchMode, useSearch, CryptoSubMode } from './useSearch';
 import { PerpsSearchTableData } from '../hooks/usePerpsSearchTableData';
 import { VaultOrStakeSearchTableData } from './useVaultOrStakeData';
 
@@ -35,26 +35,21 @@ export const SearchContext = createContext<{
   setQuery: (query: string) => void;
   mode: SearchMode;
   setMode: (mode: SearchMode) => void;
+  cryptoSubMode: CryptoSubMode;
+  setCryptoSubMode: (mode: CryptoSubMode) => void;
   searchResult: {
-    [SearchMode.Perps]: {
-      perpsData: PerpsSearchTableData[];
-      isLoading: boolean;
-      error: Error | null;
-    };
-    [SearchMode.Spots]: {
+    crypto: {
       spotsData: SearchSpotData[];
-      isLoading: boolean;
-      error: Error | null;
+      perpsData: PerpsSearchTableData[];
+      isLoadingSpotsData: boolean;
     };
-    [SearchMode.Pools]: {
+    pools: {
       poolsData: SearchPoolsData[];
-      isLoading: boolean;
-      error: Error | null;
+      isLoadingPoolsData: boolean;
     };
-    [SearchMode.Vaults]: {
+    vaults: {
       vaultsData: VaultOrStakeSearchTableData[];
-      isLoading: boolean;
-      error: Error | null;
+      isLoadingVaultsData: boolean;
     };
   };
 }>({
@@ -67,26 +62,21 @@ export const SearchContext = createContext<{
   setQuery: () => {},
   mode: SearchMode.All,
   setMode: () => {},
+  cryptoSubMode: 'spot',
+  setCryptoSubMode: () => {},
   searchResult: {
-    [SearchMode.Perps]: {
-      perpsData: [],
-      isLoading: false,
-      error: null,
-    },
-    [SearchMode.Spots]: {
+    crypto: {
       spotsData: [],
-      isLoading: false,
-      error: null,
+      perpsData: [],
+      isLoadingSpotsData: false,
     },
-    [SearchMode.Pools]: {
+    pools: {
       poolsData: [],
-      isLoading: false,
-      error: null,
+      isLoadingPoolsData: false,
     },
-    [SearchMode.Vaults]: {
+    vaults: {
       vaultsData: [],
-      isLoading: false,
-      error: null,
+      isLoadingVaultsData: false,
     },
   },
 });
@@ -117,7 +107,15 @@ export const SearchProvider: FC<{
     [setHistory],
   );
 
-  const { query, setQuery, mode, setMode, searchResult } = useSearch();
+  const {
+    query,
+    setQuery,
+    mode,
+    setMode,
+    cryptoSubMode,
+    setCryptoSubMode,
+    searchResult,
+  } = useSearch();
 
   useEffect(() => {
     setIsMounted(true);
@@ -145,6 +143,8 @@ export const SearchProvider: FC<{
         setQuery,
         mode,
         setMode,
+        cryptoSubMode,
+        setCryptoSubMode,
         searchResult,
       }}
     >

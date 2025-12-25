@@ -17,6 +17,7 @@ import {
   useVaultOrStakeData,
   VaultOrStakeSearchTableData,
 } from '../../context/useVaultOrStakeData';
+import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 const Home = () => {
   const {
@@ -36,7 +37,7 @@ const Home = () => {
   const vaultsData = useVaultOrStakeData();
   const isLoadingSpotsData = isLoadingHypercoreData && isLoadingSolanasData;
   const { poolsData } = usePoolsData(4);
-  const { mode } = useSearchContext();
+  const { mode, cryptoSubMode, setCryptoSubMode } = useSearchContext();
   const {
     highlightedRowIndex,
     highlightedType,
@@ -52,38 +53,45 @@ const Home = () => {
 
   return (
     <div className="flex flex-col gap-2 overflow-y-auto">
-      {mode === SearchMode.Spots && (
-        <div className="flex h-full flex-1 flex-col">
-          <SpotTable
-            scrollable={true}
-            spotsData={spotsData}
-            isLoading={isLoadingSpotsData}
-            highlightedRowIndex={
-              highlightedType === 'spot' ? highlightedRowIndex : undefined
-            }
-            handleHoverOnRow={handleHoverOnRow('spot')}
-            highlightedSource={highlightedSource}
-          />
-        </div>
-      )}
+      {mode === SearchMode.Crypto && (
+        <>
+          {/* Spot/Perps Toggle */}
+          <div className="flex justify-start px-4 pt-2">
+            <SpotPerpsToggle mode={cryptoSubMode} onChange={setCryptoSubMode} />
+          </div>
 
-      {mode === SearchMode.Perps && (
-        <div className="flex h-full flex-1 flex-col">
-          <PerpsTable
-            scrollable={true}
-            perpsData={
-              perpsData.sort(
-                (a, b) => b.dayNtlVlm - a.dayNtlVlm,
-              ) as (PerpsSearchTableData & PerpsTableDataWithExtra)[]
-            }
-            isLoading={false}
-            highlightedRowIndex={
-              highlightedType === 'perps' ? highlightedRowIndex : undefined
-            }
-            handleHoverOnRow={handleHoverOnRow('perps')}
-            highlightedSource={highlightedSource}
-          />
-        </div>
+          {cryptoSubMode === 'spot' ? (
+            <div className="flex h-full flex-1 flex-col">
+              <SpotTable
+                scrollable={true}
+                spotsData={spotsData}
+                isLoading={isLoadingSpotsData}
+                highlightedRowIndex={
+                  highlightedType === 'spot' ? highlightedRowIndex : undefined
+                }
+                handleHoverOnRow={handleHoverOnRow('spot')}
+                highlightedSource={highlightedSource}
+              />
+            </div>
+          ) : (
+            <div className="flex h-full flex-1 flex-col">
+              <PerpsTable
+                scrollable={true}
+                perpsData={
+                  perpsData.sort(
+                    (a, b) => b.dayNtlVlm - a.dayNtlVlm,
+                  ) as (PerpsSearchTableData & PerpsTableDataWithExtra)[]
+                }
+                isLoading={false}
+                highlightedRowIndex={
+                  highlightedType === 'perps' ? highlightedRowIndex : undefined
+                }
+                handleHoverOnRow={handleHoverOnRow('perps')}
+                highlightedSource={highlightedSource}
+              />
+            </div>
+          )}
+        </>
       )}
 
       {mode === SearchMode.Vaults && (

@@ -1,52 +1,73 @@
 import React from 'react';
 import { useSearchContext } from '../../context/useSearchContext';
-import { SearchMode } from '../../context/useSearch';
 // import { ChevronLeft } from 'lucide-react';
 import SpotTable from '../../components/SpotTable';
+import PerpsTable from '../../components/PerpsTable';
 // import { useNavigate } from 'react-router';
 import { useHighlighted } from '../../context/useHighlighted';
 import TokenTableEmptyPlaceholder from '@/components/TokenTableEmptyPlaceholder';
+import { PerpsTableDataWithExtra } from '@/app/perps/hooks/usePerpsTableData';
+import { PerpsSearchTableData } from '../../hooks/usePerpsSearchTableData';
+import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 const SearchResultSpots = () => {
   // const navigate = useNavigate();
-  const { searchResult } = useSearchContext();
+  const { searchResult, cryptoSubMode, setCryptoSubMode } = useSearchContext();
   const {
     highlightedRowIndex,
     highlightedType,
     handleHoverOnRow,
     highlightedSource,
   } = useHighlighted({
-    spotsData: searchResult[SearchMode.Spots].spotsData,
-    perpsData: [],
+    spotsData: searchResult.crypto.spotsData,
+    perpsData: searchResult.crypto.perpsData,
     poolsData: [],
     vaultsData: [],
   });
 
-  if (
-    searchResult[SearchMode.Spots].spotsData.length === 0 &&
-    !searchResult[SearchMode.Spots].isLoading
-  ) {
+  const currentData =
+    cryptoSubMode === 'spot'
+      ? searchResult.crypto.spotsData
+      : searchResult.crypto.perpsData;
+  const isLoading =
+    cryptoSubMode === 'spot' && searchResult.crypto.isLoadingSpotsData;
+
+  if (currentData.length === 0 && !isLoading) {
     return <TokenTableEmptyPlaceholder />;
   }
 
   return (
     <div className="flex h-full flex-col gap-5 overflow-y-auto">
+      {/* Spot/Perps Toggle */}
+      <div className="flex justify-start px-4 pt-2">
+        <SpotPerpsToggle mode={cryptoSubMode} onChange={setCryptoSubMode} />
+      </div>
+
       <div className="flex h-full flex-col">
-        {/* <div className="flex items-center gap-2 px-3">
-          <div onClick={() => navigate('/search/all')}>
-            <ChevronLeft className="size-4 cursor-pointer text-slate-500 hover:text-slate-50" />
-          </div>
-          <span>Tokens</span>
-        </div> */}
-        <SpotTable
-          spotsData={searchResult[SearchMode.Spots].spotsData}
-          isLoading={searchResult[SearchMode.Spots].isLoading}
-          highlightedRowIndex={
-            highlightedType === 'spot' ? highlightedRowIndex : undefined
-          }
-          handleHoverOnRow={handleHoverOnRow('spot')}
-          highlightedSource={highlightedSource}
-        />
+        {cryptoSubMode === 'spot' ? (
+          <SpotTable
+            spotsData={searchResult.crypto.spotsData}
+            isLoading={searchResult.crypto.isLoadingSpotsData}
+            highlightedRowIndex={
+              highlightedType === 'spot' ? highlightedRowIndex : undefined
+            }
+            handleHoverOnRow={handleHoverOnRow('spot')}
+            highlightedSource={highlightedSource}
+          />
+        ) : (
+          <PerpsTable
+            perpsData={
+              searchResult.crypto.perpsData as (PerpsSearchTableData &
+                PerpsTableDataWithExtra)[]
+            }
+            isLoading={false}
+            highlightedRowIndex={
+              highlightedType === 'perps' ? highlightedRowIndex : undefined
+            }
+            handleHoverOnRow={handleHoverOnRow('perps')}
+            highlightedSource={highlightedSource}
+          />
+        )}
       </div>
     </div>
   );
