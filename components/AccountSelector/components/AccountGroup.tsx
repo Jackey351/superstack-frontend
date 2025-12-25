@@ -41,13 +41,19 @@ const AccountGroup: FC<{
             <div className="px-3 text-xs text-slate-500">
               {t('Sub Accounts')}
             </div>
-            {hyperliquidSubAccounts.map((subAccount) => (
+            {hyperliquidSubAccounts.map((subAccount, index) => (
               <AccountItem
                 key={subAccount.subAccountUser}
                 address={subAccount.subAccountUser}
                 accountName={subAccount.name}
                 showAddress
                 showCheck
+                className={
+                  userLeadingVaults.data.length === 0 &&
+                  index === hyperliquidSubAccounts.length - 1
+                    ? 'border-white-200 border-b'
+                    : undefined
+                }
               />
             ))}
           </>
@@ -56,13 +62,18 @@ const AccountGroup: FC<{
         mainAccountAddress === wallet?.ethereumMainAddress && (
           <>
             <div className="px-3 text-xs text-slate-500">{t('Vaults')}</div>
-            {userLeadingVaults.data.map((vault) => (
+            {userLeadingVaults.data.map((vault, index) => (
               <AccountItem
                 key={vault.address}
                 address={vault.address}
                 accountName={vault.name}
                 showAddress
                 showCheck
+                className={
+                  index === userLeadingVaults.data.length - 1
+                    ? 'border-white-200 border-b'
+                    : undefined
+                }
               />
             ))}
           </>

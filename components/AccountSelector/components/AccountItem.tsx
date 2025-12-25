@@ -1,5 +1,5 @@
 import React, { FC, MouseEvent, useCallback } from 'react';
-import { formatAddress } from '@/lib/utils';
+import { cn, formatAddress } from '@/lib/utils';
 import CopyIcon from '../../CopyIcon';
 import { useActiveWallet } from '@/context/wallet';
 import { Check } from 'lucide-react';
@@ -12,7 +12,8 @@ const AccountItem: FC<{
   accountName: string;
   showAddress: boolean;
   showCheck: boolean;
-}> = ({ address, accountName, showAddress, showCheck }) => {
+  className?: string;
+}> = ({ address, accountName, showAddress, showCheck, className }) => {
   const t = useTranslations();
   const { wallet, setWallet } = useActiveWallet();
   const { setAccountSelectorOpen } = useAccountSelector();
@@ -32,7 +33,10 @@ const AccountItem: FC<{
 
   return (
     <div
-      className="flex cursor-pointer items-center justify-between p-3 hover:bg-white/4"
+      className={cn(
+        'flex cursor-pointer items-center justify-between p-3 hover:bg-white/4',
+        className,
+      )}
       onClick={handleSelect(address, accountName)}
     >
       <div className="flex items-center gap-2">
