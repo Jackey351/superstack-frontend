@@ -145,7 +145,7 @@ export const blockingMiddleware = (
   const {
     cookieName = IP_TOKEN_NAME,
     geoRestrictedMessage = 'Access Restricted: Access from your current location is not permitted.',
-    vpnRestrictedMessage = 'Access Restricted: Please disable your VPN to proceed.',
+    // vpnRestrictedMessage = 'Access Restricted: Please disable your VPN to proceed.',
 
     geoRestrictedPageUrl = '/restricted',
     vpnRestrictedPageUrl = '/vpn-restricted',
@@ -268,17 +268,17 @@ export const blockingMiddleware = (
         }
 
         // Check VPN restrictions
-        const vpnBlocked = checkVPN(ipInfo, ipBlockerVpnConfig);
-        if (vpnBlocked) {
-          console.log('VPN restriction triggered');
-          return middlewareResponse(request, {
-            json: {
-              message: vpnRestrictedMessage,
-              status: 403,
-            },
-            redirectUrl: vpnRestrictedPageUrl,
-          });
-        }
+        // const vpnBlocked = checkVPN(ipInfo, ipBlockerVpnConfig);
+        // if (vpnBlocked) {
+        //   console.log('VPN restriction triggered');
+        //   return middlewareResponse(request, {
+        //     json: {
+        //       message: vpnRestrictedMessage,
+        //       status: 403,
+        //     },
+        //     redirectUrl: vpnRestrictedPageUrl,
+        //   });
+        // }
 
         // Token is valid and no restrictions, allow access
         console.log('IP token validated successfully, access granted');
