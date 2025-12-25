@@ -241,20 +241,22 @@ const Transfer = () => {
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="border-white-100 backdrop-blur-[50px]">
-                {ChainOptions.map((chain) => (
-                  <SelectItem
-                    key={chain.id}
-                    value={chain.id}
-                    className="flex h-10! items-center!"
-                  >
-                    <div className="flex items-center gap-2">
-                      {chain.icon}
-                      <div className="flex flex-col items-start">
-                        <span className="text-[15px]">{chain.name}</span>
+                {ChainOptions.filter((chain) => chain.id !== sourceChain).map(
+                  (chain) => (
+                    <SelectItem
+                      key={chain.id}
+                      value={chain.id}
+                      className="flex h-10! items-center!"
+                    >
+                      <div className="flex items-center gap-2">
+                        {chain.icon}
+                        <div className="flex flex-col items-start">
+                          <span className="text-[15px]">{chain.name}</span>
+                        </div>
                       </div>
-                    </div>
-                  </SelectItem>
-                ))}
+                    </SelectItem>
+                  ),
+                )}
               </SelectContent>
             </Select>
           </div>
