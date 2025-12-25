@@ -1,6 +1,5 @@
 import React from 'react';
 import { useSearchContext } from '../../context/useSearchContext';
-import { SearchMode } from '../../context/useSearch';
 import { ChevronLeft } from 'lucide-react';
 import PoolsTable from '../../components/PoolsTable';
 import { useNavigate } from 'react-router';
@@ -18,13 +17,13 @@ const SearchResultPools = () => {
   } = useHighlighted({
     spotsData: [],
     perpsData: [],
-    poolsData: searchResult[SearchMode.Pools].poolsData,
+    poolsData: searchResult.pools.poolsData,
     vaultsData: [],
   });
 
   if (
-    searchResult[SearchMode.Pools].poolsData.length === 0 &&
-    !searchResult[SearchMode.Pools].isLoading
+    searchResult.pools.poolsData.length === 0 &&
+    !searchResult.pools.isLoadingPoolsData
   ) {
     return <TokenTableEmptyPlaceholder />;
   }
@@ -39,8 +38,8 @@ const SearchResultPools = () => {
           <span>Pools</span>
         </div>
         <PoolsTable
-          poolsData={searchResult[SearchMode.Pools].poolsData}
-          isLoading={searchResult[SearchMode.Pools].isLoading}
+          poolsData={searchResult.pools.poolsData}
+          isLoading={searchResult.pools.isLoadingPoolsData}
           highlightedRowIndex={
             highlightedType === 'pools' ? highlightedRowIndex : undefined
           }

@@ -13,64 +13,90 @@ const TokenTableEmptyPlaceholder: FC<EmptyProps> = ({
   description = 'Try adjusting search and try again',
 }) => {
   const t = useTranslations();
-  const { searchResult, mode, setMode } = useSearchContext();
+  const { searchResult, mode, setMode, cryptoSubMode, setCryptoSubMode } =
+    useSearchContext();
 
   const results = useMemo(() => {
-    // Create a copy of searchResult without modifying the original
-    const filteredSearchResult = { ...searchResult };
-    delete filteredSearchResult[mode as keyof typeof filteredSearchResult];
-    delete filteredSearchResult['Pools' as keyof typeof filteredSearchResult];
     const map: Record<string, (chunks: ReactNode) => ReactElement> = {};
 
-    const filteredList = Object.entries(filteredSearchResult)
-      .map(([key, value]) => {
-        const length = (
-          value[
-            `${key === 'Crypto' ? 'spots' : key.toLowerCase()}Data` as keyof typeof value
-          ] as unknown as []
-        )?.length;
+    // Build list of available results excluding current view
+    const availableResults: Array<{
+      key: string;
+      length: number;
+      mode: SearchMode;
+      subMode?: 'spot' | 'perps';
+    }> = [];
 
-        // Create a new object instead of modifying the original
-        const valueWithMetadata = {
-          ...value,
-          length,
-          mode: (key === 'Crypto' ? 'Spots' : key) as SearchMode,
-        };
+    // Check Spot results (only if not currently viewing)
+    if (mode !== SearchMode.Crypto || cryptoSubMode !== 'spot') {
+      if (searchResult.crypto.spotsData.length > 0) {
+        availableResults.push({
+          key: 'Spot',
+          length: searchResult.crypto.spotsData.length,
+          mode: SearchMode.Crypto,
+          subMode: 'spot',
+        });
+      }
+    }
 
-        return [key, valueWithMetadata] as const;
-      })
-      .filter(([, value]) => value.length > 0);
+    // Check Perps results (only if not currently viewing)
+    if (mode !== SearchMode.Crypto || cryptoSubMode !== 'perps') {
+      if (searchResult.crypto.perpsData.length > 0) {
+        availableResults.push({
+          key: 'Perps',
+          length: searchResult.crypto.perpsData.length,
+          mode: SearchMode.Crypto,
+          subMode: 'perps',
+        });
+      }
+    }
 
-    if (filteredList.length > 1) {
-      filteredList.forEach(([key, value], index) => {
+    // Check Vaults results (only if not currently viewing)
+    if (mode !== SearchMode.Vaults) {
+      if (searchResult.vaults.vaultsData.length > 0) {
+        availableResults.push({
+          key: 'Vaults',
+          length: searchResult.vaults.vaultsData.length,
+          mode: SearchMode.Vaults,
+        });
+      }
+    }
+
+    if (availableResults.length > 1) {
+      availableResults.forEach((result, index) => {
         map[`s${index + 1}`] = (chunks) => (
           <span
             className="text-blue cursor-pointer"
-            onClick={() =>
-              setMode(SearchMode[value.mode as keyof typeof SearchMode])
-            }
+            onClick={() => {
+              setMode(result.mode);
+              if (result.subMode) {
+                setCryptoSubMode(result.subMode);
+              }
+            }}
           >
-            {value.length} {key} {chunks}
+            {result.length} {result.key} {chunks}
           </span>
         );
       });
       return t.rich('view_2_results', map);
-    } else if (filteredList.length === 1) {
-      filteredList.forEach(([key, value]) => {
-        map[`s`] = (chunks) => (
-          <span
-            className="text-blue cursor-pointer"
-            onClick={() =>
-              setMode(SearchMode[value.mode as keyof typeof SearchMode])
+    } else if (availableResults.length === 1) {
+      const result = availableResults[0];
+      map[`s`] = (chunks) => (
+        <span
+          className="text-blue cursor-pointer"
+          onClick={() => {
+            setMode(result.mode);
+            if (result.subMode) {
+              setCryptoSubMode(result.subMode);
             }
-          >
-            {value.length} {key} {chunks}
-          </span>
-        );
-      });
+          }}
+        >
+          {result.length} {result.key} {chunks}
+        </span>
+      );
       return t.rich('view_1_result', map);
     }
-  }, [mode, searchResult, setMode, t]);
+  }, [mode, cryptoSubMode, searchResult, setMode, setCryptoSubMode, t]);
 
   return (
     <div className="relative flex h-full flex-col">

@@ -19,15 +19,18 @@ const SearchResultPerps = () => {
     handleHoverOnRow,
     highlightedSource,
   } = useHighlighted({
-    spotsData: searchResult.spotsData,
-    perpsData: searchResult.perpsData,
+    spotsData: searchResult.crypto.spotsData,
+    perpsData: searchResult.crypto.perpsData,
     poolsData: [],
     vaultsData: [],
   });
 
   const currentData =
-    cryptoSubMode === 'spot' ? searchResult.spotsData : searchResult.perpsData;
-  const isLoading = cryptoSubMode === 'spot' && searchResult.isLoadingSpotsData;
+    cryptoSubMode === 'spot'
+      ? searchResult.crypto.spotsData
+      : searchResult.crypto.perpsData;
+  const isLoading =
+    cryptoSubMode === 'spot' && searchResult.crypto.isLoadingSpotsData;
 
   if (currentData.length === 0 && !isLoading) {
     return <TokenTableEmptyPlaceholder />;
@@ -43,8 +46,8 @@ const SearchResultPerps = () => {
       <div className="flex h-full flex-col">
         {cryptoSubMode === 'spot' ? (
           <SpotTable
-            spotsData={searchResult.spotsData}
-            isLoading={searchResult.isLoadingSpotsData}
+            spotsData={searchResult.crypto.spotsData}
+            isLoading={searchResult.crypto.isLoadingSpotsData}
             highlightedRowIndex={
               highlightedType === 'spot' ? highlightedRowIndex : undefined
             }
@@ -54,7 +57,7 @@ const SearchResultPerps = () => {
         ) : (
           <PerpsTable
             perpsData={
-              searchResult.perpsData as (PerpsSearchTableData &
+              searchResult.crypto.perpsData as (PerpsSearchTableData &
                 PerpsTableDataWithExtra)[]
             }
             isLoading={false}

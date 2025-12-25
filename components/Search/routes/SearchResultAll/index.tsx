@@ -20,24 +20,25 @@ const SearchResultAll = () => {
     handleHoverOnRow,
     highlightedSource,
   } = useHighlighted({
-    spotsData: searchResult.spotsData.slice(0, 4),
-    perpsData: searchResult.perpsData.slice(0, 4),
-    poolsData: searchResult.poolsData.slice(0, 4),
-    vaultsData: searchResult.vaultsData.slice(0, 4),
+    spotsData: searchResult.crypto.spotsData.slice(0, 4),
+    perpsData: searchResult.crypto.perpsData.slice(0, 4),
+    poolsData: searchResult.pools.poolsData.slice(0, 4),
+    vaultsData: searchResult.vaults.vaultsData.slice(0, 4),
   });
 
   if (
-    searchResult.perpsData.length === 0 &&
-    searchResult.spotsData.length === 0 &&
-    !searchResult.isLoadingSpotsData &&
-    searchResult.poolsData.length === 0
+    searchResult.crypto.perpsData.length === 0 &&
+    searchResult.crypto.spotsData.length === 0 &&
+    !searchResult.crypto.isLoadingSpotsData &&
+    searchResult.pools.poolsData.length === 0
   ) {
     return <TokenTableEmptyPlaceholder />;
   }
 
   return (
     <div className="flex flex-col gap-3 overflow-y-auto">
-      {(searchResult.spotsData.length > 0 || searchResult.isLoadingSpotsData) && (
+      {(searchResult.crypto.spotsData.length > 0 ||
+        searchResult.crypto.isLoadingSpotsData) && (
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4">
             <span>Tokens</span>
@@ -52,8 +53,8 @@ const SearchResultAll = () => {
           </div>
           <SpotTable
             scrollable={false}
-            spotsData={searchResult.spotsData.slice(0, 4)}
-            isLoading={searchResult.isLoadingSpotsData}
+            spotsData={searchResult.crypto.spotsData.slice(0, 4)}
+            isLoading={searchResult.crypto.isLoadingSpotsData}
             highlightedRowIndex={
               highlightedType === 'spot' ? highlightedRowIndex : undefined
             }
@@ -62,7 +63,7 @@ const SearchResultAll = () => {
           />
         </div>
       )}
-      {searchResult.poolsData.length > 0 && (
+      {searchResult.pools.poolsData.length > 0 && (
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4">
             <span>Pools</span>
@@ -77,7 +78,7 @@ const SearchResultAll = () => {
           </div>
           <PoolsTable
             scrollable={false}
-            poolsData={searchResult.poolsData.slice(0, 4)}
+            poolsData={searchResult.pools.poolsData.slice(0, 4)}
             isLoading={false}
             highlightedRowIndex={
               highlightedType === 'pools' ? highlightedRowIndex : undefined
@@ -87,7 +88,7 @@ const SearchResultAll = () => {
           />
         </div>
       )}
-      {searchResult.perpsData.length > 0 && (
+      {searchResult.crypto.perpsData.length > 0 && (
         <div className="flex flex-col">
           <div className="flex items-center justify-between px-4">
             <span>Perps</span>
@@ -103,8 +104,10 @@ const SearchResultAll = () => {
           <PerpsTable
             scrollable={false}
             perpsData={
-              searchResult.perpsData.slice(0, 4) as (PerpsSearchTableData &
-                PerpsTableDataWithExtra)[]
+              searchResult.crypto.perpsData.slice(
+                0,
+                4,
+              ) as (PerpsSearchTableData & PerpsTableDataWithExtra)[]
             }
             isLoading={false}
             highlightedRowIndex={

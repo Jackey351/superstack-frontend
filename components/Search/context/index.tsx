@@ -38,11 +38,19 @@ export const SearchContext = createContext<{
   cryptoSubMode: CryptoSubMode;
   setCryptoSubMode: (mode: CryptoSubMode) => void;
   searchResult: {
-    perpsData: PerpsSearchTableData[];
-    spotsData: SearchSpotData[];
-    isLoadingSpotsData: boolean;
-    poolsData: SearchPoolsData[];
-    vaultsData: VaultOrStakeSearchTableData[];
+    crypto: {
+      spotsData: SearchSpotData[];
+      perpsData: PerpsSearchTableData[];
+      isLoadingSpotsData: boolean;
+    };
+    pools: {
+      poolsData: SearchPoolsData[];
+      isLoadingPoolsData: boolean;
+    };
+    vaults: {
+      vaultsData: VaultOrStakeSearchTableData[];
+      isLoadingVaultsData: boolean;
+    };
   };
 }>({
   onClose: () => {},
@@ -57,11 +65,19 @@ export const SearchContext = createContext<{
   cryptoSubMode: 'spot',
   setCryptoSubMode: () => {},
   searchResult: {
-    perpsData: [],
-    spotsData: [],
-    isLoadingSpotsData: false,
-    poolsData: [],
-    vaultsData: [],
+    crypto: {
+      spotsData: [],
+      perpsData: [],
+      isLoadingSpotsData: false,
+    },
+    pools: {
+      poolsData: [],
+      isLoadingPoolsData: false,
+    },
+    vaults: {
+      vaultsData: [],
+      isLoadingVaultsData: false,
+    },
   },
 });
 

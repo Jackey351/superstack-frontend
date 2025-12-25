@@ -18,10 +18,10 @@ const SearchResultVault = () => {
     spotsData: [],
     perpsData: [],
     poolsData: [],
-    vaultsData: searchResult.vaultsData,
+    vaultsData: searchResult.vaults.vaultsData,
   });
 
-  if (searchResult.vaultsData.length === 0) {
+  if (searchResult.vaults.vaultsData.length === 0) {
     return <TokenTableEmptyPlaceholder />;
   }
 
@@ -35,7 +35,7 @@ const SearchResultVault = () => {
           <span>Vaults</span>
         </div> */}
         <VaultTable
-          vaultsData={searchResult.vaultsData}
+          vaultsData={searchResult.vaults.vaultsData}
           isLoading={false}
           highlightedRowIndex={
             highlightedType === 'vaults' ? highlightedRowIndex : undefined

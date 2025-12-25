@@ -69,7 +69,8 @@ export function useSearch() {
         !isResetOpenOnMarketsPage &&
         isLastVisitedMarketPerps)
     ) {
-      setMode(SearchMode.Perps);
+      setMode(SearchMode.Crypto);
+      setCryptoSubMode('perps');
     } else if (pathname.includes('vaults') || pathname.includes('staking')) {
       setMode(SearchMode.Vaults);
     } else if (
@@ -275,11 +276,19 @@ export function useSearch() {
     cryptoSubMode,
     setCryptoSubMode,
     searchResult: {
-      perpsData: perpsData || [],
-      spotsData: finalSpotsData,
-      isLoadingSpotsData: isLoadingHypercoreSpotsData,
-      poolsData: [],
-      vaultsData: vaultsData || [],
+      crypto: {
+        spotsData: finalSpotsData,
+        perpsData: perpsData || [],
+        isLoadingSpotsData: isLoadingHypercoreSpotsData,
+      },
+      pools: {
+        poolsData: [],
+        isLoadingPoolsData: false,
+      },
+      vaults: {
+        vaultsData: vaultsData || [],
+        isLoadingVaultsData: false,
+      },
     },
   };
 }
