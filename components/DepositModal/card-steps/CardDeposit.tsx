@@ -2,7 +2,7 @@
 
 import React, { FC, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Network, useActiveWallet, useWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -29,6 +29,7 @@ import { defaultProviderList } from './SelectProvider';
 import { useMoonPay } from '@/context/moonpay';
 import { Loader2 } from 'lucide-react';
 import { useCardDeposit } from '@/hooks/use-card-deposit';
+import { IS_PROD_ENV } from '@/constants';
 
 const CardDeposit: FC = () => {
   const t = useTranslations();
@@ -39,15 +40,11 @@ const CardDeposit: FC = () => {
   const [targetChain, setTargetChain] = useTargetChain();
   const [_depositStep] = useDepositStep();
   const { wallet } = useActiveWallet();
-  const { walletInfo } = useWallet();
   const [showBestPrice, setShowBestPrice] = useState(false);
 
   const hyperCoreAddress = wallet?.ethereumAddress;
   const solanaMainAddress = wallet?.solanaAddress;
-  const forward1SolanaAddress = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Solana && item.wallet_set === 'Forward-1',
-  )?.address;
+  const forward1SolanaAddress = wallet?.forwardSolanaAddress;
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { setIsVisible, setWalletAddress, setBaseCurrencyAmount } =
@@ -168,8 +165,8 @@ const CardDeposit: FC = () => {
       Number(depositAmount) >= 2 &&
       Number(depositAmount) < 20
     ) {
-      setSelectedProviderName('Moonpay');
-      // setSelectedProviderName('Coinbase');
+      // setSelectedProviderName('Moonpay');
+      setSelectedProviderName(IS_PROD_ENV ? 'Moonpay' : 'Coinbase');
       // // setUserSelectedProviderName('Coinbase');
       // setShowBestPrice(!!coinbaseOnrampQuote);
       return;
@@ -188,8 +185,9 @@ const CardDeposit: FC = () => {
         Number(coinbaseOnrampQuote.purchase_amount.value) >=
         moonpayOnrampQuote.quoteCurrencyAmount
       ) {
-        setSelectedProviderName('Moonpay');
-        // setSelectedProviderName('Coinbase');
+        // setSelectedProviderName('Moonpay');
+        setSelectedProviderName(IS_PROD_ENV ? 'Moonpay' : 'Coinbase');
+
         // if (!userSelectedProviderName) {
         //   setShowBestPrice(true);
         // } else {

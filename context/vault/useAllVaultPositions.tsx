@@ -4,6 +4,7 @@ import { hypeAssetCtxAtom } from '@/context/hyperliquid/useWebDataCtxs';
 import { useVault } from '@/hooks/use-vault';
 import { useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import React, { useMemo } from 'react';
 
 export interface VaultOrStakeItem {
@@ -134,7 +135,15 @@ export const useAllVaultPositions = () => {
               ? Number(vault.yieldEarned?.total_yield_usd)
               : undefined,
           href: `/vaults/hyperbeat/${vault.vaultInfo.address}`,
-          icon: <img src={vault.imageUrl} alt="" className="size-8" />,
+          icon: vault.imageUrl ? (
+            <Image
+              src={vault.imageUrl}
+              alt=""
+              width={32}
+              height={32}
+              className="size-8"
+            />
+          ) : undefined,
         });
       });
     return vaulrOrStakeData;

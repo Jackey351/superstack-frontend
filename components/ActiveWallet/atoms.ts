@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   HYPERLIQUID_SPOT_USDC_MINT,
   HYPERLIQUID_USDC_MINT,
@@ -20,11 +21,6 @@ import { activeWalletAtom } from '@/context/wallet';
 import { atom } from 'jotai';
 import { uniqBy } from 'lodash-es';
 import { AccountToken, AccountTokenChain } from './context/useAccountTokenList';
-import {
-  CollateralAsset,
-  CrossMarginGeneralInfoResponse,
-  UserOpenPositionsResponse,
-} from 'superstack-wallet-sdk';
 import { LTVStatus } from '@/lib/ltvStatus';
 
 export const tokenListAtom = atom<AccountToken[]>([]);
@@ -222,26 +218,27 @@ export const creditAccountValueAtom = atom((get) => {
 
   if (positions.positions.length === 0) return 0;
 
-  const borrowedAmount = positions.positions.reduce(
-    (r, c) => r + Number(c.borrowed_amount),
-    0,
-  );
+  // const borrowedAmount = positions.positions.reduce(
+  //   (r, c) => r + Number(c.borrowed_amount),
+  //   0,
+  // );
 
-  const collateralAmount = positions.positions.reduce(
-    (r, c) =>
-      r + Number(c.collateral_assets[CollateralAsset.HypercoreSpotBTC].amount),
-    0,
-  );
+  // const collateralAmount = positions.positions.reduce(
+  //   (r, c) =>
+  //     r + Number(c.collateral_assets[CollateralAsset.HypercoreSpotBTC].amount),
+  //   0,
+  // );
 
-  const interestAmount = positions.positions.reduce(
-    (r, c) => r + Number(c.interest_cost),
-    0,
-  );
+  // const interestAmount = positions.positions.reduce(
+  //   (r, c) => r + Number(c.interest_cost),
+  //   0,
+  // );
 
-  return (
-    collateralAmount * Number(btcAsset.midPx) -
-    (interestAmount + borrowedAmount)
-  );
+  // return (
+  //   collateralAmount * Number(btcAsset.midPx) -
+  //   (interestAmount + borrowedAmount)
+  // );
+  return 0;
 });
 
 export const totalAccountValueAtom = atom((get) => {
@@ -263,7 +260,7 @@ export const creditPositionsAtom = atom<{
   currentLtv: number | undefined;
   status: LTVStatus | undefined;
   borrowedAmount: string | undefined;
-  positions: UserOpenPositionsResponse['positions'];
+  positions: any[];
 }>({
   isLoading: true,
   currentLtv: undefined,
@@ -273,7 +270,7 @@ export const creditPositionsAtom = atom<{
 });
 
 export const creditGeneralInfoAtom = atom<{
-  data?: CrossMarginGeneralInfoResponse;
+  data?: any;
   isLoading: boolean;
 }>({
   data: undefined,

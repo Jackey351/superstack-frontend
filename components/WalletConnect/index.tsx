@@ -6,19 +6,12 @@ import WalletConnectDialog from './WalletConnectDialog';
 const WalletConnect: FC<{
   showSignInButton?: boolean;
   signInButtonText?: string;
-  isBackup?: boolean;
   isConnectWallet?: boolean;
-}> = ({
-  showSignInButton = true,
-  signInButtonText,
-  isBackup,
-  isConnectWallet,
-}) => {
+}> = ({ showSignInButton = true, signInButtonText, isConnectWallet }) => {
   return (
     <WalletConnectDialog
       showSignInButton={showSignInButton}
       signInButtonText={signInButtonText}
-      isBackup={isBackup}
       isConnectWallet={isConnectWallet}
     />
   );

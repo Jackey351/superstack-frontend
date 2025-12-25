@@ -1,5 +1,4 @@
 import { useEffect, useCallback, useRef } from 'react';
-import { useActiveWallet } from 'superstack-wallet-sdk';
 import { subscribeWsUpdate } from '@/lib/websocket';
 import {
   getLatestBridgeNotification,
@@ -14,6 +13,7 @@ import {
   ChainType,
 } from '@/components/DepositModal/store';
 import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
+import { useActiveWallet } from '@/context/wallet';
 
 type BridgeNotificationMessageType = 'usernotification';
 
@@ -30,7 +30,7 @@ let _timeout: NodeJS.Timeout;
 // 只有 deposit 会有 websocket 消息推送，因为前端都是转到 forward-1 地址上自动 bridge；withdraw 需要前端主动bridge；
 export function useBridgeNotifications() {
   const { wallet } = useActiveWallet();
-  const userId = wallet?.id;
+  const userId = wallet?.userId;
   const subscriptionRef = useRef<{ unsubscribe: () => void } | null>(null);
   const processedNotificationsRef = useRef<Set<string>>(new Set());
   const transferToSpotBridgeIdsRef = useRef<Set<string>>(new Set());
@@ -181,7 +181,7 @@ export function useBridgeNotifications() {
         }
       }
     },
-    [setDepositStatus, targetChain],
+    [setDepositStatus, targetChain, wallet?.ethereumAddress],
   );
 
   const loadLatestBridgeNotification = useCallback(async () => {

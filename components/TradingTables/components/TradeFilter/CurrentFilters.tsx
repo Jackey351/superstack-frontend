@@ -10,7 +10,7 @@ const CurrentFilters = () => {
   let maker: ReactNode = null;
   if (filterData.makerAddress) {
     maker = (
-      <div className="bg-dark-800 flex h-6.5 items-center gap-1 rounded-md px-2">
+      <div className="bg-white-300 border-white-100 flex h-6.5 items-center gap-1 rounded-md border px-2">
         <span className="text-xs whitespace-nowrap">
           Maker: {formatAddress(filterData.makerAddress)}
         </span>
@@ -26,7 +26,7 @@ const CurrentFilters = () => {
   let taker: ReactNode = null;
   if (filterData.takerAddress) {
     taker = (
-      <div className="bg-dark-800 flex h-6.5 items-center gap-1 rounded-md px-2">
+      <div className="bg-white-300 border-white-100 flex h-6.5 items-center gap-1 rounded-md border px-2">
         <span className="text-xs whitespace-nowrap">
           Taker: {formatAddress(filterData.takerAddress)}
         </span>
@@ -42,7 +42,7 @@ const CurrentFilters = () => {
   let trader: ReactNode = null;
   if (filterData.traderAddress) {
     trader = (
-      <div className="bg-dark-800 flex h-6.5 items-center gap-1 rounded-md px-2">
+      <div className="bg-white-300 border-white-100 flex h-6.5 items-center gap-1 rounded-md border px-2">
         <span className="text-xs whitespace-nowrap">
           Trader: {formatAddress(filterData.traderAddress)}
         </span>
@@ -58,7 +58,7 @@ const CurrentFilters = () => {
   let holder: ReactNode = null;
   if (filterData.holderAddress) {
     holder = (
-      <div className="bg-dark-800 flex h-6.5 items-center gap-1 rounded-md px-2">
+      <div className="bg-white-300 border-white-100 flex h-6.5 items-center gap-1 rounded-md border px-2">
         <span className="text-xs whitespace-nowrap">
           Holder: {formatAddress(filterData.holderAddress)}
         </span>
@@ -102,7 +102,7 @@ const CurrentFilters = () => {
   }
   if (usdAmountText) {
     usdAmount = (
-      <div className="bg-dark-800 flex h-6.5 items-center gap-1 rounded-md px-2">
+      <div className="bg-white-300 border-white-100 flex h-6.5 items-center gap-1 rounded-md border px-2">
         <span className="text-xs whitespace-nowrap">{usdAmountText}</span>
         <X
           className="size-3 cursor-pointer text-slate-500 hover:text-slate-50"

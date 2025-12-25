@@ -10,7 +10,7 @@ import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { useEventCallback } from '@/hooks/use-event-callback';
 import { TradeHistoryItem } from '../../tables/perps/useTradeHistoryTable';
-import { USD_DECIMALS } from '@/constants';
+import { IS_PROD_UAT_ENV, USD_DECIMALS } from '@/constants';
 import BigNumber from 'bignumber.js';
 import { lighterService } from '@/services/lighter';
 import { useActiveWallet } from '@/context/wallet';
@@ -79,6 +79,7 @@ export function useTradeHistoryDataSource({
     queryFn: ({ queryKey: [, params] }) =>
       lighterService.getTradeHistory(params),
     enabled:
+      !IS_PROD_UAT_ENV &&
       walletAddress === wallet?.ethereumAddress &&
       enabled &&
       !!lighterState.accountIndex,
@@ -98,7 +99,7 @@ export function useTradeHistoryDataSource({
   }, [enabled]);
 
   useEffect(() => {
-    if (enabled) {
+    if (!IS_PROD_UAT_ENV && enabled) {
       refetchLighterTradeHistory();
     }
   }, [enabled, refetchLighterTradeHistory, activeOrders]);

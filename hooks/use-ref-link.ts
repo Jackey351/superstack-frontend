@@ -108,7 +108,13 @@ export function useRefLink() {
       }
       return retry();
     },
-    [isBindingReflink, setEnterWithoutCodeSuccess, setIsBindingReflink, t],
+    [
+      isBindingReflink,
+      setEnterWithoutCodeSuccess,
+      setIsBindingReflink,
+      t,
+      refetchReflink,
+    ],
   );
 
   return {

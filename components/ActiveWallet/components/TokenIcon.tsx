@@ -41,6 +41,7 @@ const TokenIcon: FC<{
     chainImage = (
       <Image
         src={HypeIcon}
+        unoptimized
         alt="hyperliquid"
         className="absolute -right-0.5 -bottom-0.5 rounded-full"
         width={chainImageSize}

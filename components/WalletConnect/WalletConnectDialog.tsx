@@ -2,11 +2,6 @@
 
 import React, { FC, useEffect } from 'react';
 import {
-  useActiveWallet,
-  useWalletStatus,
-  useWalletBackup,
-} from 'superstack-wallet-sdk';
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -20,49 +15,25 @@ import { useTranslations } from 'next-intl';
 import { useAccount } from 'wagmi';
 import { useAtom } from 'jotai';
 import { phantomEVMAddressAtom } from './useLoginWallets';
+import { useActiveWallet } from '@/context/wallet';
 
 const WalletConnect: FC<{
   showSignInButton?: boolean;
   signInButtonText?: string;
-  isBackup?: boolean;
   isConnectWallet?: boolean;
-}> = ({
-  showSignInButton = true,
-  signInButtonText,
-  isBackup,
-  isConnectWallet,
-}) => {
+}> = ({ showSignInButton = true, signInButtonText, isConnectWallet }) => {
   const { isOpen, setIsOpen } = useWalletConnectContext();
-  const { wallet } = useActiveWallet();
-  const { wallet: walletBackup } = useWalletBackup();
+  const { wallet, isInitialized } = useActiveWallet();
   const { address } = useAccount();
   const [phantomEVMAddress] = useAtom(phantomEVMAddressAtom);
-  const { isInitialized } = useWalletStatus();
   // const { connect } = useConnect();
   const t = useTranslations();
 
   useEffect(() => {
-    if (
-      isInitialized &&
-      !wallet?.solanaAddress &&
-      !isBackup &&
-      !isConnectWallet
-    ) {
+    if (isInitialized && !wallet?.solanaAddress && !isConnectWallet) {
       setIsOpen(true);
     }
-  }, [
-    isInitialized,
-    wallet?.solanaAddress,
-    isBackup,
-    isConnectWallet,
-    setIsOpen,
-  ]);
-
-  useEffect(() => {
-    if (walletBackup?.solanaAddress && isBackup) {
-      setIsOpen(false);
-    }
-  }, [isInitialized, walletBackup?.solanaAddress, isBackup, setIsOpen]);
+  }, [isInitialized, wallet?.solanaAddress, isConnectWallet, setIsOpen]);
 
   useEffect(() => {
     if ((address || phantomEVMAddress) && isConnectWallet) {
@@ -90,20 +61,17 @@ const WalletConnect: FC<{
       <Dialog
         open={isOpen}
         //  onOpenChange={setIsOpen}
-        {...((isBackup || isConnectWallet) && { onOpenChange: setIsOpen })}
+        {...(isConnectWallet && { onOpenChange: setIsOpen })}
       >
         <DialogContent
-          className="bg-white-100-gradient border-white-200 h-auto w-full p-0 backdrop-blur-[50px] md:w-[360px] [&>button]:hidden"
+          className="bg-white-100-gradient border-white-200 h-auto w-full rounded-2xl p-0 backdrop-blur-[50px] md:w-[360px] [&>button]:hidden"
           overlayclassname="bg-black/25 backdrop-blur-[2px]"
         >
           <DialogHeader className="hidden">
             <DialogTitle>Connect Wallet</DialogTitle>
             <DialogDescription>Connect Wallet</DialogDescription>
           </DialogHeader>
-          <WalletConnectRoutes
-            isBackup={isBackup}
-            isConnectWallet={isConnectWallet}
-          />
+          <WalletConnectRoutes isConnectWallet={isConnectWallet} />
         </DialogContent>
       </Dialog>
     </>

@@ -1,10 +1,6 @@
 'use client';
 
 import React, { FC, useCallback, useEffect, useState } from 'react';
-import {
-  useActiveWallet as useCliqueWalletActiveWallet,
-  useConnect,
-} from 'superstack-wallet-sdk';
 import { cn } from '@/lib/utils';
 import WalletDrawer from './WalletDrawer';
 import WalletAvatar from './components/WalletAvatar';
@@ -20,39 +16,28 @@ import { useVault } from '@/hooks/use-vault';
 import { useActiveWallet } from '@/context/wallet';
 import VaultIcon from '@/public/vault.svg';
 import SubAccountIcon from '@/public/person.svg';
-import AccountSelector from '../AccountSelector';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 import {
   KEYBOARD_SHORTCUTS,
   matchesShortcut,
   isInputElement,
 } from '@/lib/keyboard-shortcuts';
+import { evmWalletService } from '@/services/evm';
+import { lighterService } from '@/services/lighter';
+import { hyperliquidService } from '@/services/hyperliquid';
 
 const ActiveWallet: FC<{
   className?: string;
 }> = ({ className }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { disconnect } = useConnect();
-  const { wallet: cliqueWallet } = useCliqueWalletActiveWallet();
-  const { wallet, hyperliquidSubAccounts } = useActiveWallet();
+  const { wallet, disconnect, hyperliquidSubAccounts } = useActiveWallet();
   const {
     vault: { userLeadingVaults },
   } = useVault();
   const { accountName } = useMisc();
   const { publicKey, disconnect: disconnectSolana } = useSolanaWallet();
-  const [accountSelectorOpen, setAccountSelectorOpen] = useState(false);
-  const hasMultipleAccounts =
-    userLeadingVaults.data.length > 0 || hyperliquidSubAccounts.length > 0;
 
-  const handleMouseEnter = useCallback(() => {
-    if (!hasMultipleAccounts) return;
-    setAccountSelectorOpen(true);
-  }, [hasMultipleAccounts]);
-  const handleMouseLeave = useCallback(() => {
-    setAccountSelectorOpen(false);
-  }, []);
   const handleOpenDrawer = useCallback(() => {
-    setAccountSelectorOpen(false);
     setDrawerOpen(true);
   }, []);
 
@@ -63,13 +48,20 @@ const ActiveWallet: FC<{
     }
     window.dispatchEvent(new Event('wallet-disconnected'));
     hypeSwapV3Service.setWallet(undefined);
+    hyperEvmTransferService.setWallet(undefined);
+    evmWalletService.setWallet(undefined);
+    lighterService.setWallet(undefined);
+    hyperliquidService.orders.setWallet(undefined);
     localStorage.removeItem('userId');
   }, [disconnect, disconnectSolana, publicKey]);
 
   useEffect(() => {
-    hypeSwapV3Service.setWallet(cliqueWallet ?? undefined);
-    hyperEvmTransferService.setWallet(cliqueWallet ?? undefined);
-  }, [cliqueWallet]);
+    hypeSwapV3Service.setWallet(wallet?.walletAPI ?? undefined);
+    hyperEvmTransferService.setWallet(wallet?.walletAPI ?? undefined);
+    evmWalletService.setWallet(wallet?.walletAPI ?? undefined);
+    lighterService.setWallet(wallet?.walletAPI ?? undefined);
+    hyperliquidService.orders.setWallet(wallet?.walletAPI ?? undefined);
+  }, [wallet?.walletAPI]);
 
   useEffect(() => {
     window.addEventListener('session-expired', () => {
@@ -102,8 +94,6 @@ const ActiveWallet: FC<{
         className,
       )}
       onClick={handleOpenDrawer}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
     >
       {wallet?.isHyperliquidVaultEthereumAddress ? (
         <VaultIcon className="size-4" />
@@ -128,16 +118,6 @@ const ActiveWallet: FC<{
         shortcutKey="PROFILE"
         className="hidden scale-80 md:flex"
       />
-      {hasMultipleAccounts && (
-        <AccountSelector
-          showWalletTrigger
-          showAddress
-          showCheck={false}
-          onClickWalletTrigger={handleOpenDrawer}
-          open={accountSelectorOpen}
-          onOpenChange={setAccountSelectorOpen}
-        />
-      )}
     </Button>
   );
 

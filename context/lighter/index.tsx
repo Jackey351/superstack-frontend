@@ -5,7 +5,7 @@ import {
   initializeLighterForwardAddress,
 } from '@/services/lighter/useLighter';
 import { createContext, FC, useEffect } from 'react';
-import { useWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { IS_PROD_UAT_ENV, isHyperliquidTestnet } from '@/constants';
 import { lighterService, useLighterAccount } from '@/services/lighter';
 
@@ -16,7 +16,7 @@ let interval: NodeJS.Timeout | undefined;
 export const LighterProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { wallet } = useWallet();
+  const { wallet } = useActiveWallet();
   const lighterAccountInfo = useLighterAccount();
   const ws = useLighterWebsocket((state) => state.ws);
 
@@ -55,10 +55,11 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
         interval = undefined;
       }
     };
-  }, [wallet?.ethereumAddress]);
+  }, [wallet, wallet?.ethereumAddress]);
 
   useEffect(() => {
     if (
+      IS_PROD_UAT_ENV ||
       !ws ||
       !lighterAccountInfo?.account_index ||
       lighterAccountInfo?.account_index === -1
@@ -71,7 +72,7 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
       async () => Promise.resolve(),
       (accountIndex: number) => lighterService.getAuthToken(accountIndex),
     );
-  }, [lighterAccountInfo?.account_index, ws]);
+  }, [lighterAccountInfo?.account_index, wallet, ws]);
 
   return (
     <LighterContext.Provider value={{}}>{children}</LighterContext.Provider>

@@ -313,7 +313,7 @@ export default function VirtualBankAccount({
                 }}
               >
                 {expanded ? t('Less') : t('More')}
-                <ArrowIcon className={expanded && 'rotate-180'} />
+                <ArrowIcon className={expanded ? 'rotate-180' : undefined} />
               </button>
             )}
           </div>

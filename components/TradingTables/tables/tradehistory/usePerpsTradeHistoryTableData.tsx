@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { BasicTextCell } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
 import { PnLCell } from '../../cells/PnL';
-import { TokenNameWithLeverageCell } from '../../cells/TokenName';
+import { TokenNameCell } from '../../cells/TokenName';
 import { useTradeHistoryDataSource } from '../../datasource/perps/useTradeHistoryDataSource';
 
 const getSideColor = (dir: string) => {
@@ -37,12 +37,11 @@ export function usePerpsTradeHistoryTableData({
         useLongShort: true,
         time: <DateTimeCell unixTimestamp={row.unixTimestamp} />,
         coin: (
-          <TokenNameWithLeverageCell
+          <TokenNameCell
             symbol={row.symbol}
             displayName={row.displayName}
             usePerpsIcon
             onClick={row.onClick}
-            chain={row.chain}
           />
         ),
         direction: (
@@ -70,10 +69,10 @@ export function usePerpsTradeHistoryTableData({
         ),
         value: (
           <BasicTextCell
-            text={`${numbro(row.amountInUsd).format({
+            text={`$${numbro(row.amountInUsd).format({
               thousandSeparated: true,
               mantissa: 2,
-            })} USDC`}
+            })}`}
             align="left"
           />
         ),

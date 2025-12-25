@@ -48,29 +48,41 @@ export function useSpotOpenOrdersTableData({
     [cancelOrder, t],
   );
 
-  const handleCancelAllOrders = useCallback(async () => {
-    if (openOrdersData.length === 0) return;
+  const handleCancelAllOrders = useCallback(
+    async (orderIds?: string[]) => {
+      // Determine which orders to cancel
+      const ordersToCancels = orderIds
+        ? openOrdersData.filter((o) => orderIds.includes(String(o.orderId)))
+        : openOrdersData;
 
-    let isSuccess = false;
-    try {
-      setCancelLoading(openOrdersData.map((o) => o.orderId));
-      await cancelOrder(openOrdersData.map((o) => o.cancelOrderParams));
-      // toast.success(t('Order cancelled'));
-      isSuccess = true;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'An error occurred');
-      console.error(err);
-      isSuccess = false;
-    } finally {
-      setCancelLoading([]);
-    }
+      if (ordersToCancels.length === 0) return false;
 
-    return isSuccess;
-  }, [openOrdersData, cancelOrder]);
+      try {
+        setCancelLoading(ordersToCancels.map((o) => o.orderId));
+        await cancelOrder(ordersToCancels.map((o) => o.cancelOrderParams));
+        if (orderIds && orderIds.length > 0) {
+          if (orderIds.length === 1) {
+            toast.success(t('Order cancelled'));
+          } else {
+            toast.success(`${orderIds.length} ${t('Orders cancelled')}`);
+          }
+        }
+        return true;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'An error occurred');
+        console.error(err);
+        return false;
+      } finally {
+        setCancelLoading([]);
+      }
+    },
+    [openOrdersData, cancelOrder, t],
+  );
 
   const data = useMemo(
     () =>
       openOrdersData.map((row) => ({
+        id: String(row.orderId),
         unixTimestamp: row.timestamp,
         symbol: row.symbol,
         isBuy: row.isBuy,

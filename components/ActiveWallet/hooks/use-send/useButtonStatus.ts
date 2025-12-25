@@ -238,12 +238,18 @@ export function useButtonStatus({
       (networkType !== NetworkType.HYPEREVM &&
         networkType !== NetworkType.HYPERLIQUID &&
         !isDepositFromHyperEVM &&
-        finalPayAmountInNative.isLessThan(1)) ||
+        finalPayAmountInNative.isLessThanOrEqualTo(
+          isWithdrawToSolana || isWithdrawToEVM ? 2.5 : 7,
+        )) ||
       finalPayAmountInNative.isZero()
     ) {
       disabled = true;
       payErrorMessage = t('Amount Too Small');
       buttonText = t('Amount Too Small');
+    } else if (finalPayAmountInNative.isGreaterThan(5500000)) {
+      disabled = true;
+      payErrorMessage = t('Amount Too Large');
+      buttonText = t('Amount Too Large');
     }
     // else if (isBridgeBalanceInsufficient) {
     //   disabled = true;
@@ -260,16 +266,17 @@ export function useButtonStatus({
     };
   }, [
     defaultButtonText,
-    depositStatus.status,
-    finalPayAmountInNative,
-    // isBridgeBalanceInsufficient,
     loading,
-    loadingText,
-    networkType,
+    depositStatus.status,
     payAmountInNative,
-    payBalanceAmount,
     receiveAmountInNative,
+    finalPayAmountInNative,
+    payBalanceAmount,
+    networkType,
     isDepositFromHyperEVM,
+    isWithdrawToSolana,
+    isWithdrawToEVM,
+    loadingText,
     t,
   ]);
   // status.disabled = false;

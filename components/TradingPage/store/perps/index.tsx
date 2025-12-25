@@ -56,7 +56,7 @@ export const PerpsProvider = ({ children }: { children: React.ReactNode }) => {
         return formattedProvider;
       });
     }
-  }, [searchParams]);
+  }, [searchParams, selectedMarket]);
 
   useSubscribeActiveAssetCtx(tokenId, (data) => {
     setAssetCtxs(data.ctx);

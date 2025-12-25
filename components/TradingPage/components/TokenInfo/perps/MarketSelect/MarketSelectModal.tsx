@@ -31,8 +31,8 @@ const MarketSelectModal: FC<{
   const { data, handleRowClick } = useMarketSelectData(setIsOpen);
   const { selectedMarket } = useSelectedMarket();
   const { columns } = useMarketSelectTable({
-    selectable: true,
-    showMarketName: true,
+    _selectable: true,
+    _showMarketName: true,
   });
 
   return (

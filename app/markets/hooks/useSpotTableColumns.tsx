@@ -164,7 +164,7 @@ export const LastPriceCell = ({
 };
 
 export function useSpotTableColumns({
-  // showAction = true,
+  showAction: _showAction = true,
   columnStates,
 }: {
   showAction?: boolean;

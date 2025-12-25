@@ -54,10 +54,10 @@ export function useSpotTradeHistoryTableData({
         ),
         value: (
           <BasicTextCell
-            text={`${numbro(row.amountInUsd).format({
+            text={`$${numbro(row.amountInUsd).format({
               thousandSeparated: true,
               mantissa: 2,
-            })} USDC`}
+            })}`}
             align="left"
           />
         ),

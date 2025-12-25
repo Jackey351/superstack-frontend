@@ -134,7 +134,6 @@ export function usePerpsTradeHistoryTable({
           <AmountOrUSDAmountCell
             amountUsd={Number(row.amountInUsd)}
             amountNative={Number(row.amountInNative)}
-            symbol={row.symbol}
             align="left"
           />
         ),

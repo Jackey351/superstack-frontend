@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import StakingList from '../StakingList';
 import Sorter, { StakingSorter } from './Sorter';
 import Tabs, { StakingTabs } from './Tabs';
@@ -6,6 +6,7 @@ import Search from './Search';
 import RewardHistory from '../RewardHistory';
 // import StakingHistory from '../StakingHistory';
 import { useSearchParams } from 'next/navigation';
+import Filter, { FilterField, FilterValues } from '@/components/Filter';
 
 const StakingContent = () => {
   const searchParams = useSearchParams();
@@ -16,6 +17,26 @@ const StakingContent = () => {
     StakingSorter.TotalStaked,
   );
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [filters, setFilters] = useState<FilterValues>({
+    totalStakedMin: '',
+    totalStakedMax: '',
+    aprMin: '',
+    aprMax: '',
+    uptimeMin: '',
+    uptimeMax: '',
+    commissionMin: '',
+    commissionMax: '',
+  });
+
+  const filterFields = useMemo<FilterField[]>(
+    () => [
+      { key: 'totalStaked', label: 'Total Staked', suffix: '$' },
+      { key: 'apr', label: 'Estimated APR', suffix: '%' },
+      { key: 'uptime', label: 'Uptime', suffix: '%' },
+      { key: 'commission', label: 'Commission', suffix: '%' },
+    ],
+    [],
+  );
   const [activeTab, setActiveTab] = useState<StakingTabs>(
     Object.values(StakingTabs).includes(tabQuery as StakingTabs)
       ? (tabQuery as StakingTabs)
@@ -41,6 +62,11 @@ const StakingContent = () => {
               setSorter={setSorter}
               setSortDirection={setSortDirection}
             />
+            <Filter
+              fields={filterFields}
+              filters={filters}
+              setFilters={setFilters}
+            />
             <Search query={query} onChange={setQuery} />
           </div>
         )}
@@ -50,6 +76,7 @@ const StakingContent = () => {
           query={query}
           sorter={sorter}
           sortDirection={sortDirection}
+          filters={filters}
           positionsOnly={activeTab === StakingTabs.ActivePositions}
           className={
             [StakingTabs.ActivePositions, StakingTabs.Validators].includes(

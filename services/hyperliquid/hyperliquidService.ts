@@ -52,6 +52,7 @@ export class HyperliquidService {
 
     // Initialize clients
     this.infoClient = new InfoClient({ transport: this.httpTransport });
+
     this.subscriptionClient = new SubscriptionClient({
       transport: this.wsTransport,
     });
@@ -71,7 +72,7 @@ export class HyperliquidService {
 
   // Subscribe to all mids
   public async subscribeToAllMids(callback: (data: AllMidsWsEvent) => void) {
-    return await this.subscriptionClient.allMids(callback);
+    return await this.subscriptionClient.allMids({ dex: 'ALL_DEXS' }, callback);
   }
 
   // Subscribe to market data updates

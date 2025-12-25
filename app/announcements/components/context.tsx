@@ -4,6 +4,7 @@ export type Announcement = {
   title: string;
   body: string;
   buttons?: { title: string; link: string }[];
+  created_at_millis: number;
 };
 
 export const AnnouncementsContext = createContext<{
@@ -14,7 +15,7 @@ export const AnnouncementsContext = createContext<{
   setAnnouncement: (announcement: Announcement) => void;
 }>({
   isOpen: false,
-  announcement: { title: '', body: '' },
+  announcement: { title: '', body: '', created_at_millis: 0 },
   setIsOpen: () => {},
   handleClose: () => {},
   setAnnouncement: () => {},
@@ -24,7 +25,11 @@ export const AnnouncementsProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [announcement, setAnnouncement] = useState({ title: '', body: '' });
+  const [announcement, setAnnouncement] = useState({
+    title: '',
+    body: '',
+    created_at_millis: 0,
+  });
 
   const handleClose = useCallback(() => {
     setIsOpen(false);

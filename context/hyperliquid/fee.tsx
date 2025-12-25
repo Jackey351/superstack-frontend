@@ -59,11 +59,16 @@ export function useHyperliquidFee() {
       ) {
         isUpdatingBuilderFeeRef.current = true;
         hyperliquidService.orders
-          ?.approveBuilderFee({
-            maxFeeRate: HYPERLIQUID_MAX_BUILDER_FEE,
-            builder: process.env
-              .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
-          })
+          ?.approveBuilderFee(
+            {
+              maxFeeRate: HYPERLIQUID_MAX_BUILDER_FEE,
+              builder: process.env
+                .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
+            },
+            {
+              walletAddress: wallet?.ethereumMainAddress,
+            },
+          )
           .finally(() => {
             isUpdatingBuilderFeeRef.current = false;
           });

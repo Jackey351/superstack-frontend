@@ -3,7 +3,6 @@ import { request } from '@/lib/request';
 import { HyperliquidSpotBalance } from '@/services/hyperliquid';
 import { WebData2Response } from '@nktkas/hyperliquid';
 import HypeIcon from '@/public/hyperliquid.webp';
-import { BorrowedAsset, CollateralAsset } from 'superstack-wallet-sdk';
 import { lighterService } from '@/services/lighter';
 
 export enum ActivityChainFilter {
@@ -141,13 +140,13 @@ export interface ActivityItem {
     vault_name?: string;
     share_token?: string;
     current_ltv?: number;
-    total_collateral_assets?: Record<CollateralAsset, string>;
-    remaining_collateral_assets?: Record<CollateralAsset, string>;
-    collateral_assets?: Record<CollateralAsset, string>;
-    new_collateral_assets?: Record<CollateralAsset, string>;
-    added_collateral_assets?: Record<CollateralAsset, string>;
-    borrowed_amount?: string;
-    borrowed_asset?: BorrowedAsset;
+    // total_collateral_assets?: Record<CollateralAsset, string>;
+    // remaining_collateral_assets?: Record<CollateralAsset, string>;
+    // collateral_assets?: Record<CollateralAsset, string>;
+    // new_collateral_assets?: Record<CollateralAsset, string>;
+    // added_collateral_assets?: Record<CollateralAsset, string>;
+    // borrowed_amount?: string;
+    // borrowed_asset?: BorrowedAsset;
   };
 }
 export function fetchActivity(params: {

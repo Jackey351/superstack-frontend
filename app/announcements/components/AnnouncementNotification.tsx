@@ -11,7 +11,12 @@ import { fetchAnnouncements } from '@/api/announcement';
 import AnnouncementDetailDialog from './AnnouncementDetailDialog';
 import { useWaitlist } from '@/hooks/use-waitlist';
 import { IS_PROD_ENV } from '@/constants';
-import { formatDate } from '@/app/portfolio/components/Performance/utils';
+import {
+  isInvitedAtom,
+  isAccessCodeAuthorizedAtom,
+} from '@/components/InviteCode';
+import { useAtom } from 'jotai';
+import { useActiveWallet } from '@/context/wallet';
 
 const pageSize = 1000;
 const AnnouncementNotification = () => {
@@ -20,6 +25,9 @@ const AnnouncementNotification = () => {
   const { extra, setExtra, updateCWI, isFetchingCWI } = useCWI();
   const [offset, setOffset] = useState(0);
   const { myWaitList } = useWaitlist();
+  const { wallet } = useActiveWallet();
+  const [isInvited] = useAtom(isInvitedAtom);
+  const [isAccessCodeAuthorized] = useAtom(isAccessCodeAuthorizedAtom);
 
   const { data: announcements } = useQuery({
     queryKey: ['announcements', { limit: pageSize, offset, order: 'desc' }],
@@ -83,12 +91,18 @@ const AnnouncementNotification = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [containerRef.current]);
 
-  if (!announcement || isFetchingCWI) {
+  if (
+    !announcement ||
+    isFetchingCWI ||
+    !wallet?.ethereumAddress ||
+    !isInvited ||
+    !isAccessCodeAuthorized
+  ) {
     return;
   }
 
   return (
-    <div className="fixed right-[16px] bottom-[40px] z-100">
+    <div className="fixed right-[16px] bottom-[40px] z-49">
       {filteredCardList.length > 1 && (
         <div className="absolute inset-0 -top-2 -z-1 rounded-xl border border-white/5 bg-white/2 backdrop-blur-[20px]" />
       )}
@@ -166,9 +180,6 @@ const AnnouncementNotification = () => {
             )}
           </div>
         )}
-        <div className="pt-2 text-xs text-slate-500">
-          {formatDate(announcement.created_at_millis)}
-        </div>
       </div>
       <AnnouncementDetailDialog />
     </div>

@@ -24,6 +24,7 @@ import {
   TradingTablesTabs,
 } from './types';
 import { useOpenOrdersTable } from '../tables/openorders/useOpenOrdersTable';
+import { usePositionHistoryTable } from '../tables/positionshistory/usePositionHistoryTable';
 
 export const PerpsTradingTablesContext = createContext<ITradingTablesContext>(
   defaultTradingTablesContext,
@@ -48,6 +49,7 @@ export const PerpsTableProvider: FC<{
   const { wallet } = useActiveWallet();
   const tradable = wallet?.ethereumAddress === walletAddress;
   const [activeTwapType, setActiveTwapType] = useState(ActiveTwapType.Active);
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const { balanceColumns, balanceData, balanceLoading } = useBalanceTable();
   const {
     tradesColumns,
@@ -104,11 +106,14 @@ export const PerpsTableProvider: FC<{
       walletAddress,
       tradable,
       source,
+      selectedRowIds,
     });
   const { openOrdersColumns, openOrdersData, openOrdersLoading } =
     useOpenOrdersTable({
       walletAddress,
       isCurrentWallet: tradable,
+      selectedRowIds,
+      setSelectedRowIds,
     });
   const { twapActiveColumns, twapActiveData } = useTwapActiveTable({
     isPerps: true,
@@ -152,6 +157,16 @@ export const PerpsTableProvider: FC<{
     vaultHistoryError,
     handleVaultHistoryRowClick,
   } = useVaultHistoryTable();
+  const {
+    positionHistoryColumns,
+    positionHistoryData,
+    positionHistoryLoading,
+    positionHistoryError,
+  } = usePositionHistoryTable({
+    walletAddress,
+    vaultChildAddresses,
+    enabled: activeTab === TradingTablesTabs.PositionHistory,
+  });
 
   let columns: TradingTablesColumn[] = [];
   let data: unknown[] = [];
@@ -242,6 +257,13 @@ export const PerpsTableProvider: FC<{
       }
       break;
     }
+    case TradingTablesTabs.PositionHistory: {
+      columns = positionHistoryColumns;
+      data = positionHistoryData;
+      loading = positionHistoryLoading;
+      error = positionHistoryError;
+      break;
+    }
     case TradingTablesTabs.FundingHistory: {
       columns = fundingHistoryColumns;
       data = fundingHistoryData;
@@ -295,6 +317,8 @@ export const PerpsTableProvider: FC<{
         onMouseLeave,
         onMouseEnter,
         onRowClick,
+        selectedRowIds,
+        setSelectedRowIds,
       }}
     >
       {children}

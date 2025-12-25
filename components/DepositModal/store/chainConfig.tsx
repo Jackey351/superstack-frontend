@@ -90,6 +90,7 @@ export const TokenInfoList = [
     symbol: 'USDC',
     imageUrl:
       'https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png',
+    ...hyperEVMTokenAddressMap['USDC'],
   },
   {
     name: 'Ethereum',
@@ -301,6 +302,12 @@ export const FromChainOptions = (
         {
           id: 'hyperevm-purr',
           symbol: 'PURR',
+          type: 'hyperevm' as const,
+          // address: hyperEVMTokenAddressMap['PURR'].address,
+        },
+        {
+          id: 'hyperevm-usdc',
+          symbol: 'USDC',
           type: 'hyperevm' as const,
           // address: hyperEVMTokenAddressMap['PURR'].address,
         },

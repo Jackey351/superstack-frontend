@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { useConnect } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useWallet as useSolanaWallet } from '@solana/wallet-adapter-react';
 import { useTranslations } from 'next-intl';
 import { LogOut } from 'lucide-react';
@@ -7,7 +7,7 @@ import { useCallback } from 'react';
 
 const LogoutButton = () => {
   const t = useTranslations();
-  const { disconnect } = useConnect();
+  const { disconnect } = useActiveWallet();
   const { publicKey, disconnect: disconnectSolana } = useSolanaWallet();
 
   const handleDisconnect = useCallback(() => {
@@ -16,6 +16,7 @@ const LogoutButton = () => {
       disconnectSolana();
     }
     window.dispatchEvent(new Event('wallet-disconnected'));
+    localStorage.removeItem('userId');
   }, [disconnect, disconnectSolana, publicKey]);
 
   return (

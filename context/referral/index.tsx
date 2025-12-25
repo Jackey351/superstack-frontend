@@ -90,12 +90,10 @@ export const ReferralContext = createContext<ReferralContextProps>({
 
 export const ReferralContextProvider = ({
   children,
-  isBackup,
 }: {
   children: React.ReactNode;
-  isBackup?: boolean;
 }) => {
-  const referral = useReferral(isBackup);
+  const referral = useReferral();
 
   return (
     <ReferralContext.Provider

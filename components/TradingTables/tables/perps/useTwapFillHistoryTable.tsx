@@ -124,12 +124,10 @@ export function useTwapFillHistoryTable({
       {
         header: <AmountOrUSDAmountHeader align="left" />,
         cell: (row: UserTwapSliceFillsWsEvent['twapSliceFills'][number]) => {
-          const { symbol } = getSymbol(row.fill.coin);
           return (
             <AmountOrUSDAmountCell
               amountUsd={Number(row.fill.sz) * Number(row.fill.px)}
               amountNative={Number(row.fill.sz)}
-              symbol={symbol}
               align="left"
             />
           );
@@ -163,7 +161,7 @@ export function useTwapFillHistoryTable({
         },
       },
     ];
-  }, [getSymbol, isPerps, t]);
+  }, [getSymbol, handleTwapFillHistoryRowClick, isPerps, t]);
 
   const updateNewTwapFillHistoryData = useEventCallback(
     (data: UserTwapSliceFillsWsEvent) => {

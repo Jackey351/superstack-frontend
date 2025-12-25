@@ -38,16 +38,20 @@ import { useCWI } from '@/hooks/use-cwi';
 import { useAccount } from 'wagmi';
 interface WithdrawToModalProps {
   trigger: React.ReactNode;
+  isExported?: boolean;
 }
 
-export default function WithdrawToModal({ trigger }: WithdrawToModalProps) {
+export default function WithdrawToModal({
+  trigger,
+  isExported,
+}: WithdrawToModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [, setShouldExcuteHandleSend] = useShouldExcuteHandleSendAtom();
   const { step, backward, setStep } = useWithdrawStep();
   const isInitialRender = useRef(true);
   const queryClient = useQueryClient();
   const t = useTranslations();
-  const [withdrawToType] = useWithdrawToType();
+  const [withdrawToType, setWithdrawToType] = useWithdrawToType();
   const [selectTokenView, setSelectTokenView] = useSelectTokenView();
   const [bankWithdrawStatus] = useBankWithdrawStatus();
   const { customerId, setCustomerId, updateCWI } = useCWI();
@@ -123,12 +127,26 @@ export default function WithdrawToModal({ trigger }: WithdrawToModalProps) {
     setSelectTokenView(SelectTokenView.NETWORK);
     if (!open) {
       setTimeout(() => {
-        setStep(0);
+        if (isExported) {
+          setWithdrawToType(WithdrawToType.CRYPTO);
+        }
+        setStep(
+          isExported
+            ? WithdrawToCryptoAccountStep.indexOf(WithdrawStep.SELECT_TOKEN)
+            : 0,
+        );
       }, 200); // Delay matches the dialog dismiss animation duration to avoid visible step transition when closing
       isInitialRender.current = true; // Reset for next time modal opens
     } else {
+      if (isExported) {
+        setWithdrawToType(WithdrawToType.CRYPTO);
+      }
       // Modal is opening, mark as initial render
-      setStep(0);
+      setStep(
+        isExported
+          ? WithdrawToCryptoAccountStep.indexOf(WithdrawStep.SELECT_TOKEN)
+          : 0,
+      );
       isInitialRender.current = true;
     }
   };
@@ -266,6 +284,7 @@ export default function WithdrawToModal({ trigger }: WithdrawToModalProps) {
     WithdrawSteps,
     setShouldExcuteHandleSend,
   ]);
+
   return (
     <>
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
@@ -279,7 +298,7 @@ export default function WithdrawToModal({ trigger }: WithdrawToModalProps) {
         >
           <DialogHeader className="border-white-200 mt-1 flex h-[48px] w-full justify-center border-b">
             <DialogTitle className="relative flex w-full items-center justify-center">
-              {step !== 0 && (
+              {step !== 0 && !isExported && (
                 <ArrowLeft
                   className="absolute top-1/2 left-4 size-4 -translate-y-1/2 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50"
                   onClick={() => {
@@ -360,7 +379,7 @@ export default function WithdrawToModal({ trigger }: WithdrawToModalProps) {
                   (selectTokenView === SelectTokenView.TOKEN ? (
                     <SelectToken />
                   ) : (
-                    <SelectDestinationNetwork />
+                    <SelectDestinationNetwork isExported={isExported} />
                   ))}
                 {WithdrawSteps[step] === WithdrawStep.SELECT_TOKEN &&
                   withdrawToType === WithdrawToType.FIAT && <SelectToken />}

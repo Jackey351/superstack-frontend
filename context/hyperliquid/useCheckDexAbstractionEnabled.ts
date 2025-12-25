@@ -26,10 +26,15 @@ export function useCheckDexAbstractionEnabled() {
     }
     isUpdatingDexAbstractionRef.current = true;
     hyperliquidService.orders
-      ?.userDexAbstraction({
-        user: wallet?.ethereumAddress as `0x${string}`,
-        enabled: true,
-      })
+      ?.userDexAbstraction(
+        {
+          user: wallet?.ethereumAddress as `0x${string}`,
+          enabled: true,
+        },
+        {
+          walletAddress: wallet?.ethereumAddress,
+        },
+      )
       .finally(() => {
         isUpdatingDexAbstractionRef.current = false;
       });

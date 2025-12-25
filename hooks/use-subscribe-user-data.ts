@@ -71,7 +71,7 @@ export function useSubscribeUserData(_callback: Listener, deps?: unknown[]) {
       unsubscribeToUserNonFundingLedgerUpdates.current?.();
       // clearTimeout(timeoutId);
     };
-  }, [address, callback, ...(deps ?? [])]);
+  }, [address, callback, ...(deps ?? []), ...Object.values(deps ?? {})]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;
 }

@@ -24,7 +24,6 @@ import {
   getMainAccountInfo,
   setAccountIndex,
 } from '@/services/lighter';
-import { requestChangeKey } from '@/api/lighter';
 import { retry } from '@/lib/retry';
 
 interface AccountTableData {
@@ -60,7 +59,12 @@ const AccountTable: FC<{
       if (row.accountIndex) {
         setAccountIndex(row.accountIndex);
         try {
-          await retry(() => requestChangeKey(row.accountIndex!));
+          await retry(() =>
+            wallet?.walletAPI?.lighterChangeKey({
+              lighter_account_index: row.accountIndex!,
+              wallet_address: row.address,
+            }),
+          );
           localStorage.removeItem('retry_request_change_key');
         } catch (_error) {
           localStorage.setItem(
@@ -75,7 +79,7 @@ const AccountTable: FC<{
         }),
       );
     },
-    [setWallet, t],
+    [setWallet, wallet?.walletAPI, t],
   );
   const columns = useMemo(() => {
     return [

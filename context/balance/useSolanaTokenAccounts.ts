@@ -38,7 +38,7 @@ export function useSolanaTokenAccounts() {
         })
         .then((res) => res.value);
     },
-    enabled: !!wallet?.solanaAddress,
+    enabled: !!wallet?.solanaAddress && false,
     // refetchInterval: 10000,
   });
 

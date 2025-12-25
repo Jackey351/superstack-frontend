@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useActiveWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { useEffect } from 'react';
 import { IS_PROD_UAT_ENV } from '@/constants';
 
@@ -12,8 +12,10 @@ export const useQueryCrossMarginHistory = ({
 
   const { refetch, data, isLoading } = useQuery({
     queryKey: ['credit-margin-history'],
-    queryFn: () => wallet?.getCrossMarginHistory(),
-    enabled: Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
+    queryFn: () => undefined,
+    // queryFn: () => wallet?.getCrossMarginHistory(),
+    enabled:
+      false && Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
   });
 
   useEffect(() => {

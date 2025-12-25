@@ -21,6 +21,8 @@ export async function makeJupiterMarketOrder({
   values,
   tradeAction,
   wallet,
+  userId,
+  solanaAddress,
   dynamicSlippage,
   slippagePercent,
   priority,
@@ -32,6 +34,8 @@ export async function makeJupiterMarketOrder({
   };
   tradeAction: TradeAction;
   wallet: WalletClient;
+  userId: string;
+  solanaAddress: string;
   dynamicSlippage: boolean;
   slippagePercent: number;
   priority: number | string;
@@ -51,9 +55,6 @@ export async function makeJupiterMarketOrder({
       console.log('values: ', values);
     }
 
-    if (!wallet.solanaAddress) {
-      throw new Error('Wallet not connected');
-    }
     if (
       payAmountInNative.isNaN() ||
       payBalanceInNative.isNaN() ||
@@ -187,7 +188,7 @@ export async function makeJupiterMarketOrder({
     }
 
     if (useRelay) {
-      const firstUserIdChar = (wallet.id ?? '').charAt(0);
+      const firstUserIdChar = (userId ?? '').charAt(0);
       if (IS_PROD_ENV && firstUserIdChar !== 'z') {
         useRelay = false;
       }
@@ -220,7 +221,7 @@ export async function makeJupiterMarketOrder({
 
       const swapParams: Parameters<typeof fetchRelaySwap>[0] = {
         requestId: relayQuote.requestId,
-        userWalletAddress: wallet.solanaAddress,
+        userWalletAddress: solanaAddress,
         returnTransaction: true,
         maxPriorityLamports: Number(priority) * LAMPORTS_PER_SOL,
         maxGasLamports: 1400000,
@@ -259,7 +260,7 @@ export async function makeJupiterMarketOrder({
       >[0] = {
         swapRequest: {
           quoteResponse: jupiterQuote,
-          userPublicKey: wallet.solanaAddress,
+          userPublicKey: solanaAddress,
           wrapAndUnwrapSol: true,
           asLegacyTransaction: false,
 
@@ -299,6 +300,7 @@ export async function makeJupiterMarketOrder({
     const txBuf = Buffer.from(swapTransaction, 'base64');
     const signedTransaction = await wallet.signSolanaTransaction(
       VersionedTransaction.deserialize(txBuf),
+      solanaAddress,
     );
 
     const serializedTransaction = Buffer.from(
@@ -313,7 +315,7 @@ export async function makeJupiterMarketOrder({
     }
 
     const createSpotTradeRes = await createSpotTrade({
-      walletAddress: wallet.solanaAddress!,
+      walletAddress: solanaAddress,
       serializedTransaction,
     });
     console.log('createSpotTradeRes: ', createSpotTradeRes);

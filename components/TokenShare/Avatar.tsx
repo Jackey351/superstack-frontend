@@ -19,7 +19,7 @@ const Avatar: FC<{
   const imageUrl = useMemo(() => {
     switch (tradeType) {
       case TradeType.PERPS: {
-        return getPerpsIconUrl(universe?.name || '', true);
+        return getPerpsIconUrl(universe?.name || '', true)?.[0] ?? '';
       }
       default: {
         return spotMetaData?.imageUrl;

@@ -6,7 +6,6 @@ import {
   WatchListToken,
   WatchListType,
 } from '@/api/watchList';
-import { useWalletConnectContext } from '@/components/WalletConnect/context';
 import { useActiveWallet } from '@/context/wallet';
 import { getDisplaySymbolAndName } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
@@ -15,9 +14,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export function useWatchlist() {
-  const { wallet } = useActiveWallet();
-  // const { connect } = useConnect();
-  const { setIsOpen } = useWalletConnectContext();
+  const { wallet, connect } = useActiveWallet();
 
   const [tokenWatchlist, setTokenWatchlist] = useState<WatchListToken[]>([]);
   const [poolWatchlist, setPoolWatchlist] = useState<WatchListPool[]>([]);
@@ -57,7 +54,7 @@ export function useWatchlist() {
       },
     ) => {
       if (!wallet?.solanaAddress) {
-        setIsOpen(true);
+        connect();
         return;
       }
       if (pendingRefreshTimer.current) {
@@ -173,7 +170,7 @@ export function useWatchlist() {
     },
     [
       refetchWatchlist,
-      setIsOpen,
+      connect,
       wallet?.solanaAddress,
       wallet?.ethereumAddress,
       wallet?.isHyperliquidMainEthereumAddress,

@@ -10,14 +10,12 @@ import BigNumber from 'bignumber.js';
 import { IntlFunc } from '@/types';
 import z from 'zod';
 import { orderSchema } from '../../formSchema';
-import {
-  LighterOrderAction,
-  requestBuildLighterTransaction,
-} from '@/api/lighter';
 import { lighterService } from '@/services/lighter';
 import { PERPS_MIN_ORDER_SIZE_IN_USD } from '@/constants';
+import { LighterOrderParams, WalletClient } from 'superstack-wallet-sdk';
 
 export async function makeLighterPerpsOrder({
+  wallet,
   orderType,
   payToken,
   receiveToken,
@@ -28,6 +26,7 @@ export async function makeLighterPerpsOrder({
   accountIndex,
   apiKeyIndex,
 }: {
+  wallet: WalletClient;
   orderType: OrderType;
   payToken: TokenView;
   receiveToken: TokenView;
@@ -124,17 +123,20 @@ export async function makeLighterPerpsOrder({
       api_key_index: 0,
     });
 
-    const placeOrderParams: LighterOrderAction = {
-      type: 'order',
-      market_index: token.lighterMarketId,
-      base_amount: Number(size),
-      price: Number(price),
-      side: isLongOrder ? 'buy' : 'sell',
-      order_type: orderType === OrderType.LIMIT ? 'limit' : 'market',
-      from_account_index: accountIndex,
-      api_key_index: apiKeyIndex,
-      nonce,
-      account_index: accountIndex,
+    const placeOrderParams = {
+      type: 'Order',
+      data: {
+        market_index: token.lighterMarketId,
+        base_amount: Number(size),
+        price: Number(price),
+        side: isLongOrder ? 'buy' : 'sell',
+        order_type: orderType === OrderType.LIMIT ? 'limit' : 'market',
+        from_account_index: accountIndex,
+        api_key_index: apiKeyIndex,
+        nonce,
+        account_index: accountIndex,
+        expired_at: Date.now() + 10 * 60 * 1000,
+      },
     };
 
     // if (hasTp) {
@@ -186,7 +188,12 @@ export async function makeLighterPerpsOrder({
       console.log('[Place Order Params] ', placeOrderParams);
     }
 
-    const txResponse = await requestBuildLighterTransaction(placeOrderParams);
+    const txResponse = await wallet.lighterBuildTransaction(
+      placeOrderParams as {
+        type: 'Order';
+        data: LighterOrderParams;
+      },
+    );
     if (isDryRun || isDev) {
       console.log('[PlaceOrder TX Response] ', txResponse);
       if (isDryRun) {

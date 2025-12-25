@@ -84,6 +84,7 @@ export function usePerpsPositionDataSource({
         continue;
       }
       positionData.push({
+        id: position.position.coin,
         symbol: position.position.coin,
         displayName: position.position.coin.startsWith('xyz:')
           ? position.position.coin.slice(4)
@@ -158,6 +159,7 @@ export function usePerpsPositionDataSource({
             Number(position.avg_entry_price)) *
           Number(position.sign);
         positionData.push({
+          id: tokenInfo.symbol,
           symbol: tokenInfo.symbol,
           displayName: tokenInfo.symbol,
           leverage: BigNumber(100)

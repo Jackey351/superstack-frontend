@@ -41,7 +41,11 @@ import { useAtomValue } from 'jotai';
 import { cryptoTokenListAtom } from '../../atoms';
 import { useTranslations } from 'next-intl';
 
-export const SelectDestinationNetwork = () => {
+export const SelectDestinationNetwork = ({
+  isExported,
+}: {
+  isExported?: boolean;
+}) => {
   const [selectedNetworkType, setSelectNetworkType] = useSelectNetworkType();
   const [, setWalletAddressType] = useWalletAddressType();
   const [, setInputWalletAddress] = useInputWalletAddress();
@@ -155,8 +159,19 @@ export const SelectDestinationNetwork = () => {
         name: 'BSC',
         icon: <IconBSC className="size-4" />,
       },
-    ];
-  }, []);
+    ].filter((option) =>
+      isExported ? option.id === NetworkType.HYPERLIQUID : true,
+    );
+  }, [isExported]);
+
+  useEffect(() => {
+    if (isExported) {
+      setSelectNetworkType(NetworkType.HYPERLIQUID);
+    } else {
+      setSelectNetworkType(NetworkType.SOLANA);
+    }
+  }, [isExported, setSelectNetworkType]);
+
   const selectedChain = Options.find(
     (option) => option.id === selectedNetworkType,
   );
@@ -268,7 +283,10 @@ export const SelectDestinationNetwork = () => {
           value={selectedNetworkType}
           onValueChange={(value) => handleSelectNetwork(value as NetworkType)}
         >
-          <SelectTrigger className="border-white-100 bg-white-300 h-14! w-full flex-1 items-center! hover:bg-white/8">
+          <SelectTrigger
+            className="border-white-100 bg-white-300 h-14! w-full flex-1 items-center! hover:bg-white/8"
+            hideChevron={isExported}
+          >
             <SelectValue>
               <div className="flex h-full items-start justify-center gap-2">
                 {selectedChain && (
@@ -280,22 +298,24 @@ export const SelectDestinationNetwork = () => {
               </div>
             </SelectValue>
           </SelectTrigger>
-          <SelectContent className="border-white-100 backdrop-blur-[50px]">
-            {Options.map((chain) => (
-              <SelectItem
-                key={chain.id}
-                value={chain.id}
-                className="flex h-10! items-center!"
-              >
-                <div className="flex items-center gap-2">
-                  {chain.icon}
-                  <div className="flex flex-col items-start">
-                    <span className="text-[15px]">{chain.name}</span>
+          {!isExported && (
+            <SelectContent className="border-white-100 backdrop-blur-[50px]">
+              {Options.map((chain) => (
+                <SelectItem
+                  key={chain.id}
+                  value={chain.id}
+                  className="flex h-10! items-center!"
+                >
+                  <div className="flex items-center gap-2">
+                    {chain.icon}
+                    <div className="flex flex-col items-start">
+                      <span className="text-[15px]">{chain.name}</span>
+                    </div>
                   </div>
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          )}
         </Select>
       </div>
       <div className="h-px w-full bg-white/5" />

@@ -11,9 +11,14 @@ import {
 
 export class HyperEvmTransferService {
   private wallet?: WalletClient;
+  private ethereumAddress?: `0x${string}`;
   private publicClient?: PublicClient;
 
-  public setWallet(wallet?: WalletClient): void {
+  public setWallet(
+    wallet?: WalletClient,
+    ethereumAddress?: `0x${string}`,
+  ): void {
+    this.ethereumAddress = ethereumAddress;
     this.wallet = wallet ?? undefined;
     this.publicClient = undefined;
   }
@@ -38,7 +43,7 @@ export class HyperEvmTransferService {
   ): Promise<Address> {
     const publicClient = this.getPublicClient();
 
-    if (!this.wallet?.ethereumAddress) {
+    if (!this.ethereumAddress || !this.wallet) {
       throw new Error('Wallet not connected');
     }
 
@@ -52,7 +57,7 @@ export class HyperEvmTransferService {
           });
 
     const { raw_transaction } = await this.wallet?.transfer({
-      from: this.wallet?.ethereumAddress,
+      from: this.ethereumAddress,
       to,
       amount,
       ...(symbol !== 'HYPE' && {

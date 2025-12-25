@@ -12,7 +12,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { toast } from 'sonner';
-import { useActiveWallet, useConnect } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import BigNumber from 'bignumber.js';
@@ -20,8 +20,7 @@ import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/
 import { useVault } from '@/hooks/use-vault';
 
 const VaultDetails = () => {
-  const { wallet } = useActiveWallet();
-  const { connect } = useConnect();
+  const { wallet, connect } = useActiveWallet();
   const [isLoading, setIsLoading] = useState(false);
   const [nameIsFocused, setNameIsFocused] = useState(false);
   const [descriptionIsFocused, setDescriptionIsFocused] = useState(false);
@@ -61,15 +60,20 @@ const VaultDetails = () => {
             amount: amountInUSD,
           });
         }
-        const res = await hyperliquidService.orders?.createVault({
-          name,
-          description,
-          initialUsd: BigNumber(amountInUSD)
-            .times(1000000)
-            .decimalPlaces(0)
-            .toNumber(),
-          nonce: Date.now(),
-        });
+        const res = await hyperliquidService.orders?.createVault(
+          {
+            name,
+            description,
+            initialUsd: BigNumber(amountInUSD)
+              .times(1000000)
+              .decimalPlaces(0)
+              .toNumber(),
+            nonce: Date.now(),
+          },
+          {
+            walletAddress: wallet?.ethereumAddress,
+          },
+        );
         processHyperliquidError(res);
         toast.success(t('createVaultSuccessToast'), {
           id: loadingToast,

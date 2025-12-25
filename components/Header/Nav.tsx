@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FC, useCallback, useMemo, useState } from 'react';
-import { useWalletConnectContext } from '../WalletConnect/context';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTrackerContext } from '@/context/tracker';
 import { ChevronDown } from 'lucide-react';
@@ -36,11 +35,10 @@ const Nav: FC<{
 }> = ({ onLinkClick, className }) => {
   const pathname = usePathname();
   const { isOpenOnMarketsPage, lastVisitedMarket } = useOpenOnMarketsPage();
-  const { wallet } = useActiveWallet();
+  const { wallet, connect } = useActiveWallet();
   const t = useTranslations();
   const [dropdownNavOpen, setDropdownNavOpen] = useState(false);
   const { setTrackerOpen } = useTrackerContext();
-  const { setIsOpen } = useWalletConnectContext();
   const isMobile = useIsMobile();
   const { isResetOpenOnMarketsPage, setIsResetOpenOnMarketsPage } = useCWI();
   const portfolioTab = useAtomValue(portfolioTabAtom);
@@ -135,7 +133,7 @@ const Nav: FC<{
       (e: React.MouseEvent) => {
         if (authRequired && !wallet?.solanaAddress) {
           e.preventDefault();
-          setIsOpen(true);
+          connect();
           return;
         }
         onLinkClick?.();
@@ -145,12 +143,7 @@ const Nav: FC<{
           setIsResetOpenOnMarketsPage(true);
         }
       },
-    [
-      onLinkClick,
-      setIsOpen,
-      wallet?.solanaAddress,
-      setIsResetOpenOnMarketsPage,
-    ],
+    [onLinkClick, connect, wallet?.solanaAddress, setIsResetOpenOnMarketsPage],
   );
   const renderNavItem = useCallback(
     (item: NavItem, className?: string) => {

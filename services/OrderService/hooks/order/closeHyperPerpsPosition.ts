@@ -115,6 +115,7 @@ export async function closeHyperPerpsPosition(params: {
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress: params.vaultAddress,
+      walletAddress: params.walletAddress,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

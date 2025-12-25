@@ -13,7 +13,7 @@ export async function makeHyperTwapOrder({
   receiveToken,
   values,
   tradeAction,
-  // walletAddress,
+  walletAddress,
   vaultAddress,
   t,
 }: {
@@ -107,20 +107,21 @@ export async function makeHyperTwapOrder({
       },
       {
         vaultAddress,
+        walletAddress,
       },
     );
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);
     }
     let error: string | undefined;
-    if (res.status === 'err') {
-      error = res.response;
+    if (res?.status === 'err') {
+      error = res?.response as string;
     } else {
       if (
-        typeof res.response.data.status === 'object' &&
-        'error' in res.response.data.status
+        typeof res?.response?.data?.status === 'object' &&
+        'error' in res?.response?.data?.status
       ) {
-        error = String(res.response.data.status.error);
+        error = String(res?.response?.data?.status?.error);
       }
     }
 

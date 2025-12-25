@@ -1,4 +1,3 @@
-import { TRADING_VIEW_SPOT_METADATA_KEY } from '@/constants';
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
 
@@ -12,10 +11,6 @@ export function useNavigateToSpot(params: {
   const router = useRouter();
 
   const navigateToSpot = useCallback(() => {
-    window.localStorage.setItem(
-      `${TRADING_VIEW_SPOT_METADATA_KEY}-${params.tokenMint}`,
-      JSON.stringify(params),
-    );
     router.push(`/spot/${params.tokenMint}`);
   }, [params, router]);
 

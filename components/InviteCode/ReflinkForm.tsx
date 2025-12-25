@@ -1,9 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import {
-  useActiveWallet,
-  useConnect,
-  useWalletStatus,
-} from 'superstack-wallet-sdk';
 import CloseIcon from '@/public/close.svg';
 import { useTranslations } from 'next-intl';
 import InputField from '../InputField';
@@ -11,19 +6,19 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useRefLink } from '@/hooks/use-ref-link';
 import Link from 'next/link';
+import { useActiveWallet } from '@/context/wallet';
 
 const ReflinkForm: React.FC<{
   fetchInviteStatus: (code?: string) => Promise<void>;
 }> = ({ fetchInviteStatus }) => {
   const t = useTranslations();
-  const { isAuthenticated } = useWalletStatus();
-  const { disconnect } = useConnect();
+  const { wallet, disconnect } = useActiveWallet();
   const [reflink, setReflink] = useState('');
   const [code, setCode] = useState('');
   const { isBindingReflink, bindReflinkData } = useRefLink();
-  const { wallet } = useActiveWallet();
 
-  const handleContinue = async () => {
+  const handleContinue = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     bindReflinkData(wallet?.solanaAddress ?? '', code, fetchInviteStatus);
   };
 
@@ -60,7 +55,7 @@ const ReflinkForm: React.FC<{
 
   return (
     <>
-      {isAuthenticated ? (
+      {wallet?.solanaAddress ? (
         <div className="absolute z-50 flex h-full w-full flex-col items-center justify-center gap-6">
           <div className="absolute inset-0 bg-black/25 backdrop-blur-[2px]"></div>
           <div
@@ -74,32 +69,39 @@ const ReflinkForm: React.FC<{
                 <CloseIcon />
               </button>
             </div>
-            <InputField
-              label={'Reflink...'}
-              value={reflink}
-              onChange={setReflink}
-              showLableIfHasValue={false}
-              error={reflink && !code ? t('Invalid reflink') : undefined}
-              className="w-full pt-4.5 pb-4"
-            />
-            <Button
-              className="h-10 w-full rounded-[100px]"
-              disabled={isBindingReflink || !reflink || !code}
-              onClick={handleContinue}
+            <form
+              onSubmit={handleContinue}
+              className="flex w-full flex-col items-center"
             >
-              {isBindingReflink && <Loader2 className="size-4 animate-spin" />}
-              {t('Continue')}
-            </Button>
-            <div className="w-full pt-2.5 text-xs text-slate-500">
-              {t('Is something wrong?')}{' '}
-              <Link
-                href="https://t.me/superstack_xyz"
-                target="_blank"
-                className="underline underline-offset-2"
+              <InputField
+                label={'Reflink...'}
+                value={reflink}
+                onChange={setReflink}
+                showLableIfHasValue={false}
+                error={reflink && !code ? t('Invalid reflink') : undefined}
+                className="w-full pt-4.5 pb-4"
+              />
+              <Button
+                type="submit"
+                className="h-10 w-full rounded-[100px]"
+                disabled={isBindingReflink || !reflink || !code}
               >
-                {t('Contact us')}
-              </Link>
-            </div>
+                {isBindingReflink && (
+                  <Loader2 className="size-4 animate-spin" />
+                )}
+                {t('Continue')}
+              </Button>
+              <div className="w-full pt-2.5 text-xs text-slate-500">
+                {t('Is something wrong?')}{' '}
+                <Link
+                  href="https://t.me/superstack_xyz"
+                  target="_blank"
+                  className="underline underline-offset-2"
+                >
+                  {t('Contact us')}
+                </Link>
+              </div>
+            </form>
           </div>
         </div>
       ) : null}

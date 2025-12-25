@@ -20,7 +20,7 @@ export async function makeHyperCoreOrder({
   tradeAction,
   slippagePercent,
   vaultAddress,
-  // walletAddress,
+  walletAddress,
   t,
   fee,
   userId,
@@ -152,6 +152,7 @@ export async function makeHyperCoreOrder({
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress,
+      walletAddress,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

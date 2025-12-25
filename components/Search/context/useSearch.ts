@@ -23,6 +23,8 @@ import {
 import { useSpotsData } from './useSpotsData';
 import { usePathname } from 'next/navigation';
 import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
+import { getDisplaySymbolAndName } from '@/lib/utils';
+import { useCWI } from '@/hooks/use-cwi';
 
 export enum SearchMode {
   All = 'All',
@@ -58,9 +60,22 @@ export function useSearch() {
     isLastVisitedMarketPerps,
     isOpenOnMarketsPage,
   } = useOpenOnMarketsPage();
+  const { isResetOpenOnMarketsPage } = useCWI();
+
   useEffect(() => {
     if (
-      (isOpenOnMarketsPage ? pathname === '/' : isLastVisitedMarketHypercore) ||
+      pathname.includes('perps') ||
+      (!isOpenOnMarketsPage &&
+        !isResetOpenOnMarketsPage &&
+        isLastVisitedMarketPerps)
+    ) {
+      setMode(SearchMode.Perps);
+    } else if (pathname.includes('vaults') || pathname.includes('staking')) {
+      setMode(SearchMode.Vaults);
+    } else if (
+      (isOpenOnMarketsPage
+        ? pathname === '/'
+        : isResetOpenOnMarketsPage && isLastVisitedMarketHypercore) ||
       pathname.includes('hypercore')
     ) {
       setMode(SearchMode.Crypto);
@@ -75,6 +90,7 @@ export function useSearch() {
     isLastVisitedMarketHypercore,
     isLastVisitedMarketPerps,
     isOpenOnMarketsPage,
+    isResetOpenOnMarketsPage,
     pathname,
     setMode,
     setCryptoSubMode,
@@ -167,11 +183,20 @@ export function useSearch() {
 
     if (keywords) {
       hypercoreSpotsData.forEach((spot) => {
+        const [displaySymbol] = getDisplaySymbolAndName(spot.symbol, spot.name);
         const isMatchSymbol = spot.symbol?.toLowerCase().includes(keywords);
+        const isMatchDisplaySymbol = displaySymbol
+          ?.toLowerCase()
+          .includes(keywords);
         const isMatchFullname = spot.name?.toLowerCase().includes(keywords);
         const isMatchAddress = spot.tokenMint?.toLowerCase() === keywords;
 
-        if (isMatchSymbol || isMatchFullname || isMatchAddress) {
+        if (
+          isMatchSymbol ||
+          isMatchFullname ||
+          isMatchAddress ||
+          isMatchDisplaySymbol
+        ) {
           data.push(spot);
         }
       });

@@ -33,10 +33,11 @@ export function useUpdateLeverage() {
             vaultAddress: !wallet?.isHyperliquidMainEthereumAddress
               ? wallet?.ethereumAddress
               : undefined,
+            walletAddress: wallet?.ethereumAddress ?? '',
           },
         );
-        if (resLeverage.status !== 'ok') {
-          throw new Error(resLeverage.response ?? 'Failed to update leverage');
+        if (resLeverage?.status !== 'ok') {
+          throw new Error(resLeverage?.response ?? 'Failed to update leverage');
         }
         // recordActivity({
         //   wallet_address: wallet?.ethereumAddress ?? '',

@@ -81,6 +81,8 @@ export const CreditTablesProvider: FC<{
         positionsCount: positionsData?.length || 0,
         openOrdersCount: 0,
         twapCount: 0,
+        selectedRowIds: [],
+        setSelectedRowIds: () => {},
         onMouseLeave: () => {},
         onMouseEnter: () => {},
       }}

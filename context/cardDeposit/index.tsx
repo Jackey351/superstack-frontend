@@ -8,7 +8,7 @@ import { useDeposit } from '@/components/DepositModal/use-deposit';
 import { getCoinbaseOnrampQuote, OnrampQuoteResponse } from '@/api/coinbase';
 import { getMoonpayBuyQuote, MoonpayBuyQuoteResponse } from '@/api/moonpay';
 import { useTargetChain, ChainType } from '@/components/DepositModal/store';
-import { Network, useActiveWallet, useWallet } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 
 export interface CardDepositContextProps {
   coinbaseOnrampQuote: OnrampQuoteResponse | undefined;
@@ -42,12 +42,8 @@ export const CardDepositContextProvider = ({
   const { depositAmount } = useDeposit();
   const [targetChain] = useTargetChain();
   const { wallet } = useActiveWallet();
-  const { walletInfo } = useWallet();
   const solanaMainAddress = wallet?.solanaAddress;
-  const forward1SolanaAddress = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Solana && item.wallet_set === 'Forward-1',
-  )?.address;
+  const forward1SolanaAddress = wallet?.forwardSolanaAddress;
 
   const {
     data: coinbaseOnrampQuote,

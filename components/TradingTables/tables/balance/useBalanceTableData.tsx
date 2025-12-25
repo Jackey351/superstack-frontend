@@ -32,7 +32,7 @@ const hyperUsdcPositionsAtom = atom((get) => {
     {
       coin: (
         <TokenNameCell
-          symbol={'USDC (Crypto)'}
+          symbol={'USDC (Spot)'}
           chain={'hypercore'}
           imageUrl={usdcSpotToken.imageUrl}
         />

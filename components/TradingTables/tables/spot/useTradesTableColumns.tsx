@@ -68,7 +68,6 @@ export function useTradesTableColumns({
         header: <AmountOrUSDAmountHeader align="left" />,
         cell: (row: TradeBook) => (
           <AmountOrUSDAmountCell
-            symbol={row.symbol}
             amountUsd={row.amountInUsd}
             amountNative={row.amountInNative}
             isBuy={row.isBuy}

@@ -15,7 +15,7 @@ export async function makeHyperPerpsStopLossOrder({
   values,
   tradeAction,
   slippagePercent,
-  // walletAddress,
+  walletAddress,
   vaultAddress,
   fee,
   userId,
@@ -127,6 +127,7 @@ export async function makeHyperPerpsStopLossOrder({
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress,
+      walletAddress,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

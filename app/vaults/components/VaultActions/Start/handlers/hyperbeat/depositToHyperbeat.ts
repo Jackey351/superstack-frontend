@@ -16,21 +16,20 @@ export async function depositToHyperbeat({
   amountInNative,
   ensureGas,
   superstackWallet,
+  walletAddress,
 }: {
   selectedToken: VaultActionsToken | null;
   selectedVaultAddress: string | null;
   amountInNative: string;
   ensureGas: ReturnType<typeof useGas>;
   superstackWallet: WalletClient;
+  walletAddress: string;
 }) {
   if (!selectedToken) {
     throw new Error('Selected token is required');
   }
   if (!selectedToken.hyperevmAddress) {
     throw new Error('Selected token hyperevm address is required');
-  }
-  if (!superstackWallet?.ethereumAddress) {
-    throw new Error('Superstack wallet ethereum address is required');
   }
 
   if (!selectedVaultAddress) {
@@ -68,6 +67,7 @@ export async function depositToHyperbeat({
         token: selectedToken.hyperevmAddress,
         amount: amountInNative,
       },
+      wallet_address: walletAddress,
     });
     const bytes = bs58.decode(raw_transaction);
     approveTx = `0x${Buffer.from(bytes).toString('hex')}` as `0x${string}`;
@@ -99,18 +99,23 @@ export async function depositToHyperbeat({
     throw new Error(`Failed to wait for approve transaction: ${error}`);
   }
 
-  const evmBalance = await getEvmBalance(selectedToken, superstackWallet);
+  const evmBalance = await getEvmBalance(selectedToken, walletAddress);
   const amountInNativeToSend = BigNumber(amountInNative).minus(evmBalance);
 
   if (amountInNativeToSend.isGreaterThan(0)) {
     try {
-      const res = await hyperliquidService.orders?.sendAsset({
-        amount: amountInNativeToSend.toString(),
-        destination: getHyperEVMSystemAddress(selectedToken),
-        token: `${selectedToken.symbol}:${selectedToken.hypercoreAddress}`,
-        sourceDex: 'spot',
-        destinationDex: 'spot',
-      });
+      const res = await hyperliquidService.orders?.sendAsset(
+        {
+          amount: amountInNativeToSend.toString(),
+          destination: getHyperEVMSystemAddress(selectedToken),
+          token: `${selectedToken.symbol}:${selectedToken.hypercoreAddress}`,
+          sourceDex: 'spot',
+          destinationDex: 'spot',
+        },
+        {
+          walletAddress,
+        },
+      );
       processHyperliquidError(res);
     } catch (error) {
       throw new Error(
@@ -124,7 +129,7 @@ export async function depositToHyperbeat({
       while (balanceInEvm < Number(amountInNative) && count < 10) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         count += 1;
-        balanceInEvm = await getEvmBalance(selectedToken, superstackWallet);
+        balanceInEvm = await getEvmBalance(selectedToken, walletAddress);
       }
     } catch (error) {
       console.error(error);
@@ -142,6 +147,7 @@ export async function depositToHyperbeat({
         token: selectedToken.hyperevmAddress,
         amount: amountInNative,
       },
+      wallet_address: walletAddress,
     });
     const bytes = bs58.decode(raw_transaction);
     depositTx = `0x${Buffer.from(bytes).toString('hex')}` as `0x${string}`;
@@ -176,10 +182,7 @@ export async function depositToHyperbeat({
   dispatchEvent(new CustomEvent('hyperbeat-deposit-withdraw-success'));
 }
 
-async function getEvmBalance(
-  token: VaultActionsToken,
-  superstackWallet: WalletClient,
-) {
+async function getEvmBalance(token: VaultActionsToken, walletAddress: string) {
   if (!token.hyperevmAddress) {
     return 0;
   }
@@ -188,7 +191,7 @@ async function getEvmBalance(
       address: token.hyperevmAddress,
       functionName: 'balanceOf',
       abi: erc20Abi,
-      args: [superstackWallet?.ethereumAddress as `0x${string}`],
+      args: [walletAddress as `0x${string}`],
     });
     return Number(formatUnits(res, token.hyperevmDecimals));
   } catch (error) {

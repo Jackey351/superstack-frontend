@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { BasicTextCell } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
-import { TokenNameWithLeverageCell } from '../../cells/TokenName';
+import { TokenNameCell } from '../../cells/TokenName';
 import { TPSLCell } from '../../cells/TPSL';
 import { TradeSideCell } from '../../cells/TradeSide';
 import { useOrderHistoryDataSource } from '../../datasource/perps/useOrderHistoryDataSource';
@@ -40,12 +40,11 @@ export function usePerpsOrderHistoryTableData({
             />
           ),
           coin: (
-            <TokenNameWithLeverageCell
+            <TokenNameCell
               symbol={row.symbol}
               displayName={row.displayName}
               usePerpsIcon
               onClick={row.onClick}
-              chain={row.chain}
             />
           ),
           direction: <TradeSideCell isBuy={row.isLong} useLongShort />,
