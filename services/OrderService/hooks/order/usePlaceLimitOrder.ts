@@ -23,9 +23,10 @@ import {
 import { useBalance } from '@/hooks/use-balance';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { OrderStep, processOrder } from './processOrder';
-import { useCheckBridge } from './useCheckBridge';
+import { useCollectHyperliquidBalance } from './useCollectHyperliquidBalance';
 import { makeLighterPerpsOrder } from './makeLighterPerpsOrder';
 import { useLighterAccount } from '@/services/lighter';
+import { useCollectHIP3Balance } from './useCollectHIP3Balance';
 
 export function usePlaceLimitOrder({
   orderType,
@@ -48,7 +49,16 @@ export function usePlaceLimitOrder({
   const { wallet } = useActiveWallet();
   const { spotSettings } = useSettings();
   const handleBridge = useBridge();
-  const handleCheckBridge = useCheckBridge({ payToken, receiveToken, form });
+  const handleCollectHyperliquidBalance = useCollectHyperliquidBalance({
+    payToken,
+    receiveToken,
+    form,
+  });
+  const handleCollectHIP3Balance = useCollectHIP3Balance({
+    payToken,
+    receiveToken,
+    form,
+  });
   const buyType = tradeAction.intent === TradeIntent.Open ? 'Buy' : 'Sell';
   const currentPreset =
     spotSettings?.[spotSettings.currentPreset]?.fields?.[buyType];
@@ -66,7 +76,10 @@ export function usePlaceLimitOrder({
         throw new Error('Wallet not connected');
       }
 
-      const steps: Array<OrderStep> = [handleCheckBridge()];
+      const steps: Array<OrderStep> = [
+        handleCollectHyperliquidBalance(),
+        handleCollectHIP3Balance(),
+      ];
       switch (receiveToken.chain) {
         case TokenChain.HyperPerps: {
           steps.push({
@@ -213,7 +226,8 @@ export function usePlaceLimitOrder({
       t,
       tradeAction,
       wallet,
-      handleCheckBridge,
+      handleCollectHyperliquidBalance,
+      handleCollectHIP3Balance,
       lighterAccountInfo,
     ],
   );

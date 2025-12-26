@@ -32,6 +32,7 @@ export function createHyperEVMToken(params: HyperEVMTokenParams) {
     chain: TokenChain.HyperEVM,
     availableBasePayTokens: [BaseToken.SOL, BaseToken.HYPE],
     lighterMarketId: -1,
+    collateralTokenIndex: -1,
     hyperliquidCoinIndex: -1,
     hyperliquidCoinSymtemAddressIndex: -1,
     hyperliquidMetaIndex: -1,

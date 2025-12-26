@@ -38,13 +38,14 @@ export const TWAPAveragePriceCell: FC<{
   executedSz: string;
 }> = ({ className, style, align = 'right', coin, executedNtl, executedSz }) => {
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
-  const { perpsMarketData } = useHyperliquidMarketData();
+  const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
 
   const data = getHyperliquidCoinInfo({
     symbol: coin,
     chain: TokenChain.HyperPerps,
     perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
     perpsMarketDataList: perpsMarketData,
+    hyperCoreMarketData,
     activeAssetData: undefined,
   });
   const _executedSz = Number(executedSz);

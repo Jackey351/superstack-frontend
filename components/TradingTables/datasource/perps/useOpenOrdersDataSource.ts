@@ -26,7 +26,7 @@ export function useOpenOrdersDataSource({
   const t = useTranslations();
   const router = useRouter();
   const lighterState = useLighter();
-  const { perpsMarketData } = useHyperliquidMarketData();
+  const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
 
   return useMemo(() => {
@@ -37,6 +37,7 @@ export function useOpenOrdersDataSource({
         chain: TokenChain.HyperPerps,
         perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
         perpsMarketDataList: perpsMarketData,
+        hyperCoreMarketData,
         activeAssetData: undefined,
       });
       if (!tokenInfo) {
@@ -160,6 +161,7 @@ export function useOpenOrdersDataSource({
     hyperliquidUserData?.openOrders,
     hyperliquidUserData?.perpsPositions,
     perpsMarketData,
+    hyperCoreMarketData,
     router,
     lighterState.accounts,
     lighterState.accountIndex,

@@ -1102,5 +1102,6 @@
   "Amount Too Large": "Amount Too Large",
   "contact us": "contact us",
   "account_created": "Account Created: {accountName}",
-  "creating_account": "Creating account"
+  "creating_account": "Creating account",
+  "Reverse Position": "Reverse Position"
 }

@@ -44,7 +44,7 @@ export function useOrderHistoryDataSource({
   const activeOrders = useMemo(() => {
     return lighterState.accounts?.[lighterState.accountIndex]?.activeOrders;
   }, [lighterState.accounts, lighterState.accountIndex]);
-  const { perpsMarketData } = useHyperliquidMarketData();
+  const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const {
     data: hyperliquidOrderHistoryData,
@@ -149,6 +149,7 @@ export function useOrderHistoryDataSource({
         chain: TokenChain.HyperPerps,
         perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
         perpsMarketDataList: perpsMarketData,
+        hyperCoreMarketData,
         activeAssetData: undefined,
       });
       if (!tokenInfo) {
@@ -280,6 +281,7 @@ export function useOrderHistoryDataSource({
     hyperliquidOrderHistoryData,
     hyperliquidUserData?.perpsPositions,
     perpsMarketData,
+    hyperCoreMarketData,
     router,
     t,
     lighterState.perpsMarketsStats,

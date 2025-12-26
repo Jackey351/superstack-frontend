@@ -19,7 +19,7 @@ export function usePerpsFillHistoryDataSource({
   enabled: boolean;
 }) {
   const enabledRef = useRef(enabled);
-  const { perpsMarketData } = useHyperliquidMarketData();
+  const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const {
     data: tradeHistoryDataRes,
@@ -105,6 +105,7 @@ export function usePerpsFillHistoryDataSource({
         chain: TokenChain.HyperPerps,
         perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
         perpsMarketDataList: perpsMarketData,
+        hyperCoreMarketData,
         activeAssetData: undefined,
       });
       if (!tokenInfo) {
@@ -129,5 +130,6 @@ export function usePerpsFillHistoryDataSource({
     tradeHistoryDataRes,
     hyperliquidUserData?.perpsPositions,
     perpsMarketData,
+    hyperCoreMarketData,
   ]);
 }

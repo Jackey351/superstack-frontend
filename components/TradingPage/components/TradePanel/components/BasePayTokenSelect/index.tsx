@@ -22,6 +22,8 @@ const tokenIconMap = {
   [BaseToken.HyperSpotUSDC]: <HyperliquidIcon className="size-4" />,
   [BaseToken.LighterPerpsUSDC]: <LighterIcon className="size-4" />,
   [BaseToken.SolanaUSDC]: <SolIcon className="size-4" />,
+  [BaseToken.HyperSpotUSDE]: <HyperliquidIcon className="size-4" />,
+  [BaseToken.HyperSpotUSDH]: <HyperliquidIcon className="size-4" />,
 };
 
 const BasePayTokenSelect = () => {
@@ -36,6 +38,13 @@ const BasePayTokenSelect = () => {
         tradingToken.availableBasePayTokens.includes(token.id as BaseToken),
       )
       .toSorted((a, b) => {
+        if (
+          [BaseToken.HyperSpotUSDE, BaseToken.HyperSpotUSDH].includes(
+            a.id as BaseToken,
+          )
+        ) {
+          return -200;
+        }
         if (a.chain === tradingToken.chain) {
           return -100;
         }

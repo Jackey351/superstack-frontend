@@ -24,14 +24,19 @@ export const getPerpsIconUrl = (coin: string, useProxy = false): string[] => {
   if (name?.startsWith('k')) {
     name = name.slice(1);
   }
-  if (name?.startsWith('hyna:')) {
-    name = name.slice(5);
+  if (name?.includes(':')) {
+    name = name.split(':')[1];
+  }
+  let formattedCoin = coin;
+  if (coin?.includes(':')) {
+    const [dex, symbol] = coin.split(':');
+    formattedCoin = `${dex.toLowerCase()}:${symbol}`;
   }
 
   const urls = [
+    `https://app.hyperliquid.xyz/coins/${formattedCoin}.svg`,
     `https://app.hyperliquid.xyz/coins/${name}.svg`,
     `https://static.superstack.xyz/files/perp-images/${name}.png`,
-    `https://app.hyperliquid.xyz/coins/${coin}.svg`,
   ];
 
   return useProxy

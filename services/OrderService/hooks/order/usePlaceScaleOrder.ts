@@ -10,8 +10,9 @@ import { makeHyperScaleOrder } from './makeHyperScaleOrder';
 import { useTranslations } from 'next-intl';
 import { useIsExported } from '@/context/exported';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
-import { useCheckBridge } from './useCheckBridge';
+import { useCollectHyperliquidBalance } from './useCollectHyperliquidBalance';
 import { OrderStep, processOrder } from './processOrder';
+import { useCollectHIP3Balance } from './useCollectHIP3Balance';
 
 export function usePlaceScaleOrder({
   payToken,
@@ -28,8 +29,16 @@ export function usePlaceScaleOrder({
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
   const { perpsFee, spotFee } = useHyperliquidAccountInfo();
-  const handleCheckBridge = useCheckBridge({ payToken, receiveToken, form });
-
+  const handleCollectHyperliquidBalance = useCollectHyperliquidBalance({
+    payToken,
+    receiveToken,
+    form,
+  });
+  const handleCollectHIP3Balance = useCollectHIP3Balance({
+    payToken,
+    receiveToken,
+    form,
+  });
   const placeScaleOrder = useCallback(
     async (shouldShowToast = true) => {
       if (isExported) {
@@ -38,7 +47,10 @@ export function usePlaceScaleOrder({
       if (!wallet?.ethereumAddress || !wallet?.solanaAddress) {
         throw new Error('Wallet not connected');
       }
-      const steps: Array<OrderStep> = [handleCheckBridge()];
+      const steps: Array<OrderStep> = [
+        handleCollectHyperliquidBalance(),
+        handleCollectHIP3Balance(),
+      ];
       switch (receiveToken.chain) {
         case TokenChain.HyperPerps: {
           steps.push({
@@ -114,7 +126,8 @@ export function usePlaceScaleOrder({
       wallet?.solanaAddress,
       wallet?.isHyperliquidMainEthereumAddress,
       wallet?.isHyperliquidSubAccountEthereumAddress,
-      handleCheckBridge,
+      handleCollectHyperliquidBalance,
+      handleCollectHIP3Balance,
       wallet?.userId,
     ],
   );

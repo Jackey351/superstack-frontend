@@ -36,9 +36,11 @@ const TokenImage = ({
   })?.imageUrl;
   const perpsFallbackUrl = symbol ? getPerpsIconUrl(symbol) : undefined;
 
-  const fallbackUrls = [image, spotFallbackUrl, perpsFallbackUrl].filter(
-    (url): url is string => Boolean(url),
-  );
+  const fallbackUrls = [
+    image,
+    spotFallbackUrl,
+    ...(perpsFallbackUrl ?? []),
+  ].filter((url): url is string => Boolean(url));
 
   const src = fallbackUrls.find((url) => !failedUrls.has(url));
 

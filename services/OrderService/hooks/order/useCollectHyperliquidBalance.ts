@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import { collectHyperliquidBalance } from '../bridge/collectHyperliquidBalance';
 import { useTranslations } from 'next-intl';
 
-export function useCheckBridge({
+export function useCollectHyperliquidBalance({
   payToken,
   receiveToken,
   form,
@@ -17,7 +17,7 @@ export function useCheckBridge({
   const { wallet } = useActiveWallet();
   const t = useTranslations();
 
-  const handleCheckBridge = useCallback(() => {
+  const handleCollectHyperliquidBalance = useCallback(() => {
     if (!wallet?.ethereumAddress) {
       throw new Error('Wallet not connected');
     }
@@ -52,7 +52,10 @@ export function useCheckBridge({
         };
       }
       case TokenChain.HyperCore: {
-        if (receiveToken.chain === TokenChain.HyperPerps) {
+        if (
+          receiveToken.chain === TokenChain.HyperPerps &&
+          receiveToken.collateralTokenIndex === 0
+        ) {
           return {
             disabled: false,
             step: () =>
@@ -80,7 +83,14 @@ export function useCheckBridge({
         };
       }
     }
-  }, [wallet?.ethereumAddress, payToken.chain, receiveToken.chain, form, t]);
+  }, [
+    wallet?.ethereumAddress,
+    payToken.chain,
+    receiveToken.chain,
+    form,
+    t,
+    receiveToken.collateralTokenIndex,
+  ]);
 
-  return handleCheckBridge;
+  return handleCollectHyperliquidBalance;
 }

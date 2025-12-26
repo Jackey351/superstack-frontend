@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  BaseToken,
   TokenChain,
   TokenView,
   TradeSide,
@@ -11,12 +12,18 @@ import BigNumber from 'bignumber.js';
 import {
   BASE_TOKEN_HYPE,
   BASE_TOKEN_HYPER_SPOT_USDC,
+  BASE_TOKEN_HYPER_SPOT_USDE,
+  BASE_TOKEN_HYPER_SPOT_USDH,
   BASE_TOKEN_LIST,
   BASE_TOKEN_SOL,
   BASE_TOKEN_SOLANA_USDC,
 } from './baseTokenList';
 import { useHyperPerps } from './useHyperPerps';
 import { useLighterPerps } from './useLighterPerps';
+import { usePositions } from '@/hooks/use-positions';
+import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
+import { truthy } from '@/lib/utils';
 
 export function useBaseTokenList(
   token: {
@@ -36,10 +43,24 @@ export function useBaseTokenList(
     solanaUsdcBalance,
     hyperSpotBalance,
   } = useBalance();
+  const { hypercorePositionsData } = usePositions();
   const hyperPerps = useHyperPerps(token, tradeSide);
   const lighterPerps = useLighterPerps(token, tradeSide);
+  const { hyperCoreMarketData } = useHyperliquidMarketData();
 
   useEffect(() => {
+    const hyperSpotUSDE = getHyperliquidCoinInfo({
+      pairName: 'USDE_USDC',
+      hyperCoreMarketData,
+      chain: TokenChain.HyperCore,
+      spotBalances: hypercorePositionsData,
+    });
+    const hyperSpotUSDH = getHyperliquidCoinInfo({
+      pairName: 'USDH_USDC',
+      hyperCoreMarketData,
+      chain: TokenChain.HyperCore,
+      spotBalances: hypercorePositionsData,
+    });
     const newBaseTokenList = [
       {
         ...BASE_TOKEN_SOL,
@@ -59,6 +80,16 @@ export function useBaseTokenList(
         balanceInUSD: hyperSpotBalance,
         currentPriceInUSD: '1',
         hasPosition: BigNumber(hyperSpotBalance).isGreaterThan(0),
+      },
+      {
+        ...BASE_TOKEN_HYPER_SPOT_USDE,
+        ...hyperSpotUSDE,
+        id: BaseToken.HyperSpotUSDE,
+      },
+      {
+        ...BASE_TOKEN_HYPER_SPOT_USDH,
+        ...hyperSpotUSDH,
+        id: BaseToken.HyperSpotUSDH,
       },
       {
         ...BASE_TOKEN_SOLANA_USDC,
@@ -81,7 +112,7 @@ export function useBaseTokenList(
         currentPriceInUSD: hypeToUsdc,
       },
       lighterPerps,
-    ];
+    ].filter(truthy);
     setBaseTokenList(newBaseTokenList);
   }, [
     hyperPerps,
@@ -95,6 +126,8 @@ export function useBaseTokenList(
     token.chain,
     tradeSide,
     lighterPerps,
+    hypercorePositionsData,
+    hyperCoreMarketData,
   ]);
 
   return baseTokenList;

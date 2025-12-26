@@ -53,6 +53,7 @@ export function useOpenOrders() {
           chain: TokenChain.HyperPerps,
           perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
           perpsMarketDataList: perpsMarketData,
+          hyperCoreMarketData,
           activeAssetData: undefined,
         });
         return !!tokenInfo;

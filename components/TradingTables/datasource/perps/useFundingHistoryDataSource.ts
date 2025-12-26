@@ -85,7 +85,7 @@ export function useFundingHistoryDataSource({
   const enabledRef = useRef(false);
   const [hyperliquidFundingHistoryData, setHyperliquidFundingHistoryData] =
     useState<UserFundingsWsEvent['fundings'][0][]>([]);
-  const { perpsMarketData } = useHyperliquidMarketData();
+  const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
 
   useEffect(() => {
@@ -142,6 +142,7 @@ export function useFundingHistoryDataSource({
         chain: TokenChain.HyperPerps,
         perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
         perpsMarketDataList: perpsMarketData,
+        hyperCoreMarketData,
         activeAssetData: undefined,
       });
       if (!tokenInfo) {
@@ -207,6 +208,7 @@ export function useFundingHistoryDataSource({
     lighterState.perpsMarketsStats,
     lighterState.perpsOrderBookMetas,
     perpsMarketData,
+    hyperCoreMarketData,
     router,
   ]);
 }

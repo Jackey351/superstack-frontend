@@ -19,6 +19,8 @@ export enum BaseToken {
   SOL = 'SOL',
   HyperPerpsUSDC = 'HyperPerpsUSDC',
   HyperSpotUSDC = 'HyperSpotUSDC',
+  HyperSpotUSDE = 'HyperSpotUSDE',
+  HyperSpotUSDH = 'HyperSpotUSDH',
   HYPE = 'HYPE',
   SolanaUSDC = 'SolanaUSDC',
   LighterPerpsUSDC = 'LighterPerpsUSDC',
@@ -76,6 +78,7 @@ export interface TokenView {
   chain: TokenChain;
   availableBasePayTokens: BaseToken[];
   lighterMarketId: number;
+  collateralTokenIndex: number;
   hyperliquidCoinIndex: number;
   hyperliquidCoinSymtemAddressIndex: number;
   hyperliquidMetaIndex: number;

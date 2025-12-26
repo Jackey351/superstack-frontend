@@ -9,10 +9,11 @@ import { useActiveWallet } from '@/context/wallet';
 import { makeHyperTwapOrder } from './makeHyperTwapOrder';
 import { useTranslations } from 'next-intl';
 import { useIsExported } from '@/context/exported';
-import { useCheckBridge } from './useCheckBridge';
+import { useCollectHyperliquidBalance } from './useCollectHyperliquidBalance';
 import { OrderStep, processOrder } from './processOrder';
 import { useLighterAccount } from '@/services/lighter';
 import { makeLighterTwapOrder } from './makeLighterTwapOrder';
+import { useCollectHIP3Balance } from './useCollectHIP3Balance';
 
 export function usePlaceTwapOrder({
   payToken,
@@ -29,8 +30,16 @@ export function usePlaceTwapOrder({
   const lighterAccountInfo = useLighterAccount();
   const [isExported] = useIsExported();
   const { wallet } = useActiveWallet();
-  const handleCheckBridge = useCheckBridge({ payToken, receiveToken, form });
-
+  const handleCollectHyperliquidBalance = useCollectHyperliquidBalance({
+    payToken,
+    receiveToken,
+    form,
+  });
+  const handleCollectHIP3Balance = useCollectHIP3Balance({
+    payToken,
+    receiveToken,
+    form,
+  });
   const placeTwapOrder = useCallback(
     async (shouldShowToast = true) => {
       if (isExported) {
@@ -43,7 +52,10 @@ export function usePlaceTwapOrder({
       ) {
         throw new Error('Wallet not connected');
       }
-      const steps: Array<OrderStep> = [handleCheckBridge()];
+      const steps: Array<OrderStep> = [
+        handleCollectHyperliquidBalance(),
+        handleCollectHIP3Balance(),
+      ];
 
       switch (receiveToken.chain) {
         case TokenChain.HyperPerps:
@@ -100,7 +112,8 @@ export function usePlaceTwapOrder({
       wallet?.ethereumAddress,
       wallet?.solanaAddress,
       wallet?.isHyperliquidMainEthereumAddress,
-      handleCheckBridge,
+      handleCollectHyperliquidBalance,
+      handleCollectHIP3Balance,
       receiveToken,
       t,
       payToken,

@@ -96,6 +96,7 @@ export function useClosePosition() {
             chain: TokenChain.HyperPerps,
             perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
             perpsMarketDataList: perpsMarketData,
+            hyperCoreMarketData,
             activeAssetData: undefined,
           });
           if (!token) {

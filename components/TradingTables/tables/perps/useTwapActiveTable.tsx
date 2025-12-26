@@ -143,6 +143,7 @@ export function useTwapActiveTable({
           chain: TokenChain.HyperPerps,
           perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
           perpsMarketDataList: perpsMarketData,
+          hyperCoreMarketData,
           activeAssetData: undefined,
         });
         symbol = data?.symbol ?? '';
@@ -334,6 +335,7 @@ export function useTwapActiveTable({
               chain: TokenChain.HyperPerps,
               perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
               perpsMarketDataList: perpsMarketData,
+              hyperCoreMarketData,
               activeAssetData: undefined,
             });
             return !!coinInfo;

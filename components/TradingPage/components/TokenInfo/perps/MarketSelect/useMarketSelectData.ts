@@ -60,6 +60,7 @@ export function useMarketSelectData(setIsOpen: (isOpen: boolean) => void) {
         marketName: displayName,
         chain: deployer,
         perpId,
+        collateralTokenIndex: universe.collateralTokenIndex,
       } as MarketSelectData);
     }
 

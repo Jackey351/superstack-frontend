@@ -9,6 +9,8 @@ import { useBalance } from '@/hooks/use-balance';
 import { BASE_TOKEN_HYPER_PERPS_USDC } from './baseTokenList';
 import { USD_DECIMALS } from '@/constants';
 import BigNumber from 'bignumber.js';
+import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 
 export function useHyperPerps(
   token: {
@@ -22,15 +24,27 @@ export function useHyperPerps(
     symbol: token.symbol,
   });
   const { hyperUsdcBalance } = useBalance();
+  const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
 
   return useMemo<TokenView>(() => {
     let hyperliquidUSDCBalance = BigNumber(hyperUsdcBalance);
-    if (activeAssetData && token.chain === TokenChain.HyperPerps) {
-      hyperliquidUSDCBalance =
-        tradeSide === TradeSide.Long
-          ? BigNumber(activeAssetData.availableToTrade[0])
-          : BigNumber(activeAssetData.availableToTrade[1]);
+    if (token.chain === TokenChain.HyperPerps) {
+      const tokenInfo = getHyperliquidCoinInfo({
+        symbol: token.symbol,
+        chain: token.chain,
+        perpsPositions: [],
+        perpsMarketDataList: perpsMarketData,
+        hyperCoreMarketData: hyperCoreMarketData,
+        activeAssetData: undefined,
+      });
+      if (activeAssetData && tokenInfo?.collateralTokenIndex === 0) {
+        hyperliquidUSDCBalance =
+          tradeSide === TradeSide.Long
+            ? BigNumber(activeAssetData.availableToTrade[0])
+            : BigNumber(activeAssetData.availableToTrade[1]);
+      }
     }
+
     return {
       ...BASE_TOKEN_HYPER_PERPS_USDC,
       isTruelyResolved: true,
@@ -41,5 +55,13 @@ export function useHyperPerps(
       balanceInUSD: hyperliquidUSDCBalance.toString(),
       currentPriceInUSD: '1',
     };
-  }, [activeAssetData, tradeSide, hyperUsdcBalance, token.chain]);
+  }, [
+    hyperUsdcBalance,
+    token.chain,
+    token.symbol,
+    perpsMarketData,
+    hyperCoreMarketData,
+    activeAssetData,
+    tradeSide,
+  ]);
 }

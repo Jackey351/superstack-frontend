@@ -21,6 +21,7 @@ export type PerpData = MetaAndAssetCtxsResponse['0']['universe'][number] &
     change24h: number;
     openInterestUsd: number;
     marginTables: MetaAndAssetCtxsResponse['0']['marginTables'];
+    collateralTokenIndex: number;
   };
 
 const getFullData = (
@@ -70,6 +71,7 @@ const getFullData = (
         ? Number(assetCtxs[index].openInterest) *
           Number(assetCtxs[index].oraclePx)
         : 0,
+      collateralTokenIndex: meta.collateralToken,
     };
     return {
       item,

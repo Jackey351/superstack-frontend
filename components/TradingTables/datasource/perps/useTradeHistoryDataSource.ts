@@ -34,7 +34,7 @@ export function useTradeHistoryDataSource({
   }, [lighterState.accounts, lighterState.accountIndex]);
   const router = useRouter();
   const enabledRef = useRef(enabled);
-  const { perpsMarketData } = useHyperliquidMarketData();
+  const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const {
     data: tradeHistoryDataRes,
@@ -140,6 +140,7 @@ export function useTradeHistoryDataSource({
         chain: TokenChain.HyperPerps,
         perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
         perpsMarketDataList: perpsMarketData,
+        hyperCoreMarketData,
         activeAssetData: undefined,
       });
       if (!tokenInfo) {
@@ -406,6 +407,7 @@ export function useTradeHistoryDataSource({
     tradeHistoryDataRes,
     hyperliquidUserData?.perpsPositions,
     perpsMarketData,
+    hyperCoreMarketData,
     router,
     lighterTradeHistoryDataRes?.trades,
     lighterState.perpsMarketsStats,

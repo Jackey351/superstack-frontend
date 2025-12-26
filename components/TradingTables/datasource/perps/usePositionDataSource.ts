@@ -39,7 +39,7 @@ export function usePerpsPositionDataSource({
   const [perpsOpenOrdersData, setPerpsOpenOrdersData] =
     useState<FrontendOpenOrdersResponse>([]);
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
-  const { perpsMarketData } = useHyperliquidMarketData();
+  const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
 
   useEffect(() => {
     setPerpsPositionsData((prev) => {
@@ -58,6 +58,7 @@ export function usePerpsPositionDataSource({
             chain: TokenChain.HyperPerps,
             perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
             perpsMarketDataList: perpsMarketData,
+            hyperCoreMarketData,
             activeAssetData: undefined,
           });
           return !!tokenInfo;
@@ -68,7 +69,7 @@ export function usePerpsPositionDataSource({
       }
       return perpsOpenOrders ?? [];
     });
-  }, [hyperliquidUserData, perpsMarketData]);
+  }, [hyperliquidUserData, perpsMarketData, hyperCoreMarketData]);
 
   return useMemo(() => {
     const positionData: PositionItem[] = [];
@@ -78,6 +79,7 @@ export function usePerpsPositionDataSource({
         chain: TokenChain.HyperPerps,
         perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
         perpsMarketDataList: perpsMarketData,
+        hyperCoreMarketData,
         activeAssetData: undefined,
       });
       if (!tokenInfo) {
@@ -278,5 +280,6 @@ export function usePerpsPositionDataSource({
     router,
     wallet?.ethereumAddress,
     walletAddress,
+    hyperCoreMarketData,
   ]);
 }

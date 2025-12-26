@@ -145,8 +145,8 @@ export const HYPERLIQUID_EXTRA_DEX_MAP = {
     index: isHyperliquidTestnet() ? 16 : 3,
   },
   felix: {
-    name: isHyperliquidTestnet() ? 'felix' : 'flx',
-    index: isHyperliquidTestnet() ? 4 : 2,
+    name: isHyperliquidTestnet() ? 'flxn' : 'flx',
+    index: isHyperliquidTestnet() ? 78 : 2,
   },
   Hyena: {
     name: isHyperliquidTestnet() ? 'hyna' : 'hyna',

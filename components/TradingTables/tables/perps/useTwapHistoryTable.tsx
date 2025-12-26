@@ -65,6 +65,7 @@ export function useTwapHistoryTable({
           chain: TokenChain.HyperPerps,
           perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
           perpsMarketDataList: perpsMarketData,
+          hyperCoreMarketData,
           activeAssetData: undefined,
         });
         symbol = data?.symbol ?? '';
@@ -227,6 +228,7 @@ export function useTwapHistoryTable({
                   chain: TokenChain.HyperPerps,
                   perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
                   perpsMarketDataList: perpsMarketData,
+                  hyperCoreMarketData,
                   activeAssetData: undefined,
                 });
               }
@@ -252,6 +254,7 @@ export function useTwapHistoryTable({
                   chain: TokenChain.HyperPerps,
                   perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
                   perpsMarketDataList: perpsMarketData,
+                  hyperCoreMarketData,
                   activeAssetData: undefined,
                 });
               }

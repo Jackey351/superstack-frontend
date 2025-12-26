@@ -30,6 +30,14 @@ const tokenMap = {
     icon: <USDCIcon className="size-4" />,
     symbol: 'USDC',
   },
+  [BaseToken.HyperSpotUSDE]: {
+    icon: <HyperliquidUSDCIcon className="size-4" />,
+    symbol: 'USDE',
+  },
+  [BaseToken.HyperSpotUSDH]: {
+    icon: <HyperliquidUSDCIcon className="size-4" />,
+    symbol: 'USDH',
+  },
   [BaseToken.LighterPerpsUSDC]: {
     icon: <USDCIcon className="size-4" />,
     symbol: 'USDC',

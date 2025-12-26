@@ -115,6 +115,7 @@ export function useToken(params: {
             chain: TokenChain.HyperPerps,
             perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
             perpsMarketDataList,
+            hyperCoreMarketData,
             activeAssetData: isPayToken
               ? payTokenActiveAssetData
               : receiveTokenActiveAssetData,

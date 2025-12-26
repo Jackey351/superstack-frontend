@@ -32,6 +32,7 @@ export function createSolanaToken(params: SolanaTokenParams) {
     chain: TokenChain.Solana,
     availableBasePayTokens: [BaseToken.SOL, BaseToken.SolanaUSDC],
     lighterMarketId: -1,
+    collateralTokenIndex: -1,
     hyperliquidCoinIndex: -1,
     hyperliquidCoinSymtemAddressIndex: -1,
     hyperliquidMetaIndex: -1,

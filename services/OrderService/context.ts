@@ -34,6 +34,7 @@ const token: TokenView = {
   chain: TokenChain.Solana,
   availableBasePayTokens: [],
   lighterMarketId: -1,
+  collateralTokenIndex: -1,
   hyperliquidCoinIndex: -1,
   hyperliquidCoinSymtemAddressIndex: -1,
   hyperliquidMetaIndex: -1,

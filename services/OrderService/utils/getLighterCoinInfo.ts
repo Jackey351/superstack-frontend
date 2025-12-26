@@ -80,6 +80,7 @@ export function getLighterCoinInfo(
           ],
           lighterMarketId: meta.market_id,
           hyperliquidCoinIndex: -1,
+          collateralTokenIndex: -1,
           hyperliquidCoinSymtemAddressIndex: -1,
           hyperliquidMetaIndex: -1,
           hyperliquidMarginTableId: -1,

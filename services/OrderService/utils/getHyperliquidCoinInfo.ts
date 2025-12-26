@@ -24,11 +24,12 @@ import {
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import { HyperCoreMarketData } from '@/context/hyperliquid/useQuerySpotData';
 import { USD_DECIMALS } from '@/constants';
-import { getDisplaySymbolAndName } from '@/lib/utils';
+import { getDisplaySymbolAndName, truthy } from '@/lib/utils';
 
 interface HyperCoreParams {
   pairName?: string;
   universeName?: string;
+  tokenIndex?: number;
   chain: TokenChain.HyperCore;
   hyperCoreMarketData: HyperCoreMarketData;
   spotBalances: HyperliquidUserData['spotState']['balances'];
@@ -38,6 +39,7 @@ interface HyperliquidPerpsParams {
   chain: TokenChain.HyperPerps;
   perpsPositions: HyperliquidUserData['perpsPositions'];
   perpsMarketDataList: PerpData[];
+  hyperCoreMarketData: HyperCoreMarketData;
   activeAssetData: ActiveAssetDataResponse | undefined;
 }
 
@@ -46,8 +48,13 @@ export function getHyperliquidCoinInfo(
 ): TokenView | undefined {
   switch (params.chain) {
     case TokenChain.HyperCore: {
-      const { hyperCoreMarketData, spotBalances, pairName, universeName } =
-        params;
+      const {
+        hyperCoreMarketData,
+        spotBalances,
+        pairName,
+        universeName,
+        tokenIndex,
+      } = params;
       let token: SpotMetaResponse['tokens'][number] | undefined;
       let baseToken: SpotMetaResponse['tokens'][number] | undefined;
       let universe: SpotMetaResponse['universe'][number] | undefined;
@@ -66,19 +73,29 @@ export function getHyperliquidCoinInfo(
         assetCtx = hyperCoreMarketData.assetCtxs.find?.(
           (i) => i.coin === universe?.name,
         );
-      } else if (pairName) {
-        const [tokenName, baseTokenName] = pairName.split('_');
-        token = hyperCoreMarketData.tokens.find((i) => {
-          return i.name === tokenName;
-        });
-        if (!token && tokenName.startsWith('U')) {
+      } else if (pairName || typeof tokenIndex === 'number') {
+        if (pairName) {
+          const [tokenName, baseTokenName] = pairName.split('_');
           token = hyperCoreMarketData.tokens.find((i) => {
-            return i.name === tokenName.slice(1);
+            return i.name === tokenName;
+          });
+          baseToken = hyperCoreMarketData.tokens.find((i) => {
+            return i.name === baseTokenName;
+          });
+          if (!token && tokenName.startsWith('U')) {
+            token = hyperCoreMarketData.tokens.find((i) => {
+              return i.name === tokenName.slice(1);
+            });
+          }
+        } else {
+          token = hyperCoreMarketData.tokens.find((i) => {
+            return i.index === tokenIndex;
+          });
+          baseToken = hyperCoreMarketData.tokens.find((i) => {
+            return i.index === 0;
           });
         }
-        baseToken = hyperCoreMarketData.tokens.find((i) => {
-          return i.name === baseTokenName;
-        });
+
         universe = hyperCoreMarketData.universe.find(
           (i) =>
             i.tokens[0] === token?.index && i.tokens[1] === baseToken?.index,
@@ -145,6 +162,7 @@ export function getHyperliquidCoinInfo(
             BaseToken.HyperPerpsUSDC,
           ],
           lighterMarketId: -1,
+          collateralTokenIndex: -1,
           hyperliquidCoinIndex: universe.index + 10000,
           hyperliquidCoinSymtemAddressIndex: token.index,
           hyperliquidMetaIndex: universe.index,
@@ -217,8 +235,13 @@ export function getHyperliquidCoinInfo(
       break;
     }
     case TokenChain.HyperPerps: {
-      const { perpsPositions, perpsMarketDataList, symbol, activeAssetData } =
-        params as HyperliquidPerpsParams;
+      const {
+        perpsPositions,
+        perpsMarketDataList,
+        symbol,
+        activeAssetData,
+        hyperCoreMarketData,
+      } = params as HyperliquidPerpsParams;
 
       const perpsMarketData = perpsMarketDataList?.find(
         (item) => item.name === symbol,
@@ -232,8 +255,10 @@ export function getHyperliquidCoinInfo(
         const displaySymbol = perpsMarketData.name;
         if (symbol.includes(':')) {
           dex = dex.split(':')[0];
-          // displaySymbol = symbol.slice(4);
         }
+        const collateralToken = hyperCoreMarketData.tokens.find((i) => {
+          return i.index === perpsMarketData.collateralTokenIndex;
+        });
         const balance = BigNumber(position?.position.szi ?? '0').abs();
         return {
           id: `hyperperps_${perpsMarketData.name}`,
@@ -258,10 +283,16 @@ export function getHyperliquidCoinInfo(
           address: perpsMarketData.name,
           chain: TokenChain.HyperPerps,
           availableBasePayTokens: [
+            collateralToken?.name === 'USDH'
+              ? BaseToken.HyperSpotUSDH
+              : collateralToken?.name === 'USDE'
+                ? BaseToken.HyperSpotUSDE
+                : undefined,
             BaseToken.HyperPerpsUSDC,
             BaseToken.HyperSpotUSDC,
-          ],
+          ].filter(truthy),
           lighterMarketId: -1,
+          collateralTokenIndex: perpsMarketData.collateralTokenIndex,
           hyperliquidCoinIndex: perpsMarketData.coinIndex,
           hyperliquidCoinSymtemAddressIndex: perpsMarketData.coinIndex,
           hyperliquidMetaIndex: perpsMarketData.metaIndex,
