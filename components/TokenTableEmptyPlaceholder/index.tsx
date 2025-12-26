@@ -51,6 +51,17 @@ const TokenTableEmptyPlaceholder: FC<EmptyProps> = ({
       }
     }
 
+    // Check Stocks results (only if not currently viewing)
+    if (mode !== SearchMode.Stocks) {
+      if (searchResult.stocks.stocksData.length > 0) {
+        availableResults.push({
+          key: 'Stocks',
+          length: searchResult.stocks.stocksData.length,
+          mode: SearchMode.Stocks,
+        });
+      }
+    }
+
     // Check Vaults results (only if not currently viewing)
     if (mode !== SearchMode.Vaults) {
       if (searchResult.vaults.vaultsData.length > 0) {

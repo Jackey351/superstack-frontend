@@ -2,7 +2,12 @@ import { SearchPoolsData, SearchSpotData } from '@/api/markets';
 import { useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { createContext, FC, useCallback, useEffect, useState } from 'react';
-import { SearchMode, useSearch, CryptoSubMode } from './useSearch';
+import {
+  SearchMode,
+  useSearch,
+  CryptoSubMode,
+  StocksSubMode,
+} from './useSearch';
 import { PerpsSearchTableData } from '../hooks/usePerpsSearchTableData';
 import { VaultOrStakeSearchTableData } from './useVaultOrStakeData';
 
@@ -37,11 +42,17 @@ export const SearchContext = createContext<{
   setMode: (mode: SearchMode) => void;
   cryptoSubMode: CryptoSubMode;
   setCryptoSubMode: (mode: CryptoSubMode) => void;
+  stocksSubMode: StocksSubMode;
+  setStocksSubMode: (mode: StocksSubMode) => void;
   searchResult: {
     crypto: {
       spotsData: SearchSpotData[];
       perpsData: PerpsSearchTableData[];
       isLoadingSpotsData: boolean;
+    };
+    stocks: {
+      stocksData: PerpsSearchTableData[];
+      isLoadingStocksData: boolean;
     };
     pools: {
       poolsData: SearchPoolsData[];
@@ -64,11 +75,17 @@ export const SearchContext = createContext<{
   setMode: () => {},
   cryptoSubMode: 'spot',
   setCryptoSubMode: () => {},
+  stocksSubMode: 'perps',
+  setStocksSubMode: () => {},
   searchResult: {
     crypto: {
       spotsData: [],
       perpsData: [],
       isLoadingSpotsData: false,
+    },
+    stocks: {
+      stocksData: [],
+      isLoadingStocksData: false,
     },
     pools: {
       poolsData: [],
@@ -114,6 +131,8 @@ export const SearchProvider: FC<{
     setMode,
     cryptoSubMode,
     setCryptoSubMode,
+    stocksSubMode,
+    setStocksSubMode,
     searchResult,
   } = useSearch();
 
@@ -145,6 +164,8 @@ export const SearchProvider: FC<{
         setMode,
         cryptoSubMode,
         setCryptoSubMode,
+        stocksSubMode,
+        setStocksSubMode,
         searchResult,
       }}
     >

@@ -14,6 +14,7 @@ import {
   PerpsSearchTableData,
   usePerpsSearchTableData,
 } from '../hooks/usePerpsSearchTableData';
+import { AssetType } from '@/types/asset';
 // import { IS_PROD_UAT_ENV } from '@/constants';
 import { atom, useAtom } from 'jotai';
 import {
@@ -29,21 +30,29 @@ import { useCWI } from '@/hooks/use-cwi';
 export enum SearchMode {
   All = 'All',
   Crypto = 'Crypto',
+  Stocks = 'Stocks',
   Pools = 'Pools',
   Vaults = 'Vaults',
 }
 
 export type CryptoSubMode = 'spot' | 'perps';
+export type StocksSubMode = 'spot' | 'perps';
 
 export const searchModeAtom = atom<SearchMode>(SearchMode.Crypto);
 export const cryptoSubModeAtom = atom<CryptoSubMode>('spot');
+export const stocksSubModeAtom = atom<StocksSubMode>('perps');
 
 export function useSearch() {
   const [query, setQuery] = useState('');
   const [mode, setMode] = useAtom(searchModeAtom);
   const [cryptoSubMode, setCryptoSubMode] = useAtom(cryptoSubModeAtom);
+  const [stocksSubMode, setStocksSubMode] = useAtom(stocksSubModeAtom);
   const { perpsData: perpsTableData } = usePerpsSearchTableData({
     refetchOnMount: false,
+  });
+  const { perpsData: stocksTableData } = usePerpsSearchTableData({
+    refetchOnMount: false,
+    asset: AssetType.Stocks,
   });
   const {
     spotsData: hypercoreSpotsData,
@@ -71,6 +80,8 @@ export function useSearch() {
     ) {
       setMode(SearchMode.Crypto);
       setCryptoSubMode('perps');
+    } else if (pathname.includes('stocks')) {
+      setMode(SearchMode.Stocks);
     } else if (pathname.includes('vaults') || pathname.includes('staking')) {
       setMode(SearchMode.Vaults);
     } else if (
@@ -222,6 +233,31 @@ export function useSearch() {
     return data;
   }, [perpsTableData, query]);
 
+  const stocksData = useMemo(() => {
+    const data: Array<PerpsSearchTableData> = [];
+    const keywords = trim(query ?? '').toLowerCase();
+
+    if (keywords) {
+      stocksTableData.forEach((stock) => {
+        const isMatchSymbol = stock.perpId.toLowerCase().includes(keywords);
+        const isMatchFullname = stock.fullName.toLowerCase().includes(keywords);
+        const isMatchAddress = stock.address?.toLowerCase() === keywords;
+        const isMatchDisplaySymbol = stock.displaySymbol
+          ?.toLowerCase()
+          .includes(keywords);
+        if (
+          isMatchSymbol ||
+          isMatchFullname ||
+          isMatchAddress ||
+          isMatchDisplaySymbol
+        ) {
+          data.push(stock);
+        }
+      });
+    }
+    return data;
+  }, [stocksTableData, query]);
+
   const vaultsData = useMemo(() => {
     const data: Array<VaultOrStakeSearchTableData> = [];
     const keywords = trim(query ?? '').toLowerCase();
@@ -244,6 +280,8 @@ export function useSearch() {
         } else {
           navigate('/search/perps');
         }
+      } else if (mode === SearchMode.Stocks) {
+        navigate('/search/stocks');
       } else if (mode === SearchMode.Vaults) {
         navigate('/search/vaults');
       }
@@ -265,6 +303,8 @@ export function useSearch() {
     } else if (location.pathname.includes('/search/perps')) {
       setMode(SearchMode.Crypto);
       setCryptoSubMode('perps');
+    } else if (location.pathname.includes('/search/stocks')) {
+      setMode(SearchMode.Stocks);
     }
   }, [location.pathname, setMode, setCryptoSubMode]);
 
@@ -275,11 +315,17 @@ export function useSearch() {
     setMode,
     cryptoSubMode,
     setCryptoSubMode,
+    stocksSubMode,
+    setStocksSubMode,
     searchResult: {
       crypto: {
         spotsData: finalSpotsData,
         perpsData: perpsData || [],
         isLoadingSpotsData: isLoadingHypercoreSpotsData,
+      },
+      stocks: {
+        stocksData: stocksData || [],
+        isLoadingStocksData: false,
       },
       pools: {
         poolsData: [],

@@ -13,6 +13,7 @@ import { applyRangeFilter } from '@/lib/utils';
 import { atom, useAtomValue } from 'jotai';
 import { useMemo } from 'react';
 import z from 'zod';
+import { Asset, AssetType } from '@/types/asset';
 
 export const perpsFilterAtom = atom((get) => {
   const filterCustom = get(filterCustomAtom);
@@ -61,6 +62,7 @@ export const usePerpsTableData = ({
   enabled = true,
   filterPerps,
   exchange,
+  asset = AssetType.Crypto,
 }: {
   category?: string;
   limit?: number;
@@ -72,6 +74,7 @@ export const usePerpsTableData = ({
   enabled?: boolean;
   filterPerps?: z.infer<typeof filterSchema>['perps'];
   exchange?: 'lighter' | 'hyperliquid';
+  asset?: Asset;
 } = {}) => {
   // Subscribe to all mids
   useSubscribeAllMids();
@@ -90,10 +93,27 @@ export const usePerpsTableData = ({
 
   const fullData = useMemo<PerpsTableDataWithExtra[]>(() => {
     if (!perpList) return [];
-    const tableData = perpList.map((item: PerpDetailWithDeployers) => {
+
+    // Filter based on asset type
+    let filteredPerps = Object.values(perpList) as PerpDetailWithDeployers[];
+    if (asset === AssetType.Stocks) {
+      // Stocks page: show ONLY xyz: tokens
+      filteredPerps = filteredPerps.filter((item) =>
+        item.info.perp_id.startsWith('xyz:'),
+      );
+    } else {
+      // Crypto/Perps page: filter OUT xyz: tokens
+      filteredPerps = filteredPerps.filter(
+        (item) => !item.info.perp_id.startsWith('xyz:'),
+      );
+    }
+
+    const tableData = filteredPerps.map((item) => {
       const symbol = item.info.symbol;
       const perpId = item.info.perp_id;
-      const displaySymbol = symbol;
+      const displaySymbol = symbol.startsWith('xyz:')
+        ? symbol.replace('xyz:', '')
+        : symbol;
       const openInterestUsd =
         Number(item.state.open_interest) *
         (Number(item.state.oracle_px) || Number(item.state.mark_px));
@@ -211,7 +231,7 @@ export const usePerpsTableData = ({
     }
 
     return tableData;
-  }, [perpList, isSearch, limit]);
+  }, [perpList, isSearch, limit, asset]);
 
   const combinedData = useMemo(() => {
     let data: PerpsTableDataWithExtra[];

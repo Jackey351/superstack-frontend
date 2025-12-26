@@ -55,6 +55,13 @@ const Nav: FC<{
         highlightWhenExactMatch: true,
       },
       {
+        name: t('Stocks'),
+        href: '/stocks',
+        visible: !wallet || !wallet?.isHyperliquidVaultEthereumAddress,
+        authRequired: false,
+        highlightWhenExactMatch: true,
+      },
+      {
         name: t('balance_page_title'),
         href: `/portfolio`,
         query: {

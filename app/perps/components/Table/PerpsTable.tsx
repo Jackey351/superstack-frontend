@@ -18,12 +18,16 @@ import {
 import { selectedTimeframeAtom } from '../Filters/TimeframeSelector';
 import { PerpsMobileTable } from './PerpsMobileTable';
 
+import { Asset, AssetType } from '@/types/asset';
+
 export const PerpsTable = ({
   initialData,
   columnStates,
+  asset = AssetType.Crypto,
 }: {
   initialData?: Record<string, PerpDetail>;
   columnStates?: Record<string, boolean | undefined>;
+  asset?: Asset;
 }) => {
   const isMobile = useIsMobile();
   const timeframe = useAtomValue(selectedTimeframeAtom);
@@ -41,6 +45,7 @@ export const PerpsTable = ({
     initialData,
     filterPerps,
     exchange: selectedChain,
+    asset,
   });
 
   const { columns: perpsColumns } = usePerpsTableColumns({

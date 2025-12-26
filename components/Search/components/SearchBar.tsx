@@ -40,6 +40,7 @@ const SearchBar: FC = () => {
         <div className="relative flex pt-2 pl-4">
           {[
             SearchMode.Crypto,
+            SearchMode.Stocks,
             (!wallet || !!wallet?.isHyperliquidMainEthereumAddress) &&
               SearchMode.Vaults,
           ]

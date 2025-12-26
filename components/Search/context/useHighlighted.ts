@@ -19,7 +19,7 @@ import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
 
 // Tab order for left/right navigation
 const getTabOrder = (hasVaults: boolean): SearchMode[] => {
-  const tabs = [SearchMode.Crypto];
+  const tabs = [SearchMode.Crypto, SearchMode.Stocks];
   if (hasVaults) tabs.push(SearchMode.Vaults);
   return tabs;
 };
@@ -29,12 +29,14 @@ export function useHighlighted({
   perpsData,
   poolsData,
   vaultsData,
+  stocksData,
   mode,
 }: {
   spotsData: SearchSpotData[];
   perpsData: PerpsSearchTableData[];
   poolsData: SearchPoolsData[];
   vaultsData: VaultOrStakeSearchTableData[];
+  stocksData?: PerpsSearchTableData[];
   mode?: SearchMode;
 }) {
   const router = useRouter();
@@ -49,6 +51,8 @@ export function useHighlighted({
       } else {
         return perpsData.map((i) => ({ type: 'perps', data: i }));
       }
+    } else if (mode === SearchMode.Stocks) {
+      return (stocksData || []).map((i) => ({ type: 'stocks', data: i }));
     } else if (mode === SearchMode.Pools) {
       return poolsData.map((i) => ({ type: 'pools', data: i }));
     } else if (mode === SearchMode.Vaults) {
@@ -58,10 +62,19 @@ export function useHighlighted({
         ...spotsData.map((i) => ({ type: 'spot', data: i })),
         ...poolsData.map((i) => ({ type: 'pools', data: i })),
         ...perpsData.map((i) => ({ type: 'perps', data: i })),
+        ...(stocksData || []).map((i) => ({ type: 'stocks', data: i })),
         ...vaultsData.map((i) => ({ type: 'vaults', data: i })),
       ];
     }
-  }, [spotsData, perpsData, poolsData, vaultsData, mode, cryptoSubMode]);
+  }, [
+    spotsData,
+    perpsData,
+    poolsData,
+    vaultsData,
+    stocksData,
+    mode,
+    cryptoSubMode,
+  ]);
   const [innerHighlightedRowIndex, setInnerHighlightedRowIndex] =
     useState<number>(0);
   const [highlightedSource, setHighlightedSource] = useState<
@@ -81,11 +94,12 @@ export function useHighlighted({
   }, []);
 
   const handleHoverOnRow = useCallback(
-    (_type: 'spot' | 'pools' | 'perps' | 'vaults') => (index: number) => {
-      if (isKeyboardNavRef.current) return;
-      setInnerHighlightedRowIndex(index);
-      setHighlightedSource('hover');
-    },
+    (_type: 'spot' | 'pools' | 'perps' | 'vaults' | 'stocks') =>
+      (index: number) => {
+        if (isKeyboardNavRef.current) return;
+        setInnerHighlightedRowIndex(index);
+        setHighlightedSource('hover');
+      },
     [],
   );
 
@@ -161,6 +175,8 @@ export function useHighlighted({
             );
           } else if (row.type === 'perps') {
             router.push(`/perps/${(row.data as PerpsSearchTableData).perpId}`);
+          } else if (row.type === 'stocks') {
+            router.push(`/perps/${(row.data as PerpsSearchTableData).perpId}`);
           } else if (row.type === 'vaults') {
             const data = row.data as VaultOrStakeSearchTableData;
             if (data.type === 'vault') {
@@ -220,6 +236,18 @@ export function useHighlighted({
               name: data.perpId,
               displaySymbol: data.displaySymbol,
             });
+          } else if (row.type === 'stocks') {
+            const data = row.data as PerpsSearchTableData;
+            const isWatching = perpsWatchlist.find(
+              (perps) => perps.coin === data.perpId,
+            );
+            updateWatchlist({
+              is_add: !isWatching,
+              watch_type: WatchListType.HyperliquidPerps,
+              watch_id: data.perpId,
+              name: data.perpId,
+              displaySymbol: data.displaySymbol,
+            });
           }
         }
       }
@@ -259,6 +287,12 @@ export function useHighlighted({
       }
       if (
         highlightedType === 'vaults' &&
+        typeof innerHighlightedRowIndex === 'number'
+      ) {
+        return innerHighlightedRowIndex;
+      }
+      if (
+        highlightedType === 'stocks' &&
         typeof innerHighlightedRowIndex === 'number'
       ) {
         return innerHighlightedRowIndex;

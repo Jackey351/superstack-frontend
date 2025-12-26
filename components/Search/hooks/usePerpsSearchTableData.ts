@@ -5,6 +5,8 @@ import { lighterService } from '@/services/lighter';
 import { useQuery } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
+import { PerpDetail } from '@/api/perps';
+import { Asset, AssetType } from '@/types/asset';
 
 export type PerpsSearchTableData = {
   perpId: string;
@@ -24,9 +26,11 @@ export type PerpsSearchTableData = {
 export const usePerpsSearchTableData = ({
   refetchInterval,
   refetchOnMount,
+  asset = AssetType.Crypto,
 }: {
   refetchInterval?: number;
   refetchOnMount?: boolean;
+  asset?: Asset;
 } = {}) => {
   const { data: perpList, isLoading: perpListLoading } = useQueryPerpTableData({
     refetchOnMount,
@@ -59,7 +63,23 @@ export const usePerpsSearchTableData = ({
 
   const fullData = useMemo<PerpsSearchTableData[]>(() => {
     if (!perpList) return [];
-    const tableData = perpList.map((item) => {
+
+    let filteredPerpDetail: PerpDetail[] = Object.values(
+      perpList,
+    ) as PerpDetail[];
+
+    // Filter based on asset type
+    if (asset === AssetType.Stocks) {
+      filteredPerpDetail = filteredPerpDetail.filter((item) =>
+        item.info.perp_id.startsWith('xyz:'),
+      );
+    } else {
+      filteredPerpDetail = filteredPerpDetail.filter(
+        (item) => !item.info.perp_id.startsWith('xyz:'), // Filter out xyz: tokens
+      );
+    }
+
+    const tableData = filteredPerpDetail.map((item) => {
       return {
         ...item,
         chain: 'hyperliquid',
@@ -105,7 +125,7 @@ export const usePerpsSearchTableData = ({
     }
 
     return tableData;
-  }, [perpList, perpsData]);
+  }, [perpList, perpsData, asset]);
 
   const combinedData = useMemo(() => {
     if (!IS_PROD_UAT_ENV) {

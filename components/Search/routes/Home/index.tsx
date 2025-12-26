@@ -12,6 +12,7 @@ import {
   PerpsSearchTableData,
   usePerpsSearchTableData,
 } from '../../hooks/usePerpsSearchTableData';
+import { AssetType } from '@/types/asset';
 import VaultTable from '../../components/VaultTable';
 import {
   useVaultOrStakeData,
@@ -29,6 +30,10 @@ const Home = () => {
   const { perpsData } = usePerpsSearchTableData({
     refetchOnMount: false,
   });
+  const { perpsData: stocksData } = usePerpsSearchTableData({
+    refetchOnMount: false,
+    asset: AssetType.Stocks,
+  });
   const spotsData = [
     ...hypercoreData,
     ...(IS_PROD_UAT_ENV ? [] : solanaData),
@@ -37,7 +42,13 @@ const Home = () => {
   const vaultsData = useVaultOrStakeData();
   const isLoadingSpotsData = isLoadingHypercoreData && isLoadingSolanasData;
   const { poolsData } = usePoolsData(4);
-  const { mode, cryptoSubMode, setCryptoSubMode } = useSearchContext();
+  const {
+    mode,
+    cryptoSubMode,
+    setCryptoSubMode,
+    stocksSubMode,
+    setStocksSubMode,
+  } = useSearchContext();
   const {
     highlightedRowIndex,
     highlightedType,
@@ -48,6 +59,7 @@ const Home = () => {
     perpsData,
     poolsData,
     vaultsData,
+    stocksData,
     mode,
   });
 
@@ -91,6 +103,36 @@ const Home = () => {
               />
             </div>
           )}
+        </>
+      )}
+
+      {mode === SearchMode.Stocks && (
+        <>
+          {/* Spot/Perps Toggle */}
+          <div className="flex justify-start px-4 pt-2">
+            <SpotPerpsToggle
+              mode={stocksSubMode}
+              onChange={setStocksSubMode}
+              disableSpot={true}
+              spotTooltip="Coming Soon"
+            />
+          </div>
+
+          <div className="flex h-full flex-1 flex-col">
+            <PerpsTable
+              scrollable={true}
+              perpsData={
+                stocksData.slice(0, 20) as (PerpsSearchTableData &
+                  PerpsTableDataWithExtra)[]
+              }
+              isLoading={false}
+              highlightedRowIndex={
+                highlightedType === 'stocks' ? highlightedRowIndex : undefined
+              }
+              handleHoverOnRow={handleHoverOnRow('stocks')}
+              highlightedSource={highlightedSource}
+            />
+          </div>
         </>
       )}
 
