@@ -190,12 +190,31 @@ export const useSpotTableData = (
     setAccumulatedData([]);
   }, [selectedChain, filterPeriod, filterCustom]);
 
-  const finalData =
-    accumulatedData.length > 0
-      ? accumulatedData
-      : selectedChain === 'hypercore'
-        ? spotHypercoreData
-        : spotSolanaData;
+  const category = filterCustom.spots.category;
+
+  const finalData = useMemo(() => {
+    const data =
+      accumulatedData.length > 0
+        ? accumulatedData
+        : selectedChain === 'hypercore'
+          ? spotHypercoreData
+          : spotSolanaData;
+
+    if (!data) return data;
+
+    // Apply category filter on frontend
+    if (category && category !== 'all') {
+      return data.filter((item) => item.categories?.includes(category));
+    }
+
+    return data;
+  }, [
+    accumulatedData,
+    selectedChain,
+    spotHypercoreData,
+    spotSolanaData,
+    category,
+  ]);
 
   const currentPageData =
     selectedChain === 'hypercore' ? spotHypercoreData : spotSolanaData;

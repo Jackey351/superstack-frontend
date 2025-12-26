@@ -57,6 +57,7 @@ export interface SpotData {
   totalTxns: number;
   txnsChange: number;
   volumeChange: number;
+  categories: string[];
 }
 
 export enum SpotTimeframe {

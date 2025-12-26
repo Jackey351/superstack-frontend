@@ -1,9 +1,12 @@
 import { PerpCategories, PerpDetail, PerpsTimeframe } from '@/api/perps';
 import { filterCustomAtom } from '@/components/CustomFilters/atoms';
 import { filterSchema } from '@/components/CustomFilters/formSchema';
-import { useQueryPerpDetail } from '@/context/hyperliquid/useQueryPerpsData';
 import {
-  assetDataAtom,
+  PerpDetailWithDeployers,
+  useQueryPerpTableData,
+} from '@/context/hyperliquid/useQueryPerpsData';
+import {
+  uniqueAssetDataAtom,
   useSubscribeAllMids,
 } from '@/context/hyperliquid/useWebDataCtxs';
 import { applyRangeFilter } from '@/lib/utils';
@@ -44,6 +47,7 @@ export type PerpsTableDataWithExtra = PerpsTableData & {
   priceChange?: number;
   change24h?: number;
   displaySymbol: string;
+  deployers: string[];
 };
 
 export const usePerpsTableData = ({
@@ -72,26 +76,24 @@ export const usePerpsTableData = ({
   // Subscribe to all mids
   useSubscribeAllMids();
 
-  const { data: perpDetail, isLoading: perpDetailLoading } = useQueryPerpDetail(
-    {
+  const { data: perpList, isLoading: perpDetailLoading } =
+    useQueryPerpTableData({
       refetchOnMount,
       timeframe,
       refetchInterval,
       initialData,
       enabled,
       exchange,
-    },
-  );
+    });
 
-  const assetData = useAtomValue(assetDataAtom);
+  const assetData = useAtomValue(uniqueAssetDataAtom);
 
   const fullData = useMemo<PerpsTableDataWithExtra[]>(() => {
-    if (!perpDetail) return [];
-    const tableData = Object.values(perpDetail).map((item) => {
-      const symbol = item.info.perp_id;
-      const displaySymbol = symbol.startsWith('xyz:')
-        ? symbol.replace('xyz:', '')
-        : symbol;
+    if (!perpList) return [];
+    const tableData = perpList.map((item: PerpDetailWithDeployers) => {
+      const symbol = item.info.symbol;
+      const perpId = item.info.perp_id;
+      const displaySymbol = symbol;
       const openInterestUsd =
         Number(item.state.open_interest) *
         (Number(item.state.oracle_px) || Number(item.state.mark_px));
@@ -167,7 +169,7 @@ export const usePerpsTableData = ({
 
       return {
         ...item,
-        perpId: symbol,
+        perpId,
         displaySymbol,
         openInterestUsd,
         detail,
@@ -200,6 +202,7 @@ export const usePerpsTableData = ({
             ? Number(item.state.mark_px) -
               Number(item.state.prev_day_px) / Number(item.state.prev_day_px)
             : undefined,
+        deployers: item.deployers,
       };
     });
 
@@ -208,7 +211,7 @@ export const usePerpsTableData = ({
     }
 
     return tableData;
-  }, [perpDetail, isSearch, limit]);
+  }, [perpList, isSearch, limit]);
 
   const combinedData = useMemo(() => {
     let data: PerpsTableDataWithExtra[];
@@ -216,7 +219,7 @@ export const usePerpsTableData = ({
       data = fullData;
     } else {
       data = fullData.map((item) => {
-        const perpData = assetData?.[item.perpId];
+        const perpData = assetData?.[item.info.symbol];
 
         return perpData
           ? {
@@ -246,12 +249,16 @@ export const usePerpsTableData = ({
       });
     }
     return data.filter((item) => {
-      if (
-        category &&
-        exchange === 'lighter' &&
-        category !== PerpCategories.ALL
-      ) {
+      // Apply category filter on frontend
+      if (category && category !== PerpCategories.ALL) {
         if (!(item?.categorys[category as PerpCategories] ?? false)) {
+          return false;
+        }
+      }
+
+      const deployer = filterPerps?.deployer;
+      if (deployer && deployer !== 'all') {
+        if (!item.deployers.includes(deployer)) {
           return false;
         }
       }
@@ -260,7 +267,12 @@ export const usePerpsTableData = ({
 
       if (filterPerps) {
         Object.keys(filterPerps).forEach((field) => {
-          if (field === 'chains') return;
+          if (
+            field === 'chains' ||
+            field === 'deployer' ||
+            field === 'category'
+          )
+            return;
           const filterRange = filterPerps[
             field as keyof typeof filterPerps
           ] as { min?: string; max?: string };

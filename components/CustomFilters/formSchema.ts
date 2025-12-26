@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const filterSchema = z.object({
   spots: z.object({
     chains: z.string().array(),
+    category: z.string(),
     isBoosted: z.boolean(),
     isAds: z.boolean(),
     isNew: z.boolean(),
@@ -46,6 +47,7 @@ export const filterSchema = z.object({
   perps: z.object({
     chains: z.string().array(),
     category: z.string(),
+    deployer: z.string(),
     volumePercent: z.object({
       min: z.string().optional(),
       max: z.string().optional(),
@@ -68,6 +70,7 @@ export const filterSchema = z.object({
 export const defaultValues: z.infer<typeof filterSchema> = {
   spots: {
     chains: ['hypercore'],
+    category: 'all',
     isBoosted: false,
     isAds: false,
     isNew: false,
@@ -111,6 +114,7 @@ export const defaultValues: z.infer<typeof filterSchema> = {
   perps: {
     chains: ['hypercore'],
     category: 'all',
+    deployer: 'all',
     volumePercent: {
       min: '',
       max: '',

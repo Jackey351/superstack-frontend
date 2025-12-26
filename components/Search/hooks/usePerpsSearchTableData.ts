@@ -1,10 +1,10 @@
-import { assetDataAtom } from '@/context/hyperliquid/useWebDataCtxs';
-import { useQueryPerpDetail } from '@/context/hyperliquid/useQueryPerpsData';
+import { IS_PROD_UAT_ENV } from '@/constants';
+import { useQueryPerpTableData } from '@/context/hyperliquid/useQueryPerpsData';
+import { uniqueAssetDataAtom } from '@/context/hyperliquid/useWebDataCtxs';
+import { lighterService } from '@/services/lighter';
+import { useQuery } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { lighterService } from '@/services/lighter';
-import { IS_PROD_UAT_ENV } from '@/constants';
 
 export type PerpsSearchTableData = {
   perpId: string;
@@ -28,9 +28,10 @@ export const usePerpsSearchTableData = ({
   refetchInterval?: number;
   refetchOnMount?: boolean;
 } = {}) => {
-  const { data: perpDetail, isLoading: perpDetailLoading } = useQueryPerpDetail(
-    { refetchOnMount, refetchInterval },
-  );
+  const { data: perpList, isLoading: perpListLoading } = useQueryPerpTableData({
+    refetchOnMount,
+    refetchInterval,
+  });
   const { data: lighterData } = useQuery({
     queryKey: ['lighter-perps-search'],
     enabled: !IS_PROD_UAT_ENV,
@@ -54,18 +55,16 @@ export const usePerpsSearchTableData = ({
     },
   });
 
-  const perpsData = useAtomValue(assetDataAtom);
+  const perpsData = useAtomValue(uniqueAssetDataAtom);
 
   const fullData = useMemo<PerpsSearchTableData[]>(() => {
-    if (!perpDetail) return [];
-    const tableData = Object.values(perpDetail).map((item) => {
+    if (!perpList) return [];
+    const tableData = perpList.map((item) => {
       return {
         ...item,
         chain: 'hyperliquid',
         perpId: item.info.perp_id,
-        displaySymbol: item.info.perp_id.startsWith('xyz:')
-          ? item.info.perp_id.replace('xyz:', '')
-          : item.info.perp_id,
+        displaySymbol: item.info.symbol,
         fullName: item.info.name,
         maxLeverage: Number(item.state.max_leverage),
         markPx: Number(item.state.mark_px),
@@ -85,7 +84,7 @@ export const usePerpsSearchTableData = ({
 
     if (perpsData) {
       tableData.forEach((item) => {
-        const perpData = perpsData[item.perpId];
+        const perpData = perpsData[item.info.symbol];
         if (perpData) {
           item.markPx = Number(perpData.assetCtx.markPx);
           item.midPx = Number(perpData.assetCtx.midPx);
@@ -106,7 +105,7 @@ export const usePerpsSearchTableData = ({
     }
 
     return tableData;
-  }, [perpDetail, perpsData]);
+  }, [perpList, perpsData]);
 
   const combinedData = useMemo(() => {
     if (!IS_PROD_UAT_ENV) {
@@ -120,6 +119,6 @@ export const usePerpsSearchTableData = ({
 
   return {
     perpsData: combinedData,
-    perpsLoading: perpDetailLoading,
+    perpsLoading: perpListLoading,
   };
 };

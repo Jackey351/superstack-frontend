@@ -1,6 +1,8 @@
-import LighterIcon from '@/components/LighterIcon';
-import HyperliquidIcon from '@/components/HyperliquidIcon';
-import { useSelectedMarket } from '@/components/TradingPage/store/perps/useSelectedMarket';
+import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
+import {
+  MARKET_ID_TO_NAME,
+  MarketIcon,
+} from '@/components/MarketIcon/MarketIcon';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ChevronDownIcon } from 'lucide-react';
@@ -10,7 +12,8 @@ import MarketSelectModal from './MarketSelectModal';
 const MarketSelect: FC<{
   className?: string;
 }> = ({ className }) => {
-  const { selectedMarket } = useSelectedMarket();
+  const { dex } = useParsePerpsId();
+  const marketName = MARKET_ID_TO_NAME[dex] ?? dex;
 
   return (
     <MarketSelectModal
@@ -23,13 +26,12 @@ const MarketSelect: FC<{
           )}
         >
           <span className="relative mr-1 flex items-center">
-            {selectedMarket === 'Lighter' ? (
-              <LighterIcon className="bg-dark-600 size-4 rounded-full" />
-            ) : (
-              <HyperliquidIcon className="bg-dark-600 size-4 rounded-full" />
-            )}
+            <MarketIcon
+              chain={dex}
+              className="bg-dark-600 size-4 rounded-full"
+            />
           </span>
-          <span className="text-sm">{selectedMarket}</span>
+          <span className="text-sm">{marketName}</span>
           <ChevronDownIcon className="size-4 text-slate-500" />
         </Button>
       }

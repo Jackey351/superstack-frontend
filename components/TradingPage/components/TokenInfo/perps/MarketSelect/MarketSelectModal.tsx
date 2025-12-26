@@ -1,4 +1,3 @@
-import { useSelectedMarket } from '@/components/TradingPage/store/perps/useSelectedMarket';
 import {
   Dialog,
   DialogContent,
@@ -28,8 +27,8 @@ const MarketSelectModal: FC<{
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const isMobile = useIsMobile();
-  const { data, handleRowClick } = useMarketSelectData(setIsOpen);
-  const { selectedMarket } = useSelectedMarket();
+  const { data, currentPerpId, handleRowClick } =
+    useMarketSelectData(setIsOpen);
   const { columns } = useMarketSelectTable({
     _selectable: true,
     _showMarketName: true,
@@ -55,7 +54,7 @@ const MarketSelectModal: FC<{
                   className={cn(
                     'border-white-200 flex min-h-25 w-full flex-col items-center gap-2 overflow-hidden border-b px-3 py-3',
                     {
-                      'bg-white-200': selectedMarket === row.marketName,
+                      'bg-white-200': currentPerpId === row.perpId,
                     },
                   )}
                   key={index}
@@ -146,7 +145,7 @@ const MarketSelectModal: FC<{
                           className={cn(
                             'cursor-pointer border-none [&_div]:min-w-[unset]',
                             {
-                              'bg-white-300': selectedMarket === row.marketName,
+                              'bg-white-300': currentPerpId === row.perpId,
                             },
                           )}
                           onClick={handleRowClick(row)}

@@ -152,13 +152,17 @@ export const getInitialPerpsData = async () => {
 };
 
 export default async function MarketTable() {
-  const [initialSpotData, initialSpotColumnStates, initialPerpsData, initialPerpsColumnStates] =
-    await Promise.all([
-      getInitialSpotData(),
-      getServerCookie('spot-table-columns').catch(() => null),
-      getInitialPerpsData(),
-      getServerCookie('perps-table-columns').catch(() => null),
-    ]);
+  const [
+    initialSpotData,
+    initialSpotColumnStates,
+    initialPerpsData,
+    initialPerpsColumnStates,
+  ] = await Promise.all([
+    getInitialSpotData(),
+    getServerCookie('spot-table-columns').catch(() => null),
+    getInitialPerpsData(),
+    getServerCookie('perps-table-columns').catch(() => null),
+  ]);
 
   const spotColumnStates = {
     ...defaultSpotColumnStates,

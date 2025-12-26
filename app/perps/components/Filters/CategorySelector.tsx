@@ -3,13 +3,12 @@ import { cn } from '@/lib/utils';
 
 const CATEGORIES = [
   { label: 'All', value: 'all' },
-  // { label: 'Majors', value: 'majors' },
-  { label: 'Defi', value: 'defi' },
   { label: 'Layer 1', value: 'layer1' },
   { label: 'Layer 2', value: 'layer2' },
-  { label: 'Meme', value: 'meme' },
-  { label: 'The Dogs', value: 'the dogs' },
+  { label: 'Defi', value: 'defi' },
+  { label: 'Meme', value: 'memes' },
   { label: 'AI', value: 'ai' },
+  { label: 'Gaming', value: 'gaming' },
 ];
 
 export const CategorySelector = () => {

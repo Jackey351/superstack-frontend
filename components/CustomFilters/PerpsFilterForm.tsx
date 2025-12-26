@@ -6,6 +6,17 @@ import { z } from 'zod';
 import { useAtomValue } from 'jotai';
 import { selectedTimeframeAtom } from '@/app/perps/components/Filters/TimeframeSelector';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
+import { MarketIcon } from '@/components/MarketIcon/MarketIcon';
+
+const DEPLOYERS = [
+  { label: 'All', value: 'all' },
+  { label: 'Hyperliquid', value: 'hyperliquid' },
+  { label: 'XYZ', value: 'xyz' },
+  { label: 'Ventuals', value: 'vntl' },
+  { label: 'Felix', value: 'flx' },
+  { label: 'Hyena', value: 'hyna' },
+];
 const PerpsFilterForm: FC<{
   form: UseFormReturn<z.infer<typeof filterSchema>>;
 }> = ({ form }) => {
@@ -88,6 +99,30 @@ const PerpsFilterForm: FC<{
             suffix="$"
             min={0}
           />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <div className="text-sm text-slate-100">{t('Deployer')}</div>
+        <div className="grid grid-cols-3 gap-2">
+          {DEPLOYERS.map((deployer) => {
+            const currentDeployer = form.watch('perps.deployer');
+            return (
+              <button
+                key={deployer.value}
+                type="button"
+                onClick={() => form.setValue('perps.deployer', deployer.value)}
+                className={cn(
+                  'flex h-10 cursor-pointer items-center gap-2 rounded-[8px] border border-transparent px-2 text-sm text-slate-500 transition-colors',
+                  currentDeployer === deployer.value && 'bg-white-300',
+                )}
+              >
+                {deployer.value !== 'all' && (
+                  <MarketIcon chain={deployer.value} className="size-4" />
+                )}
+                {deployer.label}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

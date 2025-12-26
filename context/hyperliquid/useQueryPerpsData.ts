@@ -255,3 +255,197 @@ export const useQueryPerpDetail = <TData = Record<string, PerpDetail>>({
     initialData,
   });
 };
+
+export type PerpDetailWithDeployers = PerpDetail & { deployers: string[] };
+
+// Aggregation config: fields to sum, average, or max
+const sumFields = {
+  state: ['liquidity', 'day_ntl_vlm', 'day_base_vlm', 'open_interest'] as const,
+  state_series: [
+    'liquidity',
+    'volume',
+    'open_interest',
+    'open_interest_usd',
+  ] as const,
+  timeframe_values: ['volume'] as const,
+};
+
+const avgFields = {
+  state: ['funding'] as const,
+  state_series: ['funding'] as const,
+};
+
+type Aggregates = {
+  maxLeverage: number;
+  sums: Record<string, number>;
+  avgs: Record<string, number[]>;
+};
+
+const initAggregates = (item: PerpDetail): Aggregates => {
+  const sums: Record<string, number> = {};
+  const avgs: Record<string, number[]> = {};
+
+  // Initialize sums
+  for (const field of sumFields.state) {
+    sums[`state.${field}`] = Number(item.state[field]) || 0;
+  }
+  for (const field of sumFields.state_series) {
+    sums[`state_series.${field}`] = Number(item.state_series?.[field]) || 0;
+  }
+  for (const field of sumFields.timeframe_values) {
+    sums[`timeframe_values.${field}`] =
+      Number(item.timeframe_values?.[field]) || 0;
+  }
+
+  // Initialize avgs
+  for (const field of avgFields.state) {
+    avgs[`state.${field}`] = [Number(item.state[field]) || 0];
+  }
+  for (const field of avgFields.state_series) {
+    if (item.state_series?.[field] !== undefined) {
+      avgs[`state_series.${field}`] = [Number(item.state_series[field]) || 0];
+    } else {
+      avgs[`state_series.${field}`] = [];
+    }
+  }
+
+  return { maxLeverage: item.state.max_leverage, sums, avgs };
+};
+
+const updateAggregates = (agg: Aggregates, item: PerpDetail) => {
+  // Update max leverage
+  if (item.state.max_leverage > agg.maxLeverage) {
+    agg.maxLeverage = item.state.max_leverage;
+  }
+
+  // Update sums
+  for (const field of sumFields.state) {
+    agg.sums[`state.${field}`] += Number(item.state[field]) || 0;
+  }
+  for (const field of sumFields.state_series) {
+    agg.sums[`state_series.${field}`] +=
+      Number(item.state_series?.[field]) || 0;
+  }
+  for (const field of sumFields.timeframe_values) {
+    agg.sums[`timeframe_values.${field}`] +=
+      Number(item.timeframe_values?.[field]) || 0;
+  }
+
+  // Update avgs
+  for (const field of avgFields.state) {
+    agg.avgs[`state.${field}`].push(Number(item.state[field]) || 0);
+  }
+  for (const field of avgFields.state_series) {
+    if (item.state_series?.[field] !== undefined) {
+      agg.avgs[`state_series.${field}`].push(
+        Number(item.state_series[field]) || 0,
+      );
+    }
+  }
+};
+
+const selectPerpList = (
+  data: Record<string, PerpDetail>,
+): PerpDetailWithDeployers[] => {
+  const items = Object.values(data);
+
+  const groupedBySymbol = new Map<
+    string,
+    { base: PerpDetailWithDeployers; agg: Aggregates }
+  >();
+
+  for (const item of items) {
+    const symbol = item.info.symbol;
+    const perpId = item.info.perp_id;
+    const deployer = perpId.includes(':')
+      ? perpId.split(':')[0]
+      : 'hyperliquid';
+    const openInterest = Number(item.state.open_interest) || 0;
+
+    const existing = groupedBySymbol.get(symbol);
+
+    if (!existing) {
+      groupedBySymbol.set(symbol, {
+        base: { ...item, deployers: [deployer] },
+        agg: initAggregates(item),
+      });
+    } else {
+      if (!existing.base.deployers.includes(deployer)) {
+        existing.base.deployers.push(deployer);
+      }
+      updateAggregates(existing.agg, item);
+      // Keep the one with highest open_interest as base data
+      if (openInterest > Number(existing.base.state.open_interest)) {
+        existing.base = {
+          ...item,
+          deployers: existing.base.deployers,
+        };
+      }
+    }
+  }
+
+  return Array.from(groupedBySymbol.values()).map(({ base, agg }) => {
+    const calcAvg = (key: string) => {
+      const arr = agg.avgs[key];
+      return arr.length > 0 ? arr.reduce((s, v) => s + v, 0) / arr.length : 0;
+    };
+
+    return {
+      ...base,
+      state: {
+        ...base.state,
+        max_leverage: agg.maxLeverage,
+        funding: String(calcAvg('state.funding')),
+        liquidity: String(agg.sums['state.liquidity']),
+        day_ntl_vlm: String(agg.sums['state.day_ntl_vlm']),
+        day_base_vlm: String(agg.sums['state.day_base_vlm']),
+        open_interest: String(agg.sums['state.open_interest']),
+      },
+      state_series: base.state_series
+        ? {
+            ...base.state_series,
+            funding:
+              agg.avgs['state_series.funding'].length > 0
+                ? String(calcAvg('state_series.funding'))
+                : base.state_series.funding,
+            liquidity: String(agg.sums['state_series.liquidity']),
+            volume: String(agg.sums['state_series.volume']),
+            open_interest: String(agg.sums['state_series.open_interest']),
+            open_interest_usd: String(
+              agg.sums['state_series.open_interest_usd'],
+            ),
+          }
+        : base.state_series,
+      timeframe_values: {
+        ...base.timeframe_values,
+        volume: String(agg.sums['timeframe_values.volume']),
+      },
+    };
+  });
+};
+
+export const useQueryPerpTableData = ({
+  refetchOnMount,
+  enabled,
+  timeframe,
+  refetchInterval,
+  initialData,
+  exchange,
+}: {
+  refetchOnMount?: boolean;
+  enabled?: boolean;
+  timeframe?: PerpsTimeframe;
+  refetchInterval?: number;
+  initialData?: Record<string, PerpDetail>;
+  exchange?: 'lighter' | 'hyperliquid';
+} = {}) => {
+  return useQueryPerpDetail({
+    refetchOnMount,
+    enabled,
+    timeframe,
+    refetchInterval,
+    initialData,
+    exchange,
+    select: selectPerpList,
+  });
+};

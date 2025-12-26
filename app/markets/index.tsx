@@ -12,15 +12,15 @@ import { reflinkCodeAtom } from '@/context/referral';
 import { useCWI } from '@/hooks/use-cwi';
 import TradingPage from '@/components/TradingPage';
 import CustomFilters from '@/components/CustomFilters';
+import { CategorySelector as SpotCategorySelector } from './components/Filters/CategorySelector';
 import { ChainSelector } from './components/Filters/ChainSelector';
 import Period from './components/Filters/Period';
 import { SettingsSelector } from './components/Filters/SettingsSelector';
-import { CategorySelector } from '@/app/perps/components/Filters/CategorySelector';
+import { CategorySelector as PerpsCategorySelector } from '@/app/perps/components/Filters/CategorySelector';
 import { PerpsChainSelector } from '@/app/perps/components/Filters/PerpsChainSelector';
 import { TableColumnSelector } from '@/app/perps/components/Filters/TableColumnSelector';
 import { TimeframeSelector } from '@/app/perps/components/Filters/TimeframeSelector';
 import { IS_PROD_ENV, IS_PROD_UAT_ENV } from '@/constants';
-import { useFilterCustom } from '@/components/CustomFilters/atoms';
 import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 type MarketType = 'spot' | 'perps';
@@ -39,6 +39,7 @@ const SpotFiltersContent = ({
     <>
       <div className="flex items-center gap-2">
         {!IS_PROD_ENV && <ChainSelector />}
+        <SpotCategorySelector />
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
         <Period />
@@ -62,16 +63,11 @@ const PerpsFiltersContent = ({
   ) => void;
   columnStates?: Record<string, boolean | undefined>;
 }) => {
-  const [filterCustom] = useFilterCustom();
-  const selectedChain = filterCustom.perps.chains?.[0];
-
   return (
     <>
       <div className="flex items-center gap-2">
         {!IS_PROD_UAT_ENV && <PerpsChainSelector />}
-        {!IS_PROD_UAT_ENV && selectedChain === 'lighter' && (
-          <CategorySelector />
-        )}
+        <PerpsCategorySelector />
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
         <TimeframeSelector />

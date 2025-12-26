@@ -4,7 +4,7 @@ import { useWatchlist } from '@/hooks/use-watchlist';
 import PlusIcon from '@/public/add.svg';
 import CheckIcon from '@/public/check.svg';
 import { FC, useCallback } from 'react';
-import HyperliquidIcon from '../HyperliquidIcon';
+import { MarketIcon } from '@/components/MarketIcon/MarketIcon';
 import LighterIcon from '@/components/LighterIcon';
 import { IS_PROD_ENV } from '@/constants';
 
@@ -71,7 +71,7 @@ const TokenCard: FC<{
               {marketName === 'Lighter' ? (
                 <LighterIcon className="size-3" />
               ) : (
-                <HyperliquidIcon className="size-3" />
+                <MarketIcon chain={chain} className="size-3" />
               )}
               <span className="text-slate-500">{marketName}</span>
             </span>

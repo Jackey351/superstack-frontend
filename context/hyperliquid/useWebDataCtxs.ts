@@ -26,6 +26,107 @@ export const assetDataAtom = atom<Record<string, AssetData | undefined> | null>(
   null,
 );
 
+export const uniqueAssetDataAtom = atom((get) => {
+  const assetData = get(assetDataAtom);
+  if (!assetData) return null;
+
+  const groupedBySymbol = new Map<
+    string,
+    AssetData & {
+      _maxLeverage: number;
+      _fundings: number[];
+      _totalDayNtlVlm: number;
+      _totalDayBaseVlm: number;
+      _totalOpenInterest: number;
+    }
+  >();
+
+  for (const [perpId, data] of Object.entries(assetData)) {
+    if (!data) continue;
+
+    // Extract symbol from perpId (e.g., "xyz:BTC" -> "BTC", "BTC" -> "BTC")
+    const symbol = perpId.includes(':') ? perpId.split(':')[1] : perpId;
+    const openInterest = Number(data.assetCtx.openInterest) || 0;
+    const maxLeverage = data.universe.maxLeverage;
+    const funding = Number(data.assetCtx.funding) || 0;
+    const dayNtlVlm = Number(data.assetCtx.dayNtlVlm) || 0;
+    const dayBaseVlm = Number(data.assetCtx.dayBaseVlm) || 0;
+
+    const existing = groupedBySymbol.get(symbol);
+
+    if (!existing) {
+      groupedBySymbol.set(symbol, {
+        ...data,
+        _maxLeverage: maxLeverage,
+        _fundings: [funding],
+        _totalDayNtlVlm: dayNtlVlm,
+        _totalDayBaseVlm: dayBaseVlm,
+        _totalOpenInterest: openInterest,
+      });
+    } else {
+      // Track max leverage
+      if (maxLeverage > existing._maxLeverage) {
+        existing._maxLeverage = maxLeverage;
+      }
+      // Collect fundings for averaging
+      existing._fundings.push(funding);
+      // Accumulate totals
+      existing._totalDayNtlVlm += dayNtlVlm;
+      existing._totalDayBaseVlm += dayBaseVlm;
+      existing._totalOpenInterest += openInterest;
+      // Keep the one with highest open_interest as base data
+      if (openInterest > Number(existing.assetCtx.openInterest)) {
+        const {
+          _maxLeverage,
+          _fundings,
+          _totalDayNtlVlm,
+          _totalDayBaseVlm,
+          _totalOpenInterest,
+        } = existing;
+        groupedBySymbol.set(symbol, {
+          ...data,
+          _maxLeverage,
+          _fundings,
+          _totalDayNtlVlm,
+          _totalDayBaseVlm,
+          _totalOpenInterest,
+        });
+      }
+    }
+  }
+
+  const result: Record<string, AssetData> = {};
+  for (const [symbol, entry] of groupedBySymbol.entries()) {
+    const {
+      _maxLeverage,
+      _fundings,
+      _totalDayNtlVlm,
+      _totalDayBaseVlm,
+      _totalOpenInterest,
+      ...rest
+    } = entry;
+    const avgFunding =
+      _fundings.reduce((sum, f) => sum + f, 0) / _fundings.length;
+
+    result[symbol] = {
+      ...rest,
+      universe: {
+        ...rest.universe,
+        maxLeverage: _maxLeverage,
+      },
+      assetCtx: {
+        ...rest.assetCtx,
+        funding: String(avgFunding),
+        dayNtlVlm: String(_totalDayNtlVlm),
+        dayBaseVlm: String(_totalDayBaseVlm),
+        openInterest: String(_totalOpenInterest),
+      },
+    };
+  }
+
+  return result;
+});
+
 export const assetDataFamily = atomFamily((symbol: string) =>
   atom<AssetData | undefined>((get) => get(assetDataAtom)?.[symbol]),
 );

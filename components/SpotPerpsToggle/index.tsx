@@ -41,4 +41,3 @@ const SpotPerpsToggle: FC<SpotPerpsToggleProps> = ({
 };
 
 export default SpotPerpsToggle;
-

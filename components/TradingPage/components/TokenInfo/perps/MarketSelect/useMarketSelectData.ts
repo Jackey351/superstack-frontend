@@ -1,73 +1,89 @@
+import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
 import { usePerpsTokenInfo } from '@/components/TradingPage/store/perps/usePerpsTokenInfo';
-import { useSelectedMarket } from '@/components/TradingPage/store/perps/useSelectedMarket';
-import { IS_PROD_UAT_ENV } from '@/constants';
+import { MARKET_ID_TO_NAME } from '@/components/MarketIcon/MarketIcon';
 import { PerpData } from '@/context/hyperliquid/useQueryPerpsData';
-import { truthy } from '@/lib/utils';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { assetDataAtom } from '@/context/hyperliquid/useWebDataCtxs';
+import { useAtomValue } from 'jotai';
+import { useRouter } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 
 export type MarketSelectData = Omit<PerpData, 'coinIndex'> & {
   marketName: string;
   chain?: string;
+  perpId: string;
+};
+
+const getBaseSymbol = (perpId: string): string => {
+  return perpId.includes(':') ? perpId.split(':')[1] : perpId;
+};
+
+const getDeployer = (perpId: string): string => {
+  return perpId.includes(':') ? perpId.split(':')[0] : 'hyperliquid';
 };
 
 export function useMarketSelectData(setIsOpen: (isOpen: boolean) => void) {
-  const { assetCtxs, universe } = usePerpsTokenInfo();
-  const { handleSelectMarket } = useSelectedMarket();
+  const { universe } = usePerpsTokenInfo();
+  const assetData = useAtomValue(assetDataAtom);
+  const { tokenId: currentPerpId } = useParsePerpsId();
   const router = useRouter();
 
   const data = useMemo<MarketSelectData[]>(() => {
-    if (!universe || !assetCtxs) return [];
-    const data = {
-      ...universe,
-      ...assetCtxs,
-      lastPx: assetCtxs.midPx ?? assetCtxs.markPx ?? assetCtxs.oraclePx ?? '0',
-      change24h:
-        (Number(assetCtxs.markPx) - Number(assetCtxs.prevDayPx)) /
-        Number(assetCtxs.prevDayPx),
-      openInterestUsd:
-        Number(assetCtxs.openInterest) * Number(assetCtxs.oraclePx),
-    };
-    return [
-      { ...data, marketName: 'Hyperliquid', chain: 'hyperliquid' },
-      !IS_PROD_UAT_ENV &&
-        ({
-          name: data.name,
-          szDecimals: 0,
-          maxLeverage: 0,
-          onlyIsolated: false,
-          isDelisted: false,
-          markPx: '0',
-          change24h: 0,
-          dayNtlVlm: '0',
-          funding: '0',
-          openInterestUsd: 0,
-          marketName: 'Lighter',
-          chain: 'lighter',
-        } as unknown as MarketSelectData),
-    ].filter(truthy);
-  }, [universe, assetCtxs]);
+    if (!universe || !assetData) return [];
 
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+    // Get base symbol from current universe
+    const baseSymbol = getBaseSymbol(universe.name);
+
+    // Find all entries in assetData that match this base symbol
+    const matchingEntries: MarketSelectData[] = [];
+
+    for (const [perpId, data] of Object.entries(assetData)) {
+      if (!data) continue;
+      if (getBaseSymbol(perpId) !== baseSymbol) continue;
+
+      const deployer = getDeployer(perpId);
+      const displayName = MARKET_ID_TO_NAME[deployer] ?? deployer;
+      const assetCtx = data.assetCtx;
+
+      matchingEntries.push({
+        ...data.universe,
+        ...assetCtx,
+        displaySymbol: baseSymbol,
+        coinIndex: 0,
+        metaIndex: 0,
+        marginTables: [],
+        lastPx: assetCtx.midPx ?? assetCtx.markPx ?? assetCtx.oraclePx ?? '0',
+        change24h:
+          (Number(assetCtx.markPx) - Number(assetCtx.prevDayPx)) /
+          Number(assetCtx.prevDayPx),
+        openInterestUsd:
+          Number(assetCtx.openInterest) * Number(assetCtx.oraclePx),
+        marketName: displayName,
+        chain: deployer,
+        perpId,
+      } as MarketSelectData);
+    }
+
+    // Sort: hyperliquid first, then by open interest
+    matchingEntries.sort((a, b) => {
+      if (a.chain === 'hyperliquid') return -1;
+      if (b.chain === 'hyperliquid') return 1;
+      return (b.openInterestUsd ?? 0) - (a.openInterestUsd ?? 0);
+    });
+
+    return matchingEntries;
+  }, [universe, assetData]);
 
   const handleRowClick = useCallback(
     (row: MarketSelectData) => () => {
-      handleSelectMarket(row.marketName);
       setIsOpen(false);
-
-      const current = new URLSearchParams(Array.from(searchParams.entries()));
-      current.set('provider', row.marketName.toLowerCase());
-
-      const search = current.toString();
-      const query = search ? `?${search}` : '';
-      router.push(`${pathname}${query}`);
+      router.push(`/perps/${row.perpId}`);
     },
-    [handleSelectMarket, setIsOpen, pathname, searchParams, router],
+    [setIsOpen, router],
   );
 
   return {
     data,
+    currentPerpId,
     handleRowClick,
   };
 }
