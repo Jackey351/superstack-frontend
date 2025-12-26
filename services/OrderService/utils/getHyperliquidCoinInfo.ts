@@ -229,10 +229,10 @@ export function getHyperliquidCoinInfo(
 
       if (perpsMarketData) {
         let dex = 'hyperliquid';
-        let displaySymbol = perpsMarketData.name;
-        if (symbol.startsWith('xyz:')) {
-          dex = 'xyz';
-          displaySymbol = symbol.slice(4);
+        const displaySymbol = perpsMarketData.name;
+        if (symbol.includes(':')) {
+          dex = dex.split(':')[0];
+          // displaySymbol = symbol.slice(4);
         }
         const balance = BigNumber(position?.position.szi ?? '0').abs();
         return {

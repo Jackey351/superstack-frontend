@@ -45,6 +45,7 @@ type AssetPositionWithChange =
     dayUpnlChange?: number;
     dayChange?: number;
     displaySymbol?: string;
+    dex?: string;
   };
 
 const usePerpsPositionsWithChange = () => {
@@ -56,9 +57,11 @@ const usePerpsPositionsWithChange = () => {
     return perpsPositionsData.map((position) => {
       const symbol = position.position.coin;
       let displaySymbol = symbol;
-      Object.keys(HYPERLIQUID_EXTRA_DEX_MAP).forEach((dex) => {
-        if (symbol.startsWith(dex + ':')) {
-          displaySymbol = symbol.replace(dex + ':', '');
+      let dex = 'hyperliquid';
+      Object.keys(HYPERLIQUID_EXTRA_DEX_MAP).forEach((_dex) => {
+        if (symbol.startsWith(_dex + ':')) {
+          dex = _dex;
+          displaySymbol = symbol.replace(_dex + ':', '');
         }
       });
       const perpAsset = perpAssets?.[symbol];
@@ -100,6 +103,7 @@ const usePerpsPositionsWithChange = () => {
         displaySymbol,
         dayUpnlChange,
         dayChange,
+        dex,
       };
     });
   }, [perpsPositionsData, perpAssets]);
@@ -247,7 +251,14 @@ const Home = () => {
                       className="size-8 rounded-full bg-gray-600"
                     />
                     <div className="flex flex-col">
-                      <div>{item.displaySymbol}</div>
+                      <div className="flex items-center gap-1.5">
+                        <span>{item.displaySymbol}</span>
+                        {item.dex !== 'hyperliquid' && (
+                          <div className="flex h-[14px] items-center justify-center rounded-[2px] border border-[#0092FF]/8 bg-[#0092FF]/5 px-[3px] text-xs text-[#0092FF]">
+                            {item.dex}
+                          </div>
+                        )}
+                      </div>
                       <div
                         className={cn(
                           Number(item.position.szi) > 0

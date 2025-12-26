@@ -86,9 +86,7 @@ export function usePerpsPositionDataSource({
       positionData.push({
         id: position.position.coin,
         symbol: position.position.coin,
-        displayName: position.position.coin.startsWith('xyz:')
-          ? position.position.coin.slice(4)
-          : position.position.coin,
+        displayName: position.position.coin,
         leverage: position.position.leverage.value,
         isLong: Number(position.position.szi) > 0,
         chain: TokenChain.HyperPerps,

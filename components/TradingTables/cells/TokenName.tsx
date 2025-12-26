@@ -7,7 +7,7 @@ import { cn, getDisplaySymbolAndName } from '@/lib/utils';
 import { TokenChain } from '@/services/OrderService/types';
 import { useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
-import React, { FC, ReactNode } from 'react';
+import React, { FC, ReactNode, useMemo } from 'react';
 
 export const TokenNameHeader: FC<{
   className?: string;
@@ -94,6 +94,14 @@ export const TokenNameCell: FC<{
     }
   }
 
+  const [deployer, displaySymbol] = useMemo(() => {
+    const name = displayName || finalSymbol;
+    if (name.includes(':')) {
+      return symbol.split(':');
+    }
+    return ['hyperliquid', name];
+  }, [symbol, displayName, finalSymbol]);
+
   return (
     <div
       className={cn(
@@ -122,7 +130,7 @@ export const TokenNameCell: FC<{
         {subAvatar}
       </div>
       <div className="flex items-center gap-1.5">
-        <span>{displayName || finalSymbol}</span>
+        <span>{displaySymbol}</span>
         {maxLeverage && (
           <span
             className={cn(
@@ -136,6 +144,11 @@ export const TokenNameCell: FC<{
           >
             {maxLeverage}x
           </span>
+        )}
+        {deployer !== 'hyperliquid' && (
+          <div className="flex h-[14px] items-center justify-center rounded-[2px] border border-[#0092FF]/8 bg-[#0092FF]/5 px-[3px] text-xs text-[#0092FF]">
+            {deployer}
+          </div>
         )}
       </div>
     </div>
