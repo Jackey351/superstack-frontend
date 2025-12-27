@@ -72,7 +72,9 @@ export function useSearch() {
   const { isResetOpenOnMarketsPage } = useCWI();
 
   useEffect(() => {
-    if (
+    if (pathname.includes('stocks') || pathname.includes('/xyz:')) {
+      setMode(SearchMode.Stocks);
+    } else if (
       pathname.includes('perps') ||
       (!isOpenOnMarketsPage &&
         !isResetOpenOnMarketsPage &&
@@ -80,8 +82,6 @@ export function useSearch() {
     ) {
       setMode(SearchMode.Crypto);
       setCryptoSubMode('perps');
-    } else if (pathname.includes('stocks')) {
-      setMode(SearchMode.Stocks);
     } else if (pathname.includes('vaults') || pathname.includes('staking')) {
       setMode(SearchMode.Vaults);
     } else if (
