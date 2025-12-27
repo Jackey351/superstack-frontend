@@ -48,6 +48,8 @@ const HeaderContainer = () => {
   const { geoBlocked } = useGeoBlocking();
   const { setIsResetOpenOnMarketsPage } = useCWI();
 
+  console.log({ geoBlocked });
+
   if (query.get('hideHeader') === 'true') {
     return null;
   }
@@ -94,7 +96,7 @@ const HeaderContainer = () => {
               />
             )}
 
-          {!geoBlocked && !isWalletConnected && <WalletConnect />}
+          {!isWalletConnected && <WalletConnect />}
           <GeoBlockedDialog open={geoBlocked} />
           <LanguageMenu />
           {isWalletConnected && <ActiveWallet className="" />}
