@@ -24,6 +24,7 @@ import { usePositions } from '@/hooks/use-positions';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { truthy } from '@/lib/utils';
+import { isEqual } from 'lodash-es';
 
 export function useBaseTokenList(
   token: {
@@ -113,7 +114,12 @@ export function useBaseTokenList(
       },
       lighterPerps,
     ].filter(truthy);
-    setBaseTokenList(newBaseTokenList);
+    setBaseTokenList((prev) => {
+      if (isEqual(prev, newBaseTokenList)) {
+        return prev;
+      }
+      return newBaseTokenList;
+    });
   }, [
     hyperPerps,
     hypeBalance,
