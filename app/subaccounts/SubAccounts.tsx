@@ -26,7 +26,9 @@ const SubAccounts = () => {
         <div className="flex flex-wrap items-center justify-end gap-2">
           <CreateOrEditSubAccountModal
             trigger={
-              <Button className="h-9 px-3 font-medium">{t('Create')}</Button>
+              <Button className="h-9 rounded-lg px-3 font-medium">
+                {t('Create')}
+              </Button>
             }
           />
         </div>

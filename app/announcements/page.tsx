@@ -190,14 +190,14 @@ const AnnouncementsPage = () => {
               onClick={() => setSelectedTag(tag.title)}
               role="button"
               className={cn(
-                'relative cursor-pointer rounded-[100px] border border-transparent bg-transparent px-3 py-1 text-sm text-slate-500 transition-colors duration-200 ease-out',
+                'relative cursor-pointer rounded-lg border border-transparent bg-transparent px-3 py-1 text-sm text-slate-500 transition-colors duration-200 ease-out',
                 isActive && 'border-white-100 text-slate-50',
               )}
             >
               {isActive && (
                 <motion.div
                   layoutId="announcement-tag-background"
-                  className="absolute inset-[-1px] rounded-[100px] bg-white/8"
+                  className="absolute inset-[-1px] rounded-lg bg-white/8"
                   initial={false}
                   style={{
                     originY: '0px',

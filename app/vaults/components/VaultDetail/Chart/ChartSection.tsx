@@ -194,7 +194,7 @@ export const ChartSection: FC<{
             <button
               key={option.value}
               className={cn(
-                'relative h-7 cursor-pointer rounded border px-2.5 py-0 text-sm font-medium',
+                'border-md relative h-7 cursor-pointer rounded px-2.5 py-0 text-sm font-medium',
                 activeTimeframe === option.value
                   ? 'border-transparent bg-transparent text-slate-50'
                   : 'hover:bg-dark-900 border-transparent bg-transparent text-slate-500 transition-colors duration-200 ease-out',
@@ -204,7 +204,7 @@ export const ChartSection: FC<{
               {activeTimeframe === option.value && (
                 <motion.div
                   layoutId="timeframe-button-background"
-                  className="bg-white-400 absolute inset-[-1px] rounded"
+                  className="bg-white-400 border-white-100 absolute inset-[-1px] rounded-md border"
                   initial={false}
                   style={{
                     originY: '0px',

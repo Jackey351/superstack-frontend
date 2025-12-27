@@ -39,7 +39,9 @@ const SpotFiltersContent = ({
     <>
       <div className="flex items-center gap-2">
         {!IS_PROD_ENV && <ChainSelector />}
-        <SpotCategorySelector />
+        <span className="hidden md:block">
+          <SpotCategorySelector />
+        </span>
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
         <Period />
@@ -67,7 +69,9 @@ const PerpsFiltersContent = ({
     <>
       <div className="flex items-center gap-2">
         {!IS_PROD_UAT_ENV && <PerpsChainSelector />}
-        <PerpsCategorySelector />
+        <span className="hidden md:block">
+          <PerpsCategorySelector />
+        </span>
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
         <TimeframeSelector />
@@ -138,10 +142,12 @@ export default function MarketsPage({
   return (
     <div className="flex h-full flex-col items-center overflow-hidden">
       <div className="flex h-full w-full flex-col gap-3 overflow-hidden">
-        <div className="sticky top-[0.05rem] z-10 flex w-full justify-center gap-1 px-2 pt-3 md:px-4">
-          <div className="bg-card-gradient border-white-200 flex h-13 w-full max-w-[1500px] items-center gap-3 rounded-lg border px-4">
+        <div className="sticky top-[0.05rem] z-10 flex w-full justify-center gap-1 px-2 md:px-4">
+          <div className="bg-card-gradient border-white-200 flex h-13 w-full max-w-[1500px] items-center gap-4 rounded-lg border px-4">
             {/* Market Type Toggle */}
             <SpotPerpsToggle mode={marketType} onChange={setMarketType} />
+
+            <div className="bg-white-200 hidden h-7 w-0.5 rounded-full md:block" />
 
             {/* Filter Content */}
             {marketType === 'spot' ? (

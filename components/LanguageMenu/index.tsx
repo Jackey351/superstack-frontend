@@ -49,7 +49,7 @@ export default function LanguageMenu() {
       <SelectTrigger
         hideChevron
         className={cn(
-          'flex size-9 items-center justify-center rounded-md px-0 py-0 text-sm md:size-8 md:h-8!',
+          'flex size-9 items-center justify-center rounded-lg px-0 py-0 text-sm md:size-8 md:h-8!',
           'bg-white-300 border-white-200 border hover:bg-white/8',
         )}
       >

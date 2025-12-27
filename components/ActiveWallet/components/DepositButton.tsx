@@ -16,7 +16,7 @@ const DepositButton: FC = () => {
   return (
     <DepositModal
       trigger={
-        <Button className="h-9 rounded-md px-2.5 text-[15px] font-medium md:h-8">
+        <Button className="h-9 rounded-lg px-2.5 text-[15px] font-medium md:h-8">
           {t('Deposit')}
         </Button>
       }

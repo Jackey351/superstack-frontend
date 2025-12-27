@@ -90,7 +90,7 @@ const ActiveWallet: FC<{
     <Button
       variant="secondary"
       className={cn(
-        'flex h-9 w-9 items-center justify-center gap-2 rounded-md px-0 py-1 md:h-8 md:w-auto md:px-2.5',
+        'flex h-9 w-9 items-center justify-center gap-2 rounded-lg px-0 py-1 md:h-8 md:w-auto md:px-2.5',
         className,
       )}
       onClick={handleOpenDrawer}
@@ -131,7 +131,7 @@ const ActiveWallet: FC<{
       <Button
         variant="ghost"
         size="icon"
-        className="h-9 w-9 rounded-md px-2 text-slate-400 hover:bg-red-100/10! hover:text-red-100 md:h-8 md:w-8"
+        className="h-9 w-9 rounded-lg px-2 text-slate-400 hover:bg-red-100/10! hover:text-red-100 md:h-8 md:w-8"
         onClick={handleDisconnect}
       >
         <LogOut className="size-4" />

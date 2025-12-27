@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const defaultStocksColumnStates = {
+const defaultStocksColumnStates = {
   lastPrice: true,
   volumeTimeframe: true,
   funding8h: true,
@@ -35,7 +35,7 @@ export const defaultStocksColumnStates = {
   marketCap: true,
 };
 
-export const getInitialStocksData = async () => {
+const getInitialStocksData = async () => {
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2000);

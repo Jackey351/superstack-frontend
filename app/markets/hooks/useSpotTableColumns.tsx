@@ -210,6 +210,7 @@ export function useSpotTableColumns({
                 chain={row.chain}
                 infoLayout={isMobile ? 'vertical' : 'horizontal'}
                 showSocial={false}
+                showCopyIcon={false}
                 hideSubAvatar={!IS_SIT_ENV}
               />
             </Link>

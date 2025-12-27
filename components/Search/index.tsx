@@ -34,7 +34,7 @@ const SearchModal = () => {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <div className="border-white-100 bg-white-300 flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border transition-colors duration-200 select-none hover:bg-white/8 md:h-8 md:w-8 xl:w-auto xl:gap-2 xl:px-3">
+        <div className="border-white-100 bg-white-300 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border transition-colors duration-200 select-none hover:bg-white/8 md:h-8 md:w-8 xl:w-auto xl:gap-2 xl:px-3">
           <SearchLogo className="h-3.5 w-3.5 text-slate-50 xl:text-slate-500" />
           <div className="hidden overflow-hidden pr-1 text-sm text-ellipsis whitespace-nowrap text-slate-500 xl:block">
             {t('Search token or address')}

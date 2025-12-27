@@ -292,7 +292,7 @@ export default function RewardsPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Button variant="blue" className="h-8 rounded-md">
+            <Button variant="blue" className="h-8 rounded-lg">
               {t('Learn More')}
               <ExternalLink className="size-2.5" />
             </Button>

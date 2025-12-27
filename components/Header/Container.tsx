@@ -85,7 +85,7 @@ const HeaderContainer = () => {
                 trigger={
                   <Button
                     variant="secondary"
-                    className="flex size-9 flex-1 flex-col items-center justify-center rounded-md px-0 py-0 md:size-8"
+                    className="flex size-9 flex-1 flex-col items-center justify-center rounded-lg px-0 py-0 md:size-8"
                     asChild
                   >
                     <div className="flex size-7 items-center justify-center p-0">

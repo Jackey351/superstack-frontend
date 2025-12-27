@@ -38,8 +38,8 @@ export const ChartSection: FC<{
               className={cn(
                 'flex h-7 cursor-pointer items-center justify-center rounded-md px-2 text-sm transition-colors duration-200 hover:text-slate-50',
                 tabType === tab
-                  ? 'bg-white-300 text-slate-50'
-                  : 'hover:bg-white-100 text-slate-500',
+                  ? 'border-white-100 bg-white-300 border text-slate-50'
+                  : 'hover:bg-white-100 border border-transparent text-slate-500',
               )}
               onClick={() => setTabType(tab as ChartTab)}
             >

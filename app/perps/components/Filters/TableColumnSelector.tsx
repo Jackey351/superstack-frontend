@@ -55,7 +55,7 @@ export const TableColumnSelector = ({
     <div className="relative">
       <Button
         variant="secondary"
-        className="flex h-8 items-center justify-center gap-2 rounded-md px-2! text-xs"
+        className="flex h-8 items-center justify-center gap-2 rounded-lg px-2! text-xs"
         onClick={() => setIsOpen(!isOpen)}
       >
         <Settings className="size-4 flex-shrink-0" />
@@ -74,7 +74,7 @@ export const TableColumnSelector = ({
                 <button
                   key={column.id}
                   className={cn(
-                    'flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-sm transition-colors',
+                    'flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-sm transition-colors',
                     column.enabled
                       ? 'hover:bg-white-200 text-slate-50'
                       : 'hover:bg-white-200 text-slate-400',
