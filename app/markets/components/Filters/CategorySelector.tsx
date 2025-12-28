@@ -11,11 +11,10 @@ import { cn } from '@/lib/utils';
 const CATEGORIES = [
   { label: 'All', value: 'all' },
   { label: 'Layer 1', value: 'layer1' },
-  { label: 'Layer 2', value: 'layer2' },
   { label: 'Defi', value: 'defi' },
+  { label: 'RWA', value: 'rwa' },
+  { label: 'Stablecoin', value: 'stablecoin' },
   { label: 'Meme', value: 'memes' },
-  { label: 'AI', value: 'ai' },
-  { label: 'Gaming', value: 'gaming' },
 ];
 
 export const CategorySelector = ({ className }: { className?: string }) => {
