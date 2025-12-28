@@ -29,7 +29,7 @@ const SearchResultStocks = () => {
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto">
       {/* Spot/Perps Toggle */}
-      <div className="flex justify-start px-4 pt-2">
+      <div className="flex justify-start px-4 pt-3">
         <SpotPerpsToggle
           mode={stocksSubMode}
           onChange={setStocksSubMode}

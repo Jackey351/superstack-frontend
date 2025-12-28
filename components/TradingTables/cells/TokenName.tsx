@@ -146,7 +146,7 @@ export const TokenNameCell: FC<{
           </span>
         )}
         {deployer !== 'hyperliquid' && (
-          <div className="flex h-[14px] items-center justify-center rounded-[2px] border border-[#0092FF]/8 bg-[#0092FF]/5 px-[3px] text-xs text-[#0092FF]">
+          <div className="flex h-4 items-center justify-center rounded-md border border-[#0092FF]/8 bg-[#0092FF]/12 px-1 text-[10px] text-[#0092FF] uppercase">
             {deployer}
           </div>
         )}

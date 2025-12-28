@@ -103,8 +103,10 @@ const OrderForm: FC<{
           case OrderType.MARKET: {
             return (
               <>
-                {basePayTokenSelect}
-                {payAmountInput}
+                <div className="flex flex-col gap-3">
+                  {basePayTokenSelect}
+                  {payAmountInput}
+                </div>
                 {tradingToken.reduceOnlyAvailable &&
                   isOpenPosition &&
                   reduceOnly}
@@ -115,7 +117,7 @@ const OrderForm: FC<{
           case OrderType.LIMIT: {
             return (
               <>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
                   {limitPriceInput}
                   {payAmountInput}
@@ -133,7 +135,7 @@ const OrderForm: FC<{
           case OrderType.STOP_MARKET: {
             return (
               <>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
                   {stopLossTriggerPriceInput}
                   {payAmountInput}
@@ -146,7 +148,7 @@ const OrderForm: FC<{
           case OrderType.STOP_LIMIT: {
             return (
               <>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
                   {stopLossTriggerPriceInput}
                   {stopLossPriceInput}
@@ -160,8 +162,10 @@ const OrderForm: FC<{
           case OrderType.SCALE: {
             return (
               <>
-                {basePayTokenSelect}
-                {payAmountInput}
+                <div className="flex flex-col gap-3">
+                  {basePayTokenSelect}
+                  {payAmountInput}
+                </div>
                 {hyperScale}
                 {/* {token.maxLeverage > 0 && leverage} */}
                 <div className="flex items-center justify-between gap-2">
@@ -174,8 +178,10 @@ const OrderForm: FC<{
           case OrderType.TWAP: {
             return (
               <>
-                {basePayTokenSelect}
-                {payAmountInput}
+                <div className="flex flex-col gap-3">
+                  {basePayTokenSelect}
+                  {payAmountInput}
+                </div>
                 {hyperTWAP}
                 {/* {token.maxLeverage > 0 && leverage} */}
                 {tradingToken.reduceOnlyAvailable && reduceOnly}

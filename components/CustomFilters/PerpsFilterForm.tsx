@@ -113,7 +113,8 @@ const PerpsFilterForm: FC<{
                 onClick={() => form.setValue('perps.deployer', deployer.value)}
                 className={cn(
                   'flex h-10 cursor-pointer items-center gap-2 rounded-[8px] border border-transparent px-2 text-sm text-slate-500 transition-colors',
-                  currentDeployer === deployer.value && 'bg-white-300',
+                  currentDeployer === deployer.value &&
+                    'bg-white-300 border-white-100 border text-slate-50',
                 )}
               >
                 {deployer.value !== 'all' && (

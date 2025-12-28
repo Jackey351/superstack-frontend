@@ -29,7 +29,7 @@ const SearchResultPools = () => {
   }
 
   return (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto">
+    <div className="flex h-full flex-col gap-1 overflow-y-auto">
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-2 px-3">
           <div onClick={() => navigate('/search/all')}>
