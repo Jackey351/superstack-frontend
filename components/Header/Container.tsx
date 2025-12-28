@@ -18,8 +18,8 @@ import { Button } from '../ui/button';
 import { useIsExported } from '@/context/exported';
 import { useSearchParams } from 'next/navigation';
 import LanguageMenu from '../LanguageMenu';
-import { useGeoBlocking } from '@/context/geoblocking';
-import { GeoBlockedDialog } from '../GeoBlockedDialog';
+// import { useGeoBlocking } from '@/context/geoblocking';
+// import { GeoBlockedDialog } from '../GeoBlockedDialog';
 import { useWalletConnectContext } from '../WalletConnect/context';
 import { useCWI } from '@/hooks/use-cwi';
 import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
@@ -45,7 +45,7 @@ const HeaderContainer = () => {
   const isWalletConnected = !!wallet?.solanaAddress && !isOpen;
   const isMobile = useIsMobile();
   const [isExported] = useIsExported();
-  const { geoBlocked } = useGeoBlocking();
+  // const { geoBlocked } = useGeoBlocking();
   const { setIsResetOpenOnMarketsPage } = useCWI();
 
   if (query.get('hideHeader') === 'true') {
@@ -95,7 +95,7 @@ const HeaderContainer = () => {
             )}
 
           {!isWalletConnected && <WalletConnect />}
-          <GeoBlockedDialog open={geoBlocked} />
+          {/* <GeoBlockedDialog open={geoBlocked} /> */}
           <LanguageMenu />
           {isWalletConnected && <ActiveWallet className="" />}
         </div>
