@@ -27,7 +27,7 @@ const buttonVariants = cva(
         secondary:
           'bg-white-300 border border-white-100 text-secondary-foreground shadow-xs hover:bg-white/8 hover:border-white-100 disabled:cursor-not-allowed',
         ghost:
-          'hover:bg-white-100 hover:text-accent-foreground dark:hover:bg-white-100 disabled:cursor-not-allowed',
+          'border border-transparent hover:bg-white-100 hover:text-accent-foreground dark:hover:bg-white-100 disabled:cursor-not-allowed',
         link: 'text-primary underline-offset-4 hover:underline disabled:cursor-not-allowed',
         text: `p-0! h-[unset]! text-brand-primary hover:brightness-120 disabled:text-slate-500 disabled:opacity-50 disabled:cursor-not-allowed [&&_svg:not([class*='text-'])]:text-brand-primary`,
         icon: 'bg-transparent border-none px-0! py-0! has-[>svg]:px-0!',

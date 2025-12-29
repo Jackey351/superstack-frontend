@@ -64,11 +64,11 @@ const Home = () => {
   });
 
   return (
-    <div className="flex flex-col gap-1 overflow-y-auto">
+    <div className="flex flex-col overflow-y-auto">
       {mode === SearchMode.Crypto && (
         <>
           {/* Spot/Perps Toggle */}
-          <div className="flex justify-start px-4 pt-3">
+          <div className="border-white-100 flex justify-start border-b px-4 py-2">
             <SpotPerpsToggle mode={cryptoSubMode} onChange={setCryptoSubMode} />
           </div>
 
@@ -109,7 +109,7 @@ const Home = () => {
       {mode === SearchMode.Stocks && (
         <>
           {/* Spot/Perps Toggle */}
-          <div className="flex justify-start px-4 pt-3">
+          <div className="border-white-100 flex justify-start border-b px-4 py-2">
             <SpotPerpsToggle
               mode={stocksSubMode}
               onChange={setStocksSubMode}
