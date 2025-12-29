@@ -12,7 +12,9 @@ import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 const SearchResultPerps = () => {
   // const navigate = useNavigate();
-  const { searchResult, cryptoSubMode, setCryptoSubMode } = useSearchContext();
+
+  const { mode, searchResult, cryptoSubMode, setCryptoSubMode } =
+    useSearchContext();
   const {
     highlightedRowIndex,
     highlightedType,
@@ -23,6 +25,7 @@ const SearchResultPerps = () => {
     perpsData: searchResult.crypto.perpsData,
     poolsData: [],
     vaultsData: [],
+    mode,
   });
 
   const currentData =

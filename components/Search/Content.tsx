@@ -13,6 +13,7 @@ import SearchResultSpots from './routes/SearchResultSpots';
 import Spots from './routes/Spots';
 import SearchResultPerps from './routes/SearchResultVault';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
+import SearchResultStocks from './routes/SearchResultStocks';
 
 const Content: FC<{
   onClose: () => void;
@@ -38,6 +39,7 @@ const Content: FC<{
             <Route path="/search/pools" element={<SearchResultPools />} />
             <Route path="/search/perps" element={<SearchResultPerps />} />
             <Route path="/search/vaults" element={<SearchResultVault />} />
+            <Route path="/search/stocks" element={<SearchResultStocks />} />
           </Routes>
           <div className="border-white-200 hidden flex-shrink-0 items-center gap-4 border-t px-4 py-3 md:flex">
             <div className="flex items-center gap-1">
