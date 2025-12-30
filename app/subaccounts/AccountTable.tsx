@@ -163,7 +163,7 @@ const AccountTable: FC<{
         header: <BasicTextHeader title="" align="left" />,
         cell: (row: AccountTableData) => {
           return (
-            <div className="flex gap-4 text-left">
+            <div className="flex gap-3 text-left">
               <Button
                 variant="blue"
                 size="sm"
@@ -178,7 +178,7 @@ const AccountTable: FC<{
                     <Button
                       variant="blue"
                       size="sm"
-                      className="h-7 px-2.5 font-sans text-sm"
+                      className="h-7 px-2.5 font-sans text-xs"
                     >
                       {t('Deposit')}
                     </Button>
@@ -194,7 +194,7 @@ const AccountTable: FC<{
                     <Button
                       variant="blue"
                       size="sm"
-                      className="h-7 px-2.5 font-sans text-sm"
+                      className="h-7 px-2.5 font-sans text-xs"
                     >
                       {t('Withdraw')}
                     </Button>
