@@ -48,7 +48,7 @@ const Nav: FC<{
   const navItems = useMemo<NavItem[]>(() => {
     return [
       {
-        name: t('spot_crypto'),
+        name: t('Crypto'),
         href: '/',
         visible: !wallet || !wallet?.isHyperliquidVaultEthereumAddress,
         authRequired: false,
