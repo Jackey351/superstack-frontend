@@ -18,6 +18,7 @@ import z from 'zod';
 import { orderSchema } from '../../formSchema';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { Hex } from 'viem';
+import { PlaceOrderError } from './processOrder';
 
 export async function makeHyperPerpsOrder({
   orderType,
@@ -61,11 +62,11 @@ export async function makeHyperPerpsOrder({
     ) {
       throw new Error('Cannot find coin index');
     }
-    if (
-      Number(values.core.pay.marginInNative) > Number(payToken.balanceInNative)
-    ) {
-      throw new Error('Insufficient balance');
-    }
+    // if (
+    //   Number(values.core.pay.marginInNative) > Number(payToken.balanceInNative)
+    // ) {
+    //   throw new Error('Insufficient balance');
+    // }
 
     if (isDryRun || isDev) {
       console.log('payToken: ', payToken);
@@ -256,6 +257,6 @@ export async function makeHyperPerpsOrder({
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }

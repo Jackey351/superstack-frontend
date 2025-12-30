@@ -6,6 +6,7 @@ import { OrderParameters } from '@nktkas/hyperliquid';
 import { IntlFunc } from '@/types';
 import { HYPERLIQUID_NO_FEE_USER_ID_LIST } from '@/constants';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
+import { PlaceOrderError } from './processOrder';
 
 export async function closeHyperCorePosition(params: {
   token: TokenView;
@@ -137,6 +138,6 @@ export async function closeHyperCorePosition(params: {
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }

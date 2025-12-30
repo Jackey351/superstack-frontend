@@ -7,6 +7,7 @@ import { PERPS_MIN_ORDER_SIZE_IN_USD } from '@/constants';
 import { orderSchema } from '../../formSchema';
 import z from 'zod';
 import { Hex } from 'viem';
+import { PlaceOrderError } from './processOrder';
 
 export async function makeHyperTwapOrder({
   payToken,
@@ -175,6 +176,6 @@ export async function makeHyperTwapOrder({
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }

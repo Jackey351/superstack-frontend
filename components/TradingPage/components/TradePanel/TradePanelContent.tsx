@@ -23,7 +23,7 @@ import PriceInfo from './components/PriceInfo';
 import { cn } from '@/lib/utils';
 import TradeSideTab from './components/TradeSideTab';
 import { useSetLimitPrice } from './hooks/useSetLimitPrice';
-import { defaultBaseToken, useTradingPageContext } from '../../context';
+import { useTradingPageContext } from '../../context';
 
 const TradePanelContent: FC<{
   className?: string;
@@ -41,7 +41,6 @@ const TradePanelContent: FC<{
   } = useOrderService();
   const {
     setCurrentPayToken,
-    setCurrentBaseToken,
     orderType,
     setOrderType: setOrderTypeContext,
   } = useTradingPageContext();
@@ -71,24 +70,6 @@ const TradePanelContent: FC<{
       setOrderTypeContext(OrderType.MARKET);
     }
   }, [tradeAction.intent, setOrderTypeContext, orderType, active]);
-  useEffect(() => {
-    if (
-      tradeAction.intent === TradeIntent.Close &&
-      active &&
-      tradingToken.isTruelyResolved
-    ) {
-      setCurrentBaseToken(
-        tradingToken.chain,
-        defaultBaseToken[tradingToken.chain],
-      );
-    }
-  }, [
-    setCurrentBaseToken,
-    tradingToken.chain,
-    tradeAction.intent,
-    active,
-    tradingToken.isTruelyResolved,
-  ]);
 
   useSetLimitPrice(tradeAction, orderType, setOrderTypeContext, calculator);
 

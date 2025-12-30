@@ -12,6 +12,7 @@ import { orderSchema } from '../../formSchema';
 import z from 'zod';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { Hex } from 'viem';
+import { PlaceOrderError } from './processOrder';
 
 export async function makeHyperScaleOrder({
   payToken,
@@ -190,6 +191,6 @@ export async function makeHyperScaleOrder({
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }

@@ -10,6 +10,7 @@ import { useButtonStatus } from './useButtonStatus';
 import { useIsExported } from '@/context/exported';
 import Tooltip from '@/components/Tooltip';
 import { useTradingPageContext } from '@/components/TradingPage/context';
+import { OrderStepError } from '@/services/OrderService/hooks/order/processOrder';
 
 const OrderButton: FC<{
   className?: string;
@@ -18,7 +19,7 @@ const OrderButton: FC<{
   const t = useTranslations();
   const [isMounted, setIsMounted] = useState(false);
   const { wallet, connect } = useActiveWallet();
-  const { setCurrentBaseToken } = useTradingPageContext();
+  const { setCurrentBaseTokenForOpenPosition } = useTradingPageContext();
   const {
     placeMarketOrder,
     placeLimitOrder,
@@ -90,10 +91,11 @@ const OrderButton: FC<{
             (error as Error)?.message || String(error) || 'Transaction failed',
           );
         }, 0);
-        setCurrentBaseToken(
-          tradingToken.chain,
-          tradingToken.availableBasePayTokens[0],
-        );
+        if (error instanceof OrderStepError && error.step === 3) {
+          setCurrentBaseTokenForOpenPosition(
+            tradingToken.availableBasePayTokens[0],
+          );
+        }
       } finally {
         setLoading(false);
       }
@@ -105,11 +107,10 @@ const OrderButton: FC<{
       placeScaleOrder,
       placeStopLossOrder,
       placeTwapOrder,
-      setCurrentBaseToken,
+      setCurrentBaseTokenForOpenPosition,
       connect,
       setLoading,
       tradingToken.availableBasePayTokens,
-      tradingToken.chain,
       wallet?.solanaAddress,
       isOpenPosition,
       calculator,

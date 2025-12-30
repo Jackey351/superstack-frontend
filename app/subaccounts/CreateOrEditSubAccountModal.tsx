@@ -7,7 +7,6 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { IS_PROD_ENV } from '@/constants';
 import { useActiveWallet } from '@/context/wallet';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { hyperliquidService } from '@/services/hyperliquid';
@@ -109,16 +108,16 @@ const CreateOrEditSubAccountModal: FC<{
             walletAddress: wallet?.ethereumAddress ?? '',
           },
         );
-        if (!IS_PROD_ENV) {
-          const subAccounts = await refetchHyperliquidSubAccounts();
-          const subAccountUser = subAccounts.data?.find(
-            (account) => account.name === finalName,
-          )?.subAccountUser;
-          await createLighterSubaccount({
-            name,
-            description: subAccountUser as string,
-          });
-        }
+        // if (!IS_PROD_ENV) {
+        //   const subAccounts = await refetchHyperliquidSubAccounts();
+        //   const subAccountUser = subAccounts.data?.find(
+        //     (account) => account.name === finalName,
+        //   )?.subAccountUser;
+        //   await createLighterSubaccount({
+        //     name,
+        //     description: subAccountUser as string,
+        //   });
+        // }
         processHyperliquidError(res);
         toast.success(t('sub_account_created_successfully'), {
           id: loadingToast,

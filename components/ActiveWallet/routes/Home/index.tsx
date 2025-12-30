@@ -58,10 +58,10 @@ const usePerpsPositionsWithChange = () => {
       const symbol = position.position.coin;
       let displaySymbol = symbol;
       let dex = 'hyperliquid';
-      Object.keys(HYPERLIQUID_EXTRA_DEX_MAP).forEach((_dex) => {
-        if (symbol.startsWith(_dex + ':')) {
-          dex = _dex;
-          displaySymbol = symbol.replace(_dex + ':', '');
+      Object.values(HYPERLIQUID_EXTRA_DEX_MAP).forEach(({ name }) => {
+        if (symbol.startsWith(name + ':')) {
+          dex = name;
+          displaySymbol = symbol.replace(name + ':', '');
         }
       });
       const perpAsset = perpAssets?.[symbol];

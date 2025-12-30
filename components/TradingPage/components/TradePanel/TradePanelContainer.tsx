@@ -8,7 +8,8 @@ import TradePanelContent from './TradePanelContent';
 import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 
 const TradePanelContainer: FC = () => {
-  const { token, baseToken } = useResolveTokens();
+  const { token, baseTokenForOpenPosition, baseTokenForClosePosition } =
+    useResolveTokens();
   const { tradeAction } = useTradingPageContext();
   const isOpenPosition = tradeAction.intent === TradeIntent.Open;
   const pathname = usePathname();
@@ -21,7 +22,7 @@ const TradePanelContainer: FC = () => {
       <OrderServiceProvider
         source="Perps Trade Panel Open Position"
         active={isOpenPosition}
-        payToken={baseToken}
+        payToken={baseTokenForOpenPosition}
         receiveToken={token}
         tradeAction={{
           side: tradeAction.side,
@@ -36,7 +37,7 @@ const TradePanelContainer: FC = () => {
         source="Perps Trade Panel Close Position"
         active={!isOpenPosition}
         payToken={token}
-        receiveToken={baseToken}
+        receiveToken={baseTokenForClosePosition}
         tradeAction={{
           side: tradeAction.side,
           intent: TradeIntent.Close,
@@ -50,7 +51,7 @@ const TradePanelContainer: FC = () => {
       <OrderServiceProvider
         source="Spot Trade Panel Open Position"
         active={isOpenPosition}
-        payToken={baseToken}
+        payToken={baseTokenForOpenPosition}
         receiveToken={token}
         tradeAction={{
           side: TradeSide.Long,
@@ -65,7 +66,7 @@ const TradePanelContainer: FC = () => {
         source="Spot Trade Panel Close Position"
         active={!isOpenPosition}
         payToken={token}
-        receiveToken={baseToken}
+        receiveToken={baseTokenForClosePosition}
         tradeAction={{
           side: TradeSide.Long,
           intent: TradeIntent.Close,

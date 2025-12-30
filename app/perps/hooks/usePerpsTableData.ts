@@ -75,7 +75,7 @@ export const usePerpsTableData = ({
   enabled = true,
   filterPerps,
   exchange,
-  asset = AssetType.Crypto,
+  asset,
 }: {
   category?: string;
   limit?: number;
@@ -114,7 +114,7 @@ export const usePerpsTableData = ({
       filteredPerps = filteredPerps.filter((item) =>
         item.info.perp_id.startsWith('xyz:'),
       );
-    } else {
+    } else if (asset === AssetType.Crypto) {
       // Crypto/Perps page: filter OUT xyz: tokens
       filteredPerps = filteredPerps.filter(
         (item) => !item.info.perp_id.startsWith('xyz:'),
@@ -124,8 +124,8 @@ export const usePerpsTableData = ({
     const tableData = filteredPerps.map((item) => {
       const symbol = item.info.symbol;
       const perpId = item.info.perp_id;
-      const displaySymbol = symbol.startsWith('xyz:')
-        ? symbol.replace('xyz:', '')
+      const displaySymbol = symbol.includes(':')
+        ? symbol.split(':')[1]
         : symbol;
       const openInterestUsd =
         Number(item.state.open_interest) *

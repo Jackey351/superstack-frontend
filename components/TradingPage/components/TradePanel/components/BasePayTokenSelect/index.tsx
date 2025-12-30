@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Select,
@@ -7,13 +7,18 @@ import {
   SelectTrigger,
 } from '@/components/ui/select';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
-import { BaseToken, TradeIntent } from '@/services/OrderService/types';
+import {
+  BaseToken,
+  TokenView,
+  TradeIntent,
+} from '@/services/OrderService/types';
 import { useTradingPageContext } from '@/components/TradingPage/context';
 import Balance from './Balance';
 import SolIcon from '@/components/SolIcon';
 import HyperliquidIcon from '@/components/HyperliquidIcon';
 import LighterIcon from '@/components/LighterIcon';
 import { IS_PROD_ENV } from '@/constants';
+import { isEqual } from 'lodash-es';
 
 const tokenIconMap = {
   [BaseToken.SOL]: <SolIcon className="size-4" />,
@@ -24,16 +29,23 @@ const tokenIconMap = {
   [BaseToken.SolanaUSDC]: <SolIcon className="size-4" />,
   [BaseToken.HyperSpotUSDE]: <HyperliquidIcon className="size-4" />,
   [BaseToken.HyperSpotUSDH]: <HyperliquidIcon className="size-4" />,
+  [BaseToken.Placeholder]: <></>,
 };
 
 const BasePayTokenSelect = () => {
   const t = useTranslations();
-  const { setCurrentBaseToken } = useTradingPageContext();
+  const [availableBasePayTokens, setAvailableBasePayTokens] = useState<
+    TokenView[]
+  >([]);
+  const { setCurrentBaseTokenForOpenPosition } = useTradingPageContext();
   const { payToken, tradingToken, tradeAction, baseTokenList } =
     useOrderService();
 
-  const availableBasePayTokens = useMemo(() => {
-    return baseTokenList
+  useEffect(() => {
+    if (!tradingToken.isTruelyResolved) {
+      return;
+    }
+    const availableBasePayTokens = baseTokenList
       .filter((token) =>
         tradingToken.availableBasePayTokens.includes(token.id as BaseToken),
       )
@@ -50,7 +62,19 @@ const BasePayTokenSelect = () => {
         }
         return a.displaySymbol.localeCompare(b.displaySymbol);
       });
-  }, [baseTokenList, tradingToken.availableBasePayTokens, tradingToken.chain]);
+    setAvailableBasePayTokens((prev) => {
+      if (isEqual(prev, availableBasePayTokens)) {
+        return prev;
+      }
+      return availableBasePayTokens;
+    });
+  }, [
+    availableBasePayTokens,
+    baseTokenList,
+    tradingToken.availableBasePayTokens,
+    tradingToken.chain,
+    tradingToken.isTruelyResolved,
+  ]);
 
   if (tradeAction.intent === TradeIntent.Close) {
     return <Balance />;
@@ -62,7 +86,7 @@ const BasePayTokenSelect = () => {
       <Select
         onValueChange={(value) => {
           if (value) {
-            setCurrentBaseToken(tradingToken.chain, value as BaseToken);
+            setCurrentBaseTokenForOpenPosition(value as BaseToken);
           }
         }}
         value={payToken.id}

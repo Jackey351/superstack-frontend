@@ -7,6 +7,7 @@ import { AxiosError } from 'axios';
 import BigNumber from 'bignumber.js';
 import { getFeeAccount, FEE_BPS } from './getFeeAccount';
 import { TokenView } from '../../types';
+import { PlaceOrderError } from './processOrder';
 
 export async function makeJupiterLimitOrder({
   payToken,
@@ -127,7 +128,7 @@ export async function makeJupiterLimitOrder({
       if (!errorMessage) {
         errorMessage = error.name;
       }
-      throw new Error(errorMessage);
+      throw new PlaceOrderError(errorMessage);
     } else if (error instanceof AxiosError) {
       let errorMessage = String(error.response?.data?.error || error.message);
       if (errorMessage.toLowerCase().includes('insufficient balance')) {
@@ -138,7 +139,7 @@ export async function makeJupiterLimitOrder({
         errorMessage.length > 300
           ? errorMessage.slice(0, 300) + '...'
           : errorMessage;
-      throw new Error(errorMessage);
+      throw new PlaceOrderError(errorMessage);
     } else {
       let errorMessage = '';
       if (String(error).toLowerCase().includes('insufficient balance')) {
@@ -151,7 +152,7 @@ export async function makeJupiterLimitOrder({
         errorMessage.length > 300
           ? errorMessage.slice(0, 300) + '...'
           : errorMessage;
-      throw new Error(errorMessage);
+      throw new PlaceOrderError(errorMessage);
     }
   }
 }

@@ -102,6 +102,20 @@ const BaseTVChart: FC<{
       await createVolume(widget);
       const chart = widget.chart();
       chart.getTimeScale().setBarSpacing(10);
+      const movingAverages = [
+        { length: 7, color: '#FF9705', transparency: 30 },
+        { length: 25, color: '#FF1FFF', transparency: 30 },
+        { length: 99, color: '#00FFFF', transparency: 30 },
+      ];
+      movingAverages.forEach(({ length, color, transparency }) => {
+        chart.createStudy(
+          'Moving Average',
+          false,
+          false,
+          { length },
+          { 'plot.color': color, 'plot.transparency': transparency },
+        );
+      });
 
       // handleAutoScale();
       // chart.onVisibleRangeChanged().subscribe(null, () => {
@@ -155,7 +169,7 @@ const BaseTVChart: FC<{
       {isLoading && <TradingviewSkeleton className="absolute" />}
       <div
         ref={tvRef}
-        className={`absolute inset-0 ${isLoading ? 'hidden' : 'block'}`}
+        className={`absolute inset-0 ${isLoading ? 'opacity-0' : 'opacity-100'}`}
       />
     </div>
   );

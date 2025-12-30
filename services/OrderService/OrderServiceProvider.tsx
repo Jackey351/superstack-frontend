@@ -76,6 +76,7 @@ const OrderServiceProvider: FC<{
   const placeMarketOrder = usePlaceMarketOrder({
     payToken,
     receiveToken,
+    tradingToken,
     tradeAction,
     orderType,
     form,
@@ -84,6 +85,7 @@ const OrderServiceProvider: FC<{
   const placeLimitOrder = usePlaceLimitOrder({
     payToken,
     receiveToken,
+    tradingToken,
     tradeAction,
     orderType,
     form,

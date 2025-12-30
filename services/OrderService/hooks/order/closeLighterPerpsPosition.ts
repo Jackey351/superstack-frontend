@@ -5,6 +5,7 @@ import { TokenView } from '@/services/OrderService/types';
 import { IntlFunc } from '@/types';
 import BigNumber from 'bignumber.js';
 import { LighterOrderParams, WalletClient } from 'superstack-wallet-sdk';
+import { PlaceOrderError } from './processOrder';
 
 export async function closeLighterPerpsPosition(params: {
   wallet: WalletClient;
@@ -147,6 +148,6 @@ export async function closeLighterPerpsPosition(params: {
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }

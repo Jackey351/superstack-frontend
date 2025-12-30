@@ -11,6 +11,7 @@ import { IntlFunc } from '@/types';
 import { orderSchema } from '../../formSchema';
 import z from 'zod';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
+import { PlaceOrderError } from './processOrder';
 
 export async function makeHyperCoreOrder({
   orderType,
@@ -51,13 +52,13 @@ export async function makeHyperCoreOrder({
       Number.isNaN(token.hyperliquidCoinIndex) ||
       token.hyperliquidCoinIndex < 0
     ) {
-      throw new Error('Cannot find coin index');
+      throw new PlaceOrderError('Cannot find coin index');
     }
 
     if (
       BigNumber(values.core.pay.amountInPercentageOfBalance).isGreaterThan(100)
     ) {
-      throw new Error('Insufficient balance');
+      throw new PlaceOrderError('Insufficient balance');
     }
 
     if (isDryRun || isDev) {
@@ -91,7 +92,7 @@ export async function makeHyperCoreOrder({
       : values.core.pay.amountInNative;
 
     if (Number(size) < Number(token.minimumOrderSizeInNative)) {
-      throw new Error(
+      throw new PlaceOrderError(
         t('minimum_order_size_error', {
           size: token.minimumOrderSizeInNative,
           symbol: token.symbol,
@@ -102,7 +103,7 @@ export async function makeHyperCoreOrder({
       Number(token.currentPriceInUSD) * Number(size) <
       PERPS_MIN_ORDER_SIZE_IN_USD
     ) {
-      throw new Error(
+      throw new PlaceOrderError(
         t('Perps_order_size_error', {
           currentPrice: token.currentPriceInUSD,
           size,
@@ -157,7 +158,7 @@ export async function makeHyperCoreOrder({
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);
     }
-    processHyperliquidError(res);
+    processHyperliquidError(res, PlaceOrderError);
 
     // recordActivity({
     //   wallet_address: walletAddress,
@@ -191,6 +192,6 @@ export async function makeHyperCoreOrder({
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }
