@@ -15,6 +15,7 @@ import IconEthereum from '@/public/icon-ethereum.svg';
 import IconBase from '@/public/icon-base.svg';
 import IconArbitrum from '@/public/icon-arbitrum.svg';
 import React, { useMemo } from 'react';
+import LighterIcon from '@/components/LighterIcon';
 
 interface ChainSelectorProps {
   className?: string;
@@ -33,6 +34,12 @@ export const ChainSelector: React.FC<ChainSelectorProps> = ({ className }) => {
         disabled: false,
       },
       {
+        icon: <LighterIcon className="size-4" />,
+        name: 'Lighter',
+        value: 'lighter',
+        disabled: IS_PROD_ENV || IS_UAT_ENV,
+      },
+      {
         icon: <SolIcon className="size-4" />,
         name: 'Solana',
         value: 'solana',
@@ -45,15 +52,15 @@ export const ChainSelector: React.FC<ChainSelectorProps> = ({ className }) => {
         disabled: IS_PROD_ENV || IS_UAT_ENV,
       },
       {
-        icon: <IconBase className="size-4" />,
-        name: 'Base',
-        value: 'base',
-        disabled: IS_PROD_ENV || IS_UAT_ENV,
-      },
-      {
         icon: <IconArbitrum className="size-4" />,
         name: 'Arbitrum',
         value: 'arbitrum',
+        disabled: IS_PROD_ENV || IS_UAT_ENV,
+      },
+      {
+        icon: <IconBase className="size-4" />,
+        name: 'Base',
+        value: 'base',
         disabled: IS_PROD_ENV || IS_UAT_ENV,
       },
     ];
