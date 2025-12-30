@@ -250,11 +250,12 @@ export function getHyperliquidCoinInfo(
         return position.position.coin === symbol;
       });
 
-      if (perpsMarketData) {
+      if (perpsMarketData && hyperCoreMarketData.tokens.length > 0) {
         let dex = 'hyperliquid';
-        const displaySymbol = perpsMarketData.name;
+        let displaySymbol = perpsMarketData.name;
         if (symbol.includes(':')) {
           dex = dex.split(':')[0];
+          displaySymbol = symbol.split(':')[1];
         }
         const collateralToken = hyperCoreMarketData.tokens.find((i) => {
           return i.index === perpsMarketData.collateralTokenIndex;

@@ -11,7 +11,8 @@ import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 import { useSelectedMarket } from '../../store/perps/useSelectedMarket';
 
 export const useResolveTokens = () => {
-  const { currentBaseToken } = useTradingPageContext();
+  const { currentBaseTokenForOpenPosition, currentBaseTokenForClosePosition } =
+    useTradingPageContext();
   const { tokenId } = useParsePerpsId();
   const { tokenMint } = useTokenMint();
   const pathname = usePathname();
@@ -22,7 +23,12 @@ export const useResolveTokens = () => {
 
   const tokens = useMemo(() => {
     let token: TokenParams;
-    let baseToken: TokenParams;
+    const baseTokenForOpenPosition = {
+      baseToken: currentBaseTokenForOpenPosition as BaseToken,
+    };
+    const baseTokenForClosePosition = {
+      baseToken: currentBaseTokenForClosePosition as BaseToken,
+    };
 
     if (pathname.includes('/perps/') || isLastVisitedMarketPerps) {
       const chainMap: Record<
@@ -36,9 +42,6 @@ export const useResolveTokens = () => {
       token = {
         symbol: tokenId,
         chain: chain ?? TokenChain.HyperPerps,
-      };
-      baseToken = {
-        baseToken: currentBaseToken[chain ?? TokenChain.HyperPerps],
       };
     } else {
       switch (spotMetaData?.chain) {
@@ -58,18 +61,12 @@ export const useResolveTokens = () => {
             sellInitialsInNative: String(position?.sellInitialsInNative ?? 0),
             dex: selectedPoolData?.dex ?? '',
           };
-          baseToken = {
-            baseToken: currentBaseToken[TokenChain.Solana],
-          };
           break;
         }
         case 'hypercore': {
           token = {
             pairName: tokenId,
             chain: TokenChain.HyperCore,
-          };
-          baseToken = {
-            baseToken: currentBaseToken[TokenChain.HyperCore],
           };
           break;
         }
@@ -85,16 +82,10 @@ export const useResolveTokens = () => {
             balanceInNative: 0,
             sellInitialsInNative: '0',
           };
-          baseToken = {
-            baseToken: currentBaseToken[TokenChain.HyperEVM],
-          };
           break;
         }
         default: {
           token = {
-            baseToken: BaseToken.SOL,
-          };
-          baseToken = {
             baseToken: BaseToken.SOL,
           };
           break;
@@ -103,13 +94,15 @@ export const useResolveTokens = () => {
     }
     return {
       token,
-      baseToken,
+      baseTokenForOpenPosition,
+      baseTokenForClosePosition,
     };
   }, [
     pathname,
     isLastVisitedMarketPerps,
     tokenId,
-    currentBaseToken,
+    currentBaseTokenForOpenPosition,
+    currentBaseTokenForClosePosition,
     spotMetaData?.chain,
     spotMetaData?.decimals,
     spotMetaData?.imageUrl,

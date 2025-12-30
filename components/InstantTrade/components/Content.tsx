@@ -11,14 +11,15 @@ const InstantTradeContent: FC<{
   isInstantTradeMinimized: boolean;
 }> = ({ isInstantTradeMinimized }) => {
   const { openSectionTradeAction, closeSectionTradeAction } = useInstantTrade();
-  const { token, baseToken } = useResolveTokens();
+  const { token, baseTokenForOpenPosition, baseTokenForClosePosition } =
+    useResolveTokens();
 
   return (
     <>
       <OrderServiceProvider
         source="Instant Trade Open Section"
         active
-        payToken={baseToken}
+        payToken={baseTokenForOpenPosition}
         receiveToken={token}
         tradeAction={openSectionTradeAction}
       >
@@ -31,7 +32,7 @@ const InstantTradeContent: FC<{
         source="Instant Trade Close Section"
         active
         payToken={token}
-        receiveToken={baseToken}
+        receiveToken={baseTokenForClosePosition}
         tradeAction={closeSectionTradeAction}
       >
         <CloseSection

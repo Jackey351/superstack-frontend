@@ -8,6 +8,7 @@ import z from 'zod';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { Hex } from 'viem';
 import { HYPERLIQUID_NO_FEE_USER_ID_LIST } from '@/constants';
+import { PlaceOrderError } from './processOrder';
 
 export async function makeHyperPerpsStopLossOrder({
   orderType,
@@ -160,6 +161,6 @@ export async function makeHyperPerpsStopLossOrder({
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }

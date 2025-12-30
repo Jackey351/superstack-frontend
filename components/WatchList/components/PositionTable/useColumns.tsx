@@ -88,6 +88,7 @@ export function useColumns(positions: PositionItem[], isPerps: boolean) {
                 <PerpsIcon
                   coin={row.symbol}
                   chain={row.orderMethod}
+                  imageUrl={row.imageUrl}
                   className="size-8 rounded-full"
                 />
               ) : (

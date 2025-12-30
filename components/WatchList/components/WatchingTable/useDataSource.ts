@@ -62,6 +62,7 @@ const useWatchingPerpsData = ({
     enabled,
     timeframe: PerpsTimeframe.H24,
     filterPerps: defaultValues.perps,
+    asset: undefined,
   });
 
   return useMemo(() => {

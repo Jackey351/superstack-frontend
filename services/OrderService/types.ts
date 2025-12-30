@@ -24,6 +24,7 @@ export enum BaseToken {
   HYPE = 'HYPE',
   SolanaUSDC = 'SolanaUSDC',
   LighterPerpsUSDC = 'LighterPerpsUSDC',
+  Placeholder = 'Placeholder',
 }
 export enum OrderType {
   MARKET = 'Market',

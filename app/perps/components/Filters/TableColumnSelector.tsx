@@ -1,8 +1,9 @@
 import { usePerpsTableColumns } from '@/app/perps/hooks/usePerpsTableColumns';
-import { useFilterCustom } from '@/components/CustomFilters/atoms';
+import { perpsFilterAtom } from '@/app/perps/hooks/usePerpsTableData';
 import { Button } from '@/components/ui/button';
 import { setServerCookie } from '@/lib/serverCookies';
 import { cn } from '@/lib/utils';
+import { useAtomValue } from 'jotai';
 import { CheckIcon, Settings } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -15,16 +16,18 @@ interface ColumnOption {
 export const TableColumnSelector = ({
   columnStates,
   onColumnStatesChange,
+  filterAtom = perpsFilterAtom,
 }: {
   onColumnStatesChange?: (
     newStates: Record<string, boolean | undefined>,
   ) => void;
   columnStates?: Record<string, boolean | undefined>;
+  filterAtom?: typeof perpsFilterAtom;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const { columns } = usePerpsTableColumns();
-  const [filterCustom] = useFilterCustom();
-  const selectedChain = filterCustom.perps.chains?.[0];
+  const filter = useAtomValue(filterAtom);
+  const selectedChain = filter.chains?.[0];
 
   const options = useMemo(() => {
     return columns
@@ -48,7 +51,12 @@ export const TableColumnSelector = ({
 
     onColumnStatesChange?.(newColumnStates);
 
-    await setServerCookie('perps-table-columns', { ...newColumnStates });
+    await setServerCookie(
+      filterAtom === perpsFilterAtom
+        ? 'perps-table-columns'
+        : 'stocks-table-columns',
+      { ...newColumnStates },
+    );
   };
 
   return (

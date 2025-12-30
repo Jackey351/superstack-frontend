@@ -20,6 +20,7 @@ import { CategorySelector as PerpsCategorySelector } from '@/app/perps/component
 import { PerpsChainSelector } from '@/app/perps/components/Filters/PerpsChainSelector';
 import { TableColumnSelector } from '@/app/perps/components/Filters/TableColumnSelector';
 import { TimeframeSelector } from '@/app/perps/components/Filters/TimeframeSelector';
+import { perpsFilterAtom } from '@/app/perps/hooks/usePerpsTableData';
 import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 type MarketType = 'spot' | 'perps';
@@ -65,8 +66,8 @@ const PerpsFiltersContent = ({
   return (
     <>
       <div className="hidden items-center gap-3 md:flex">
-        <PerpsChainSelector />
-        <PerpsCategorySelector />
+        <PerpsChainSelector filterAtom={perpsFilterAtom} />
+        <PerpsCategorySelector filterAtom={perpsFilterAtom} />
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
         <TimeframeSelector />
@@ -74,6 +75,7 @@ const PerpsFiltersContent = ({
         <TableColumnSelector
           columnStates={columnStates}
           onColumnStatesChange={onColumnStatesChange}
+          filterAtom={perpsFilterAtom}
         />
       </div>
     </>

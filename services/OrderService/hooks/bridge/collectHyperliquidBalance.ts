@@ -16,7 +16,7 @@ export async function collectHyperliquidBalance({
     ? 'USDC:0xeb62eee3685fc4c43992febcd9e75443'
     : 'USDC:0x6d1e7cde53ba9467b783cb7c530ce054';
   if (direction === 'toPerps') {
-    await hyperliquidService.orders?.sendAsset(
+    return hyperliquidService.orders?.sendAsset(
       {
         destination: walletAddress,
         sourceDex: 'spot',
@@ -30,7 +30,7 @@ export async function collectHyperliquidBalance({
       },
     );
   } else {
-    await hyperliquidService.orders?.sendAsset(
+    return hyperliquidService.orders?.sendAsset(
       {
         destination: walletAddress,
         sourceDex: '',

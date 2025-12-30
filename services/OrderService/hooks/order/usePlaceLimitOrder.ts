@@ -32,12 +32,14 @@ export function usePlaceLimitOrder({
   orderType,
   payToken,
   receiveToken,
+  tradingToken,
   tradeAction,
   form,
 }: {
   orderType: OrderType;
   payToken: TokenView;
   receiveToken: TokenView;
+  tradingToken: TokenView;
   tradeAction: TradeAction;
   form: IOrderServiceContext['form'];
 }) {
@@ -80,7 +82,7 @@ export function usePlaceLimitOrder({
         handleCollectHyperliquidBalance(),
         handleCollectHIP3Balance(),
       ];
-      switch (receiveToken.chain) {
+      switch (tradingToken.chain) {
         case TokenChain.HyperPerps: {
           steps.push({
             disabled: false,
@@ -229,6 +231,7 @@ export function usePlaceLimitOrder({
       handleCollectHyperliquidBalance,
       handleCollectHIP3Balance,
       lighterAccountInfo,
+      tradingToken,
     ],
   );
 

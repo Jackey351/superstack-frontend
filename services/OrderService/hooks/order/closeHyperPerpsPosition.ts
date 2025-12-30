@@ -10,6 +10,7 @@ import { IntlFunc } from '@/types';
 import { OrderParameters } from '@nktkas/hyperliquid';
 import BigNumber from 'bignumber.js';
 import { Hex } from 'viem';
+import { PlaceOrderError } from './processOrder';
 
 export async function closeHyperPerpsPosition(params: {
   token: TokenView;
@@ -155,6 +156,6 @@ export async function closeHyperPerpsPosition(params: {
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }

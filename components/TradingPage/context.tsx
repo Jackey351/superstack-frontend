@@ -1,3 +1,6 @@
+import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
+import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
+import { useOpenOnMarketsPage } from '@/hooks/use-open-on-trading-page';
 import {
   BaseToken,
   OrderType,
@@ -7,6 +10,8 @@ import {
   TradeIntent,
   TradeSide,
 } from '@/services/OrderService/types';
+import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import { usePathname } from 'next/navigation';
 import {
   createContext,
   Dispatch,
@@ -15,6 +20,7 @@ import {
   SetStateAction,
   useCallback,
   useContext,
+  useEffect,
   useState,
 } from 'react';
 
@@ -45,14 +51,9 @@ export const TradingPageContext = createContext<{
   setTab: (tab: TradingPageTab) => void;
   orderType: OrderType;
   setOrderType: (orderType: OrderType) => void;
-  currentBaseToken: {
-    [TokenChain.HyperPerps]: BaseToken;
-    [TokenChain.HyperCore]: BaseToken;
-    [TokenChain.HyperEVM]: BaseToken;
-    [TokenChain.Solana]: BaseToken;
-    [TokenChain.LighterPerps]: BaseToken;
-  };
-  setCurrentBaseToken: (chain: TokenChain, baseToken: BaseToken) => void;
+  currentBaseTokenForOpenPosition: BaseToken;
+  setCurrentBaseTokenForOpenPosition: (baseToken: BaseToken) => void;
+  currentBaseTokenForClosePosition: BaseToken;
   currentPayToken: TokenView;
   setCurrentPayToken: (payToken: TokenView) => void;
   defaultTradeSide: 'buy' | 'sell';
@@ -69,8 +70,9 @@ export const TradingPageContext = createContext<{
   setTradeAction: () => {},
   tab: TradingPageTab.INFO,
   setTab: () => {},
-  currentBaseToken: defaultBaseToken,
-  setCurrentBaseToken: () => {},
+  currentBaseTokenForOpenPosition: BaseToken.Placeholder,
+  setCurrentBaseTokenForOpenPosition: () => {},
+  currentBaseTokenForClosePosition: BaseToken.Placeholder,
   currentPayToken: {} as TokenView,
   setCurrentPayToken: () => {},
   defaultTradeSide: 'buy',
@@ -80,19 +82,16 @@ export const TradingPageContext = createContext<{
 export const TradingPageProvider: FC<{
   children: ReactNode;
 }> = ({ children }) => {
-  const [currentBaseToken, setCurrentBaseToken] = useState<{
-    [TokenChain.HyperPerps]: BaseToken;
-    [TokenChain.HyperCore]: BaseToken;
-    [TokenChain.HyperEVM]: BaseToken;
-    [TokenChain.Solana]: BaseToken;
-    [TokenChain.LighterPerps]: BaseToken;
-  }>({
-    [TokenChain.HyperPerps]: BaseToken.HyperPerpsUSDC,
-    [TokenChain.HyperCore]: BaseToken.HyperSpotUSDC,
-    [TokenChain.HyperEVM]: BaseToken.HYPE,
-    [TokenChain.Solana]: BaseToken.SOL,
-    [TokenChain.LighterPerps]: BaseToken.LighterPerpsUSDC,
-  });
+  const { tokenId } = useParsePerpsId();
+  const pathname = usePathname();
+  const { isLastVisitedMarketPerps } = useOpenOnMarketsPage();
+  const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
+  const [currentBaseTokenForOpenPosition, setCurrentBaseTokenForOpenPosition] =
+    useState<BaseToken>(BaseToken.Placeholder);
+  const [
+    currentBaseTokenForClosePosition,
+    setCurrentBaseTokenForClosePosition,
+  ] = useState<BaseToken>(BaseToken.Placeholder);
   const [currentPayToken, setCurrentPayToken] = useState<TokenView>(
     {} as TokenView,
   );
@@ -106,12 +105,58 @@ export const TradingPageProvider: FC<{
   });
   const [orderType, setOrderType] = useState<OrderType>(OrderType.MARKET);
 
-  const handleSetCurrentBaseToken = useCallback(
-    (chain: TokenChain, baseToken: BaseToken) => {
-      setCurrentBaseToken((prev) => ({ ...prev, [chain]: baseToken }));
+  const handleSetCurrentBaseTokenForOpenPosition = useCallback(
+    (baseToken: BaseToken) => {
+      setCurrentBaseTokenForOpenPosition(baseToken);
     },
     [],
   );
+
+  useEffect(() => {
+    if (
+      !tokenId ||
+      currentBaseTokenForOpenPosition !== BaseToken.Placeholder ||
+      currentBaseTokenForClosePosition !== BaseToken.Placeholder
+    )
+      return;
+    if (pathname.includes('/perps/') || isLastVisitedMarketPerps) {
+      const tokenInfo = getHyperliquidCoinInfo({
+        symbol: tokenId,
+        chain: TokenChain.HyperPerps,
+        perpsPositions: [],
+        perpsMarketDataList: perpsMarketData,
+        hyperCoreMarketData: hyperCoreMarketData,
+        activeAssetData: undefined,
+      });
+      if (tokenInfo) {
+        if (
+          tokenInfo.availableBasePayTokens.includes(BaseToken.HyperSpotUSDE)
+        ) {
+          setCurrentBaseTokenForOpenPosition(BaseToken.HyperSpotUSDE);
+          setCurrentBaseTokenForClosePosition(BaseToken.HyperSpotUSDE);
+        } else if (
+          tokenInfo.availableBasePayTokens.includes(BaseToken.HyperSpotUSDH)
+        ) {
+          setCurrentBaseTokenForOpenPosition(BaseToken.HyperSpotUSDH);
+          setCurrentBaseTokenForClosePosition(BaseToken.HyperSpotUSDH);
+        } else {
+          setCurrentBaseTokenForOpenPosition(BaseToken.HyperPerpsUSDC);
+          setCurrentBaseTokenForClosePosition(BaseToken.HyperPerpsUSDC);
+        }
+      }
+    } else {
+      setCurrentBaseTokenForOpenPosition(BaseToken.HyperSpotUSDC);
+      setCurrentBaseTokenForClosePosition(BaseToken.HyperSpotUSDC);
+    }
+  }, [
+    currentBaseTokenForClosePosition,
+    currentBaseTokenForOpenPosition,
+    hyperCoreMarketData,
+    isLastVisitedMarketPerps,
+    pathname,
+    perpsMarketData,
+    tokenId,
+  ]);
 
   return (
     <TradingPageContext.Provider
@@ -120,8 +165,10 @@ export const TradingPageProvider: FC<{
         setTab,
         orderType,
         setOrderType,
-        currentBaseToken,
-        setCurrentBaseToken: handleSetCurrentBaseToken,
+        currentBaseTokenForOpenPosition,
+        currentBaseTokenForClosePosition,
+        setCurrentBaseTokenForOpenPosition:
+          handleSetCurrentBaseTokenForOpenPosition,
         defaultTradeSide,
         setDefaultTradeSide,
         tradeAction,

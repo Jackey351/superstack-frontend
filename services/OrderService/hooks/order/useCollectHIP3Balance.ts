@@ -1,5 +1,5 @@
 import { useActiveWallet } from '@/context/wallet';
-import { IOrderServiceContext, TokenChain } from '../../types';
+import { BaseToken, IOrderServiceContext, TokenChain } from '../../types';
 import { TokenView } from '../../types';
 import { useCallback } from 'react';
 import { collectHyperliquidBalance } from '../bridge/collectHyperliquidBalance';
@@ -17,6 +17,7 @@ import { useSettings } from '@/hooks/use-settings';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { getHyperliquidCoinInfo } from '../../utils/getHyperliquidCoinInfo';
 import { formatPerpsPrice, formatPerpsSize } from '@/lib/perpsPriceFormatter';
+import { CollectBalanceError, CollectHIP3BalanceError } from './processOrder';
 
 async function swapToSpot({
   tokenIndex,
@@ -82,7 +83,7 @@ async function swapToSpot({
     vaultAddress,
     walletAddress,
   });
-  processHyperliquidError(res);
+  processHyperliquidError(res, CollectHIP3BalanceError);
 }
 
 export function useCollectHIP3Balance({
@@ -104,9 +105,12 @@ export function useCollectHIP3Balance({
 
   const handleCollectHIP3Balance = useCallback(() => {
     if (!wallet?.ethereumAddress) {
-      throw new Error('Wallet not connected');
+      throw new CollectHIP3BalanceError('Wallet not connected');
     }
     if (
+      ![BaseToken.HyperPerpsUSDC, BaseToken.HyperSpotUSDC].includes(
+        payToken.id as BaseToken,
+      ) ||
       receiveToken.chain !== TokenChain.HyperPerps ||
       receiveToken.collateralTokenIndex === 0 ||
       payToken.hyperliquidCoinSymtemAddressIndex ===
@@ -129,19 +133,27 @@ export function useCollectHIP3Balance({
     return {
       disabled: false,
       step: async () => {
+        if (
+          BigNumber(formValues.core.pay.marginInNative).isLessThan(
+            PERPS_MIN_ORDER_SIZE_IN_USD,
+          )
+        ) {
+          throw new CollectHIP3BalanceError(`Min conversion value is $10`);
+        }
         const amount = BigNumber.max(
           formValues.core.pay.marginInNative,
-          PERPS_MIN_ORDER_SIZE_IN_USD + 1,
+          PERPS_MIN_ORDER_SIZE_IN_USD,
         ).toString();
         if (payToken.chain === TokenChain.HyperPerps) {
-          await collectHyperliquidBalance({
+          const res = await collectHyperliquidBalance({
             walletAddress: wallet.ethereumAddress,
             direction: 'toSpot',
             amount,
           });
+          processHyperliquidError(res, CollectBalanceError);
         }
         if (!token) {
-          throw new Error(
+          throw new CollectHIP3BalanceError(
             `Token ${receiveToken.collateralTokenIndex} not found when swaping`,
           );
         }
@@ -172,6 +184,7 @@ export function useCollectHIP3Balance({
     hyperCoreMarketData,
     payToken.chain,
     payToken.hyperliquidCoinSymtemAddressIndex,
+    payToken.id,
     receiveToken.chain,
     receiveToken.collateralTokenIndex,
     spotFee.maker,

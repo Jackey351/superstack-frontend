@@ -13,6 +13,7 @@ import { orderSchema } from '../../formSchema';
 import { lighterService } from '@/services/lighter';
 import { PERPS_MIN_ORDER_SIZE_IN_USD } from '@/constants';
 import { LighterOrderParams, WalletClient } from 'superstack-wallet-sdk';
+import { PlaceOrderError } from './processOrder';
 
 export async function makeLighterPerpsOrder({
   wallet,
@@ -239,6 +240,6 @@ export async function makeLighterPerpsOrder({
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }
