@@ -113,7 +113,11 @@ const BaseTVChart: FC<{
           false,
           false,
           { length },
-          { 'plot.color': color, 'plot.transparency': transparency },
+          {
+            'plot.color': color,
+            'plot.transparency': transparency,
+            showLabelsOnPriceScale: false,
+          },
         );
       });
 
