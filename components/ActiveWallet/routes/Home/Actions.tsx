@@ -21,7 +21,7 @@ const Actions = () => {
     <Button
       variant="secondary"
       className={cn(
-        'flex h-15 flex-1 flex-col items-center justify-center gap-1 rounded-lg',
+        'flex h-15 flex-1 flex-col items-center justify-center gap-1 rounded-xl',
         {
           'opacity-40': !wallet?.isHyperliquidMainEthereumAddress || isExported,
         },
@@ -41,7 +41,7 @@ const Actions = () => {
     <Button
       variant="secondary"
       className={cn(
-        'flex h-15 flex-1 flex-col items-center justify-center gap-1 rounded-lg',
+        'flex h-15 flex-1 flex-col items-center justify-center gap-1 rounded-xl',
         {
           'opacity-40': !wallet?.isHyperliquidMainEthereumAddress,
         },
@@ -61,7 +61,7 @@ const Actions = () => {
     <Button
       variant="secondary"
       className={cn(
-        'flex h-15 flex-1 flex-col items-center justify-center gap-1 rounded-lg',
+        'flex h-15 flex-1 flex-col items-center justify-center gap-1 rounded-xl',
         {
           'opacity-40': wallet?.isHyperliquidVaultEthereumAddress || isExported,
         },

@@ -73,7 +73,7 @@ const BasePayTokenSelect = () => {
             {!IS_PROD_ENV && <>{tokenIconMap[payToken.id as BaseToken]}</>}
           </span>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent align="end">
           {availableBasePayTokens.map((token) => (
             <SelectItem
               key={token.id}

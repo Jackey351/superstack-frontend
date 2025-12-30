@@ -1,6 +1,9 @@
 import { reflinkCodeAtom } from '@/context/referral';
-import { Network, WalletClient, WalletInfo } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
+import { useEventCallback } from '@/hooks/use-event-callback';
+import { useRefLink } from '@/hooks/use-ref-link';
 import { useAtom } from 'jotai';
+
 import {
   createContext,
   FC,
@@ -9,8 +12,7 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { useRefLink } from '@/hooks/use-ref-link';
-import { useActiveWallet } from '@/context/wallet';
+import { Network, WalletClient, WalletInfo } from 'superstack-wallet-sdk';
 
 export const WalletConnectContext = createContext<{
   isOpen: boolean;
@@ -32,7 +34,9 @@ export const WalletConnectProvider: FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [unLoggedIn, setUnLoggedIn] = useState(false);
   const { connect } = useActiveWallet();
+  const connectFunc = useEventCallback(() => connect());
   const [innerWalletState, setInnerWalletState] = useState<{
     client: WalletClient | null;
     isLoading: boolean;
@@ -66,10 +70,18 @@ export const WalletConnectProvider: FC<{
   }, [innerWalletState, reflinkCode, bindReflinkData]);
 
   useEffect(() => {
-    if (!localStorage.getItem('userId')) {
-      connect();
+    fetch('https://wallet-service.superstack.xyz/session', {
+      credentials: 'include',
+    }).then((res) => {
+      setUnLoggedIn(!res.ok);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (unLoggedIn) {
+      connectFunc();
     }
-  }, [connect]);
+  }, [connectFunc, unLoggedIn]);
   useEffect(() => {
     const handleShowLoginModal = (
       e: CustomEvent<{

@@ -37,9 +37,9 @@ const SearchResultSpots = () => {
   }
 
   return (
-    <div className="flex h-full flex-col gap-1 overflow-y-auto">
+    <div className="flex h-full flex-col overflow-y-auto">
       {/* Spot/Perps Toggle */}
-      <div className="flex justify-start px-4 pt-3">
+      <div className="border-white-100 flex justify-start border-b px-4 py-2">
         <SpotPerpsToggle mode={cryptoSubMode} onChange={setCryptoSubMode} />
       </div>
 

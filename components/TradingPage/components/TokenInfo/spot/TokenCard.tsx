@@ -30,7 +30,7 @@ const TokenCard = () => {
   }
 
   return (
-    <div onClick={() => setIsSearchOpen(true)}>
+    <div className="cursor-pointer" onClick={() => setIsSearchOpen(true)}>
       <SpotTokenCard
         imageUrl={spotMetaData.imageUrl}
         name={spotMetaData.name}

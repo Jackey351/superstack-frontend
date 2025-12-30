@@ -20,7 +20,6 @@ import { CategorySelector as PerpsCategorySelector } from '@/app/perps/component
 import { PerpsChainSelector } from '@/app/perps/components/Filters/PerpsChainSelector';
 import { TableColumnSelector } from '@/app/perps/components/Filters/TableColumnSelector';
 import { TimeframeSelector } from '@/app/perps/components/Filters/TimeframeSelector';
-import { IS_PROD_ENV, IS_PROD_UAT_ENV } from '@/constants';
 import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 type MarketType = 'spot' | 'perps';
@@ -37,11 +36,9 @@ const SpotFiltersContent = ({
 }) => {
   return (
     <>
-      <div className="flex items-center gap-2">
-        {!IS_PROD_ENV && <ChainSelector />}
-        <span className="hidden md:block">
-          <SpotCategorySelector />
-        </span>
+      <div className="hidden items-center gap-3 md:flex">
+        <ChainSelector />
+        <SpotCategorySelector />
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
         <Period />
@@ -67,11 +64,9 @@ const PerpsFiltersContent = ({
 }) => {
   return (
     <>
-      <div className="flex items-center gap-2">
-        {!IS_PROD_UAT_ENV && <PerpsChainSelector />}
-        <span className="hidden md:block">
-          <PerpsCategorySelector />
-        </span>
+      <div className="hidden items-center gap-3 md:flex">
+        <PerpsChainSelector />
+        <PerpsCategorySelector />
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
         <TimeframeSelector />

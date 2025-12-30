@@ -48,12 +48,12 @@ const SpotPerpsToggle: FC<SpotPerpsToggleProps> = ({
       onClick={() => !disableSpot && onChange('spot')}
       disabled={disableSpot}
       className={cn(
-        'relative z-10 h-8 rounded-lg px-4 text-sm font-medium transition-colors duration-200',
+        'relative z-10 h-8 cursor-pointer rounded-lg px-4 text-sm transition-colors duration-200',
         mode === 'spot'
           ? 'text-blue'
           : disableSpot
             ? 'cursor-not-allowed text-slate-500 opacity-50'
-            : 'cursor-pointer text-slate-500 hover:text-slate-300',
+            : 'text-slate-500 hover:bg-white/4 hover:text-slate-300',
       )}
     >
       Spot
@@ -98,10 +98,10 @@ const SpotPerpsToggle: FC<SpotPerpsToggleProps> = ({
         ref={perpsRef}
         onClick={() => onChange('perps')}
         className={cn(
-          'relative z-10 h-8 cursor-pointer rounded-lg px-3 text-sm font-medium transition-colors duration-200',
+          'relative z-10 h-8 cursor-pointer rounded-lg px-3 text-sm transition-colors duration-200',
           mode === 'perps'
             ? 'text-blue'
-            : 'text-slate-500 hover:text-slate-300',
+            : 'text-slate-500 hover:bg-white/4 hover:text-slate-300',
         )}
       >
         Perps
