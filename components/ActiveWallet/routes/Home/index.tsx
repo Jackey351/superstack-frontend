@@ -350,7 +350,9 @@ const Home = () => {
             (hyperSpotUsdcToken &&
               Number(hyperSpotUsdcToken.displayAmount) >= 0)) && (
             <div className="mt-4 mb-2 w-full">
-              <p className="mb-1 px-4 text-sm text-slate-500">{t('Crypto')}</p>
+              <p className="mb-1 px-4 text-sm text-slate-500">
+                {t('spot_crypto')}
+              </p>
               <div className="flex flex-col items-center gap-0">
                 {(
                   [
