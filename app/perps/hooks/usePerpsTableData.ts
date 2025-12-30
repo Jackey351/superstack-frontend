@@ -15,10 +15,23 @@ import { useMemo } from 'react';
 import z from 'zod';
 import { Asset, AssetType } from '@/types/asset';
 
-export const perpsFilterAtom = atom((get) => {
-  const filterCustom = get(filterCustomAtom);
-  return filterCustom.perps;
-});
+export type PerpsFilter = z.infer<typeof filterSchema>['perps'];
+
+export const perpsFilterAtom = atom(
+  (get) => get(filterCustomAtom).perps,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, perps: update });
+  },
+);
+
+export const stocksFilterAtom = atom(
+  (get) => get(filterCustomAtom).stocks,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, stocks: update });
+  },
+);
 
 export type PerpsTableData = PerpDetail;
 

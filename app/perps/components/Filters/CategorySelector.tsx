@@ -1,4 +1,3 @@
-import { useFilterCustom } from '@/components/CustomFilters/atoms';
 import {
   Select,
   SelectContent,
@@ -7,6 +6,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { useAtom } from 'jotai';
+import { perpsFilterAtom } from '../../hooks/usePerpsTableData';
 
 const CATEGORIES = [
   { label: 'All', value: 'all' },
@@ -18,9 +19,15 @@ const CATEGORIES = [
   { label: 'Gaming', value: 'gaming' },
 ];
 
-export const CategorySelector = ({ className }: { className?: string }) => {
-  const [filterCustom, setFilterCustom] = useFilterCustom();
-  const currentCategory = filterCustom.perps.category;
+export const CategorySelector = ({
+  className,
+  filterAtom,
+}: {
+  className?: string;
+  filterAtom: typeof perpsFilterAtom;
+}) => {
+  const [filter, setFilter] = useAtom(filterAtom);
+  const currentCategory = filter.category;
   const currentLabel =
     CATEGORIES.find((c) => c.value === currentCategory)?.label ?? 'All';
 
@@ -28,12 +35,9 @@ export const CategorySelector = ({ className }: { className?: string }) => {
     <Select
       value={currentCategory}
       onValueChange={(value) =>
-        setFilterCustom({
-          ...filterCustom,
-          perps: {
-            ...filterCustom.perps,
-            category: value,
-          },
+        setFilter({
+          ...filter,
+          category: value,
         })
       }
     >

@@ -2,7 +2,6 @@
 
 import { PerpDetail } from '@/api/perps';
 
-import { useFilterCustom } from '@/components/CustomFilters/atoms';
 import { TokenTableInnerVirtualList } from '@/components/TradingTables/tables/TokenTableInnerVirtualList';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -24,26 +23,26 @@ export const PerpsTable = ({
   initialData,
   columnStates,
   asset = AssetType.Crypto,
+  filterAtom = perpsFilterAtom,
 }: {
   initialData?: Record<string, PerpDetail>;
   columnStates?: Record<string, boolean | undefined>;
   asset?: Asset;
+  filterAtom?: typeof perpsFilterAtom;
 }) => {
   const isMobile = useIsMobile();
   const timeframe = useAtomValue(selectedTimeframeAtom);
-  const filterPerps = useAtomValue(perpsFilterAtom);
-  const [filterCustom] = useFilterCustom();
-  const selectedChain = filterCustom.perps.chains?.[0] as
-    | 'lighter'
-    | 'hyperliquid';
-  const category = filterCustom.perps.category;
+  const filter = useAtomValue(filterAtom);
+
+  const selectedChain = filter.chains?.[0] as 'lighter' | 'hyperliquid';
+  const category = filter.category;
 
   const { perpsData, perpsLoading } = usePerpsTableData({
     category,
     timeframe,
     refetchInterval: 1000 * 5,
     initialData,
-    filterPerps,
+    filterPerps: filter,
     exchange: selectedChain,
     asset,
   });

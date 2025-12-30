@@ -1,4 +1,3 @@
-import { useFilterCustom } from '@/components/CustomFilters/atoms';
 import HyperliquidIcon from '@/components/HyperliquidIcon';
 import LighterIcon from '@/components/LighterIcon';
 import Tooltip from '@/components/Tooltip';
@@ -11,17 +10,21 @@ import {
 } from '@/components/ui/select';
 import { IS_PROD_ENV, IS_UAT_ENV } from '@/constants';
 import { cn } from '@/lib/utils';
+import { useAtom } from 'jotai';
 import React, { useMemo } from 'react';
+import { perpsFilterAtom } from '../../hooks/usePerpsTableData';
 
 interface PerpsChainSelectorProps {
   className?: string;
+  filterAtom: typeof perpsFilterAtom;
 }
 
 export const PerpsChainSelector: React.FC<PerpsChainSelectorProps> = ({
   className,
+  filterAtom,
 }) => {
-  const [filterCustom, setFilterCustom] = useFilterCustom();
-  const selectedChains = filterCustom.perps.chains || ['hypercore'];
+  const [filter, setFilter] = useAtom(filterAtom);
+  const selectedChains = filter.chains || ['hypercore'];
 
   const chains = useMemo(() => {
     return [
@@ -48,12 +51,9 @@ export const PerpsChainSelector: React.FC<PerpsChainSelectorProps> = ({
     <Select
       value={selectedChains[0]}
       onValueChange={(newValue) =>
-        setFilterCustom({
-          ...filterCustom,
-          perps: {
-            ...filterCustom.perps,
-            chains: [newValue],
-          },
+        setFilter({
+          ...filter,
+          chains: [newValue],
         })
       }
     >

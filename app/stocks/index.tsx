@@ -3,6 +3,7 @@
 import { PerpDetail } from '@/api/perps';
 import StocksFilters from './components/Filters';
 import { PerpsTable } from '@/app/perps/components/Table/PerpsTable';
+import { stocksFilterAtom } from '@/app/perps/hooks/usePerpsTableData';
 import { useState } from 'react';
 import { AssetType } from '@/types/asset';
 
@@ -37,6 +38,7 @@ export default function StocksPage({
               initialData={initialData}
               columnStates={columnStates}
               asset={AssetType.Stocks}
+              filterAtom={stocksFilterAtom}
             />
           </div>
         </div>

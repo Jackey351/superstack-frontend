@@ -11,7 +11,15 @@ import FilterContent from './FilterContent';
 import { defaultValues, filterSchema } from './formSchema';
 import { useFilterCustom } from './atoms';
 
-const CustomFilters = ({ perps }: { perps?: boolean }) => {
+export type FilterType = 'spots' | 'perps' | 'stocks';
+
+const CustomFilters = ({
+  perps,
+  stocks,
+}: {
+  perps?: boolean;
+  stocks?: boolean;
+}) => {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
   const [filterCustom] = useFilterCustom();
@@ -28,18 +36,16 @@ const CustomFilters = ({ perps }: { perps?: boolean }) => {
     [form, filterCustom],
   );
 
-  const values = filterCustom[!perps ? 'spots' : 'perps'];
-  const spotsDefaultValues = defaultValues.spots;
-  const perpsDefaultValues = defaultValues.perps;
+  const filterType: FilterType = stocks ? 'stocks' : perps ? 'perps' : 'spots';
+  const values = filterCustom[filterType];
+  const filterDefaultValues = defaultValues[filterType];
   const diff = reduce(
     values,
     (result, value, key) => {
       if (key === 'chains') return result;
       return isEqual(
         value,
-        !perps
-          ? spotsDefaultValues[key as keyof typeof spotsDefaultValues]
-          : perpsDefaultValues[key as keyof typeof perpsDefaultValues],
+        filterDefaultValues[key as keyof typeof filterDefaultValues],
       )
         ? result
         : result.concat(key);
@@ -72,7 +78,7 @@ const CustomFilters = ({ perps }: { perps?: boolean }) => {
           setOpen={setOpen}
           diff={diffLength}
           form={form}
-          perps={perps}
+          filterType={filterType}
         />
       </Drawer>
     </>
