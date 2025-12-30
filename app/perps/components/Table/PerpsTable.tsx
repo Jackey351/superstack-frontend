@@ -50,15 +50,26 @@ export const PerpsTable = ({
   const { columns: perpsColumns } = usePerpsTableColumns({
     columnStates,
     selectedChain,
+    filterAtom,
   });
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const handlePerpsClick = useCallback(
     (row: PerpsTableDataWithExtra) => {
-      router.push(`/perps/${row.perpId}`);
+      const deployer = filter.deployer;
+      let targetPerpId = row.perpId;
+
+      // If a specific deployer is selected, use that deployer's market
+      if (deployer && deployer !== 'all' && row.deployers.includes(deployer)) {
+        const symbol = row.info.symbol;
+        targetPerpId =
+          deployer === 'hyperliquid' ? symbol : `${deployer}:${symbol}`;
+      }
+
+      router.push(`/perps/${targetPerpId}`);
     },
-    [router],
+    [router, filter.deployer],
   );
 
   const columns = perpsColumns;
