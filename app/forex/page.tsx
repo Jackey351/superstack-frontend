@@ -1,0 +1,112 @@
+export const dynamic = 'force-dynamic';
+
+import { Metadata } from 'next';
+import ForexPage from './index';
+import { CURRENT_ORIGIN_URL } from '@/constants';
+import {
+  transformPerpData,
+  type PerpDetail,
+  type RawPerpsResponse,
+} from '@/api/perps';
+import { getServerCookie } from '@/lib/serverCookies';
+import { metadata as rootMetadata } from '../layout';
+
+export const metadata: Metadata = {
+  ...rootMetadata,
+  title: 'SUPERSTACK | Forex',
+  openGraph: {
+    ...rootMetadata.openGraph,
+    title: 'SUPERSTACK | Forex',
+  },
+  twitter: {
+    ...rootMetadata.twitter,
+    title: 'SUPERSTACK | Forex',
+  },
+};
+
+const defaultForexColumnStates = {
+  lastPrice: true,
+  volumeTimeframe: true,
+  funding8h: true,
+  openInterest: true,
+  oiCoverage: true,
+  majoritySide: true,
+  liquidity: true,
+  marketCap: true,
+};
+
+const getInitialForexData = async () => {
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2000);
+
+    if (!CURRENT_ORIGIN_URL || !process.env.NEXT_PUBLIC_API_BASE_URL) {
+      return undefined;
+    }
+
+    const result = await fetch(
+      `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/perps?timeframe=24h&category=forex`,
+      {
+        headers: {
+          Accept: 'application/json',
+          Origin: CURRENT_ORIGIN_URL,
+          Referer: CURRENT_ORIGIN_URL,
+          'Sec-Fetch-Site': 'same-site',
+          'Sec-Fetch-Mode': 'cors',
+          'Sec-Fetch-Dest': 'empty',
+        },
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        signal: controller.signal,
+        next: {
+          revalidate: 60 * 5,
+        },
+      },
+    );
+
+    clearTimeout(timeoutId);
+
+    if (!result.ok) {
+      throw new Error(`HTTP error! status: ${result.status}`);
+    }
+
+    const data = (await result.json()) as RawPerpsResponse;
+
+    const transformedData = transformPerpData(data);
+
+    return transformedData.perps.reduce(
+      (acc, perp) => {
+        acc[perp.info.perp_id] = perp;
+        return acc;
+      },
+      {} as Record<string, PerpDetail>,
+    );
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      console.error('Request timeout');
+    } else {
+      console.error('API request failed:', error);
+    }
+    return undefined;
+  }
+};
+
+export default async function ForexPageWrapper() {
+  const [initialForexData, initialForexColumnStates] = await Promise.all([
+    getInitialForexData(),
+    getServerCookie('forex-table-columns').catch(() => null),
+  ]);
+
+  const forexColumnStates = {
+    ...defaultForexColumnStates,
+    ...(initialForexColumnStates || {}),
+  };
+
+  return (
+    <ForexPage
+      initialData={initialForexData}
+      initialColumnStates={forexColumnStates}
+    />
+  );
+}

@@ -24,13 +24,19 @@ const SearchResultAll = () => {
     perpsData: searchResult.crypto.perpsData.slice(0, 4),
     poolsData: searchResult.pools.poolsData.slice(0, 4),
     vaultsData: searchResult.vaults.vaultsData.slice(0, 4),
+    stocksData: searchResult.stocks.stocksData.slice(0, 4),
+    commoditiesData: searchResult.commodities.commoditiesData.slice(0, 4),
+    forexData: searchResult.forex.forexData.slice(0, 4),
   });
 
   if (
     searchResult.crypto.perpsData.length === 0 &&
     searchResult.crypto.spotsData.length === 0 &&
     !searchResult.crypto.isLoadingSpotsData &&
-    searchResult.pools.poolsData.length === 0
+    searchResult.pools.poolsData.length === 0 &&
+    searchResult.stocks.stocksData.length === 0 &&
+    searchResult.commodities.commoditiesData.length === 0 &&
+    searchResult.forex.forexData.length === 0
   ) {
     return <TokenTableEmptyPlaceholder />;
   }
@@ -114,6 +120,98 @@ const SearchResultAll = () => {
               highlightedType === 'perps' ? highlightedRowIndex : undefined
             }
             handleHoverOnRow={handleHoverOnRow('perps')}
+            highlightedSource={highlightedSource}
+          />
+        </div>
+      )}
+      {searchResult.stocks.stocksData.length > 0 && (
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between px-4">
+            <span>Stocks</span>
+            <Button
+              variant="text"
+              className="gap-0"
+              onClick={() => navigate('/search/stocks')}
+            >
+              <span>More</span>
+              <ChevronRight />
+            </Button>
+          </div>
+          <PerpsTable
+            scrollable={false}
+            perpsData={
+              searchResult.stocks.stocksData.slice(
+                0,
+                4,
+              ) as (PerpsSearchTableData & PerpsTableDataWithExtra)[]
+            }
+            isLoading={false}
+            highlightedRowIndex={
+              highlightedType === 'stocks' ? highlightedRowIndex : undefined
+            }
+            handleHoverOnRow={handleHoverOnRow('stocks')}
+            highlightedSource={highlightedSource}
+          />
+        </div>
+      )}
+      {searchResult.commodities.commoditiesData.length > 0 && (
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between px-4">
+            <span>Commodities</span>
+            <Button
+              variant="text"
+              className="gap-0"
+              onClick={() => navigate('/search/commodities')}
+            >
+              <span>More</span>
+              <ChevronRight />
+            </Button>
+          </div>
+          <PerpsTable
+            scrollable={false}
+            perpsData={
+              searchResult.commodities.commoditiesData.slice(
+                0,
+                4,
+              ) as (PerpsSearchTableData & PerpsTableDataWithExtra)[]
+            }
+            isLoading={false}
+            highlightedRowIndex={
+              highlightedType === 'commodities'
+                ? highlightedRowIndex
+                : undefined
+            }
+            handleHoverOnRow={handleHoverOnRow('commodities')}
+            highlightedSource={highlightedSource}
+          />
+        </div>
+      )}
+      {searchResult.forex.forexData.length > 0 && (
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between px-4">
+            <span>Forex</span>
+            <Button
+              variant="text"
+              className="gap-0"
+              onClick={() => navigate('/search/forex')}
+            >
+              <span>More</span>
+              <ChevronRight />
+            </Button>
+          </div>
+          <PerpsTable
+            scrollable={false}
+            perpsData={
+              searchResult.forex.forexData.slice(
+                0,
+                4,
+              ) as (PerpsSearchTableData & PerpsTableDataWithExtra)[]
+            }
+            isLoading={false}
+            highlightedRowIndex={
+              highlightedType === 'forex' ? highlightedRowIndex : undefined
+            }
+            handleHoverOnRow={handleHoverOnRow('forex')}
             highlightedSource={highlightedSource}
           />
         </div>

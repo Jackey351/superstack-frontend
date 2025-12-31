@@ -733,6 +733,8 @@
   "spot_crypto": "现货",
   "Spread": "价差",
   "Stocks": "股票",
+  "Commodities": "商品",
+  "Forex": "外汇",
   "Stable": "稳定币",
   "Stake": "质押",
   "stake_info": "质押锁定期为 1 天，从质押账户转至现货账户的转账将锁定 7 天",

@@ -55,6 +55,8 @@ const LayoutContent: FC<{
             '/perps',
             '/spot',
             '/stocks',
+            '/commodities',
+            '/forex',
             '/hypercore',
             '/hyperevm',
             !!process.env.NEXT_PUBLIC_SPECIFIC_TOKEN_SYMBOL &&

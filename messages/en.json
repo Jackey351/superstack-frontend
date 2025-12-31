@@ -733,6 +733,8 @@
   "spot_crypto": "Spot",
   "Spread": "Spread",
   "Stocks": "Stocks",
+  "Commodities": "Commodities",
+  "Forex": "Forex",
   "Stable": "Stable",
   "Stake": "Stake",
   "stake_info": "The staking lockup period is 1 day and transfers from Staking to Spot Balance are locked for 7 days",

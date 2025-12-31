@@ -62,6 +62,20 @@ const Nav: FC<{
         highlightWhenExactMatch: true,
       },
       {
+        name: t('Commodities'),
+        href: '/commodities',
+        visible: !wallet || !wallet?.isHyperliquidVaultEthereumAddress,
+        authRequired: false,
+        highlightWhenExactMatch: true,
+      },
+      {
+        name: t('Forex'),
+        href: '/forex',
+        visible: !wallet || !wallet?.isHyperliquidVaultEthereumAddress,
+        authRequired: false,
+        highlightWhenExactMatch: true,
+      },
+      {
         name: t('balance_page_title'),
         href: `/portfolio`,
         query: {

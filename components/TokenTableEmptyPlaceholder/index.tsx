@@ -62,6 +62,28 @@ const TokenTableEmptyPlaceholder: FC<EmptyProps> = ({
       }
     }
 
+    // Check Commodities results (only if not currently viewing)
+    if (mode !== SearchMode.Commodities) {
+      if (searchResult.commodities.commoditiesData.length > 0) {
+        availableResults.push({
+          key: 'Commodities',
+          length: searchResult.commodities.commoditiesData.length,
+          mode: SearchMode.Commodities,
+        });
+      }
+    }
+
+    // Check Forex results (only if not currently viewing)
+    if (mode !== SearchMode.Forex) {
+      if (searchResult.forex.forexData.length > 0) {
+        availableResults.push({
+          key: 'Forex',
+          length: searchResult.forex.forexData.length,
+          mode: SearchMode.Forex,
+        });
+      }
+    }
+
     // Check Vaults results (only if not currently viewing)
     if (mode !== SearchMode.Vaults) {
       if (searchResult.vaults.vaultsData.length > 0) {

@@ -31,28 +31,46 @@ export enum SearchMode {
   All = 'All',
   Crypto = 'Crypto',
   Stocks = 'Stocks',
+  Commodities = 'Commodities',
+  Forex = 'Forex',
   Pools = 'Pools',
   Vaults = 'Vaults',
 }
 
 export type CryptoSubMode = 'spot' | 'perps';
 export type StocksSubMode = 'spot' | 'perps';
+export type CommoditiesSubMode = 'spot' | 'perps';
+export type ForexSubMode = 'spot' | 'perps';
 
 export const searchModeAtom = atom<SearchMode>(SearchMode.Crypto);
 export const cryptoSubModeAtom = atom<CryptoSubMode>('spot');
 export const stocksSubModeAtom = atom<StocksSubMode>('perps');
+export const commoditiesSubModeAtom = atom<CommoditiesSubMode>('perps');
+export const forexSubModeAtom = atom<ForexSubMode>('perps');
 
 export function useSearch() {
   const [query, setQuery] = useState('');
   const [mode, setMode] = useAtom(searchModeAtom);
   const [cryptoSubMode, setCryptoSubMode] = useAtom(cryptoSubModeAtom);
   const [stocksSubMode, setStocksSubMode] = useAtom(stocksSubModeAtom);
+  const [commoditiesSubMode, setCommoditiesSubMode] = useAtom(
+    commoditiesSubModeAtom,
+  );
+  const [forexSubMode, setForexSubMode] = useAtom(forexSubModeAtom);
   const { perpsData: perpsTableData } = usePerpsSearchTableData({
     refetchOnMount: false,
   });
   const { perpsData: stocksTableData } = usePerpsSearchTableData({
     refetchOnMount: false,
     asset: AssetType.Stocks,
+  });
+  const { perpsData: commoditiesTableData } = usePerpsSearchTableData({
+    refetchOnMount: false,
+    asset: AssetType.Commodities,
+  });
+  const { perpsData: forexTableData } = usePerpsSearchTableData({
+    refetchOnMount: false,
+    asset: AssetType.Forex,
   });
   const {
     spotsData: hypercoreSpotsData,
@@ -74,6 +92,10 @@ export function useSearch() {
   useEffect(() => {
     if (pathname.includes('stocks') || pathname.includes('/xyz:')) {
       setMode(SearchMode.Stocks);
+    } else if (pathname.includes('commodities')) {
+      setMode(SearchMode.Commodities);
+    } else if (pathname.includes('forex')) {
+      setMode(SearchMode.Forex);
     } else if (
       pathname.includes('perps') ||
       (!isOpenOnMarketsPage &&
@@ -258,6 +280,58 @@ export function useSearch() {
     return data;
   }, [stocksTableData, query]);
 
+  const commoditiesData = useMemo(() => {
+    const data: Array<PerpsSearchTableData> = [];
+    const keywords = trim(query ?? '').toLowerCase();
+
+    if (keywords) {
+      commoditiesTableData.forEach((commodity) => {
+        const isMatchSymbol = commodity.perpId.toLowerCase().includes(keywords);
+        const isMatchFullname = commodity.fullName
+          .toLowerCase()
+          .includes(keywords);
+        const isMatchAddress = commodity.address?.toLowerCase() === keywords;
+        const isMatchDisplaySymbol = commodity.displaySymbol
+          ?.toLowerCase()
+          .includes(keywords);
+        if (
+          isMatchSymbol ||
+          isMatchFullname ||
+          isMatchAddress ||
+          isMatchDisplaySymbol
+        ) {
+          data.push(commodity);
+        }
+      });
+    }
+    return data;
+  }, [commoditiesTableData, query]);
+
+  const forexData = useMemo(() => {
+    const data: Array<PerpsSearchTableData> = [];
+    const keywords = trim(query ?? '').toLowerCase();
+
+    if (keywords) {
+      forexTableData.forEach((forex) => {
+        const isMatchSymbol = forex.perpId.toLowerCase().includes(keywords);
+        const isMatchFullname = forex.fullName.toLowerCase().includes(keywords);
+        const isMatchAddress = forex.address?.toLowerCase() === keywords;
+        const isMatchDisplaySymbol = forex.displaySymbol
+          ?.toLowerCase()
+          .includes(keywords);
+        if (
+          isMatchSymbol ||
+          isMatchFullname ||
+          isMatchAddress ||
+          isMatchDisplaySymbol
+        ) {
+          data.push(forex);
+        }
+      });
+    }
+    return data;
+  }, [forexTableData, query]);
+
   const vaultsData = useMemo(() => {
     const data: Array<VaultOrStakeSearchTableData> = [];
     const keywords = trim(query ?? '').toLowerCase();
@@ -282,6 +356,10 @@ export function useSearch() {
         }
       } else if (mode === SearchMode.Stocks) {
         navigate('/search/stocks');
+      } else if (mode === SearchMode.Commodities) {
+        navigate('/search/commodities');
+      } else if (mode === SearchMode.Forex) {
+        navigate('/search/forex');
       } else if (mode === SearchMode.Vaults) {
         navigate('/search/vaults');
       }
@@ -305,6 +383,10 @@ export function useSearch() {
       setCryptoSubMode('perps');
     } else if (location.pathname.includes('/search/stocks')) {
       setMode(SearchMode.Stocks);
+    } else if (location.pathname.includes('/search/commodities')) {
+      setMode(SearchMode.Commodities);
+    } else if (location.pathname.includes('/search/forex')) {
+      setMode(SearchMode.Forex);
     }
   }, [location.pathname, setMode, setCryptoSubMode]);
 
@@ -317,6 +399,10 @@ export function useSearch() {
     setCryptoSubMode,
     stocksSubMode,
     setStocksSubMode,
+    commoditiesSubMode,
+    setCommoditiesSubMode,
+    forexSubMode,
+    setForexSubMode,
     searchResult: {
       crypto: {
         spotsData: finalSpotsData,
@@ -326,6 +412,14 @@ export function useSearch() {
       stocks: {
         stocksData: stocksData || [],
         isLoadingStocksData: false,
+      },
+      commodities: {
+        commoditiesData: commoditiesData || [],
+        isLoadingCommoditiesData: false,
+      },
+      forex: {
+        forexData: forexData || [],
+        isLoadingForexData: false,
       },
       pools: {
         poolsData: [],
