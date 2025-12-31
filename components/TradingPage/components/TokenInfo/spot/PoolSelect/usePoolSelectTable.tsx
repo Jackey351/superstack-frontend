@@ -23,7 +23,13 @@ export function usePoolSelectTable() {
         ),
         skeleton: <MarketSkeleton />,
         cell: (row: PoolData) => {
-          return <TokenInfo poolData={row} tokenData={spotMetaData} />;
+          return (
+            <TokenInfo
+              poolData={row}
+              tokenData={spotMetaData}
+              showAddToWatchlist={false}
+            />
+          );
         },
       },
       {
