@@ -9,7 +9,7 @@ import {
   type RawPerpsResponse,
 } from '@/api/perps';
 import { getServerCookie } from '@/lib/serverCookies';
-import { metadata as rootMetadata } from '../layout';
+import { metadata as rootMetadata } from '../../layout';
 
 export const metadata: Metadata = {
   ...rootMetadata,

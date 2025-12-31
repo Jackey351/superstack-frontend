@@ -60,7 +60,8 @@ export default function RouteQueryInjector() {
     if (
       pathname.startsWith('/hypercore/') ||
       pathname.startsWith('/spot/') ||
-      pathname.startsWith('/perps/')
+      pathname.startsWith('/perps/') ||
+      pathname.startsWith('/markets/')
     ) {
       // updateCWI({ extra: { ...extra, lastVisitedMarket: pathname } });
       localStorage.setItem('lastVisitedMarket', pathname);

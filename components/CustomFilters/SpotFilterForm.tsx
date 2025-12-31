@@ -4,7 +4,7 @@ import { UseFormReturn } from 'react-hook-form';
 import { filterSchema } from './formSchema';
 import { z } from 'zod';
 import { useAtomValue } from 'jotai';
-import { spotTimeframeAtom } from '@/app/markets/hooks/useSpotTableData';
+import { spotTimeframeAtom } from '@/app/markets/crypto/hooks/useSpotTableData';
 import { useTranslations } from 'next-intl';
 const SpotFilterForm: FC<{
   form: UseFormReturn<z.infer<typeof filterSchema>>;

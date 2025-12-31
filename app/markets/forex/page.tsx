@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { Metadata } from 'next';
-import StocksPage from './index';
+import ForexPage from './index';
 import { CURRENT_ORIGIN_URL } from '@/constants';
 import {
   transformPerpData,
@@ -9,22 +9,22 @@ import {
   type RawPerpsResponse,
 } from '@/api/perps';
 import { getServerCookie } from '@/lib/serverCookies';
-import { metadata as rootMetadata } from '../layout';
+import { metadata as rootMetadata } from '../../layout';
 
 export const metadata: Metadata = {
   ...rootMetadata,
-  title: 'SUPERSTACK | Stocks',
+  title: 'SUPERSTACK | Forex',
   openGraph: {
     ...rootMetadata.openGraph,
-    title: 'SUPERSTACK | Stocks',
+    title: 'SUPERSTACK | Forex',
   },
   twitter: {
     ...rootMetadata.twitter,
-    title: 'SUPERSTACK | Stocks',
+    title: 'SUPERSTACK | Forex',
   },
 };
 
-const defaultStocksColumnStates = {
+const defaultForexColumnStates = {
   lastPrice: true,
   volumeTimeframe: true,
   funding8h: true,
@@ -35,7 +35,7 @@ const defaultStocksColumnStates = {
   marketCap: true,
 };
 
-const getInitialStocksData = async () => {
+const getInitialForexData = async () => {
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2000);
@@ -45,7 +45,7 @@ const getInitialStocksData = async () => {
     }
 
     const result = await fetch(
-      `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/perps?timeframe=24h&category=stocks`,
+      `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/perps?timeframe=24h&category=forex`,
       {
         headers: {
           Accept: 'application/json',
@@ -92,21 +92,21 @@ const getInitialStocksData = async () => {
   }
 };
 
-export default async function StocksPageWrapper() {
-  const [initialStocksData, initialStocksColumnStates] = await Promise.all([
-    getInitialStocksData(),
-    getServerCookie('stocks-table-columns').catch(() => null),
+export default async function ForexPageWrapper() {
+  const [initialForexData, initialForexColumnStates] = await Promise.all([
+    getInitialForexData(),
+    getServerCookie('forex-table-columns').catch(() => null),
   ]);
 
-  const stocksColumnStates = {
-    ...defaultStocksColumnStates,
-    ...(initialStocksColumnStates || {}),
+  const forexColumnStates = {
+    ...defaultForexColumnStates,
+    ...(initialForexColumnStates || {}),
   };
 
   return (
-    <StocksPage
-      initialData={initialStocksData}
-      initialColumnStates={stocksColumnStates}
+    <ForexPage
+      initialData={initialForexData}
+      initialColumnStates={forexColumnStates}
     />
   );
 }
