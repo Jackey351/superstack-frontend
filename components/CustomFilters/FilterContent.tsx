@@ -41,8 +41,10 @@ const FilterContent: FC<{
     (e: React.MouseEvent<HTMLButtonElement>) => {
       e.preventDefault();
       form.reset(defaultValues);
+      setFilterCustom(cloneDeep(defaultValues));
+      setOpen(false);
     },
-    [form],
+    [form, setFilterCustom, setOpen],
   );
 
   return (
