@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import BorrowAmountInput from './BorrowAmountInput';
-import CollateralAmountInput from './CollateralAmountInput';
 import { Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import numbro from 'numbro';
@@ -8,7 +7,6 @@ import { cn } from '@/lib/utils';
 import { useBorrowActionsContext } from '../context';
 import { Button } from '@/components/ui/button';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
-import { isValidNumber } from '@/lib/isValidNumber';
 import { isAxiosError } from 'axios';
 
 const Borrow = () => {
@@ -35,69 +33,31 @@ const Borrow = () => {
   >(() => {
     return [
       {
-        label: t('Current LTV'),
-        value: isValidNumber(priceInfo.currentLtv.toString())
-          ? numbro(priceInfo.currentLtv.toNumber()).format({
-              mantissa: 2,
-              thousandSeparated: true,
-              output: 'percent',
-            })
-          : '-',
-        valueClassName: isValidNumber(priceInfo.currentLtv.toString())
-          ? priceInfo.isCurrentLtvTooLarge
-            ? 'text-red-500'
-            : 'text-green-500'
-          : 'text-slate-500',
-        errorMessage: priceInfo.isCurrentLtvTooLarge
-          ? t('current_ltv_too_large_note')
-          : undefined,
+        label: t('Borrowed'),
+        value:
+          numbro(priceInfo.marginCallLtv.toNumber()).format({
+            mantissa: 2,
+            thousandSeparated: true,
+          }) + ' USDC',
       },
       {
-        label: t('Initial LTV'),
-        value: isValidNumber(priceInfo.initialLtv.toString())
-          ? numbro(priceInfo.initialLtv.toNumber()).format({
-              mantissa: 2,
-              thousandSeparated: true,
-              output: 'percent',
-            })
-          : '-',
-        valueClassName: isValidNumber(priceInfo.initialLtv.toString())
-          ? 'text-slate-50'
-          : 'text-slate-500',
-        isLoading: priceInfo.isLoading,
+        label: t('Available to Borrow'),
+        value:
+          numbro(priceInfo.liquidationLtv.toNumber()).format({
+            mantissa: 2,
+            thousandSeparated: true,
+          }) + ' USDC',
       },
       {
-        label: t('Margin Call LTV'),
-        value: numbro(priceInfo.marginCallLtv.toNumber()).format({
-          mantissa: 2,
+        label: t('Hourly Interest Rate'),
+        value: numbro(
+          generalInfo?.borrowed_info.HypercorePerpsUSDC.interest_rate_annual ??
+            0,
+        ).format({
+          mantissa: 3,
           thousandSeparated: true,
           output: 'percent',
         }),
-      },
-      {
-        label: t('Liquidation LTV'),
-        value: isValidNumber(priceInfo.liquidationLtv.toString())
-          ? numbro(priceInfo.liquidationLtv.toNumber()).format({
-              mantissa: 2,
-              thousandSeparated: true,
-              output: 'percent',
-            })
-          : '-',
-      },
-      {
-        label: t('Liquidation Price'),
-        value: isValidNumber(priceInfo.liquidationPrice.toString())
-          ? numbro(priceInfo.liquidationPrice.toNumber()).format({
-              mantissa: 2,
-              thousandSeparated: true,
-            })
-          : '-',
-        valuePrefix: isValidNumber(priceInfo.liquidationPrice.toString())
-          ? '$'
-          : '',
-        valueClassName: isValidNumber(priceInfo.liquidationPrice.toString())
-          ? 'text-slate-50'
-          : 'text-slate-500',
       },
       {
         label: t('Annualized Interest Rate'),
@@ -120,7 +80,6 @@ const Borrow = () => {
   return (
     <div className="flex flex-col gap-4 p-4">
       <div className="flex flex-col gap-2">
-        <CollateralAmountInput />
         <BorrowAmountInput />
       </div>
       <div className="flex items-center gap-1">

@@ -12,21 +12,11 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  BaseToken,
-  TokenChain,
-  TokenView,
-} from '@/services/OrderService/types';
-import {
   BorrowActionsType,
   BorrowActionsContextType,
   defaultContextValues,
 } from './types';
 import { useButtonStatus } from './useButtonStatus';
-import { TradingTokenParams } from '@/services/OrderService/hooks/useToken/types';
-import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
-import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
-import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
-import { BASE_TOKEN_LIST } from '@/services/OrderService/hooks/useToken/baseToken/baseTokenList';
 import { useCalculator } from './useCalculator';
 import { useSubmit } from './useSubmit';
 import { useQueryCrossMarginGeneralInfo } from '@/app/credit/hooks/useQueryCrossMarginGeneralInfo';
@@ -45,9 +35,7 @@ export const BorrowActionsProvider: FC<{
   isOpen: boolean;
   type: BorrowActionsType;
   setIsOpen: (isOpen: boolean) => void;
-  collateralToken?: TradingTokenParams;
-  borrowToken?: BaseToken;
-}> = ({ children, isOpen, type, setIsOpen, collateralToken, borrowToken }) => {
+}> = ({ children, isOpen, type, setIsOpen }) => {
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
   const { data: openPositionsResponse, isLoading: isLoadingOpenPositions } =
@@ -57,18 +45,23 @@ export const BorrowActionsProvider: FC<{
     // return openPositionsResponse?.positions?.[0];
   }, []);
   const tokenList = useAtomValue(tokenListAtom);
-  const [repaySelectedTokenId, setRepaySelectedTokenId] = useState<
+  const borrowableTokens = useMemo(() => {
+    return tokenList.filter(
+      (token) => token.isHyperPerpsUSDC || token.isHyperSpotUSDC,
+    );
+  }, [tokenList]);
+  const [selectedRepayTokenId, setSelectedRepayTokenId] = useState<
     string | null
   >(null);
-  const repaySelectedToken = useMemo(() => {
-    return tokenList.find((token) => token.id === repaySelectedTokenId);
-  }, [repaySelectedTokenId, tokenList]);
-  const { hyperCoreMarketData } = useHyperliquidMarketData();
-  const { hyperliquidUserData } = useHyperliquidAccountInfo();
-  const [selectedCollateralToken, setSelectedCollateralToken] =
-    useState<TokenView | null>(null);
-  const [selectedBorrowToken, setSelectedBorrowToken] =
-    useState<TokenView | null>(null);
+  const selectedRepayToken = useMemo(() => {
+    return tokenList.find((token) => token.id === selectedRepayTokenId);
+  }, [selectedRepayTokenId, tokenList]);
+  const [selectedBorrowTokenId, setSelectedBorrowTokenId] = useState<
+    string | null
+  >(null);
+  const selectedBorrowToken = useMemo(() => {
+    return tokenList.find((token) => token.id === selectedBorrowTokenId);
+  }, [selectedBorrowTokenId, tokenList]);
   const form = useForm<z.infer<typeof borrowActionsSchema>>({
     resolver: zodResolver(borrowActionsSchema),
     defaultValues: defaultValues,
@@ -77,22 +70,19 @@ export const BorrowActionsProvider: FC<{
     form,
     type,
     currentPosition,
-    selectedCollateralToken,
     isOpen,
   });
   const handlers = useSubmit({
     form,
     type,
-    selectedCollateralToken,
     selectedBorrowToken,
     setIsOpen,
     borrowQuote: calculator.borrowQuote,
     repayQuote: calculator.repayQuote,
     currentPosition,
-    repaySelectedToken,
+    selectedRepayToken,
   });
   const priceInfo = usePriceInfo({
-    selectedCollateralToken,
     generalInfo,
     currentPosition,
     form,
@@ -101,7 +91,6 @@ export const BorrowActionsProvider: FC<{
   const buttonStatus = useButtonStatus({
     form,
     type,
-    selectedCollateralToken,
     currentPosition,
     priceInfo,
     generalInfo,
@@ -110,29 +99,12 @@ export const BorrowActionsProvider: FC<{
   });
 
   useEffect(() => {
-    if (!collateralToken || collateralToken.chain !== TokenChain.HyperCore) {
-      return;
-    }
-    const token = getHyperliquidCoinInfo({
-      pairName: collateralToken.pairName,
-      universeName: collateralToken.universeName,
-      chain: TokenChain.HyperCore,
-      hyperCoreMarketData,
-      spotBalances: hyperliquidUserData?.spotBalances ?? [],
-    });
+    const token = borrowableTokens.find((t) => t.isHyperPerpsUSDC);
     if (token) {
-      setSelectedCollateralToken(token);
+      setSelectedBorrowTokenId((prev) => prev ?? token.id);
+      setSelectedRepayTokenId((prev) => prev ?? token.id);
     }
-  }, [collateralToken, hyperCoreMarketData, hyperliquidUserData?.spotBalances]);
-  useEffect(() => {
-    if (!borrowToken) {
-      return;
-    }
-    const token = BASE_TOKEN_LIST.find((t) => t.id === borrowToken);
-    if (token) {
-      setSelectedBorrowToken({ ...token, isTruelyResolved: true });
-    }
-  }, [borrowToken]);
+  }, [borrowableTokens]);
 
   const values = useMemo(() => {
     return {
@@ -143,16 +115,17 @@ export const BorrowActionsProvider: FC<{
       calculator,
       handlers,
       buttonStatus,
-      selectedCollateralToken,
       selectedBorrowToken,
       generalInfo,
       isLoadingGeneralInfo,
       openPositionsResponse,
       isLoadingOpenPositions,
       currentPosition,
-      repaySelectedToken,
-      setRepaySelectedTokenId,
+      selectedRepayToken,
+      setSelectedRepayTokenId,
       priceInfo,
+      setSelectedBorrowTokenId,
+      borrowableTokens,
     };
   }, [
     type,
@@ -162,16 +135,16 @@ export const BorrowActionsProvider: FC<{
     calculator,
     handlers,
     buttonStatus,
-    selectedCollateralToken,
     selectedBorrowToken,
     generalInfo,
     isLoadingGeneralInfo,
     openPositionsResponse,
     isLoadingOpenPositions,
     currentPosition,
-    repaySelectedToken,
-    setRepaySelectedTokenId,
+    selectedRepayToken,
+    setSelectedRepayTokenId,
     priceInfo,
+    borrowableTokens,
   ]);
 
   return (

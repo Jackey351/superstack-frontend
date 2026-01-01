@@ -151,4 +151,8 @@ export interface IOrderServiceContext {
   cancelTwapOrder: (params: ICancelTwapOrderParams) => Promise<void>;
   closePosition: (params: IClosePositionParams) => Promise<string | undefined>;
   formHandlers: ReturnType<typeof useFormHandlers>;
+  isAutoBorrow: boolean;
+  setIsAutoBorrow: (isAutoBorrow: boolean) => void;
+  isAutoRepay: boolean;
+  setIsAutoRepay: (isAutoRepay: boolean) => void;
 }

@@ -9,7 +9,6 @@ import { BorrowActionsType } from './types';
 import { isValidNumber } from '@/lib/isValidNumber';
 import BigNumber from 'bignumber.js';
 import { USD_DECIMALS } from '@/constants';
-import { TokenView } from '@/services/OrderService/types';
 import { MIN_BORROW_AMOUNT } from '.';
 import { NEVER, Subject } from 'rxjs';
 import { filter, tap, switchMap } from 'rxjs/operators';
@@ -18,13 +17,11 @@ export function useCalculator({
   form,
   type,
   currentPosition,
-  selectedCollateralToken,
   isOpen,
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
   currentPosition: any | undefined;
-  selectedCollateralToken: TokenView | null;
   isOpen: boolean;
 }) {
   const { wallet } = useActiveWallet();
@@ -39,9 +36,6 @@ export function useCalculator({
   });
   const borrowQuoteRefreshTimer = useRef<NodeJS.Timeout | null>(null);
   const collateralAmountSubject = useRef(new Subject<string>());
-  const selectedCollateralTokenPrice = useRef(
-    selectedCollateralToken?.currentPriceInUSD ?? 0,
-  );
 
   const collateralAmount = form.watch('core.pay.amountInNative');
   const isBorrowAmountTouched = useRef(false);
@@ -76,35 +70,6 @@ export function useCalculator({
     // },
   });
 
-  const handleBorrowCollateralAmountInUSDChange = useCallback(
-    (value: string) => {
-      form.setValue('core.pay.amountInUSD', value);
-      form.setValue(
-        'core.pay.amountInNative',
-        BigNumber(value)
-          .div(selectedCollateralToken?.currentPriceInUSD ?? 1)
-          .dp(
-            selectedCollateralToken?.hyperevmDecimals ?? 6,
-            BigNumber.ROUND_DOWN,
-          )
-          .toString(),
-      );
-    },
-    [form, selectedCollateralToken],
-  );
-  const handleBorrowCollateralAmountInNativeChange = useCallback(
-    (value: string) => {
-      form.setValue('core.pay.amountInNative', value);
-      form.setValue(
-        'core.pay.amountInUSD',
-        BigNumber(value)
-          .times(selectedCollateralToken?.currentPriceInUSD ?? 1)
-          .dp(USD_DECIMALS, BigNumber.ROUND_DOWN)
-          .toString(),
-      );
-    },
-    [form, selectedCollateralToken],
-  );
   const handleBorrowBorrowAmountInNativeChange = useCallback(
     (value: string) => {
       form.setValue('core.receive.amountInNative', value);
@@ -118,40 +83,7 @@ export function useCalculator({
     },
     [form],
   );
-  const handleAdjustCollateralAmountInNativeChange = useCallback(
-    (value: string) => {
-      form.setValue('core.pay.amountInNative', value);
-      form.setValue(
-        'core.pay.amountInUSD',
-        BigNumber(value)
-          .times(selectedCollateralToken?.currentPriceInUSD ?? 1)
-          .dp(USD_DECIMALS, BigNumber.ROUND_DOWN)
-          .toString(),
-      );
-    },
-    [form, selectedCollateralToken?.currentPriceInUSD],
-  );
-  const handleAdjustCollateralAmountInUSDChange = useCallback(
-    (value: string) => {
-      form.setValue('core.pay.amountInUSD', value);
-      form.setValue(
-        'core.pay.amountInNative',
-        BigNumber(value)
-          .div(selectedCollateralToken?.currentPriceInUSD ?? 1)
-          .dp(
-            selectedCollateralToken?.hyperevmDecimals ?? 6,
-            BigNumber.ROUND_DOWN,
-          )
-          .toString(),
-      );
-    },
-    [form, selectedCollateralToken],
-  );
 
-  useEffect(() => {
-    selectedCollateralTokenPrice.current =
-      selectedCollateralToken?.currentPriceInUSD ?? 0;
-  }, [selectedCollateralToken]);
   useEffect(() => {
     if (!isValidNumber(collateralAmount)) {
       isBorrowAmountTouched.current = false;
@@ -192,7 +124,7 @@ export function useCalculator({
           return (
             isValidNumber(value) &&
             BigNumber(value)
-              .times(selectedCollateralTokenPrice.current)
+              .times(1)
               .isGreaterThanOrEqualTo(MIN_BORROW_AMOUNT) &&
             type === BorrowActionsType.Borrow &&
             isOpen
@@ -250,11 +182,7 @@ export function useCalculator({
 
   return useMemo(() => {
     return {
-      handleBorrowCollateralAmountInUSDChange,
-      handleBorrowCollateralAmountInNativeChange,
       handleRepayAmountInNativeChange,
-      handleAdjustCollateralAmountInNativeChange,
-      handleAdjustCollateralAmountInUSDChange,
       handleBorrowBorrowAmountInNativeChange,
       borrowQuote: borrowQuote?.quote,
       repayQuote,
@@ -264,11 +192,7 @@ export function useCalculator({
       repayQuoteError,
     };
   }, [
-    handleBorrowCollateralAmountInUSDChange,
-    handleBorrowCollateralAmountInNativeChange,
     handleRepayAmountInNativeChange,
-    handleAdjustCollateralAmountInNativeChange,
-    handleAdjustCollateralAmountInUSDChange,
     handleBorrowBorrowAmountInNativeChange,
     borrowQuote,
     repayQuote,

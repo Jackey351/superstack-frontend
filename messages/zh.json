@@ -1029,7 +1029,7 @@
   "view_2_results": "View <s1>results</s1> or <s2>results</s2>",
   "Adjust": "Adjust",
   "Borrow Amount": "Borrow Amount",
-  "Repayment Amount": "Repayment Amount",
+  "Repay Amount": "Repay Amount",
   "Adjustment Amount": "Adjustment Amount",
   "borrow_beta_note": "In beta phase, maximum borrow amount is {maxBorrowableAmount} USDC",
   "current_ltv_too_large_note": "Current LTV should be lower than Initial LTV. Add more collateral or reduce borrow amount.",
@@ -1115,5 +1115,12 @@
   "contact us": "contact us",
   "account_created": "Account Created: {accountName}",
   "creating_account": "Creating account",
-  "Reverse Position": "Reverse Position"
+  "Reverse Position": "Reverse Position",
+  "Borrowed": "Borrowed",
+  "Remaining Debt": "Remaining Debt",
+  "Borrow Credit": "Borrow Credit",
+  "Repay Credit": "Repay Credit",
+  "Outstanding Borrow": "Outstanding Borrow",
+  "Remaining Borrow": "Remaining Borrow",
+  "outstanding_borrow": "{amount} {tokenName} outstanding"
 }

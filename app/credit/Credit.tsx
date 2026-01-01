@@ -6,32 +6,31 @@ import { useTranslations } from 'next-intl';
 import { FC } from 'react';
 import { CreditStats, PositionsTable } from './components';
 import { useQueryCrossMarginGeneralInfo } from './hooks/useQueryCrossMarginGeneralInfo';
-import { BaseToken, TokenChain } from '@/services/OrderService/types';
 import BorrowActionsModal from './components/BorrowActions';
 import { BorrowActionsType } from './components/BorrowActions/context/types';
 // import { useQueryCrossMarginOpenPositions } from './hooks/useQueryCrossMarginOpenPositions';
-import { ConnectWalletProvider } from './components/Waitlist/ConnectWalletContext';
-import Waitlist from './components/Waitlist';
-import { useSearchParams } from 'next/navigation';
-import { IS_PROD_UAT_ENV } from '@/constants';
-import { useWaitlist } from '@/hooks/use-waitlist';
+// import { ConnectWalletProvider } from './components/Waitlist/ConnectWalletContext';
+// import Waitlist from './components/Waitlist';
+// import { useSearchParams } from 'next/navigation';
+// import { IS_PROD_UAT_ENV } from '@/constants';
+// import { useWaitlist } from '@/hooks/use-waitlist';
 
 const Credit: FC = () => {
-  const query = useSearchParams();
+  // const query = useSearchParams();
   const t = useTranslations();
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
   // const { data: openPositions } = useQueryCrossMarginOpenPositions();
 
-  const { myWaitList } = useWaitlist();
+  // const { myWaitList } = useWaitlist();
 
-  if ((!myWaitList?.[0]?.status && !query.get('cm')) || IS_PROD_UAT_ENV) {
-    return (
-      <ConnectWalletProvider>
-        <Waitlist />
-      </ConnectWalletProvider>
-    );
-  }
+  // if ((!myWaitList?.[0]?.status && !query.get('cm')) || IS_PROD_UAT_ENV) {
+  //   return (
+  //     <ConnectWalletProvider>
+  //       <Waitlist />
+  //     </ConnectWalletProvider>
+  //   );
+  // }
 
   return (
     <div
@@ -58,11 +57,6 @@ const Credit: FC = () => {
           {/* {openPositions?.positions?.length === 0 && ( */}
           <BorrowActionsModal
             type={BorrowActionsType.Borrow}
-            collateralToken={{
-              chain: TokenChain.HyperCore,
-              pairName: `UBTC_USDC`,
-            }}
-            borrowToken={BaseToken.HyperPerpsUSDC}
             trigger={
               <Button className="h-9 px-4 font-medium">{t('Borrow')}</Button>
             }

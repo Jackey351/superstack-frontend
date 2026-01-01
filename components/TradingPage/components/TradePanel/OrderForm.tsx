@@ -21,6 +21,7 @@ import HyperTWAP from './components/HyperTWAP';
 import TIFSelect from './components/TIFSelect';
 import PerpsPayAmountInput from './components/PayAmountInput/PerpsPayAmountInput';
 import BasePayTokenSelect from './components/BasePayTokenSelect';
+import CrossMarginControl from './components/CrossMarginControl';
 
 const OrderForm: FC<{
   form: UseFormReturn<z.infer<typeof orderSchema>>;
@@ -95,6 +96,7 @@ const OrderForm: FC<{
   const hyperScale = <HyperScale form={form} />;
   const hyperTWAP = <HyperTWAP form={form} />;
   const basePayTokenSelect = <BasePayTokenSelect />;
+  const crossMarginControl = <CrossMarginControl />;
 
   return (
     <div className="flex flex-col gap-3 px-3 pt-3 pb-[41px]">
@@ -105,6 +107,7 @@ const OrderForm: FC<{
               <>
                 <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
+                  {crossMarginControl}
                   {payAmountInput}
                 </div>
                 {tradingToken.reduceOnlyAvailable &&
@@ -119,6 +122,7 @@ const OrderForm: FC<{
               <>
                 <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
+                  {crossMarginControl}
                   {limitPriceInput}
                   {payAmountInput}
                 </div>
@@ -137,6 +141,7 @@ const OrderForm: FC<{
               <>
                 <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
+                  {crossMarginControl}
                   {stopLossTriggerPriceInput}
                   {payAmountInput}
                 </div>
@@ -150,6 +155,7 @@ const OrderForm: FC<{
               <>
                 <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
+                  {crossMarginControl}
                   {stopLossTriggerPriceInput}
                   {stopLossPriceInput}
                   {payAmountInput}
@@ -164,6 +170,7 @@ const OrderForm: FC<{
               <>
                 <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
+                  {crossMarginControl}
                   {payAmountInput}
                 </div>
                 {hyperScale}
@@ -180,6 +187,7 @@ const OrderForm: FC<{
               <>
                 <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
+                  {crossMarginControl}
                   {payAmountInput}
                 </div>
                 {hyperTWAP}

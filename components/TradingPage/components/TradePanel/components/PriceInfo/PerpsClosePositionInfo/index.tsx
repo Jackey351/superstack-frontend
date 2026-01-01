@@ -8,6 +8,7 @@ import { isValidNumber } from '@/lib/isValidNumber';
 import { cn } from '@/lib/utils';
 import { usePositions } from '@/hooks/use-positions';
 import { OrderType } from '@/services/OrderService/types';
+import CrossMarginInfo from '../CrossMarginInfo';
 
 const PerpsClosePositionInfo: FC = () => {
   const t = useTranslations();
@@ -87,6 +88,7 @@ const PerpsClosePositionInfo: FC = () => {
             : '-'
         }
       />
+      <CrossMarginInfo />
       <Row
         label={t('Receiving')}
         labelClassName="text-xs"

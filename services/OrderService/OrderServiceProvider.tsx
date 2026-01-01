@@ -47,6 +47,8 @@ const OrderServiceProvider: FC<{
   tradeAction,
   tpsl,
 }) => {
+  const [isAutoBorrow, setIsAutoBorrow] = useState(false);
+  const [isAutoRepay, setIsAutoRepay] = useState(false);
   const [orderType, setOrderType] = useState(defaultOrderType);
   const { payToken, receiveToken, baseTokenList } = useToken({
     payToken: payTokenParams,
@@ -168,6 +170,10 @@ const OrderServiceProvider: FC<{
       cancelTwapOrder,
       closePosition,
       formHandlers,
+      isAutoBorrow,
+      setIsAutoBorrow,
+      isAutoRepay,
+      setIsAutoRepay,
     };
   }, [
     active,
@@ -190,6 +196,10 @@ const OrderServiceProvider: FC<{
     receiveToken,
     tradeAction,
     tradingToken,
+    isAutoBorrow,
+    setIsAutoBorrow,
+    isAutoRepay,
+    setIsAutoRepay,
   ]);
 
   return (

@@ -5,17 +5,13 @@ import { BorrowActionsProvider } from './context';
 import { BorrowActionsType } from './context/types';
 import BorrowActionsContent from './BorrowActionsContent';
 import { useActiveWallet } from '@/context/wallet';
-import { BaseToken } from '@/services/OrderService/types';
-import { TradingTokenParams } from '@/services/OrderService/hooks/useToken/types';
 
 const BorrowActionsModal: FC<{
   trigger?: React.ReactNode;
   type: BorrowActionsType;
   open?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
-  collateralToken?: TradingTokenParams;
-  borrowToken?: BaseToken;
-}> = ({ trigger, type, open, onOpenChange, collateralToken, borrowToken }) => {
+}> = ({ trigger, type, open, onOpenChange }) => {
   const { wallet, connect } = useActiveWallet();
   const [isOpen, setIsOpen] = useState(open || false);
 
@@ -37,8 +33,6 @@ const BorrowActionsModal: FC<{
       isOpen={isOpen}
       type={type}
       setIsOpen={handleOpenChange}
-      collateralToken={collateralToken}
-      borrowToken={borrowToken}
     >
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}

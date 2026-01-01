@@ -4,7 +4,6 @@ import { useQueryCrossMarginOpenPositions } from '@/app/credit/hooks/useQueryCro
 import { Button } from '@/components/ui/button';
 import { getLTVStatus, LTVStatus } from '@/lib/ltvStatus';
 import { cn } from '@/lib/utils';
-import { BaseToken, TokenChain } from '@/services/OrderService/types';
 import { useTranslations } from 'next-intl';
 import numbro from 'numbro';
 import { useMemo } from 'react';
@@ -151,11 +150,6 @@ export function useCreditPositions() {
               <div className="flex items-center gap-2">
                 <BorrowActionsModal
                   type={BorrowActionsType.Repay}
-                  collateralToken={{
-                    chain: TokenChain.HyperCore,
-                    pairName: `UBTC_USDC`,
-                  }}
-                  borrowToken={BaseToken.HyperPerpsUSDC}
                   trigger={
                     <Button
                       variant="secondary"
@@ -232,24 +226,6 @@ export function useCreditPositions() {
               </div>
 
               {/* Row 2, Col 5: Add Margin Button */}
-              <div className="flex items-center gap-2">
-                <BorrowActionsModal
-                  type={BorrowActionsType.Adjust}
-                  collateralToken={{
-                    chain: TokenChain.HyperCore,
-                    pairName: `UBTC_USDC`,
-                  }}
-                  borrowToken={BaseToken.HyperPerpsUSDC}
-                  trigger={
-                    <Button
-                      variant="secondary"
-                      className="h-7 rounded-md px-3 font-sans text-xs md:h-9 md:text-sm"
-                    >
-                      {t('Add Margin')}
-                    </Button>
-                  }
-                />
-              </div>
             </div>
           );
         },
