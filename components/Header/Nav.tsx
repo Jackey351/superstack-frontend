@@ -48,18 +48,10 @@ const Nav: FC<{
   const navItems = useMemo<NavItem[]>(() => {
     return [
       {
-        name: t('Crypto'),
-        href: '/',
+        name: t('Markets'),
+        href: '/markets',
         visible: !wallet || !wallet?.isHyperliquidVaultEthereumAddress,
         authRequired: false,
-        highlightWhenExactMatch: true,
-      },
-      {
-        name: t('Stocks'),
-        href: '/stocks',
-        visible: !wallet || !wallet?.isHyperliquidVaultEthereumAddress,
-        authRequired: false,
-        highlightWhenExactMatch: true,
       },
       {
         name: t('balance_page_title'),
@@ -146,7 +138,7 @@ const Nav: FC<{
         onLinkClick?.();
         onClick?.();
         setDropdownNavOpen(false);
-        if (href === '/') {
+        if (href === '/markets' || href?.startsWith('/markets/')) {
           setIsResetOpenOnMarketsPage(true);
         }
       },
@@ -170,6 +162,20 @@ const Nav: FC<{
           );
         }
 
+        const isActive =
+          item.name === t('Markets')
+            ? pathname.startsWith('/markets')
+            : (pathname === '/' && !isOpenOnMarketsPage
+                ? lastVisitedMarket?.includes(item.href)
+                : pathname.includes(item.href)) &&
+              (item.highlightWhenExactMatch
+                ? (pathname === '/' &&
+                  !isOpenOnMarketsPage &&
+                  !isResetOpenOnMarketsPage
+                    ? lastVisitedMarket
+                    : pathname) === item.href
+                : true);
+
         return (
           <Link
             key={item.name}
@@ -181,17 +187,7 @@ const Nav: FC<{
             }
             className={cn(
               linkClassName,
-              (pathname === '/' && !isOpenOnMarketsPage
-                ? lastVisitedMarket?.includes(item.href)
-                : pathname.includes(item.href)) &&
-                (item.highlightWhenExactMatch
-                  ? (pathname === '/' &&
-                    !isOpenOnMarketsPage &&
-                    !isResetOpenOnMarketsPage
-                      ? lastVisitedMarket
-                      : pathname) === item.href
-                  : true) &&
-                'text-slate-50',
+              isActive && 'text-slate-50',
               className,
             )}
             prefetch
@@ -226,6 +222,7 @@ const Nav: FC<{
       isResetOpenOnMarketsPage,
       lastVisitedMarket,
       pathname,
+      t,
     ],
   );
 

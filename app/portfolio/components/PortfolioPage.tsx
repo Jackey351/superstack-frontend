@@ -132,7 +132,7 @@ export const PortfolioPage = () => {
   return (
     <div
       className={cn(
-        'mx-auto flex h-[150vh] w-full max-w-[1320px] flex-1 flex-col gap-[17px] overflow-hidden px-4 pt-4 pb-4 sm:pt-6 md:h-full',
+        'mx-auto flex h-[150vh] w-full max-w-[1320px] flex-1 flex-col gap-[17px] overflow-hidden px-4 pt-4 pb-4 sm:pt-4 md:h-full',
         'portfolio-height',
       )}
     >

@@ -86,6 +86,48 @@ export const filterSchema = z.object({
       max: z.string().optional(),
     }),
   }),
+  commodities: z.object({
+    chains: z.string().array(),
+    category: z.string(),
+    deployer: z.string(),
+    volumePercent: z.object({
+      min: z.string().optional(),
+      max: z.string().optional(),
+    }),
+    funding: z.object({
+      min: z.string().optional(),
+      max: z.string().optional(),
+    }),
+    openInterestUsd: z.object({
+      min: z.string().optional(),
+      max: z.string().optional(),
+    }),
+    changePercent: z.object({
+      min: z.string().optional(),
+      max: z.string().optional(),
+    }),
+  }),
+  forex: z.object({
+    chains: z.string().array(),
+    category: z.string(),
+    deployer: z.string(),
+    volumePercent: z.object({
+      min: z.string().optional(),
+      max: z.string().optional(),
+    }),
+    funding: z.object({
+      min: z.string().optional(),
+      max: z.string().optional(),
+    }),
+    openInterestUsd: z.object({
+      min: z.string().optional(),
+      max: z.string().optional(),
+    }),
+    changePercent: z.object({
+      min: z.string().optional(),
+      max: z.string().optional(),
+    }),
+  }),
 });
 
 export const defaultValues: z.infer<typeof filterSchema> = {
@@ -154,6 +196,48 @@ export const defaultValues: z.infer<typeof filterSchema> = {
     },
   },
   stocks: {
+    chains: ['hypercore'],
+    category: 'all',
+    deployer: 'all',
+    volumePercent: {
+      min: '',
+      max: '',
+    },
+    funding: {
+      min: '',
+      max: '',
+    },
+    openInterestUsd: {
+      min: '',
+      max: '',
+    },
+    changePercent: {
+      min: '',
+      max: '',
+    },
+  },
+  commodities: {
+    chains: ['hypercore'],
+    category: 'all',
+    deployer: 'all',
+    volumePercent: {
+      min: '',
+      max: '',
+    },
+    funding: {
+      min: '',
+      max: '',
+    },
+    openInterestUsd: {
+      min: '',
+      max: '',
+    },
+    changePercent: {
+      min: '',
+      max: '',
+    },
+  },
+  forex: {
     chains: ['hypercore'],
     category: 'all',
     deployer: 'all',

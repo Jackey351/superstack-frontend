@@ -41,8 +41,10 @@ const FilterContent: FC<{
     (e: React.MouseEvent<HTMLButtonElement>) => {
       e.preventDefault();
       form.reset(defaultValues);
+      setFilterCustom(cloneDeep(defaultValues));
+      setOpen(false);
     },
-    [form],
+    [form, setFilterCustom, setOpen],
   );
 
   return (
@@ -57,7 +59,11 @@ const FilterContent: FC<{
                   ? 'Perps Filter'
                   : filterType === 'stocks'
                     ? 'Stocks Filter'
-                    : 'Filter'}
+                    : filterType === 'commodities'
+                      ? 'Commodities Filter'
+                      : filterType === 'forex'
+                        ? 'Forex Filter'
+                        : 'Filter'}
               </span>
               {diff > 0 && (
                 <span className="bg-brand-primary/80 flex size-4 items-center justify-center rounded-xs text-xs font-medium">

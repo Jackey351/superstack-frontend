@@ -9,7 +9,7 @@ import {
   type RawPerpsResponse,
 } from '@/api/perps';
 import { getServerCookie } from '@/lib/serverCookies';
-import { metadata as rootMetadata } from '../layout';
+import { metadata as rootMetadata } from '../../layout';
 
 export const metadata: Metadata = {
   ...rootMetadata,
@@ -45,7 +45,7 @@ const getInitialStocksData = async () => {
     }
 
     const result = await fetch(
-      `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/perps?timeframe=24h`,
+      `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/perps?timeframe=24h&category=stocks`,
       {
         headers: {
           Accept: 'application/json',
@@ -73,15 +73,7 @@ const getInitialStocksData = async () => {
 
     const data = (await result.json()) as RawPerpsResponse;
 
-    // Filter for only xyz: tokens and convert to Record
-    const stocksPerps = data.perps.filter((perp) =>
-      perp.info.perp_id.startsWith('xyz:'),
-    );
-
-    const transformedData = transformPerpData({
-      ...data,
-      perps: stocksPerps,
-    });
+    const transformedData = transformPerpData(data);
 
     return transformedData.perps.reduce(
       (acc, perp) => {

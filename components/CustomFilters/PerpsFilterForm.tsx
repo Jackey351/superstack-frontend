@@ -20,13 +20,13 @@ const DEPLOYERS = [
 ];
 const PerpsFilterForm: FC<{
   form: UseFormReturn<z.infer<typeof filterSchema>>;
-  filterType?: FilterType;
+  filterType?: Exclude<FilterType, 'spots'>;
 }> = ({ form, filterType = 'perps' }) => {
   const timeframe = useAtomValue(selectedTimeframeAtom);
   const t = useTranslations();
 
   // Use the appropriate field prefix based on filterType
-  const fieldPrefix = filterType === 'stocks' ? 'stocks' : 'perps';
+  const fieldPrefix = filterType;
 
   return (
     <div className="flex flex-col gap-5 px-4 py-3">
@@ -110,20 +110,13 @@ const PerpsFilterForm: FC<{
         <div className="text-sm text-slate-100">{t('Deployer')}</div>
         <div className="grid grid-cols-3 gap-2">
           {DEPLOYERS.map((deployer) => {
-            const currentDeployer = form.watch(
-              `${fieldPrefix}.deployer` as 'perps.deployer' | 'stocks.deployer',
-            );
+            const currentDeployer = form.watch(`${fieldPrefix}.deployer`);
             return (
               <button
                 key={deployer.value}
                 type="button"
                 onClick={() =>
-                  form.setValue(
-                    `${fieldPrefix}.deployer` as
-                      | 'perps.deployer'
-                      | 'stocks.deployer',
-                    deployer.value,
-                  )
+                  form.setValue(`${fieldPrefix}.deployer`, deployer.value)
                 }
                 className={cn(
                   'flex h-10 cursor-pointer items-center gap-2 rounded-[8px] border border-transparent px-2 text-sm text-slate-500 transition-colors',

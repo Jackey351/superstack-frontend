@@ -34,6 +34,14 @@ const Home = () => {
     refetchOnMount: false,
     asset: AssetType.Stocks,
   });
+  const { perpsData: commoditiesData } = usePerpsSearchTableData({
+    refetchOnMount: false,
+    asset: AssetType.Commodities,
+  });
+  const { perpsData: forexData } = usePerpsSearchTableData({
+    refetchOnMount: false,
+    asset: AssetType.Forex,
+  });
   const spotsData = [
     ...hypercoreData,
     ...(IS_PROD_UAT_ENV ? [] : solanaData),
@@ -48,6 +56,10 @@ const Home = () => {
     setCryptoSubMode,
     stocksSubMode,
     setStocksSubMode,
+    commoditiesSubMode,
+    setCommoditiesSubMode,
+    forexSubMode,
+    setForexSubMode,
   } = useSearchContext();
   const {
     highlightedRowIndex,
@@ -60,6 +72,8 @@ const Home = () => {
     poolsData,
     vaultsData,
     stocksData,
+    commoditiesData,
+    forexData,
     mode,
   });
 
@@ -130,6 +144,68 @@ const Home = () => {
                 highlightedType === 'stocks' ? highlightedRowIndex : undefined
               }
               handleHoverOnRow={handleHoverOnRow('stocks')}
+              highlightedSource={highlightedSource}
+            />
+          </div>
+        </>
+      )}
+
+      {mode === SearchMode.Commodities && (
+        <>
+          {/* Spot/Perps Toggle */}
+          <div className="border-white-100 flex justify-start border-b px-4 py-2">
+            <SpotPerpsToggle
+              mode={commoditiesSubMode}
+              onChange={setCommoditiesSubMode}
+              disableSpot={true}
+              spotTooltip="Coming Soon"
+            />
+          </div>
+
+          <div className="flex h-full flex-1 flex-col">
+            <PerpsTable
+              scrollable={true}
+              perpsData={
+                commoditiesData.slice(0, 20) as (PerpsSearchTableData &
+                  PerpsTableDataWithExtra)[]
+              }
+              isLoading={false}
+              highlightedRowIndex={
+                highlightedType === 'commodities'
+                  ? highlightedRowIndex
+                  : undefined
+              }
+              handleHoverOnRow={handleHoverOnRow('commodities')}
+              highlightedSource={highlightedSource}
+            />
+          </div>
+        </>
+      )}
+
+      {mode === SearchMode.Forex && (
+        <>
+          {/* Spot/Perps Toggle */}
+          <div className="border-white-100 flex justify-start border-b px-4 py-2">
+            <SpotPerpsToggle
+              mode={forexSubMode}
+              onChange={setForexSubMode}
+              disableSpot={true}
+              spotTooltip="Coming Soon"
+            />
+          </div>
+
+          <div className="flex h-full flex-1 flex-col">
+            <PerpsTable
+              scrollable={true}
+              perpsData={
+                forexData.slice(0, 20) as (PerpsSearchTableData &
+                  PerpsTableDataWithExtra)[]
+              }
+              isLoading={false}
+              highlightedRowIndex={
+                highlightedType === 'forex' ? highlightedRowIndex : undefined
+              }
+              handleHoverOnRow={handleHoverOnRow('forex')}
               highlightedSource={highlightedSource}
             />
           </div>

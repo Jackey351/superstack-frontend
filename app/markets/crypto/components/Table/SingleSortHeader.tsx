@@ -1,6 +1,6 @@
 'use client';
 
-import { useSpotTableColumns } from '@/app/markets/hooks/useSpotTableColumns';
+import { useSpotTableColumns } from '@/app/markets/crypto/hooks/useSpotTableColumns';
 import { cn } from '@/lib/utils';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 

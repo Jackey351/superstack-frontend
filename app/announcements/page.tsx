@@ -176,7 +176,7 @@ const AnnouncementsPage = () => {
   const showingSkeletons = filteredAnnouncements.length === 0 && isFetching;
 
   return (
-    <div className="mx-auto flex max-w-[1355px] flex-col gap-4 px-4 pt-4 sm:pt-6">
+    <div className="mx-auto flex max-w-[1355px] flex-col gap-4 px-4 pt-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl">{t('Announcements')}</h1>
       </div>

@@ -37,10 +37,12 @@ const SearchBar: FC = () => {
       </div>
       <div className="w-full">
         <SearchHistory />
-        <div className="relative flex pt-2 pl-4">
+        <div className="scrollbar-hide relative flex overflow-x-auto pt-2 pl-4">
           {[
             SearchMode.Crypto,
             SearchMode.Stocks,
+            SearchMode.Commodities,
+            SearchMode.Forex,
             (!wallet || !!wallet?.isHyperliquidMainEthereumAddress) &&
               SearchMode.Vaults,
           ]
@@ -48,7 +50,7 @@ const SearchBar: FC = () => {
             .map((item, index) => (
               <div
                 key={index}
-                className={`relative w-18 cursor-pointer px-[10px] pb-[10px] text-center transition-colors duration-200 hover:text-slate-50 ${
+                className={`relative flex-shrink-0 cursor-pointer px-3 pb-[10px] text-center transition-colors duration-200 hover:text-slate-50 ${
                   mode === item ? 'text-slate-50' : 'text-slate-500'
                 }`}
                 onClick={() => setMode(item)}

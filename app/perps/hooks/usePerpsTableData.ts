@@ -33,6 +33,22 @@ export const stocksFilterAtom = atom(
   },
 );
 
+export const commoditiesFilterAtom = atom(
+  (get) => get(filterCustomAtom).commodities,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, commodities: update });
+  },
+);
+
+export const forexFilterAtom = atom(
+  (get) => get(filterCustomAtom).forex,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, forex: update });
+  },
+);
+
 export type PerpsTableData = PerpDetail;
 
 export type PerpsTableDataWithExtra = PerpsTableData & {
@@ -110,14 +126,27 @@ export const usePerpsTableData = ({
     // Filter based on asset type
     let filteredPerps = Object.values(perpList) as PerpDetailWithDeployers[];
     if (asset === AssetType.Stocks) {
-      // Stocks page: show ONLY xyz: tokens
-      filteredPerps = filteredPerps.filter((item) =>
-        item.info.perp_id.startsWith('xyz:'),
+      // Stocks page: show ONLY stocks category
+      filteredPerps = filteredPerps.filter(
+        (item) => item.categorys[PerpCategories.STOCKS] ?? false,
+      );
+    } else if (asset === AssetType.Commodities) {
+      // Commodities page: show ONLY commodities category
+      filteredPerps = filteredPerps.filter(
+        (item) => item.categorys[PerpCategories.COMMODITIES] ?? false,
+      );
+    } else if (asset === AssetType.Forex) {
+      // Forex page: show ONLY forex category
+      filteredPerps = filteredPerps.filter(
+        (item) => item.categorys[PerpCategories.FOREX] ?? false,
       );
     } else if (asset === AssetType.Crypto) {
-      // Crypto/Perps page: filter OUT xyz: tokens
+      // Crypto/Perps page: filter OUT stocks, commodities, and forex categories
       filteredPerps = filteredPerps.filter(
-        (item) => !item.info.perp_id.startsWith('xyz:'),
+        (item) =>
+          !(item.categorys[PerpCategories.STOCKS] ?? false) &&
+          !(item.categorys[PerpCategories.COMMODITIES] ?? false) &&
+          !(item.categorys[PerpCategories.FOREX] ?? false),
       );
     }
 

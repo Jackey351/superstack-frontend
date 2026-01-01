@@ -14,6 +14,8 @@ import Spots from './routes/Spots';
 import SearchResultPerps from './routes/SearchResultVault';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 import SearchResultStocks from './routes/SearchResultStocks';
+import SearchResultCommodities from './routes/SearchResultCommodities';
+import SearchResultForex from './routes/SearchResultForex';
 
 const Content: FC<{
   onClose: () => void;
@@ -40,8 +42,13 @@ const Content: FC<{
             <Route path="/search/perps" element={<SearchResultPerps />} />
             <Route path="/search/vaults" element={<SearchResultVault />} />
             <Route path="/search/stocks" element={<SearchResultStocks />} />
+            <Route
+              path="/search/commodities"
+              element={<SearchResultCommodities />}
+            />
+            <Route path="/search/forex" element={<SearchResultForex />} />
           </Routes>
-          <div className="border-white-200 hidden flex-shrink-0 items-center gap-4 border-t px-4 py-3 md:flex">
+          <div className="border-white-200 mt-auto hidden flex-shrink-0 items-center gap-4 border-t px-4 py-3 md:flex">
             <div className="flex items-center gap-1">
               <KeyboardShortcutBadge shortcutKey="NAVIGATE_UP" />
               <KeyboardShortcutBadge shortcutKey="NAVIGATE_DOWN" showLabel />

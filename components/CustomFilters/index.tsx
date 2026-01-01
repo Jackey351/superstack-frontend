@@ -11,14 +11,18 @@ import FilterContent from './FilterContent';
 import { defaultValues, filterSchema } from './formSchema';
 import { useFilterCustom } from './atoms';
 
-export type FilterType = 'spots' | 'perps' | 'stocks';
+export type FilterType = 'spots' | 'perps' | 'stocks' | 'commodities' | 'forex';
 
 const CustomFilters = ({
   perps,
   stocks,
+  commodities,
+  forex,
 }: {
   perps?: boolean;
   stocks?: boolean;
+  commodities?: boolean;
+  forex?: boolean;
 }) => {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -36,7 +40,15 @@ const CustomFilters = ({
     [form, filterCustom],
   );
 
-  const filterType: FilterType = stocks ? 'stocks' : perps ? 'perps' : 'spots';
+  const filterType: FilterType = forex
+    ? 'forex'
+    : commodities
+      ? 'commodities'
+      : stocks
+        ? 'stocks'
+        : perps
+          ? 'perps'
+          : 'spots';
   const values = filterCustom[filterType];
   const filterDefaultValues = defaultValues[filterType];
   const diff = reduce(

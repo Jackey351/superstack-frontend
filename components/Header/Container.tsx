@@ -55,7 +55,7 @@ const HeaderContainer = () => {
   return (
     <>
       <div className="h-16 w-screen" />
-      <header className="border-dark-900 fixed top-0 right-0 left-0 z-1 flex h-16 w-screen items-center justify-between px-4">
+      <header className="fixed top-0 right-0 left-0 z-1 flex h-16 w-screen items-center justify-between px-4">
         <div className="xs:gap-4 flex items-center gap-2 md:gap-7 md:pl-1">
           {isMobile && <MobileDrawer />}
           <Link

@@ -1,7 +1,7 @@
 import { SpotTimeframe } from '@/api/markets';
 import { PerpsTimeframe } from '@/api/perps';
 import { WatchListType } from '@/api/watchList';
-import { LastPriceCell as SpotLastPriceCell } from '@/app/markets/hooks/useSpotTableColumns';
+import { LastPriceCell as SpotLastPriceCell } from '@/app/markets/crypto/hooks/useSpotTableColumns';
 import { LastPriceCell as PerpsLastPriceCell } from '@/app/perps/hooks/usePerpsTableColumns';
 import DisplayNumber from '@/components/DisplayNumber';
 import PerpsIcon from '@/components/PerpsIcon';

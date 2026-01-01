@@ -236,6 +236,9 @@ export enum PerpCategories {
   DEFI = 'defi',
   GAMING = 'gaming',
   MEME = 'meme',
+  STOCKS = 'stocks',
+  COMMODITIES = 'commodities',
+  FOREX = 'forex',
 }
 
 export enum PerpSortBy {

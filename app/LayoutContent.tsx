@@ -14,6 +14,7 @@ import { initialize } from '@/lib/application-insights';
 import StatusIndicator from '@/components/StatusIndicator';
 import RouteQueryInjector from './RouteQueryInjector';
 import AnnouncementNotification from './announcements/components/AnnouncementNotification';
+import MarketsSubNav from '@/components/MarketsSubNav';
 
 if (typeof window !== 'undefined') {
   initialize();
@@ -54,7 +55,10 @@ const LayoutContent: FC<{
           ![
             '/perps',
             '/spot',
-            '/stocks',
+            '/markets/crypto',
+            '/markets/stocks',
+            '/markets/commodities',
+            '/markets/forex',
             '/hypercore',
             '/hyperevm',
             !!process.env.NEXT_PUBLIC_SPECIFIC_TOKEN_SYMBOL &&
@@ -69,6 +73,7 @@ const LayoutContent: FC<{
         {!['/tos', '/privacy'].includes(pathname) && <InviteCode />}
         <div className="flex h-full w-full flex-col">
           <Header />
+          {pathname.startsWith('/markets/') && <MarketsSubNav />}
           <StatusIndicator />
           <AnnouncementNotification />
           {isTrenchMode ? (
