@@ -25,7 +25,7 @@ export default function MarketsSubNav() {
 
   return (
     <div className="hide-scrollbar w-full overflow-x-auto px-4 md:flex md:justify-center md:overflow-x-visible md:px-6">
-      <div className="flex w-max max-w-[1500px] items-center gap-5 text-xl md:w-full">
+      <div className="flex w-max max-w-[1500px] items-center gap-5 text-2xl md:w-full">
         <TooltipProvider delayDuration={0}>
           {MARKET_TABS.map((tab) => {
             const isActive = pathname === tab.href;
