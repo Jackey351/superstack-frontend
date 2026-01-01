@@ -283,7 +283,7 @@ export default function RewardsPage() {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-96px)] px-4 pt-4 sm:pt-6">
+    <div className="min-h-[calc(100vh-96px)] px-4 pt-4">
       <div className="mx-auto max-w-[800px]">
         <div className="flex items-center justify-between pb-[18px]">
           <h1 className="text-2xl">{t('Referral')}</h1>

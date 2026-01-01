@@ -24,8 +24,8 @@ export default function MarketsSubNav() {
   const t = useTranslations();
 
   return (
-    <div className="flex w-full items-center border-b border-white/5 bg-[hsl(220,45%,5%)] px-4 md:px-[30px]">
-      <div className="flex items-center gap-6 text-base">
+    <div className="hide-scrollbar w-full overflow-x-auto bg-[hsl(220,45%,5%)] px-4 md:flex md:justify-center md:overflow-x-visible md:px-6">
+      <div className="flex w-max max-w-[1500px] items-center gap-5 text-2xl md:w-full">
         <TooltipProvider delayDuration={0}>
           {MARKET_TABS.map((tab) => {
             const isActive = pathname === tab.href;
@@ -43,7 +43,7 @@ export default function MarketsSubNav() {
                       {t(tab.name)}
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent side="bottom">
+                  <TooltipContent side="bottom" align="center" sideOffset={-10}>
                     <p>{tab.tooltip}</p>
                   </TooltipContent>
                 </Tooltip>
