@@ -24,7 +24,7 @@ export default function MarketsSubNav() {
   const t = useTranslations();
 
   return (
-    <div className="hide-scrollbar w-full overflow-x-auto bg-[hsl(220,45%,5%)] px-4 md:flex md:justify-center md:overflow-x-visible md:px-6">
+    <div className="hide-scrollbar w-full overflow-x-auto px-4 md:flex md:justify-center md:overflow-x-visible md:px-6">
       <div className="flex w-max max-w-[1500px] items-center gap-5 text-2xl md:w-full">
         <TooltipProvider delayDuration={0}>
           {MARKET_TABS.map((tab) => {

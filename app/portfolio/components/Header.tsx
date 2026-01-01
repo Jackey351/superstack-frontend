@@ -61,7 +61,7 @@ const Header: FC<{
 
   return (
     <div className="flex w-full items-center justify-start gap-4">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-5">
         {[
           !wallet?.isHyperliquidVaultEthereumAddress && {
             key: 'spot',
