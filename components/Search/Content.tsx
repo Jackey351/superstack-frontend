@@ -48,7 +48,7 @@ const Content: FC<{
             />
             <Route path="/search/forex" element={<SearchResultForex />} />
           </Routes>
-          <div className="border-white-200 hidden flex-shrink-0 items-center gap-4 border-t px-4 py-3 md:flex">
+          <div className="border-white-200 mt-auto hidden flex-shrink-0 items-center gap-4 border-t px-4 py-3 md:flex">
             <div className="flex items-center gap-1">
               <KeyboardShortcutBadge shortcutKey="NAVIGATE_UP" />
               <KeyboardShortcutBadge shortcutKey="NAVIGATE_DOWN" showLabel />
