@@ -45,11 +45,15 @@ const Nav: FC<{
   const linkClassName =
     'text-left text-slate-500 transition-colors duration-200 hover:text-slate-50 cursor-pointer';
 
+  const marketsHref = pathname.startsWith('/markets/')
+    ? pathname
+    : lastVisitedMarket || '/markets/crypto';
+
   const navItems = useMemo<NavItem[]>(() => {
     return [
       {
         name: t('Markets'),
-        href: '/markets',
+        href: marketsHref,
         visible: !wallet || !wallet?.isHyperliquidVaultEthereumAddress,
         authRequired: false,
       },
@@ -96,7 +100,7 @@ const Nav: FC<{
       //   authRequired: true,
       // },
     ];
-  }, [isMobile, portfolioTab, setTrackerOpen, t, wallet]);
+  }, [isMobile, marketsHref, portfolioTab, setTrackerOpen, t, wallet]);
   const dropdownNavItems = useMemo<NavItem[]>(() => {
     return [
       {
