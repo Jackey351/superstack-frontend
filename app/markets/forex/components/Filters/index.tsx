@@ -27,19 +27,18 @@ const ForexFilters = ({
   return (
     <div className="bg-card-gradient border-white-200 flex h-13 w-full max-w-[1500px] items-center justify-between gap-2 rounded-lg border px-4">
       <div className="flex items-center gap-4">
-        <SpotPerpsToggle
-          mode={forexMarketType || 'perps'}
-          onChange={onForexMarketTypeChange || (() => {})}
-          disableSpot={true}
-          spotTooltip="Coming Soon"
-        />
-        <div className="bg-white-200 hidden h-7 w-0.5 rounded-full md:block" />
         <span className="hidden md:block">
           <PerpsChainSelector filterAtom={forexFilterAtom} />
           {!IS_PROD_UAT_ENV && selectedChain === 'lighter' && (
             <CategorySelector filterAtom={forexFilterAtom} />
           )}
         </span>
+        <SpotPerpsToggle
+          mode={forexMarketType || 'perps'}
+          onChange={onForexMarketTypeChange || (() => {})}
+          disableSpot={true}
+          spotTooltip="Coming Soon"
+        />
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
         <TimeframeSelector />

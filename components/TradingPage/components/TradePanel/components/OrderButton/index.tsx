@@ -136,7 +136,7 @@ const OrderButton: FC<{
                 variant="default"
                 disabled
                 className={cn(
-                  'h-12 w-full rounded-md bg-white/8 py-0 text-base font-medium text-slate-300 md:h-9 md:text-sm',
+                  'h-12 w-full bg-white/8 py-0 text-base font-medium text-slate-300 md:h-9 md:text-sm',
                   className,
                 )}
               >
@@ -159,7 +159,7 @@ const OrderButton: FC<{
           onClick={handleClick}
           variant={buttonVariant}
           className={cn(
-            'h-12 w-full rounded-md py-0 text-base font-medium text-black md:h-9 md:text-sm',
+            'h-12 w-full py-0 text-base font-medium text-black md:h-9 md:text-sm',
             disabled && 'opacity-50',
             className,
           )}
@@ -173,7 +173,7 @@ const OrderButton: FC<{
           onClick={handleClick}
           variant="default"
           className={cn(
-            'h-12 w-full rounded-md py-0 text-base font-medium text-white md:h-9 md:text-sm',
+            'h-12 w-full py-0 text-base font-medium text-white md:h-9 md:text-sm',
             className,
           )}
         >

@@ -7,7 +7,7 @@ import { SpotTable } from './components/Table/SpotTable';
 import { PerpsTable } from '@/app/perps/components/Table/PerpsTable';
 import { useEffect } from 'react';
 import { useRouter, useParams, usePathname } from 'next/navigation';
-import { useAtom } from 'jotai';
+import { atom, useAtom } from 'jotai';
 import { reflinkCodeAtom } from '@/context/referral';
 import { useCWI } from '@/hooks/use-cwi';
 import TradingPage from '@/components/TradingPage';
@@ -22,6 +22,8 @@ import { TableColumnSelector } from '@/app/perps/components/Filters/TableColumnS
 import { TimeframeSelector } from '@/app/perps/components/Filters/TimeframeSelector';
 import { perpsFilterAtom } from '@/app/perps/hooks/usePerpsTableData';
 import SpotPerpsToggle from '@/components/SpotPerpsToggle';
+
+export const marketsPathAtom = atom<string>('/markets/crypto');
 
 type MarketType = 'spot' | 'perps';
 
@@ -38,7 +40,6 @@ const SpotFiltersContent = ({
   return (
     <>
       <div className="hidden items-center gap-3 md:flex">
-        <ChainSelector />
         <SpotCategorySelector />
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
@@ -66,7 +67,6 @@ const PerpsFiltersContent = ({
   return (
     <>
       <div className="hidden items-center gap-3 md:flex">
-        <PerpsChainSelector filterAtom={perpsFilterAtom} />
         <PerpsCategorySelector filterAtom={perpsFilterAtom} />
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
@@ -141,10 +141,17 @@ export default function MarketsPage({
       <div className="flex h-full w-full flex-col gap-3 overflow-hidden">
         <div className="sticky top-[0.05rem] z-10 flex w-full justify-center gap-1 px-2 md:px-4">
           <div className="bg-card-gradient border-white-200 flex h-13 w-full max-w-[1500px] items-center gap-4 rounded-lg border px-4">
+            {/* Chain Selector */}
+            <div className="hidden md:block">
+              {marketType === 'spot' ? (
+                <ChainSelector />
+              ) : (
+                <PerpsChainSelector filterAtom={perpsFilterAtom} />
+              )}
+            </div>
+
             {/* Market Type Toggle */}
             <SpotPerpsToggle mode={marketType} onChange={setMarketType} />
-
-            <div className="bg-white-200 hidden h-7 w-0.5 rounded-full md:block" />
 
             {/* Filter Content */}
             {marketType === 'spot' ? (

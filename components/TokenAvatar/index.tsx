@@ -37,6 +37,7 @@ const TokenAvatar: FC<{
   defaultImgClassName?: string;
   hideSubAvatar?: boolean;
   useProxy?: boolean;
+  onClick?: () => void;
 }> = ({
   tokenMint,
   src,
@@ -53,6 +54,7 @@ const TokenAvatar: FC<{
   defaultImgClassName,
   hideSubAvatar = !IS_SIT_ENV,
   useProxy = false,
+  onClick,
 }) => {
   // const [, setShowSearch] = useState(false);
   const [imageLoadError, setImageLoadError] = useState(false);
@@ -156,9 +158,10 @@ const TokenAvatar: FC<{
       // onMouseLeave={() => setShowSearch(false)}
       className={cn(
         'relative flex items-center justify-center',
+        onClick && 'cursor-pointer',
         containerClassName,
       )}
-      onClick={(e) => e.stopPropagation()}
+      onClick={onClick}
     >
       <div
         className={cn(

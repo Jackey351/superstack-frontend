@@ -11,7 +11,7 @@ const LeverageSelect: FC = () => {
   return (
     <LeverageModal
       trigger={
-        <Button variant="secondary" size="sm" className="flex-1 rounded-md">
+        <Button variant="secondary" size="sm" className="flex-1">
           <span className="text-[13px] text-slate-400">{t('Leverage')}: </span>
           <span className="text-[13px]">{tradingToken.leverage}x</span>
         </Button>

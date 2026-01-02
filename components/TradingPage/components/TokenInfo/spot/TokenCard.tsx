@@ -30,23 +30,22 @@ const TokenCard = () => {
   }
 
   return (
-    <div className="cursor-pointer" onClick={() => setIsSearchOpen(true)}>
-      <SpotTokenCard
-        imageUrl={spotMetaData.imageUrl}
-        name={spotMetaData.name}
-        symbol={spotMetaData.symbol}
-        dex={spotMetaData.launchDex}
-        website={spotMetaData.website}
-        telegram={spotMetaData.telegram}
-        twitter={spotMetaData.twitter}
-        tokenMint={spotMetaData.tokenMint}
-        chain={spotMetaData.chain}
-        showStarIcon={true}
-        poolAddress={selectedPool ? selectedPoolData?.address : undefined}
-        infoLayout={isMobile ? 'verticalTokenPage' : 'horizontal'}
-        showSocial={false}
-      />
-    </div>
+    <SpotTokenCard
+      imageUrl={spotMetaData.imageUrl}
+      name={spotMetaData.name}
+      symbol={spotMetaData.symbol}
+      dex={spotMetaData.launchDex}
+      website={spotMetaData.website}
+      telegram={spotMetaData.telegram}
+      twitter={spotMetaData.twitter}
+      tokenMint={spotMetaData.tokenMint}
+      chain={spotMetaData.chain}
+      showStarIcon={true}
+      poolAddress={selectedPool ? selectedPoolData?.address : undefined}
+      infoLayout={isMobile ? 'verticalTokenPage' : 'horizontal'}
+      showSocial={false}
+      onClick={() => setIsSearchOpen(true)}
+    />
   );
 };
 

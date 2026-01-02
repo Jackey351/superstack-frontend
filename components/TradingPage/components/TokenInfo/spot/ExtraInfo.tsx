@@ -16,7 +16,7 @@ const ExtraInfo = () => {
       <TokenShare
         type="coin"
         trigger={
-          <Button variant="blue" size="icon" className="h-8 w-8 rounded-md">
+          <Button variant="blue" size="icon" className="h-8 w-8">
             <Share2Icon className="size-4" />
           </Button>
         }

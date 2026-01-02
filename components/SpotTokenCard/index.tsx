@@ -27,6 +27,7 @@ const SpotTokenCard: FC<{
   showStarIcon?: boolean;
   showSocial?: boolean;
   hideSubAvatar?: boolean;
+  onClick?: () => void;
 }> = ({
   imageUrl,
   name,
@@ -43,6 +44,7 @@ const SpotTokenCard: FC<{
   showStarIcon = true,
   showSocial = true,
   hideSubAvatar = !IS_SIT_ENV,
+  onClick,
 }) => {
   const { updateWatchlist, tokenWatchlist, poolWatchlist } = useWatchlist();
 
@@ -82,8 +84,10 @@ const SpotTokenCard: FC<{
       className={cn(
         'flex flex-[0_1_auto] items-center gap-3 overflow-hidden',
         'py-2 md:py-0',
+        onClick && 'cursor-pointer',
         className,
       )}
+      onClick={onClick}
     >
       {showStarIcon &&
         (isWatching ? (
