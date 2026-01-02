@@ -13,7 +13,7 @@ export function useOpenOnMarketsPage() {
   );
   const lastVisitedMarket = useMemo(
     () => localStorage.getItem('lastVisitedMarket'),
-    [],
+    [pathname.startsWith('/markets/') ? null : pathname],
   );
   const isOpenOnMarketsPage =
     pathname === '/' &&
