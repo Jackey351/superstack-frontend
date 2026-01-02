@@ -7,8 +7,8 @@ export default function MarketsPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const lastVisited = localStorage.getItem('lastVisitedMarket');
-    if (lastVisited && lastVisited.startsWith('/markets/')) {
+    const lastVisited = localStorage.getItem('lastVisitedMarketsTable');
+    if (lastVisited) {
       router.replace(lastVisited);
     } else {
       router.replace('/markets/crypto');

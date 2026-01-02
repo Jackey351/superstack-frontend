@@ -75,7 +75,7 @@ const PerpsTokenInfo = () => {
             }}
             variant="blue"
             size="icon"
-            className="h-8 w-8 rounded-md md:hidden"
+            className="h-8 w-8 md:hidden"
           >
             <Share2Icon className="size-4" />
           </Button>
@@ -202,7 +202,7 @@ const PerpsTokenInfo = () => {
               <Button
                 variant="blue"
                 size="icon"
-                className="hidden h-8 w-8 rounded-md md:inline-flex"
+                className="hidden h-8 w-8 md:inline-flex"
               >
                 <Share2Icon className="size-4" />
               </Button>

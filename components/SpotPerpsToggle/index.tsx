@@ -48,12 +48,12 @@ const SpotPerpsToggle: FC<SpotPerpsToggleProps> = ({
       onClick={() => !disableSpot && onChange('spot')}
       disabled={disableSpot}
       className={cn(
-        'relative z-10 h-8 cursor-pointer rounded-lg px-4 text-sm transition-colors duration-200',
+        'relative z-10 h-8 cursor-pointer rounded-md px-3 text-sm transition-colors duration-200',
         mode === 'spot'
-          ? 'text-blue'
+          ? 'text-blue font-medium'
           : disableSpot
             ? 'cursor-not-allowed text-slate-500 opacity-50'
-            : 'text-slate-500 hover:bg-white/4 hover:text-slate-300',
+            : 'text-slate-500 hover:text-slate-300',
       )}
     >
       Spot
@@ -61,10 +61,15 @@ const SpotPerpsToggle: FC<SpotPerpsToggleProps> = ({
   );
 
   return (
-    <div className={cn('relative inline-flex gap-1', className)}>
+    <div
+      className={cn(
+        'relative inline-flex h-8 rounded-lg bg-white/4',
+        className,
+      )}
+    >
       {indicatorStyle && (
         <motion.div
-          className="absolute top-0 h-8 rounded-lg border border-[#0092FF]/5 bg-[#0092FF]/15"
+          className="bg-brand-primary/12 border-brand-primary/8 absolute h-8 rounded-lg border"
           initial={{ left: indicatorStyle.left, width: indicatorStyle.width }}
           animate={{
             left: indicatorStyle.left,
@@ -86,7 +91,7 @@ const SpotPerpsToggle: FC<SpotPerpsToggleProps> = ({
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>{spotButton}</TooltipTrigger>
-            <TooltipContent side="bottom">
+            <TooltipContent side="bottom" sideOffset={4}>
               <p>{spotTooltip}</p>
             </TooltipContent>
           </Tooltip>
@@ -98,10 +103,10 @@ const SpotPerpsToggle: FC<SpotPerpsToggleProps> = ({
         ref={perpsRef}
         onClick={() => onChange('perps')}
         className={cn(
-          'relative z-10 h-8 cursor-pointer rounded-lg px-3 text-sm transition-colors duration-200',
+          'relative z-10 h-8 cursor-pointer rounded-md px-3 text-sm transition-colors duration-200',
           mode === 'perps'
-            ? 'text-blue'
-            : 'text-slate-500 hover:bg-white/4 hover:text-slate-300',
+            ? 'text-blue font-medium'
+            : 'text-slate-500 hover:text-slate-300',
         )}
       >
         Perps

@@ -24,10 +24,13 @@ import { useWalletConnectContext } from '../WalletConnect/context';
 import { useCWI } from '@/hooks/use-cwi';
 import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
 import { useTrackerContext } from '@/context/tracker';
+import { useAtomValue } from 'jotai';
+import { marketsPathAtom } from '@/app/markets/crypto';
 
 const HeaderContainer = () => {
   const query = useSearchParams();
   const { trackerOpen, setTrackerOpen } = useTrackerContext();
+  const marketsPath = useAtomValue(marketsPathAtom);
 
   // ⌘E to toggle tracker/watchlist
   useEffect(() => {
@@ -59,7 +62,9 @@ const HeaderContainer = () => {
         <div className="xs:gap-4 flex items-center gap-2 md:gap-7 md:pl-1">
           {isMobile && <MobileDrawer />}
           <Link
-            href={wallet?.isHyperliquidVaultEthereumAddress ? '/perps' : '/'}
+            href={
+              wallet?.isHyperliquidVaultEthereumAddress ? '/perps' : marketsPath
+            }
             className="hidden sm:block"
             onClick={() => {
               setIsResetOpenOnMarketsPage(true);

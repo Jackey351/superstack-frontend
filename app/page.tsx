@@ -1,5 +1,31 @@
-import { redirect } from 'next/navigation';
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCWI } from '@/hooks/use-cwi';
 
 export default function RootPage() {
-  redirect('/markets');
+  const router = useRouter();
+  const { isResetOpenOnMarketsPage } = useCWI();
+
+  useEffect(() => {
+    if (isResetOpenOnMarketsPage) return;
+
+    const openOnMarketsPage = localStorage.getItem('openOnMarketsPage');
+    const shouldOpenMarketsPage =
+      openOnMarketsPage && JSON.parse(openOnMarketsPage);
+
+    if (shouldOpenMarketsPage) {
+      router.replace('/markets');
+    } else {
+      const lastVisitedMarket = localStorage.getItem('lastVisitedMarket');
+      if (lastVisitedMarket) {
+        router.replace(lastVisitedMarket);
+      } else {
+        router.replace('/perps/BTC');
+      }
+    }
+  }, [router, isResetOpenOnMarketsPage]);
+
+  return null;
 }

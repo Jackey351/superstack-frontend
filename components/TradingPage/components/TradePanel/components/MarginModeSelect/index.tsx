@@ -14,7 +14,7 @@ const MarginModeSelect: FC<{
   const leverageType = tradingToken.leverageType;
 
   const trigger = (
-    <Button variant="secondary" size="sm" className="flex-1 rounded-md">
+    <Button variant="secondary" size="sm" className="flex-1">
       <span className="text-[13px] text-slate-400">{t('Margin')}: </span>
       <span className="text-[13px]">
         {leverageType === LeverageType.CROSS ? t('Cross') : t('Isolated')}

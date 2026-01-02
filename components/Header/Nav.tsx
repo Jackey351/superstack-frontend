@@ -1,4 +1,5 @@
 import { portfolioTabAtom } from '@/app/portfolio/components/PortfolioPage';
+import { marketsPathAtom } from '@/app/markets/crypto';
 import { cn } from '@/lib/utils';
 import { useActiveWallet } from '@/context/wallet';
 import { useAtomValue } from 'jotai';
@@ -42,12 +43,11 @@ const Nav: FC<{
   const isMobile = useIsMobile();
   const { isResetOpenOnMarketsPage, setIsResetOpenOnMarketsPage } = useCWI();
   const portfolioTab = useAtomValue(portfolioTabAtom);
+  const marketsPath = useAtomValue(marketsPathAtom);
   const linkClassName =
     'text-left text-slate-500 transition-colors duration-200 hover:text-slate-50 cursor-pointer';
 
-  const marketsHref = pathname.startsWith('/markets/')
-    ? pathname
-    : lastVisitedMarket || '/markets/crypto';
+  const marketsHref = pathname.startsWith('/markets/') ? pathname : marketsPath;
 
   const navItems = useMemo<NavItem[]>(() => {
     return [
