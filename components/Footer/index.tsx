@@ -23,6 +23,7 @@ import { useActiveWallet } from '@/context/wallet';
 import AccountSelector from '../AccountSelector';
 import { useMisc } from '@/hooks/use-misc';
 import { cn } from '@/lib/utils';
+import AccountModeSwitch from './AccountModeSwitch';
 
 const Footer = memo(() => {
   // const pathname = usePathname();
@@ -70,6 +71,8 @@ const Footer = memo(() => {
               />
               <Separator orientation="vertical" className="bg-white-300 !h-4" />
               <Watchlist />
+              <Separator orientation="vertical" className="bg-white-300 !h-4" />
+              <AccountModeSwitch />
               {/* <Separator orientation="vertical" className="bg-white-300 !h-4" /> */}
               {/* <SpotPresetSelector
                 side={SpotPresetSide.BUY}

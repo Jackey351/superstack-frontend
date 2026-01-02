@@ -1126,5 +1126,13 @@
   "Repay Credit": "Repay Credit",
   "Outstanding Borrow": "Outstanding Borrow",
   "Remaining Borrow": "Remaining Borrow",
-  "outstanding_borrow": "{amount} {tokenName} outstanding"
+  "outstanding_borrow": "{amount} {tokenName} outstanding",
+  "Switch": "Switch",
+  "Unified Mode": "Unified Mode",
+  "Basic Mode": "Basic Mode",
+  "unified_mode_description": "In Unified Mode, your <s>margin-eligible assets</s> automatically count as collateral for trading—giving you higher buying power and a unified margin health.",
+  "switch_to_basic_mode_description": "You can switch back to Basic Mode anytime once liabilities are zero.",
+  "basic_mode_description": "Basic Mode does not support cross-margin yet, we’re working on it. To switch to Basic Mode, you must first clear all liabilities.",
+  "switch_to_unified_mode_description": "You can switch back to Unified Mode anytime.",
+  "unavailable_to_switch_to_basic_mode": "You currently have {amount} {tokenName} in outstanding liabilities—please repay before switching modes."
 }
