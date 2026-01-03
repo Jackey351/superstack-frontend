@@ -19,7 +19,10 @@ export const aggDecimalsAtom = atomWithStorage<Record<string, AggConfig>>(
   },
 );
 
-export const useHyperliquidOrderbook = (tokenId: string) => {
+export const useHyperliquidOrderbook = (
+  tokenId: string,
+  enabled: boolean = true,
+) => {
   const aggDecimals = useAtomValue(aggDecimalsAtom);
   const [books, setBooks] = useState<{
     bids: {
@@ -43,6 +46,7 @@ export const useHyperliquidOrderbook = (tokenId: string) => {
   }, [tokenId, aggDecimals]);
 
   useEffect(() => {
+    if (!enabled) return;
     if (!currentAgg) return;
 
     const options: L2BookParameters = { coin: tokenId };
@@ -70,7 +74,7 @@ export const useHyperliquidOrderbook = (tokenId: string) => {
       // cancelled = true;
       sub?.unsubscribe();
     };
-  }, [tokenId, currentAgg, setBooks]);
+  }, [tokenId, currentAgg, setBooks, enabled]);
 
   const setAggDecimals = useSetAtom(aggDecimalsAtom);
 
@@ -136,6 +140,15 @@ export const useHyperliquidOrderbook = (tokenId: string) => {
   );
 
   return useMemo(() => {
+    if (!enabled) {
+      return {
+        books: { bids: [], asks: [], wholeSize: [0, 0] as [number, number] },
+        options: null,
+        symbol: tokenId,
+        optionValue: 'null-1',
+        handleOptionChange: () => undefined,
+      };
+    }
     return {
       books,
       options,
@@ -143,5 +156,5 @@ export const useHyperliquidOrderbook = (tokenId: string) => {
       optionValue,
       handleOptionChange,
     };
-  }, [books, options, tokenId, optionValue, handleOptionChange]);
+  }, [books, options, tokenId, optionValue, handleOptionChange, enabled]);
 };

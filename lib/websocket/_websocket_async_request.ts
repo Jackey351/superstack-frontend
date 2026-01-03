@@ -24,6 +24,8 @@ interface PingRequest {
   type: 'ping';
 }
 
+const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+
 /**
  * Manages WebSocket requests to the API.
  * Handles request creation, sending, and mapping responses to their corresponding requests.
@@ -114,26 +116,60 @@ export class WebSocketAsyncRequest {
    * Sends a request to the API.
    * @returns A promise that resolves with the parsed JSON response body.
    */
-  async request(type: 'ping', signal?: AbortSignal): Promise<void>;
+  async request(
+    type: 'ping',
+    signal?: AbortSignal,
+    timeoutMs?: number,
+  ): Promise<void>;
   async request<T>(
     type: 'subscribe' | 'unsubscribe',
     payload: unknown,
     signal?: AbortSignal,
+    timeoutMs?: number,
   ): Promise<T>;
   async request<T>(
     type: 'subscribe' | 'unsubscribe' | 'ping',
     payload_or_signal?: unknown | AbortSignal,
-    maybeSignal?: AbortSignal,
+    signalOrTimeout?: AbortSignal | number,
+    timeoutMs?: number,
   ): Promise<T> {
-    const payload =
+    let payload =
       payload_or_signal instanceof AbortSignal ? undefined : payload_or_signal;
-    const signal =
+    let signal: AbortSignal | undefined =
       payload_or_signal instanceof AbortSignal
         ? payload_or_signal
-        : maybeSignal;
+        : signalOrTimeout instanceof AbortSignal
+          ? signalOrTimeout
+          : undefined;
+
+    if (type === 'ping') {
+      payload = undefined;
+      // For ping, the second argument is signal, third can be timeout
+      if (payload_or_signal instanceof AbortSignal) {
+        signal = payload_or_signal;
+      }
+      if (signalOrTimeout instanceof AbortSignal) {
+        signal = signalOrTimeout;
+      }
+      if (typeof signalOrTimeout === 'number' && timeoutMs === undefined) {
+        timeoutMs = signalOrTimeout;
+      }
+    }
+
+    const effectiveTimeoutMs =
+      timeoutMs === undefined ? DEFAULT_REQUEST_TIMEOUT_MS : timeoutMs;
+
+    const timeoutSignal =
+      effectiveTimeoutMs !== null
+        ? AbortSignal.timeout(effectiveTimeoutMs)
+        : undefined;
+    const finalSignal =
+      signal && timeoutSignal
+        ? mergeSignals(signal, timeoutSignal)
+        : (signal ?? timeoutSignal);
 
     // Reject the request if the signal is aborted
-    if (signal?.aborted) return Promise.reject(signal.reason);
+    if (finalSignal?.aborted) return Promise.reject(finalSignal.reason);
 
     // Create a request
     let id: string;
@@ -157,20 +193,20 @@ export class WebSocketAsyncRequest {
     }
 
     // Send the request
-    this.socket.send(JSON.stringify(request), signal);
+    this.socket.send(JSON.stringify(request), finalSignal);
     this.lastRequestTime = Date.now();
 
     // Wait for a response
     const { promise, resolve, reject } = Promise.withResolvers<T>();
     this.queue.push({ id, resolve, reject });
-    const onAbort = () => reject(signal?.reason);
-    signal?.addEventListener('abort', onAbort, { once: true });
+    const onAbort = () => reject(finalSignal?.reason);
+    finalSignal?.addEventListener('abort', onAbort, { once: true });
 
     return await promise.finally(() => {
       const index = this.queue.findLastIndex((item) => item.id === id);
       if (index !== -1) this.queue.splice(index, 1);
 
-      signal?.removeEventListener('abort', onAbort);
+      finalSignal?.removeEventListener('abort', onAbort);
     });
   }
 
@@ -181,6 +217,24 @@ export class WebSocketAsyncRequest {
     const id = JSON.stringify(sorted); // Also removes undefined
     return id;
   }
+}
+
+function mergeSignals(a: AbortSignal, b: AbortSignal): AbortSignal {
+  const controller = new AbortController();
+  const onAbort = (signal: AbortSignal) => () => {
+    controller.abort(signal.reason);
+  };
+  if (a.aborted) {
+    controller.abort(a.reason);
+    return controller.signal;
+  }
+  if (b.aborted) {
+    controller.abort(b.reason);
+    return controller.signal;
+  }
+  a.addEventListener('abort', onAbort(a), { once: true });
+  b.addEventListener('abort', onAbort(b), { once: true });
+  return controller.signal;
 }
 
 /** Deeply converts hexadecimal strings in an object/array to lowercase. */
