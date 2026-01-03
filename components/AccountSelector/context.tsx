@@ -63,6 +63,7 @@ export const AccountSelectorProvider: FC<{
   const [accountName, setAccountName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { isCrossMarginEnabled } = useCrossMargin();
+
   const [currentStep, setCurrentStep] = useState<CreateAccountStep>(
     isCrossMarginEnabled
       ? CreateAccountStep.SELECT_MODE
@@ -132,11 +133,15 @@ export const AccountSelectorProvider: FC<{
   useEffect(() => {
     if (!open) {
       setIsLoading(false);
-      setCurrentStep(CreateAccountStep.SELECT_MODE);
+      if (isCrossMarginEnabled) {
+        setCurrentStep(CreateAccountStep.SELECT_MODE);
+      } else {
+        setCurrentStep(CreateAccountStep.SET_ACCOUNT_NAME);
+      }
       setMode(null);
       setAccountName('');
     }
-  }, [open]);
+  }, [open, isCrossMarginEnabled]);
 
   return (
     <AccountSelectorContext.Provider

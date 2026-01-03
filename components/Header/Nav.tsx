@@ -109,12 +109,12 @@ const Nav: FC<{
         visible: !wallet || !!wallet?.isHyperliquidMainEthereumAddress,
         authRequired: true,
       },
-      // {
-      //   name: t('API'),
-      //   href: '/api',
-      //   visible: !wallet || !!wallet?.isHyperliquidMainEthereumAddress,
-      //   authRequired: false,
-      // },
+      {
+        name: t('API'),
+        href: '/api',
+        visible: !wallet || !!wallet?.isHyperliquidMainEthereumAddress,
+        authRequired: false,
+      },
       {
         name: t('Docs'),
         href: 'https://docs.superstack.xyz/',
