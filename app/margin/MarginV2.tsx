@@ -8,31 +8,21 @@ import { cn } from '@/lib/utils';
 import { BaseToken, TokenChain } from '@/services/OrderService/types';
 import { useTranslations } from 'next-intl';
 import { FC, useState } from 'react';
-import { AccountDetails, CreditStats } from './components';
-import BorrowActionsModal from './components/BorrowActions';
-import { BorrowActionsType } from './components/BorrowActions/context/types';
+import { AccountDetailsV2, MarginStatsV2 } from './components';
+import BorrowActionsModal from './components/BorrowActionsV2';
+import { BorrowActionsType } from './components/BorrowActionsV2/context/types';
 import { useQueryCrossMarginGeneralInfo } from './hooks/useQueryCrossMarginGeneralInfo';
+import { useCrossMargin } from '@/context/crossMargin';
 // import { useQueryCrossMarginOpenPositions } from './hooks/useQueryCrossMarginOpenPositions';
 
-const CreditV2: FC = () => {
-  // const query = useSearchParams();
+const MarginV2: FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<TradingTablesTabs>(
     TradingTablesTabs.Collateral,
   );
   const t = useTranslations();
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
-  // const { data: openPositions } = useQueryCrossMarginOpenPositions();
-
-  // const { myWaitList } = useWaitlist();
-
-  // if ((!myWaitList?.[0]?.status && !query.get('cm')) || IS_PROD_UAT_ENV) {
-  //   return (
-  //     <ConnectWalletProvider>
-  //       <Waitlist />
-  //     </ConnectWalletProvider>
-  //   );
-  // }
+  const { accountMode, requestSwitchToUnified } = useCrossMargin();
 
   return (
     <div
@@ -46,32 +36,55 @@ const CreditV2: FC = () => {
       <div className="flex w-full items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-medium">{t('Credit')}</h1>
-            <span className="flex h-6 items-center justify-center rounded-md border border-[#35F7FE]/4 bg-[#35F7FE]/12 p-2 text-sm leading-none font-medium text-[#35F7FE]/90">
-              Beta
-            </span>
+            <h1 className="text-2xl font-medium">{t('Margin')}</h1>
           </div>
           <p className="mt-1 text-sm text-slate-500">
             {t('Borrow USDC using crypto as collateral')}
           </p>
         </div>
         <div className="flex gap-2">
-          <BorrowActionsModal
-            type={BorrowActionsType.Borrow}
-            collateralToken={{
-              chain: TokenChain.HyperCore,
-              pairName: `UBTC_USDC`,
-            }}
-            borrowToken={BaseToken.HyperPerpsUSDC}
-            trigger={
-              <Button className="h-9 px-4 font-medium">{t('Borrow')}</Button>
-            }
-          />
+          {accountMode === 'basic' ? (
+            <Button
+              className="h-9 px-4 font-medium"
+              onClick={requestSwitchToUnified}
+            >
+              {t('Switch to Unified Mode to Borrow')}
+            </Button>
+          ) : (
+            <>
+              <BorrowActionsModal
+                type={BorrowActionsType.Borrow}
+                collateralToken={{
+                  chain: TokenChain.HyperCore,
+                  pairName: `UBTC_USDC`,
+                }}
+                borrowToken={BaseToken.HyperPerpsUSDC}
+                trigger={
+                  <Button className="h-9 px-4 font-medium">
+                    {t('Borrow')}
+                  </Button>
+                }
+              />
+              <BorrowActionsModal
+                type={BorrowActionsType.Repay}
+                collateralToken={{
+                  chain: TokenChain.HyperCore,
+                  pairName: `UBTC_USDC`,
+                }}
+                borrowToken={BaseToken.HyperPerpsUSDC}
+                trigger={
+                  <Button variant="secondary" className="h-9 px-4 font-medium">
+                    {t('Repay')}
+                  </Button>
+                }
+              />
+            </>
+          )}
         </div>
       </div>
 
-      <CreditStats data={generalInfo} isLoading={isLoadingGeneralInfo} />
-      <AccountDetails />
+      <MarginStatsV2 data={generalInfo} isLoading={isLoadingGeneralInfo} />
+      <AccountDetailsV2 />
       <div className="flex flex-1 flex-col">
         <div className="flex w-full flex-1 flex-col items-center">
           <CreditTablesProviderV2
@@ -89,4 +102,4 @@ const CreditV2: FC = () => {
   );
 };
 
-export default CreditV2;
+export default MarginV2;

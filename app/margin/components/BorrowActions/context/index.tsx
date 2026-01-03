@@ -29,8 +29,8 @@ import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info'
 import { BASE_TOKEN_LIST } from '@/services/OrderService/hooks/useToken/baseToken/baseTokenList';
 import { useCalculator } from './useCalculator';
 import { useSubmit } from './useSubmit';
-import { useQueryCrossMarginGeneralInfo } from '@/app/credit/hooks/useQueryCrossMarginGeneralInfo';
-import { useQueryCrossMarginOpenPositions } from '@/app/credit/hooks/useQueryCrossMarginOpenPositions';
+import { useQueryCrossMarginGeneralInfo } from '@/app/margin/hooks/useQueryCrossMarginGeneralInfo';
+import { useQueryCrossMarginOpenPositions } from '@/app/margin/hooks/useQueryCrossMarginOpenPositions';
 import { useAtomValue } from 'jotai';
 import { tokenListAtom } from '@/components/ActiveWallet/atoms';
 import { usePriceInfo } from './usePriceInfo';

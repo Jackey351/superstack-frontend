@@ -51,6 +51,14 @@ import { fetchVaultList } from './vaults';
 import { fetchWatchList } from './watchList';
 import { lighterService } from '@/services/lighter';
 import { fetchLighterProtocolVault, fetchLighterUserVault } from './lighter';
+import {
+  getAccountByIds,
+  getAccounts,
+  getGeneralInfo,
+  listSubaccounts,
+  questLoanAmount,
+  questRedeemAmount,
+} from './crossMargin';
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -263,9 +271,27 @@ declare module '@tanstack/react-query' {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           any,
         ]
-      | ['credit-margin-general-info']
-      | ['credit-margin-history']
-      | ['credit-margin-open-positions']
+      | ['cross-margin-history']
+      | ['cross-margin-open-positions']
+      // cross-margin service
+      | ['cross-margin-ping']
+      | ['cross-margin-health-check']
+      | ['cross-margin-status']
+      | [
+          'cross-margin-general-info',
+          Parameters<typeof getGeneralInfo> | undefined,
+        ]
+      | [
+          'cross-margin-quest-loan-amount',
+          Parameters<typeof questLoanAmount>[0],
+        ]
+      | [
+          'cross-margin-quest-redeem-amount',
+          Parameters<typeof questRedeemAmount>[0],
+        ]
+      | ['cross-margin-subaccounts', Parameters<typeof listSubaccounts>[0]]
+      | ['cross-margin-accounts', Parameters<typeof getAccounts>]
+      | ['cross-margin-accounts-by-ids', Parameters<typeof getAccountByIds>[0]]
       | ['fetchMyWaitlist', string]
       // lighter
       | ['lighter-perps-search']

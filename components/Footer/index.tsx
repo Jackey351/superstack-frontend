@@ -15,6 +15,8 @@ import SocialLinks from './SocialLinks';
 import Balance from './Balance';
 
 import Watchlist from '../WatchList';
+import AccountModeToggle from './AccountModeToggle';
+import { useCrossMargin } from '@/context/crossMargin';
 // import SpotPresetSelector from '../SpotPreset/SpotPresetSelector';
 // import { SpotPresetSide } from '../SpotPreset/formSchema';
 // import { TokenChain } from '@/services/OrderService/types';
@@ -29,6 +31,7 @@ const Footer = memo(() => {
   const query = useSearchParams();
   const { wallet } = useActiveWallet();
   const { accountName } = useMisc();
+  const { isCrossMarginEnabled } = useCrossMargin();
   const [accountSelectorOpen, setAccountSelectorOpen] = useState(false);
   const isWalletConnected = !!wallet?.solanaAddress;
 
@@ -70,6 +73,15 @@ const Footer = memo(() => {
               />
               <Separator orientation="vertical" className="bg-white-300 !h-4" />
               <Watchlist />
+              {isCrossMarginEnabled && (
+                <>
+                  <Separator
+                    orientation="vertical"
+                    className="bg-white-300 !h-4"
+                  />
+                  <AccountModeToggle />
+                </>
+              )}
               {/* <Separator orientation="vertical" className="bg-white-300 !h-4" /> */}
               {/* <SpotPresetSelector
                 side={SpotPresetSide.BUY}

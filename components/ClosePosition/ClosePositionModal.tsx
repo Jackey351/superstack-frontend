@@ -17,6 +17,8 @@ import SubmitButton from './SubmitButton';
 import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
 import { formatNumber } from '../DisplayNumber';
+import { Checkbox } from '../ui/checkbox';
+import { useCrossMargin } from '@/context/crossMargin';
 
 const ClosePositionModal: FC<{
   open?: boolean;
@@ -26,8 +28,15 @@ const ClosePositionModal: FC<{
 }> = ({ open, onOpenChange, trigger, entryPriceInUSD }) => {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(open);
+  const [repayCredit, setRepayCredit] = useState(false);
   const { form, tradingToken, isLongOrder, calculator, orderType } =
     useOrderService();
+  const { accountMode } = useCrossMargin();
+
+  // Mock data
+  const mockOutstandingBorrow = '60.320';
+  const mockRepayAmount = '10.32';
+  const mockRemainingDebt = '48.11';
   const payPriceInUSD = form.watch('core.pay.priceInUSD');
   const payAmountInNative = form.watch('core.pay.amountInNative');
   const initialValuesSet = useRef(false);
@@ -131,6 +140,46 @@ const ClosePositionModal: FC<{
               <Size />
             </form>
           </Form>
+          {accountMode === 'unified' && (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <Checkbox
+                    checked={repayCredit}
+                    onCheckedChange={(checked) =>
+                      setRepayCredit(checked === true)
+                    }
+                  />
+                  <span className="text-sm text-slate-50">
+                    {t('Repay Credit')}
+                  </span>
+                </label>
+                <span className="text-sm text-slate-500">
+                  {mockOutstandingBorrow} USDC {t('outstanding')}
+                </span>
+              </div>
+              {repayCredit && (
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-500">
+                      {t('Repay amount')}
+                    </span>
+                    <span className="text-sm text-slate-50">
+                      {mockRepayAmount} USDC
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-500">
+                      {t('Remaining debt')}
+                    </span>
+                    <span className="text-sm text-slate-50">
+                      {mockRemainingDebt} USDC
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           {!estimatedClosedPnL.isNaN() && (
             <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
               {t('Estimated_closed_PnL')}:{' '}

@@ -3,7 +3,7 @@ import { useActiveWallet } from '@/context/wallet';
 import { useEffect } from 'react';
 import { IS_PROD_UAT_ENV } from '@/constants';
 
-export const useQueryCrossMarginOpenPositions = ({
+export const useQueryCrossMarginHistory = ({
   enabled = true,
 }: {
   enabled?: boolean;
@@ -11,9 +11,9 @@ export const useQueryCrossMarginOpenPositions = ({
   const { wallet } = useActiveWallet();
 
   const { refetch, data, isLoading } = useQuery({
-    queryKey: ['credit-margin-open-positions'],
+    queryKey: ['cross-margin-history'],
     queryFn: () => undefined,
-    // queryFn: () => wallet?.getCrossMarginOpenPositions(),
+    // queryFn: () => wallet?.getCrossMarginHistory(),
     enabled:
       false && Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
   });
