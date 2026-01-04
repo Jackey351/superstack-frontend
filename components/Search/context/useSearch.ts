@@ -31,8 +31,8 @@ export enum SearchMode {
   All = 'All',
   Crypto = 'Crypto',
   Stocks = 'Stocks',
-  Commodities = 'Commodities',
-  Forex = 'Forex',
+  Commodities = 'Metals',
+  Forex = 'FX',
   Pools = 'Pools',
   Vaults = 'Vaults',
 }
@@ -77,6 +77,14 @@ export function useSearch() {
     isLoadingSpotsData: isLoadingHypercoreSpotsData,
   } = useSpotsData({
     chain: 'hypercore',
+  });
+  const {
+    spotsData: commoditiesSpotsData,
+    isLoadingSpotsData: isLoadingCommoditiesSpotsData,
+  } = useSpotsData({
+    chain: 'hypercore',
+    enabled: true,
+    category: 'commodities',
   });
   const fullVaultsData = useVaultOrStakeData();
   const navigate = useNavigate();
@@ -217,6 +225,11 @@ export function useSearch() {
 
     if (keywords) {
       hypercoreSpotsData.forEach((spot) => {
+        // Filter out commodities from crypto spot search
+        if (spot.categories?.includes('commodities')) {
+          return;
+        }
+
         const [displaySymbol] = getDisplaySymbolAndName(spot.symbol, spot.name);
         const isMatchSymbol = spot.symbol?.toLowerCase().includes(keywords);
         const isMatchDisplaySymbol = displaySymbol
@@ -306,6 +319,23 @@ export function useSearch() {
     }
     return data;
   }, [commoditiesTableData, query]);
+
+  const commoditiesSpotsFilteredData = useMemo(() => {
+    const data: SearchSpotData[] = [];
+    const keywords = trim(query ?? '').toLowerCase();
+
+    if (keywords) {
+      commoditiesSpotsData.forEach((spot) => {
+        const isMatchName = spot.name?.toLowerCase().includes(keywords);
+        const isMatchSymbol = spot.symbol.toLowerCase().includes(keywords);
+        const isMatchAddress = spot.tokenMint?.toLowerCase() === keywords;
+        if (isMatchName || isMatchSymbol || isMatchAddress) {
+          data.push(spot);
+        }
+      });
+    }
+    return data;
+  }, [commoditiesSpotsData, query]);
 
   const forexData = useMemo(() => {
     const data: Array<PerpsSearchTableData> = [];
@@ -416,6 +446,8 @@ export function useSearch() {
       commodities: {
         commoditiesData: commoditiesData || [],
         isLoadingCommoditiesData: false,
+        commoditiesSpotsData: commoditiesSpotsFilteredData || [],
+        isLoadingCommoditiesSpotsData: isLoadingCommoditiesSpotsData,
       },
       forex: {
         forexData: forexData || [],
