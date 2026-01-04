@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import {
   BaseToken,
   TokenChain,
@@ -15,7 +15,6 @@ import {
   BASE_TOKEN_HYPER_SPOT_USDC,
   BASE_TOKEN_HYPER_SPOT_USDE,
   BASE_TOKEN_HYPER_SPOT_USDH,
-  BASE_TOKEN_LIST,
   BASE_TOKEN_SOL,
   BASE_TOKEN_SOLANA_USDC,
   BASE_TOKEN_LIGHTER_PERPS_USDC,
@@ -27,7 +26,6 @@ import { usePositions } from '@/hooks/use-positions';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { truthy } from '@/lib/utils';
-import { isEqual } from 'lodash-es';
 
 export function useBaseTokenList(
   token: {
@@ -36,23 +34,15 @@ export function useBaseTokenList(
   },
   tradeSide: TradeSide,
 ) {
-  const [baseTokenList, setBaseTokenList] =
-    useState<TokenView[]>(BASE_TOKEN_LIST);
-
   const { solToUsdc, hypeToUsdc } = useCoinPrice();
-  const {
-    solBalance,
-    hyperUsdcBalance,
-    hypeBalance,
-    solanaUsdcBalance,
-    hyperSpotBalance,
-  } = useBalance();
+  const { solBalance, hypeBalance, solanaUsdcBalance, hyperSpotBalance } =
+    useBalance();
   const { hypercorePositionsData } = usePositions();
   const hyperPerps = useHyperPerps(token, tradeSide);
   const lighterPerps = useLighterPerps(token, tradeSide);
   const { hyperCoreMarketData } = useHyperliquidMarketData();
 
-  useEffect(() => {
+  const baseTokenList = useMemo<TokenView[]>(() => {
     const hyperSpotUSDE = getHyperliquidCoinInfo({
       pairName: 'USDE_USDC',
       hyperCoreMarketData,
@@ -118,26 +108,18 @@ export function useBaseTokenList(
       { ...BASE_TOKEN_LIGHTER_PERPS_USDC, ...lighterPerps },
       BASE_TOKEN_PLACEHOLDER,
     ].filter(truthy);
-    setBaseTokenList((prev) => {
-      if (isEqual(prev, newBaseTokenList)) {
-        return prev;
-      }
-      return newBaseTokenList;
-    });
+    return newBaseTokenList;
   }, [
-    hyperPerps,
     hypeBalance,
     hypeToUsdc,
+    hyperCoreMarketData,
+    hyperPerps,
     hyperSpotBalance,
-    hyperUsdcBalance,
+    hypercorePositionsData,
+    lighterPerps,
     solBalance,
     solToUsdc,
     solanaUsdcBalance,
-    token.chain,
-    tradeSide,
-    lighterPerps,
-    hypercorePositionsData,
-    hyperCoreMarketData,
   ]);
 
   return baseTokenList;
