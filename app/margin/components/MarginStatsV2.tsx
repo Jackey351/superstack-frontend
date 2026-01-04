@@ -10,10 +10,6 @@ export const MarginStatsV2 = ({
 }) => {
   const statItems = [
     {
-      label: 'TVL',
-      renderValue: () => <div className="text-xl">43,928,112 USDC</div>,
-    },
-    {
       label: 'Borrow Interest (Hourly)',
       renderValue: () => <div className="text-xl">0.00056%</div>,
     },
@@ -31,7 +27,7 @@ export const MarginStatsV2 = ({
           className={cn(
             'flex flex-col gap-1 px-4 py-3',
             'border-white-100 bg-card-gradient rounded-lg border',
-            'w-full md:w-[260px]',
+            'w-full md:w-[calc(25%-12px)]',
           )}
         >
           <span className="text-sm text-slate-500">{item.label}</span>

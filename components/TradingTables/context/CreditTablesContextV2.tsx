@@ -95,15 +95,17 @@ const interestHistoryData = [
 const collateralColumns: TradingTablesColumn[] = [
   {
     header: 'Coin',
+    headerClassName: 'w-1/4',
     cell: (row: (typeof collateralData)[0]) => (
       <div className="flex items-center gap-2">
         <PerpsIcon className="size-5 rounded-full" coin={row.coin} />
-        <span>{row.coin}</span>
+        <span className="font-sans text-sm">{row.coin}</span>
       </div>
     ),
   },
   {
     header: 'Balance',
+    headerClassName: 'w-1/4',
     cell: (row: (typeof collateralData)[0]) => (
       <span className={cn(!Number(row.balance) && 'text-slate-500')}>
         {row.balance}
@@ -112,6 +114,7 @@ const collateralColumns: TradingTablesColumn[] = [
   },
   {
     header: 'Value',
+    headerClassName: 'w-1/4',
     cell: (row: (typeof collateralData)[0]) => (
       <span className={cn(row.value === '0.00' && 'text-slate-500')}>
         ${row.value}
@@ -133,6 +136,7 @@ const collateralColumns: TradingTablesColumn[] = [
         </Tooltip>
       </div>
     ),
+    headerClassName: 'w-1/4',
     cell: (row: (typeof collateralData)[0]) => (
       <span
         className={cn(!Number(row.availableToWithdraw) && 'text-slate-500')}
@@ -147,14 +151,19 @@ const collateralColumns: TradingTablesColumn[] = [
 const orderHistoryColumns: TradingTablesColumn[] = [
   {
     header: 'Time',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof orderHistoryData)[0]) => <span>{row.time}</span>,
   },
   {
     header: 'Action',
-    cell: (row: (typeof orderHistoryData)[0]) => <span>{row.action}</span>,
+    headerClassName: 'w-1/3',
+    cell: (row: (typeof orderHistoryData)[0]) => (
+      <span className="font-sans text-sm">{row.action}</span>
+    ),
   },
   {
     header: 'Amount',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof orderHistoryData)[0]) => <span>{row.amount}</span>,
   },
 ];
@@ -163,19 +172,22 @@ const orderHistoryColumns: TradingTablesColumn[] = [
 const interestHistoryColumns: TradingTablesColumn[] = [
   {
     header: 'Time',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof interestHistoryData)[0]) => <span>{row.time}</span>,
   },
   {
     header: 'Coin',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof interestHistoryData)[0]) => (
       <div className="flex items-center gap-2">
         <PerpsIcon className="size-5 rounded-full" coin={row.coin} />
-        <span>{row.coin}</span>
+        <span className="font-sans text-sm">{row.coin}</span>
       </div>
     ),
   },
   {
     header: 'Interest Paid',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof interestHistoryData)[0]) => (
       <span>{row.interestPaid}</span>
     ),

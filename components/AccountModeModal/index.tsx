@@ -30,7 +30,7 @@ const AccountModeModal: FC<AccountModeModalProps> = ({
 
   return (
     <Dialog open={type !== null} onOpenChange={onClose}>
-      <DialogContent className="bg-white-100-gradient border-white-200 w-[400px] border backdrop-blur-[50px]">
+      <DialogContent className="bg-white-100-gradient border-white-200 w-[400px] border p-5 backdrop-blur-[50px]">
         {displayType === 'unified' ? (
           <>
             <DialogHeader>
@@ -64,10 +64,7 @@ const AccountModeModal: FC<AccountModeModalProps> = ({
             </p>
           </>
         )}
-        <Button
-          className="mt-2 w-full bg-[#0092ff] text-white hover:bg-[#0092ff]/90"
-          onClick={onConfirm}
-        >
+        <Button className="mt-2 h-10 w-full rounded-full" onClick={onConfirm}>
           Switch
         </Button>
       </DialogContent>
