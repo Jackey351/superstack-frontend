@@ -43,8 +43,8 @@ export const AccountDetailsV2 = () => {
   ];
 
   return (
-    <div className="mt-5">
-      <h2 className="mb-4 text-lg font-medium">Account Details</h2>
+    <div className="mt-6">
+      <h2 className="mb-3 text-lg">Account Details</h2>
       <div className="flex flex-wrap gap-4">
         {statItems.map((item) => (
           <div
@@ -52,7 +52,7 @@ export const AccountDetailsV2 = () => {
             className={cn(
               'flex flex-col gap-1 px-4 py-3',
               'border-white-100 bg-card-gradient rounded-lg border',
-              'w-full md:w-[260px]',
+              'w-full md:flex-1',
             )}
           >
             <span className="text-sm text-slate-500">{item.label}</span>

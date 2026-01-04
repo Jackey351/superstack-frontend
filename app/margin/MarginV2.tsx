@@ -36,9 +36,9 @@ const MarginV2: FC = () => {
       <div className="flex w-full items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-medium">{t('Margin')}</h1>
+            <h1 className="text-2xl">{t('Margin')}</h1>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-2 text-slate-500">
             {t('Borrow USDC using crypto as collateral')}
           </p>
         </div>
@@ -93,7 +93,7 @@ const MarginV2: FC = () => {
             setActiveTab={setActiveSubTab}
           >
             <CreditTablesV2
-              className={cn('h-full min-h-[400px]', 'mt-5 w-full flex-1')}
+              className={cn('h-full min-h-[400px]', 'mt-4 w-full flex-1')}
             />
           </CreditTablesProviderV2>
         </div>

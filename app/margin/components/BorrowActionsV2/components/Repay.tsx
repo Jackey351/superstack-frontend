@@ -12,6 +12,7 @@ import {
 import { useAtomValue } from 'jotai';
 import { tokenListAtom } from '@/components/ActiveWallet/atoms';
 import PerpsIcon from '@/components/PerpsIcon';
+import WalletIcon from '@/public/wallet.svg';
 
 const PERCENTAGE_OPTIONS = [25, 50, 75, 100];
 
@@ -25,9 +26,6 @@ const Repay = () => {
   } = useBorrowActionsContext();
   const tokenList = useAtomValue(tokenListAtom);
   const [amount, setAmount] = useState('');
-  const [selectedPercentage, setSelectedPercentage] = useState<number | null>(
-    null,
-  );
 
   // Mock data
   const mockBalance = '150.42';
@@ -53,7 +51,7 @@ const Repay = () => {
   }, [tokenList, repaySelectedToken, setRepaySelectedTokenId]);
 
   const handlePercentageClick = (percentage: number) => {
-    setSelectedPercentage(percentage);
+    setAmount(((parseFloat(mockTotalDebt) * percentage) / 100).toFixed(6));
     const calculatedAmount = (
       (parseFloat(mockTotalDebt) * percentage) /
       100
@@ -63,70 +61,70 @@ const Repay = () => {
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      {/* Amount Input */}
-      <div className="rounded-lg border border-white/5 bg-black/40 p-4">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm text-slate-500">{t('Repay Amount')}</span>
-          <div className="flex items-center gap-1 text-sm text-slate-500">
-            <span>⊟</span>
-            <span>{mockBalance}</span>
+      <div className="flex flex-col gap-2">
+        {/* Amount Input */}
+        <div className="rounded-lg border border-white/5 bg-black/40 p-3 pb-2">
+          <div className="mb-1 flex items-center justify-between">
+            <span className="text-xs text-slate-500">{t('Repay Amount')}</span>
+            <div className="flex items-center gap-1 text-xs text-slate-500">
+              <WalletIcon className="size-3" />
+              <span>{mockBalance}</span>
+            </div>
+          </div>
+          <div className="flex items-center justify-between">
+            <input
+              type="text"
+              value={amount}
+              onChange={(e) => {
+                setAmount(e.target.value);
+              }}
+              placeholder="0"
+              className="w-full bg-transparent text-xl text-slate-50 outline-none placeholder:text-slate-500"
+            />
+            <Select
+              value={selectedToken.id}
+              onValueChange={(value) => {
+                const token = availableTokens.find((t) => t.id === value);
+                if (token) setSelectedToken(token);
+              }}
+            >
+              <SelectTrigger className="h-auto w-auto gap-2 border-none bg-transparent p-0 text-base hover:bg-transparent focus:ring-0">
+                <div className="flex items-center gap-2">
+                  <PerpsIcon coin="USDC" className="size-5" />
+                  <span className="text-lg text-slate-50">
+                    {selectedToken.name}
+                  </span>
+                </div>
+              </SelectTrigger>
+              <SelectContent align="end">
+                {availableTokens.map((token) => (
+                  <SelectItem key={token.id} value={token.id}>
+                    <div className="flex items-center gap-2">
+                      <PerpsIcon coin="USDC" className="size-5" />
+                      <span>{token.name}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
-        <div className="flex items-center justify-between">
-          <input
-            type="text"
-            value={amount}
-            onChange={(e) => {
-              setAmount(e.target.value);
-              setSelectedPercentage(null);
-            }}
-            placeholder="0"
-            className="w-full bg-transparent text-2xl text-slate-50 outline-none placeholder:text-slate-600"
-          />
-          <Select
-            value={selectedToken.id}
-            onValueChange={(value) => {
-              const token = availableTokens.find((t) => t.id === value);
-              if (token) setSelectedToken(token);
-            }}
-          >
-            <SelectTrigger className="h-auto w-auto gap-2 border-none bg-transparent p-0 text-base focus:ring-0">
-              <div className="flex items-center gap-2">
-                <PerpsIcon coin="USDC" className="size-6" />
-                <span className="text-slate-50">{selectedToken.name}</span>
-              </div>
-            </SelectTrigger>
-            <SelectContent align="end">
-              {availableTokens.map((token) => (
-                <SelectItem key={token.id} value={token.id}>
-                  <div className="flex items-center gap-2">
-                    <PerpsIcon coin="USDC" className="size-4" />
-                    <span>{token.name}</span>
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
 
-      {/* Percentage Buttons */}
-      <div className="grid grid-cols-4 gap-2">
-        {PERCENTAGE_OPTIONS.map((percentage) => (
-          <button
-            type="button"
-            key={percentage}
-            onClick={() => handlePercentageClick(percentage)}
-            className={cn(
-              'rounded-lg border border-white/10 py-2 text-sm transition-colors',
-              selectedPercentage === percentage
-                ? 'border-[#0092ff] bg-[#0092ff]/10 text-[#0092ff]'
-                : 'text-slate-400 hover:border-white/20',
-            )}
-          >
-            {percentage}%
-          </button>
-        ))}
+        {/* Percentage Buttons */}
+        <div className="grid grid-cols-4 gap-2">
+          {PERCENTAGE_OPTIONS.map((percentage) => (
+            <button
+              type="button"
+              key={percentage}
+              onClick={() => handlePercentageClick(percentage)}
+              className={cn(
+                'bg-white-200 border-white-100 hover:bg-white-300 h-8 cursor-pointer rounded-lg border text-sm text-slate-50 transition-colors',
+              )}
+            >
+              {percentage}%
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Info Rows */}
