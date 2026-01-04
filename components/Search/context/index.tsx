@@ -63,6 +63,8 @@ export const SearchContext = createContext<{
     commodities: {
       commoditiesData: PerpsSearchTableData[];
       isLoadingCommoditiesData: boolean;
+      commoditiesSpotsData: SearchSpotData[];
+      isLoadingCommoditiesSpotsData: boolean;
     };
     forex: {
       forexData: PerpsSearchTableData[];
@@ -108,6 +110,8 @@ export const SearchContext = createContext<{
     commodities: {
       commoditiesData: [],
       isLoadingCommoditiesData: false,
+      commoditiesSpotsData: [],
+      isLoadingCommoditiesSpotsData: false,
     },
     forex: {
       forexData: [],

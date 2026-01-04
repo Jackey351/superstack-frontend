@@ -21,9 +21,11 @@ export const useSpotTableData = (
   {
     filterCustom,
     filterPeriod,
+    category: propCategory,
   }: {
     filterPeriod: SpotTimeframe;
     filterCustom: ReturnType<typeof useFilterCustom>[0];
+    category?: string;
   },
   {
     offset = 0,
@@ -52,6 +54,13 @@ export const useSpotTableData = (
   const [accumulatedData, setAccumulatedData] = useState<SpotData[]>([]);
   const spotAssetData = useAtomValue(spotAssetAtom);
 
+  // Use prop category if provided, otherwise use filter category
+  const effectiveCategory =
+    propCategory ||
+    (filterCustom.spots.category && filterCustom.spots.category !== 'all'
+      ? filterCustom.spots.category
+      : undefined);
+
   const {
     data: _spotHypercoreData,
     isLoading: spotHypercoreLoading,
@@ -66,6 +75,7 @@ export const useSpotTableData = (
           filterCustom.spots.chains.length > 0
             ? filterCustom.spots.chains.join(',')
             : undefined,
+        category: effectiveCategory,
         market_cap_min: filterCustom.spots.mcap.min,
         market_cap_max: filterCustom.spots.mcap.max,
         fdv_min: filterCustom.spots.fdv.min,
@@ -190,8 +200,6 @@ export const useSpotTableData = (
     setAccumulatedData([]);
   }, [selectedChain, filterPeriod, filterCustom]);
 
-  const category = filterCustom.spots.category;
-
   const finalData = useMemo(() => {
     const data =
       accumulatedData.length > 0
@@ -203,17 +211,20 @@ export const useSpotTableData = (
     if (!data) return data;
 
     // Apply category filter on frontend
-    if (category && category !== 'all') {
-      return data.filter((item) => item.categories?.includes(category));
+    if (effectiveCategory && effectiveCategory !== 'all') {
+      return data.filter((item) =>
+        item.categories?.includes(effectiveCategory),
+      );
     }
 
-    return data;
+    // Filter out commodities from the default crypto view (when no specific category is set)
+    return data.filter((item) => !item.categories?.includes('commodities'));
   }, [
     accumulatedData,
     selectedChain,
     spotHypercoreData,
     spotSolanaData,
-    category,
+    effectiveCategory,
   ]);
 
   const currentPageData =

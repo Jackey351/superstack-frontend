@@ -27,6 +27,14 @@ const Home = () => {
   } = useSpotsData({ chain: 'hypercore' });
   const { spotsData: solanaData, isLoadingSpotsData: isLoadingSolanasData } =
     useSpotsData({ chain: 'solana', enabled: !IS_PROD_UAT_ENV });
+  const {
+    spotsData: commoditiesSpotsData,
+    isLoadingSpotsData: isLoadingCommoditiesSpotsData,
+  } = useSpotsData({
+    chain: 'hypercore',
+    enabled: true,
+    category: 'commodities',
+  });
   const { perpsData } = usePerpsSearchTableData({
     refetchOnMount: false,
   });
@@ -42,10 +50,9 @@ const Home = () => {
     refetchOnMount: false,
     asset: AssetType.Forex,
   });
-  const spotsData = [
-    ...hypercoreData,
-    ...(IS_PROD_UAT_ENV ? [] : solanaData),
-  ].sort((a, b) => b.volume24h - a.volume24h);
+  const spotsData = [...hypercoreData, ...(IS_PROD_UAT_ENV ? [] : solanaData)]
+    .filter((spot) => !spot.categories?.includes('commodities'))
+    .sort((a, b) => b.volume24h - a.volume24h);
 
   const vaultsData = useVaultOrStakeData();
   const isLoadingSpotsData = isLoadingHypercoreData && isLoadingSolanasData;
@@ -157,27 +164,38 @@ const Home = () => {
             <SpotPerpsToggle
               mode={commoditiesSubMode}
               onChange={setCommoditiesSubMode}
-              disableSpot={true}
-              spotTooltip="Coming Soon"
             />
           </div>
 
           <div className="flex h-full flex-1 flex-col">
-            <PerpsTable
-              scrollable={true}
-              perpsData={
-                commoditiesData.slice(0, 20) as (PerpsSearchTableData &
-                  PerpsTableDataWithExtra)[]
-              }
-              isLoading={false}
-              highlightedRowIndex={
-                highlightedType === 'commodities'
-                  ? highlightedRowIndex
-                  : undefined
-              }
-              handleHoverOnRow={handleHoverOnRow('commodities')}
-              highlightedSource={highlightedSource}
-            />
+            {commoditiesSubMode === 'spot' ? (
+              <SpotTable
+                scrollable={true}
+                spotsData={commoditiesSpotsData.slice(0, 20)}
+                isLoading={isLoadingCommoditiesSpotsData}
+                highlightedRowIndex={
+                  highlightedType === 'spot' ? highlightedRowIndex : undefined
+                }
+                handleHoverOnRow={handleHoverOnRow('spot')}
+                highlightedSource={highlightedSource}
+              />
+            ) : (
+              <PerpsTable
+                scrollable={true}
+                perpsData={
+                  commoditiesData.slice(0, 20) as (PerpsSearchTableData &
+                    PerpsTableDataWithExtra)[]
+                }
+                isLoading={false}
+                highlightedRowIndex={
+                  highlightedType === 'commodities'
+                    ? highlightedRowIndex
+                    : undefined
+                }
+                handleHoverOnRow={handleHoverOnRow('commodities')}
+                highlightedSource={highlightedSource}
+              />
+            )}
           </div>
         </>
       )}

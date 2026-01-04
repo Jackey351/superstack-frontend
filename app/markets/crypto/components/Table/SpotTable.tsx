@@ -22,9 +22,11 @@ import { SpotMobileTable } from './SpotMobileTable';
 export const SpotTable = ({
   initialData,
   columnStates,
+  category,
 }: {
   initialData?: SpotData[];
   columnStates?: Record<string, boolean | undefined>;
+  category?: string;
 }) => {
   const isMobile = useIsMobile();
   const [offset, setOffset] = useState(0);
@@ -43,7 +45,7 @@ export const SpotTable = ({
   const { spotData, spotLoading, hasMore, isLoadingMore, hasLoadMoreError } =
     useSpotTableData(
       selectedChain,
-      { filterCustom, filterPeriod },
+      { filterCustom, filterPeriod, category },
       {
         offset: offset,
         initialData,
