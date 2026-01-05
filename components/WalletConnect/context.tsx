@@ -1,6 +1,6 @@
 import { reflinkCodeAtom } from '@/context/referral';
-import { useActiveWallet } from '@/context/wallet';
-import { useEventCallback } from '@/hooks/use-event-callback';
+// import { useActiveWallet } from '@/context/wallet';
+// import { useEventCallback } from '@/hooks/use-event-callback';
 import { useRefLink } from '@/hooks/use-ref-link';
 import { useAtom } from 'jotai';
 
@@ -34,9 +34,9 @@ export const WalletConnectProvider: FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [unLoggedIn, setUnLoggedIn] = useState(false);
-  const { connect } = useActiveWallet();
-  const connectFunc = useEventCallback(() => connect());
+  // const [unLoggedIn, setUnLoggedIn] = useState(false);
+  // const { connect } = useActiveWallet();
+  // const connectFunc = useEventCallback(() => connect());
   const [innerWalletState, setInnerWalletState] = useState<{
     client: WalletClient | null;
     isLoading: boolean;
@@ -69,19 +69,19 @@ export const WalletConnectProvider: FC<{
     // }
   }, [innerWalletState, reflinkCode, bindReflinkData]);
 
-  useEffect(() => {
-    fetch('https://wallet-service.superstack.xyz/session', {
-      credentials: 'include',
-    }).then((res) => {
-      setUnLoggedIn(!res.ok);
-    });
-  }, []);
+  // useEffect(() => {
+  //   fetch('https://wallet-service.superstack.xyz/session', {
+  //     credentials: 'include',
+  //   }).then((res) => {
+  //     setUnLoggedIn(!res.ok);
+  //   });
+  // }, []);
 
-  useEffect(() => {
-    if (unLoggedIn) {
-      connectFunc();
-    }
-  }, [connectFunc, unLoggedIn]);
+  // useEffect(() => {
+  //   if (unLoggedIn) {
+  //     connectFunc();
+  //   }
+  // }, [connectFunc, unLoggedIn]);
   useEffect(() => {
     const handleShowLoginModal = (
       e: CustomEvent<{
@@ -89,11 +89,12 @@ export const WalletConnectProvider: FC<{
         isLoading?: boolean;
         onClose?: () => void;
         onLogin?: (walletInfo: WalletInfo) => void;
+        hideLoginModal?: boolean;
       }>,
     ) => {
       const walletServiceBaseUrl =
         process.env.NEXT_PUBLIC_WALLET_BASE_URL ??
-        'https://wallet-service.test.superstack.xyz';
+        'https://wallet-service.superstack.xyz';
       if (walletServiceBaseUrl) {
         try {
           // Override the SDK client baseURL in case it was initialized with the legacy host
@@ -117,10 +118,12 @@ export const WalletConnectProvider: FC<{
       };
 
       setInnerWalletState(state);
-      const urlParams = new URLSearchParams(window.location.search);
-      const walletOauthProvider = urlParams.get('wallet_oauth_provider');
-      if (!walletOauthProvider) {
-        setIsOpen(true);
+      if (!e.detail.hideLoginModal) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const walletOauthProvider = urlParams.get('wallet_oauth_provider');
+        if (!walletOauthProvider && !localStorage.getItem('userId')) {
+          setIsOpen(true);
+        }
       }
     };
     const handleHideModal = () => {
