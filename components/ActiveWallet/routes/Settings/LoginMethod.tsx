@@ -38,6 +38,13 @@ const LoginMethod = () => {
     );
     if (res) {
       setEmail(Object.values(res)[0]);
+    } else {
+      const res = walletInfo?.social_links.find(
+        (item) => Object.keys(item)[0] === 'GoogleAccountEmail',
+      );
+      if (res) {
+        setEmail(Object.values(res)[0]);
+      }
     }
   }, [walletInfo?.social_links]);
 
@@ -61,6 +68,9 @@ const LoginMethod = () => {
 
   const walletCount = useMemo(() => {
     const socialLinks = walletInfo?.social_links as Record<string, string>[];
+    if (!socialLinks) {
+      return;
+    }
     const array1: string[] = [];
     socialLinks.forEach((item) => {
       array1.push(Object.keys(item)[0]);

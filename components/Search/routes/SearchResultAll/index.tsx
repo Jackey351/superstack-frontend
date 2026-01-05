@@ -15,7 +15,7 @@ const SearchResultAll = () => {
     return [
       ...searchResult.crypto.spotsData,
       ...searchResult.commodities.commoditiesSpotsData,
-    ];
+    ].sort((a, b) => b.volume24h - a.volume24h);
   }, [
     searchResult.commodities.commoditiesSpotsData,
     searchResult.crypto.spotsData,
@@ -55,49 +55,57 @@ const SearchResultAll = () => {
     isFilledState: true,
   });
 
-  if (
-    allSpotsData.length === 0 &&
-    allPerpsData.length === 0 &&
-    !searchResult.crypto.isLoadingSpotsData
-  ) {
+  const hasSpotResults = spotsDataLimited.length > 0;
+  const hasPerpsResults = perpsDataLimited.length > 0;
+  const isLoading = searchResult.crypto.isLoadingSpotsData;
+
+  if (!hasSpotResults && !hasPerpsResults && !isLoading) {
     return <TokenTableEmptyPlaceholder />;
   }
 
   return (
     <div className="flex flex-col overflow-y-auto">
       <div className="flex h-full flex-1 flex-col gap-4">
-        {/* Spot Section */}
-        <div className="flex flex-1 flex-col">
-          <div className="px-4 py-2 text-sm text-slate-50">Spot</div>
-          <SpotTable
-            scrollable={false}
-            spotsData={spotsDataLimited}
-            isLoading={searchResult.crypto.isLoadingSpotsData}
-            highlightedRowIndex={
-              highlightedType === 'spot' ? highlightedRowIndex : undefined
-            }
-            handleHoverOnRow={handleHoverOnRow('spot')}
-            highlightedSource={highlightedSource}
-          />
-        </div>
+        {/* Spot Section - only show if there are results */}
+        {hasSpotResults && (
+          <div className="flex flex-1 flex-col">
+            <div className="px-4 pt-3 pb-2 text-sm text-slate-50">Spot</div>
+            <SpotTable
+              scrollable={false}
+              spotsData={spotsDataLimited}
+              isLoading={isLoading}
+              highlightedRowIndex={
+                highlightedType === 'spot' ? highlightedRowIndex : undefined
+              }
+              handleHoverOnRow={handleHoverOnRow('spot')}
+              highlightedSource={highlightedSource}
+            />
+          </div>
+        )}
 
-        {/* Perps Section */}
-        <div className="flex flex-1 flex-col">
-          <div className="px-4 py-2 text-sm text-slate-50">Perps</div>
-          <PerpsTable
-            scrollable={false}
-            perpsData={
-              perpsDataLimited as (PerpsSearchTableData &
-                PerpsTableDataWithExtra)[]
-            }
-            isLoading={false}
-            highlightedRowIndex={
-              highlightedType === 'perps' ? highlightedRowIndex : undefined
-            }
-            handleHoverOnRow={handleHoverOnRow('perps')}
-            highlightedSource={highlightedSource}
-          />
-        </div>
+        {/* Perps Section - only show if there are results */}
+        {hasPerpsResults && (
+          <div className="flex flex-1 flex-col">
+            <div
+              className={`px-4 pb-2 text-sm text-slate-50 ${!hasSpotResults ? 'pt-3' : ''}`}
+            >
+              Perps
+            </div>
+            <PerpsTable
+              scrollable={false}
+              perpsData={
+                perpsDataLimited as (PerpsSearchTableData &
+                  PerpsTableDataWithExtra)[]
+              }
+              isLoading={false}
+              highlightedRowIndex={
+                highlightedType === 'perps' ? highlightedRowIndex : undefined
+              }
+              handleHoverOnRow={handleHoverOnRow('perps')}
+              highlightedSource={highlightedSource}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

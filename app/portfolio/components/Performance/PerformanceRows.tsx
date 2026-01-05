@@ -150,7 +150,7 @@ export const PnlRow = ({
               {type !== 'vaultsAccount' && (
                 <PNLShare
                   trigger={
-                    <ShareIcon className="hover:text-blue size-5 cursor-pointer text-slate-500 transition-colors duration-200 hover:brightness-120" />
+                    <ShareIcon className="size-5 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50 hover:brightness-120" />
                   }
                   open={pnlShareModalOpen}
                   onOpenChange={(isOpen) => {

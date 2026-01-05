@@ -105,10 +105,7 @@ const Home = () => {
   });
 
   const finalSpotsData = useMemo(() => {
-    const data = [
-      ...hypercoreData,
-      ...(IS_PROD_UAT_ENV ? [] : solanaData),
-    ].sort((a, b) => b.volume24h - a.volume24h);
+    const data = spotsData;
 
     if (!data) return data;
 
@@ -123,12 +120,7 @@ const Home = () => {
     }
 
     return data;
-  }, [
-    filterCustom.spots.category,
-    filterCustom.spots.chains,
-    hypercoreData,
-    solanaData,
-  ]);
+  }, [filterCustom.spots.category, filterCustom.spots.chains, spotsData]);
 
   const finalPerpsData = useMemo(() => {
     const data = perpsData.sort((a, b) => b.dayNtlVlm - a.dayNtlVlm);
@@ -143,8 +135,9 @@ const Home = () => {
   }, [filter.chains, perpsData]);
 
   const finalStocksData = useMemo(() => {
-    const data = stocksData.slice(0, 20) as (PerpsSearchTableData &
-      PerpsTableDataWithExtra)[];
+    const data = stocksData
+      .sort((a, b) => b.dayNtlVlm - a.dayNtlVlm)
+      .slice(0, 20) as (PerpsSearchTableData & PerpsTableDataWithExtra)[];
 
     const chains = stocksFilter.chains;
     if (chains.length > 0) {
@@ -156,7 +149,9 @@ const Home = () => {
   }, [stocksData, stocksFilter.chains]);
 
   const finalCommoditiesSpotsData = useMemo(() => {
-    const data = commoditiesSpotsData.slice(0, 20);
+    const data = commoditiesSpotsData
+      .sort((a, b) => b.volume24h - a.volume24h)
+      .slice(0, 20);
 
     if (!data) return data;
 
@@ -169,8 +164,9 @@ const Home = () => {
   }, [commoditiesSpotsData, filterCustom.spots.chains]);
 
   const finalCommoditiesPerpsData = useMemo(() => {
-    const data = commoditiesData.slice(0, 20) as (PerpsSearchTableData &
-      PerpsTableDataWithExtra)[];
+    const data = commoditiesData
+      .sort((a, b) => b.dayNtlVlm - a.dayNtlVlm)
+      .slice(0, 20) as (PerpsSearchTableData & PerpsTableDataWithExtra)[];
 
     const chains = commoditiesFilter.chains;
     if (chains.length > 0) {
@@ -182,8 +178,9 @@ const Home = () => {
   }, [commoditiesData, commoditiesFilter.chains]);
 
   const finalForexData = useMemo(() => {
-    const data = forexData.slice(0, 20) as (PerpsSearchTableData &
-      PerpsTableDataWithExtra)[];
+    const data = forexData
+      .sort((a, b) => b.dayNtlVlm - a.dayNtlVlm)
+      .slice(0, 20) as (PerpsSearchTableData & PerpsTableDataWithExtra)[];
 
     const chains = forexFilter.chains;
     if (chains.length > 0) {
@@ -198,24 +195,21 @@ const Home = () => {
     <div className="flex flex-col overflow-y-auto">
       {mode === SearchMode.Crypto && (
         <>
-          {/* Spot/Perps Toggle */}
-          <div className="border-white-100 flex justify-start gap-3 border-b px-4 py-2">
+          {/* Filters */}
+          <div className="border-white-100 flex items-center justify-start gap-3 border-b px-4 py-2.5">
+            {cryptoSubMode === 'spot' ? (
+              <ChainSelector isSearch />
+            ) : (
+              <PerpsChainSelector filterAtom={perpsSearchFilterAtom} />
+            )}
             <SpotPerpsToggle mode={cryptoSubMode} onChange={setCryptoSubMode} />
-            <div className="h-full w-[1px] bg-white/5"></div>
-            <div className="flex items-center gap-3">
-              {cryptoSubMode === 'spot' ? (
-                <ChainSelector isSearch />
-              ) : (
-                <PerpsChainSelector filterAtom={perpsSearchFilterAtom} />
-              )}
-              {cryptoSubMode === 'spot' ? (
-                <div className="hidden items-center gap-3 md:flex">
-                  <SpotCategorySelector isSearch />
-                </div>
-              ) : (
-                <PerpsCategorySelector filterAtom={perpsSearchFilterAtom} />
-              )}
-            </div>
+            {cryptoSubMode === 'spot' ? (
+              <div className="hidden items-center gap-3 md:flex">
+                <SpotCategorySelector isSearch />
+              </div>
+            ) : (
+              <PerpsCategorySelector filterAtom={perpsSearchFilterAtom} />
+            )}
           </div>
 
           {cryptoSubMode === 'spot' ? (
@@ -253,22 +247,19 @@ const Home = () => {
 
       {mode === SearchMode.Stocks && (
         <>
-          {/* Spot/Perps Toggle */}
-          <div className="border-white-100 flex justify-start gap-3 border-b px-4 py-2">
+          {/* Filters */}
+          <div className="border-white-100 flex items-center justify-start gap-3 border-b px-4 py-2.5">
+            {stocksSubMode === 'spot' ? (
+              <ChainSelector isSearch />
+            ) : (
+              <PerpsChainSelector filterAtom={stocksSearchFilterAtom} />
+            )}
             <SpotPerpsToggle
               mode={stocksSubMode}
               onChange={setStocksSubMode}
               disableSpot={true}
               spotTooltip="Coming Soon"
             />
-            <div className="h-full w-[1px] bg-white/5"></div>
-            <div className="flex items-center gap-3">
-              {stocksSubMode === 'spot' ? (
-                <ChainSelector isSearch />
-              ) : (
-                <PerpsChainSelector filterAtom={stocksSearchFilterAtom} />
-              )}
-            </div>
           </div>
 
           <div className="flex h-full flex-1 flex-col">
@@ -288,20 +279,17 @@ const Home = () => {
 
       {mode === SearchMode.Commodities && (
         <>
-          {/* Spot/Perps Toggle */}
-          <div className="border-white-100 flex justify-start gap-3 border-b px-4 py-2">
+          {/* Filters */}
+          <div className="border-white-100 flex items-center justify-start gap-3 border-b px-4 py-2.5">
+            {commoditiesSubMode === 'spot' ? (
+              <ChainSelector isSearch />
+            ) : (
+              <PerpsChainSelector filterAtom={commoditiesSearchFilterAtom} />
+            )}
             <SpotPerpsToggle
               mode={commoditiesSubMode}
               onChange={setCommoditiesSubMode}
             />
-            <div className="h-full w-[1px] bg-white/5"></div>
-            <div className="flex items-center gap-3">
-              {commoditiesSubMode === 'spot' ? (
-                <ChainSelector isSearch />
-              ) : (
-                <PerpsChainSelector filterAtom={commoditiesSearchFilterAtom} />
-              )}
-            </div>
           </div>
 
           <div className="flex h-full flex-1 flex-col">
@@ -339,22 +327,19 @@ const Home = () => {
 
       {mode === SearchMode.Forex && (
         <>
-          {/* Spot/Perps Toggle */}
-          <div className="border-white-100 flex justify-start gap-3 border-b px-4 py-2">
+          {/* Filters */}
+          <div className="border-white-100 flex items-center justify-start gap-3 border-b px-4 py-2.5">
+            {forexSubMode === 'spot' ? (
+              <ChainSelector isSearch />
+            ) : (
+              <PerpsChainSelector filterAtom={forexSearchFilterAtom} />
+            )}
             <SpotPerpsToggle
               mode={forexSubMode}
               onChange={setForexSubMode}
               disableSpot={true}
               spotTooltip="Coming Soon"
             />
-            <div className="h-full w-[1px] bg-white/5"></div>
-            <div className="flex items-center gap-3">
-              {forexSubMode === 'spot' ? (
-                <ChainSelector isSearch />
-              ) : (
-                <PerpsChainSelector filterAtom={forexSearchFilterAtom} />
-              )}
-            </div>
           </div>
 
           <div className="flex h-full flex-1 flex-col">
