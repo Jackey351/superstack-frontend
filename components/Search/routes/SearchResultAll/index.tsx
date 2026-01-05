@@ -15,7 +15,7 @@ const SearchResultAll = () => {
     return [
       ...searchResult.crypto.spotsData,
       ...searchResult.commodities.commoditiesSpotsData,
-    ];
+    ].sort((a, b) => b.volume24h - a.volume24h);
   }, [
     searchResult.commodities.commoditiesSpotsData,
     searchResult.crypto.spotsData,

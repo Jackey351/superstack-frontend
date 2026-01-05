@@ -105,10 +105,7 @@ const Home = () => {
   });
 
   const finalSpotsData = useMemo(() => {
-    const data = [
-      ...hypercoreData,
-      ...(IS_PROD_UAT_ENV ? [] : solanaData),
-    ].sort((a, b) => b.volume24h - a.volume24h);
+    const data = spotsData;
 
     if (!data) return data;
 
@@ -123,12 +120,7 @@ const Home = () => {
     }
 
     return data;
-  }, [
-    filterCustom.spots.category,
-    filterCustom.spots.chains,
-    hypercoreData,
-    solanaData,
-  ]);
+  }, [filterCustom.spots.category, filterCustom.spots.chains, spotsData]);
 
   const finalPerpsData = useMemo(() => {
     const data = perpsData.sort((a, b) => b.dayNtlVlm - a.dayNtlVlm);
@@ -143,8 +135,9 @@ const Home = () => {
   }, [filter.chains, perpsData]);
 
   const finalStocksData = useMemo(() => {
-    const data = stocksData.slice(0, 20) as (PerpsSearchTableData &
-      PerpsTableDataWithExtra)[];
+    const data = stocksData
+      .sort((a, b) => b.dayNtlVlm - a.dayNtlVlm)
+      .slice(0, 20) as (PerpsSearchTableData & PerpsTableDataWithExtra)[];
 
     const chains = stocksFilter.chains;
     if (chains.length > 0) {
@@ -156,7 +149,9 @@ const Home = () => {
   }, [stocksData, stocksFilter.chains]);
 
   const finalCommoditiesSpotsData = useMemo(() => {
-    const data = commoditiesSpotsData.slice(0, 20);
+    const data = commoditiesSpotsData
+      .sort((a, b) => b.volume24h - a.volume24h)
+      .slice(0, 20);
 
     if (!data) return data;
 
@@ -169,8 +164,9 @@ const Home = () => {
   }, [commoditiesSpotsData, filterCustom.spots.chains]);
 
   const finalCommoditiesPerpsData = useMemo(() => {
-    const data = commoditiesData.slice(0, 20) as (PerpsSearchTableData &
-      PerpsTableDataWithExtra)[];
+    const data = commoditiesData
+      .sort((a, b) => b.dayNtlVlm - a.dayNtlVlm)
+      .slice(0, 20) as (PerpsSearchTableData & PerpsTableDataWithExtra)[];
 
     const chains = commoditiesFilter.chains;
     if (chains.length > 0) {
@@ -182,8 +178,9 @@ const Home = () => {
   }, [commoditiesData, commoditiesFilter.chains]);
 
   const finalForexData = useMemo(() => {
-    const data = forexData.slice(0, 20) as (PerpsSearchTableData &
-      PerpsTableDataWithExtra)[];
+    const data = forexData
+      .sort((a, b) => b.dayNtlVlm - a.dayNtlVlm)
+      .slice(0, 20) as (PerpsSearchTableData & PerpsTableDataWithExtra)[];
 
     const chains = forexFilter.chains;
     if (chains.length > 0) {
