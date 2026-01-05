@@ -1149,5 +1149,7 @@
   "to resend code": "to resend code",
   "Resend Code": "Resend Code",
   "WalletConnect_failed": "Failed to connect wallet",
-  "WalletConnect_completed": "{wallet} connected"
+  "WalletConnect_completed": "{wallet} connected",
+  "Switch to Unified Mode to Borrow": "Switch to Unified Mode to Borrow",
+  "Interest History": "Interest History"
 }

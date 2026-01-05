@@ -5,10 +5,12 @@ import { cn } from '@/lib/utils';
 import { formatNumber } from '../DisplayNumber';
 import { Checkbox } from '../ui/checkbox';
 import BigNumber from 'bignumber.js';
+import { useCrossMargin } from '@/context/crossMargin';
 
 const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
   entryPriceInUSD,
 }) => {
+  const { accountMode } = useCrossMargin();
   const t = useTranslations();
   const { form, isLongOrder, isAutoRepay, setIsAutoRepay } = useOrderService();
   const payPriceInUSD = form.watch('core.pay.priceInUSD');
@@ -81,6 +83,10 @@ const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
       },
     ];
   }, [estimatedClosedPnL, isAutoRepay, payAmountInNative, setIsAutoRepay, t]);
+
+  if (accountMode === 'basic') {
+    return null;
+  }
 
   return (
     <div className="flex flex-col gap-2">

@@ -2,8 +2,10 @@ import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Switch } from '@/components/ui/switch';
+import { useCrossMargin } from '@/context/crossMargin';
 
 const CrossMarginControl = () => {
+  const { accountMode } = useCrossMargin();
   const {
     isAutoBorrow,
     setIsAutoBorrow,
@@ -12,6 +14,10 @@ const CrossMarginControl = () => {
     isOpenPosition,
   } = useOrderService();
   const t = useTranslations();
+
+  if (accountMode === 'basic') {
+    return null;
+  }
 
   return (
     <div className="flex flex-col gap-2.5">

@@ -9,6 +9,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { FC, useRef } from 'react';
+import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 
 interface AccountModeModalProps {
   type: 'unified' | 'basic' | null;
@@ -21,6 +23,7 @@ const AccountModeModal: FC<AccountModeModalProps> = ({
   onConfirm,
   onClose,
 }) => {
+  const t = useTranslations();
   const lastTypeRef = useRef(type);
   if (type !== null) {
     lastTypeRef.current = type;
@@ -31,41 +34,37 @@ const AccountModeModal: FC<AccountModeModalProps> = ({
   return (
     <Dialog open={type !== null} onOpenChange={onClose}>
       <DialogContent className="bg-white-100-gradient border-white-200 w-[400px] border p-5 backdrop-blur-[50px]">
-        {displayType === 'unified' ? (
-          <>
-            <DialogHeader>
-              <DialogTitle className="text-xl">Unified Mode</DialogTitle>
-            </DialogHeader>
-            <DialogDescription className="text-sm leading-relaxed text-slate-300">
-              In Unified Mode, your{' '}
-              <a href="#" className="text-[#0092ff] underline">
-                margin-eligible assets
-              </a>{' '}
-              automatically count as collateral for trading—giving you higher
-              buying power and a unified margin health.
-            </DialogDescription>
-            <p className="text-sm leading-relaxed text-slate-400">
-              You can switch back to Basic Mode anytime once liabilities are
-              zero.
-            </p>
-          </>
-        ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle className="text-xl">Basic Mode</DialogTitle>
-            </DialogHeader>
-            <DialogDescription className="text-sm leading-relaxed text-slate-300">
-              Basic Mode does not support cross-margin yet, we&apos;re working
-              on it. To switch to Basic Mode, you must first clear all
-              liabilities.
-            </DialogDescription>
-            <p className="text-sm leading-relaxed text-slate-400">
-              You can switch back to Unified Mode anytime.
-            </p>
-          </>
+        <DialogHeader>
+          <DialogTitle className="text-xl">
+            {displayType === 'unified' ? t('Unified Mode') : t('Basic Mode')}
+          </DialogTitle>
+        </DialogHeader>
+        <DialogDescription className="text-sm leading-relaxed text-slate-300">
+          {displayType === 'unified'
+            ? t('basic_mode_description')
+            : t.rich('unified_mode_description', {
+                s: (chunks) => (
+                  <Link href="#" className="text-blue underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+        </DialogDescription>
+        <p className="text-sm leading-relaxed text-slate-400">
+          {displayType === 'unified'
+            ? t('switch_to_basic_mode_description')
+            : t('switch_to_unified_mode_description')}
+        </p>
+        {displayType === 'unified' && (
+          <div className="text-sm text-red-500">
+            {t('unavailable_to_switch_to_basic_mode', {
+              amount: 1000,
+              tokenName: 'USDC',
+            })}
+          </div>
         )}
         <Button className="mt-2 h-10 w-full rounded-full" onClick={onConfirm}>
-          Switch
+          {t('Switch')}
         </Button>
       </DialogContent>
     </Dialog>

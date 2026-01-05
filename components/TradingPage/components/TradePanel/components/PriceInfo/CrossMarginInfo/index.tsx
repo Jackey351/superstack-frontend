@@ -3,11 +3,16 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import { cn } from '@/lib/utils';
+import { useCrossMargin } from '@/context/crossMargin';
 
 const CrossMarginInfo = () => {
   const t = useTranslations();
   const { isAutoBorrow, isAutoRepay, isOpenPosition } = useOrderService();
+  const { accountMode } = useCrossMargin();
 
+  if (accountMode === 'basic') {
+    return null;
+  }
   if (isOpenPosition && isAutoBorrow) {
     return (
       <Row

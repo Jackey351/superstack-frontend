@@ -23,6 +23,7 @@ import { useCancelTwapOrder } from './hooks/order/useCancelTwapOrder';
 import { usePlacePositionTPSLOrder } from './hooks/order/usePlacePositionTPSLOrder';
 import { useMonitorBalanceChange } from './hooks/setup/useMonitorBalanceChange';
 import { TokenParams } from './hooks/useToken/types';
+import { useCrossMargin } from '@/context/crossMargin';
 // import { useMonitorJupiterOrderTypeChange } from './hooks/setup/useMonitorJupiterOrderTypeChange';
 
 const OrderServiceProvider: FC<{
@@ -47,6 +48,7 @@ const OrderServiceProvider: FC<{
   tradeAction,
   tpsl,
 }) => {
+  const { accountMode } = useCrossMargin();
   const [isAutoBorrow, setIsAutoBorrow] = useState(false);
   const [isAutoRepay, setIsAutoRepay] = useState(false);
   const [orderType, setOrderType] = useState(defaultOrderType);
@@ -144,6 +146,12 @@ const OrderServiceProvider: FC<{
   useEffect(() => {
     calculatorRef.current = calculator;
   }, [calculator]);
+  useEffect(() => {
+    if (accountMode === 'basic') {
+      setIsAutoBorrow(false);
+      setIsAutoRepay(false);
+    }
+  }, [accountMode]);
 
   const values = useMemo(() => {
     return {
