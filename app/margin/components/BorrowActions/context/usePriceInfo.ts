@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 //import { useActiveWallet } from '@/context/wallet';
-import { TokenView } from '@/services/OrderService/types';
 import { UseFormReturn } from 'react-hook-form';
 import { borrowActionsSchema } from '../schema';
 import { z } from 'zod';
@@ -11,13 +10,11 @@ import BigNumber from 'bignumber.js';
 
 export function usePriceInfo(
   {
-    // selectedCollateralToken,
     // generalInfo,
     // currentPosition,
     // form,
     // isOpen,
   }: {
-    selectedCollateralToken: TokenView | null;
     generalInfo: any | undefined;
     currentPosition: any | undefined;
     form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;

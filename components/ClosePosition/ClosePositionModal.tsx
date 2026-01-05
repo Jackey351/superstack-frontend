@@ -14,11 +14,8 @@ import { Form } from '../ui/form';
 import { TokenChain, OrderType } from '@/services/OrderService/types';
 import { cn } from '@/lib/utils';
 import SubmitButton from './SubmitButton';
-import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
-import { formatNumber } from '../DisplayNumber';
-import { Checkbox } from '../ui/checkbox';
-import { useCrossMargin } from '@/context/crossMargin';
+import Rows from './Rows';
 
 const ClosePositionModal: FC<{
   open?: boolean;
@@ -28,17 +25,7 @@ const ClosePositionModal: FC<{
 }> = ({ open, onOpenChange, trigger, entryPriceInUSD }) => {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(open);
-  const [repayCredit, setRepayCredit] = useState(false);
-  const { form, tradingToken, isLongOrder, calculator, orderType } =
-    useOrderService();
-  const { accountMode } = useCrossMargin();
-
-  // Mock data
-  const mockOutstandingBorrow = '60.320';
-  const mockRepayAmount = '10.32';
-  const mockRemainingDebt = '48.11';
-  const payPriceInUSD = form.watch('core.pay.priceInUSD');
-  const payAmountInNative = form.watch('core.pay.amountInNative');
+  const { form, tradingToken, calculator, orderType } = useOrderService();
   const initialValuesSet = useRef(false);
   const isPerps = tradingToken.chain === TokenChain.HyperPerps;
 
@@ -101,14 +88,6 @@ const ClosePositionModal: FC<{
     }
   }, [isOpen]);
 
-  const estimatedClosedPnL = isLongOrder
-    ? BigNumber(entryPriceInUSD ?? '0')
-        .minus(payPriceInUSD)
-        .multipliedBy(payAmountInNative)
-    : BigNumber(payPriceInUSD)
-        .minus(entryPriceInUSD ?? '0')
-        .multipliedBy(payAmountInNative);
-
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
@@ -140,66 +119,7 @@ const ClosePositionModal: FC<{
               <Size />
             </form>
           </Form>
-          {accountMode === 'unified' && (
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <label className="flex cursor-pointer items-center gap-2">
-                  <Checkbox
-                    checked={repayCredit}
-                    onCheckedChange={(checked) =>
-                      setRepayCredit(checked === true)
-                    }
-                  />
-                  <span className="text-sm text-slate-50">
-                    {t('Repay Credit')}
-                  </span>
-                </label>
-                <span className="text-sm text-slate-500">
-                  {mockOutstandingBorrow} USDC {t('outstanding')}
-                </span>
-              </div>
-              {repayCredit && (
-                <>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-slate-500">
-                      {t('Repay amount')}
-                    </span>
-                    <span className="text-sm text-slate-50">
-                      {mockRepayAmount} USDC
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-slate-500">
-                      {t('Remaining debt')}
-                    </span>
-                    <span className="text-sm text-slate-50">
-                      {mockRemainingDebt} USDC
-                    </span>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-          {!estimatedClosedPnL.isNaN() && (
-            <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
-              {t('Estimated_closed_PnL')}:{' '}
-              <span
-                className={cn(
-                  estimatedClosedPnL.isGreaterThan(0)
-                    ? 'text-green-500'
-                    : estimatedClosedPnL.isLessThan(0)
-                      ? 'text-red-500'
-                      : 'text-slate-500',
-                )}
-              >
-                {estimatedClosedPnL.gt(0) ? '+' : ''}
-                {formatNumber({
-                  amount: estimatedClosedPnL,
-                  output: 'currency',
-                })}
-              </span>
-            </div>
-          )}
+          <Rows entryPriceInUSD={entryPriceInUSD} />
           <SubmitButton onClose={handleClose} />
         </div>
       </DialogContent>

@@ -213,7 +213,12 @@ export class WebSocketTransport
       let subscription = this._subscriptions.get(id);
       if (!subscription) {
         // Send subscription request
-        const promise = this._wsRequester.request('subscribe', payload);
+        const promise = this._wsRequester.request(
+          'subscribe',
+          payload,
+          undefined,
+          this.timeout ?? undefined,
+        );
 
         // Cache subscription info
         subscription = {
@@ -251,9 +256,14 @@ export class WebSocketTransport
                   msg as { message: { subscription_id: string } }
                 )?.message?.subscription_id;
                 if (subscriptionId) {
-                  await this._wsRequester.request('unsubscribe', {
-                    subscription_id: subscriptionId,
-                  });
+                  await this._wsRequester.request(
+                    'unsubscribe',
+                    {
+                      subscription_id: subscriptionId,
+                    },
+                    undefined,
+                    this.timeout ?? undefined,
+                  );
                 }
               }
             }
@@ -400,7 +410,12 @@ export class WebSocketTransport
       console.log('resubscribeStart', this._subscriptions.entries());
       for (const [id, subscriptionInfo] of this._subscriptions.entries()) {
         subscriptionInfo.promise = this._wsRequester
-          .request('subscribe', JSON.parse(id))
+          .request(
+            'subscribe',
+            JSON.parse(id),
+            undefined,
+            this.timeout ?? undefined,
+          )
           .catch((error) => {
             subscriptionInfo.resubscribeAbortController?.abort(error);
           });

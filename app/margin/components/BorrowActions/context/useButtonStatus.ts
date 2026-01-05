@@ -6,7 +6,6 @@ import { borrowActionsSchema } from '../schema';
 import { isEmptyNumber, isValidNumber } from '@/lib/isValidNumber';
 import BigNumber from 'bignumber.js';
 import { useMemo } from 'react';
-import { TokenView } from '@/services/OrderService/types';
 import { useTranslations } from 'next-intl';
 import { usePriceInfo } from './usePriceInfo';
 import { MIN_BORROW_AMOUNT } from '.';
@@ -14,7 +13,6 @@ import { MIN_BORROW_AMOUNT } from '.';
 export const useButtonStatus = ({
   form,
   type,
-  selectedCollateralToken,
   currentPosition,
   priceInfo,
   generalInfo,
@@ -23,7 +21,6 @@ export const useButtonStatus = ({
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
-  selectedCollateralToken: TokenView | null;
   currentPosition: any | undefined;
   priceInfo: ReturnType<typeof usePriceInfo>;
   generalInfo: any | undefined;
@@ -65,11 +62,7 @@ export const useButtonStatus = ({
           BigNumber(receiveAmountInNative).isLessThanOrEqualTo(0)
         ) {
           disabled = true;
-        } else if (
-          BigNumber(payAmountInNative).isGreaterThan(
-            selectedCollateralToken?.withdrawableBalanceInNative ?? 0,
-          )
-        ) {
+        } else if (BigNumber(payAmountInNative).isGreaterThan(1)) {
           disabled = true;
           buttonText = t('Insufficient Balance');
           payInputHasError = true;
@@ -124,27 +117,6 @@ export const useButtonStatus = ({
         }
         break;
       }
-      case BorrowActionsType.Adjust: {
-        buttonText = t('Add Margin');
-        if (adjustDirection === 'add') {
-          if (
-            isEmptyNumber(payAmountInNative) ||
-            !isValidNumber(payAmountInNative) ||
-            BigNumber(payAmountInNative).isLessThanOrEqualTo(0)
-          ) {
-            disabled = true;
-          } else if (
-            BigNumber(payAmountInNative).isGreaterThan(
-              selectedCollateralToken?.withdrawableBalanceInNative ?? 0,
-            )
-          ) {
-            disabled = true;
-            buttonText = t('Insufficient Balance');
-            payInputHasError = true;
-          }
-        }
-        break;
-      }
       default: {
         break;
       }
@@ -163,7 +135,6 @@ export const useButtonStatus = ({
     borrowQuote,
     payAmountInNative,
     receiveAmountInNative,
-    selectedCollateralToken?.withdrawableBalanceInNative,
     generalInfo?.borrowed_info.HypercorePerpsUSDC.max_borrowable_amount,
     generalInfo?.borrowed_info.HypercorePerpsUSDC.available_amount,
     priceInfo.isCurrentLtvTooLarge,

@@ -5,12 +5,11 @@ import { TradingTablesTabs } from '@/components/TradingTables/context/types';
 import { CreditTablesV2 } from '@/components/TradingTables/CreditTablesV2';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { BaseToken, TokenChain } from '@/services/OrderService/types';
 import { useTranslations } from 'next-intl';
 import { FC, useState } from 'react';
 import { AccountDetailsV2, MarginStatsV2 } from './components';
-import BorrowActionsModal from './components/BorrowActionsV2';
-import { BorrowActionsType } from './components/BorrowActionsV2/context/types';
+import BorrowActionsModal from './components/BorrowActions';
+import { BorrowActionsType } from './components/BorrowActions/context/types';
 import { useQueryCrossMarginGeneralInfo } from './hooks/useQueryCrossMarginGeneralInfo';
 import { useCrossMargin } from '@/context/crossMargin';
 // import { useQueryCrossMarginOpenPositions } from './hooks/useQueryCrossMarginOpenPositions';
@@ -54,11 +53,6 @@ const MarginV2: FC = () => {
             <>
               <BorrowActionsModal
                 type={BorrowActionsType.Borrow}
-                collateralToken={{
-                  chain: TokenChain.HyperCore,
-                  pairName: `UBTC_USDC`,
-                }}
-                borrowToken={BaseToken.HyperPerpsUSDC}
                 trigger={
                   <Button className="h-9 px-4 font-medium">
                     {t('Borrow')}
@@ -67,11 +61,6 @@ const MarginV2: FC = () => {
               />
               <BorrowActionsModal
                 type={BorrowActionsType.Repay}
-                collateralToken={{
-                  chain: TokenChain.HyperCore,
-                  pairName: `UBTC_USDC`,
-                }}
-                borrowToken={BaseToken.HyperPerpsUSDC}
                 trigger={
                   <Button variant="secondary" className="h-9 px-4 font-medium">
                     {t('Repay')}

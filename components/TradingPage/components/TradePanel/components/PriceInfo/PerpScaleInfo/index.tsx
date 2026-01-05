@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import BigNumber from 'bignumber.js';
 import { calcPerpsScaleTradeOrders } from '@/services/OrderService/utils/calcScaleTradeOrders';
 import numbro from 'numbro';
+import CrossMarginInfo from '../CrossMarginInfo';
 
 const PerpScaleInfo: FC = () => {
   const t = useTranslations();
@@ -92,6 +93,7 @@ const PerpScaleInfo: FC = () => {
               })} ${payToken.symbol}`
         }
       />
+      <CrossMarginInfo />
     </div>
   );
 };

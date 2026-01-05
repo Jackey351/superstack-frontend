@@ -3,7 +3,6 @@ import { UseFormReturn } from 'react-hook-form';
 import { borrowActionsSchema } from '../schema';
 import { z } from 'zod';
 import { BorrowActionsType } from './types';
-import { TokenView } from '@/services/OrderService/types';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -16,23 +15,21 @@ import BigNumber from 'bignumber.js';
 export function useSubmit({
   form,
   // type,
-  // selectedCollateralToken,
   // selectedBorrowToken,
   setIsOpen,
   borrowQuote,
   repayQuote,
   currentPosition, // eslint-disable-line @typescript-eslint/no-unused-vars
-  repaySelectedToken,
+  selectedRepayToken,
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
-  selectedCollateralToken: TokenView | null;
-  selectedBorrowToken: TokenView | null;
+  selectedBorrowToken: AccountToken | undefined;
   setIsOpen: (isOpen: boolean) => void;
   borrowQuote: any | undefined;
   repayQuote: any | undefined;
   currentPosition: any | undefined;
-  repaySelectedToken: AccountToken | undefined;
+  selectedRepayToken: AccountToken | undefined;
 }) {
   const { wallet } = useActiveWallet();
   const [isLoading, setIsLoading] = useState(false);
@@ -85,12 +82,12 @@ export function useSubmit({
   const handleRepay = useCallback(async () => {
     let toastId: string | number | undefined = undefined;
     try {
-      if (!wallet?.ethereumAddress || !repayQuote || !repaySelectedToken) {
+      if (!wallet?.ethereumAddress || !repayQuote || !selectedRepayToken) {
         return;
       }
       setIsLoading(true);
       toastId = toast.loading(t('Repaying'));
-      if (repaySelectedToken?.isHyperSpotUSDC) {
+      if (selectedRepayToken?.isHyperSpotUSDC) {
         await collectHyperliquidBalance({
           walletAddress: wallet?.ethereumAddress,
           direction: 'toPerps',
@@ -126,50 +123,13 @@ export function useSubmit({
     } finally {
       setIsLoading(false);
     }
-  }, [wallet, repayQuote, t, repaySelectedToken, setIsOpen, form]);
-
-  const handleAdjust = useCallback(async () => {
-    let toastId: string | number | undefined = undefined;
-    try {
-      setIsLoading(true);
-      toastId = toast.loading(t('Adjusting'));
-      // const collateralAmount = form.getValues('core.pay.amountInNative');
-      // await wallet?.adjustCrossMarginMargin({
-      //   position_id: currentPosition?.position_id ?? '',
-      //   is_add_margin: true,
-      //   collateral_assets: {
-      //     [CollateralAsset.HypercoreSpotBTC]: collateralAmount,
-      //   },
-      // });
-      dispatchEvent(new Event('corss-margin-refresh'));
-      setIsOpen(false);
-      form.reset();
-      toast.success(t('Adjusted successfully'), {
-        id: toastId,
-      });
-    } catch (error) {
-      toast.error(
-        String(
-          (error as AxiosError<{ error: string }>)?.response?.data?.error ||
-            (error as Error)?.message ||
-            String(error),
-        ),
-        {
-          id: toastId,
-        },
-      );
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [t, form, setIsOpen]);
+  }, [wallet, repayQuote, t, selectedRepayToken, setIsOpen, form]);
 
   return useMemo(() => {
     return {
       handleBorrow,
       handleRepay,
-      handleAdjust,
       isLoading,
     };
-  }, [handleBorrow, handleRepay, handleAdjust, isLoading]);
+  }, [handleBorrow, handleRepay, isLoading]);
 }

@@ -26,7 +26,7 @@ const PerpsTVChart = () => {
       walletAddress: wallet?.ethereumAddress ?? '',
       address: decodeURIComponent(tokenId),
       symbol: decodeURIComponent(tokenId),
-      displaySymbol: tokenId.startsWith('xyz:') ? tokenId.slice(4) : tokenId,
+      displaySymbol: tokenId.includes(':') ? tokenId.split(':')[1] : tokenId,
       marketName: selectedMarket,
       sizeDecimals,
       type: 'perp',

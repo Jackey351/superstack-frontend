@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { Form } from '@/components/ui/form';
 import Borrow from './components/Borrow';
 import Repay from './components/Repay';
-import Adjust from './components/Adjust';
 
 const BorrowActionsContent: FC = () => {
   const t = useTranslations();
@@ -22,10 +21,6 @@ const BorrowActionsContent: FC = () => {
         [BorrowActionsType.Repay]: {
           title: t('Repay'),
           content: <Repay />,
-        },
-        [BorrowActionsType.Adjust]: {
-          title: t('Add Margin'),
-          content: <Adjust />,
         },
       };
     return nodeMap;

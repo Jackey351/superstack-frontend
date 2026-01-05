@@ -1,19 +1,11 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
+import RepayAmountInput from './RepayAmountInput';
 import { Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import numbro from 'numbro';
 import { cn } from '@/lib/utils';
 import { useBorrowActionsContext } from '../context';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from '@/components/ui/select';
-import { useAtomValue } from 'jotai';
-import { tokenListAtom } from '@/components/ActiveWallet/atoms';
-import BigNumber from 'bignumber.js';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import { isAxiosError } from 'axios';
 
@@ -22,21 +14,11 @@ const Repay = () => {
   const {
     buttonStatus,
     handlers,
+    isLoadingGeneralInfo,
+    priceInfo,
     calculator,
-    currentPosition,
-    repaySelectedToken,
-    setRepaySelectedTokenId,
-    selectedCollateralToken,
   } = useBorrowActionsContext();
-  const tokenList = useAtomValue(tokenListAtom);
 
-  const availableTokens = useMemo(() => {
-    return tokenList
-      .filter((token) => token.isHyperPerpsUSDC || token.isHyperSpotUSDC)
-      .toSorted((a, b) => {
-        return a.name.localeCompare(b.name);
-      });
-  }, [tokenList]);
   const rows = useMemo<
     Array<{
       label: string;
@@ -45,82 +27,40 @@ const Repay = () => {
       valuePrefix?: string;
       valueSuffix?: string;
       errorMessage?: string;
+      isLoading?: boolean;
     }>
   >(() => {
     return [
-      // {
-      //   label: t('Total Debt'),
-      //   value: numbro(
-      //     BigNumber(calculator.repayQuote?.repay_amount ?? '0').toString(),
-      //   ).format({
-      //     mantissa: 2,
-      //     thousandSeparated: true,
-      //   }),
-      //   valueSuffix: ' USDC',
-      //   valueClassName: 'text-slate-50',
-      // },
       {
-        label: t('Returned Collateral Amount'),
-        value: numbro(
-          BigNumber(
-            currentPosition?.collateral_assets?.['BTC']?.amount ?? '0',
-          ).toString(),
-        ).format({
-          mantissa: selectedCollateralToken?.hyperevmDecimals ?? 10,
-          thousandSeparated: true,
-        }),
-        valueClassName: 'text-slate-50',
-        valueSuffix: ' BTC',
+        label: t('Total Debt'),
+        value:
+          numbro(priceInfo.marginCallLtv.toNumber()).format({
+            mantissa: 2,
+            thousandSeparated: true,
+          }) + ' USDC',
+      },
+      {
+        label: t('Remaining Debt'),
+        value:
+          numbro(priceInfo.liquidationLtv.toNumber()).format({
+            mantissa: 2,
+            thousandSeparated: true,
+          }) + ' USDC',
       },
     ];
-  }, [
-    currentPosition?.collateral_assets,
-    t,
-    selectedCollateralToken?.hyperevmDecimals,
-  ]);
-
-  useEffect(() => {
-    if (availableTokens.length > 0 && !repaySelectedToken) {
-      setRepaySelectedTokenId(availableTokens[0].id);
-    }
-  }, [availableTokens, repaySelectedToken, setRepaySelectedTokenId]);
+  }, [priceInfo, t]);
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <div className="flex justify-between">
-        <span className="text-sm text-slate-500">{t('Available Balance')}</span>
-        <Select
-          onValueChange={(value) => {
-            if (value) {
-              setRepaySelectedTokenId(
-                availableTokens.find((token) => token.name === value)?.id ??
-                  null,
-              );
-            }
-          }}
-          value={repaySelectedToken?.name}
-        >
-          <SelectTrigger className="h-auto! border-none bg-transparent! p-0! focus-visible:ring-0 focus-visible:outline-none">
-            <span className="text-sm">
-              {repaySelectedToken?.withdrawable} {repaySelectedToken?.name}
-            </span>
-          </SelectTrigger>
-          <SelectContent align="end">
-            {availableTokens.map((token) => (
-              <SelectItem key={token.name} value={token.name!}>
-                {token.withdrawable} {token.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="flex flex-col gap-2">
+        <RepayAmountInput />
       </div>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {rows.map((row) => (
           <div key={row.label} className="flex flex-col gap-2">
             <div className="flex justify-between">
               <span className="text-sm text-slate-500">{row.label}</span>
-
-              {calculator.isFetchingRepayQuote ? (
+              {isLoadingGeneralInfo || row.isLoading ? (
                 <DefaultSkeleton className="w-10" />
               ) : (
                 <span className={cn(row.valueClassName, 'text-sm')}>
@@ -131,20 +71,28 @@ const Repay = () => {
               )}
             </div>
             {row.errorMessage && (
-              <div className="flex items-center gap-2">
-                <Info className="size-3 text-red-500" />
-                <span className="text-sm text-red-500">{row.errorMessage}</span>
+              <div className="flex items-center gap-1">
+                <Info className="size-3 flex-shrink-0 flex-grow-0 text-red-500" />
+                <span className="text-xs text-red-500">{row.errorMessage}</span>
               </div>
             )}
           </div>
         ))}
       </div>
-      {isAxiosError<{ error: string }>(calculator.repayQuoteError) &&
-        calculator.repayQuoteError.response?.data?.error && (
+      {buttonStatus.isCreditUnavailable && (
+        <div className="flex items-center gap-1">
+          <Info className="size-3 flex-shrink-0 flex-grow-0 text-red-500" />
+          <span className="text-xs text-red-500">
+            {t('credit_unavailable_note')}
+          </span>
+        </div>
+      )}
+      {isAxiosError<{ error: string }>(calculator.borrowQuoteError) &&
+        calculator.borrowQuoteError.response?.data?.error && (
           <div className="flex items-center gap-1">
             <Info className="size-3 flex-shrink-0 flex-grow-0 text-red-500" />
             <span className="text-xs text-red-500">
-              {calculator.repayQuoteError.response?.data?.error}
+              {calculator.borrowQuoteError.response?.data?.error}
             </span>
           </div>
         )}

@@ -8,18 +8,13 @@ import { isValidNumber } from '@/lib/isValidNumber';
 import { cn } from '@/lib/utils';
 import { usePositions } from '@/hooks/use-positions';
 import { OrderType } from '@/services/OrderService/types';
-import { useAtomValue } from 'jotai';
-import { repayCreditAtom } from '@/components/TradingPage/components/TradePanel/atoms';
+import CrossMarginInfo from '../CrossMarginInfo';
 
 const PerpsClosePositionInfo: FC = () => {
   const t = useTranslations();
   const { form, payToken, isLongOrder, orderType, receiveToken } =
     useOrderService();
-  const repayCredit = useAtomValue(repayCreditAtom);
 
-  // Mock data
-  const mockRepayAmount = '120.42';
-  const mockRemainingBorrow = '301.88';
   const { getPerpsPosition } = usePositions();
   const position = getPerpsPosition({ tokenId: payToken.symbol });
   const formPayPriceInUSD = form.watch('core.pay.priceInUSD');
@@ -94,22 +89,7 @@ const PerpsClosePositionInfo: FC = () => {
             : '-'
         }
       />
-      {repayCredit && (
-        <>
-          <Row
-            label={t('Repay Amount')}
-            labelClassName="text-xs"
-            valueClassName="text-xs"
-            value={`${mockRepayAmount} USDC`}
-          />
-          <Row
-            label={t('Remaining Borrow')}
-            labelClassName="text-xs"
-            valueClassName="text-xs"
-            value={`${mockRemainingBorrow} USDC`}
-          />
-        </>
-      )}
+      <CrossMarginInfo />
       <Row
         label={t('Receiving')}
         labelClassName="text-xs"

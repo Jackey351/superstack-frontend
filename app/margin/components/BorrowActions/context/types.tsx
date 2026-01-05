@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { TokenView } from '@/services/OrderService/types';
 import { useCalculator } from './useCalculator';
 import { useButtonStatus } from './useButtonStatus';
 import { UseFormReturn } from 'react-hook-form';
@@ -12,7 +11,6 @@ import { usePriceInfo } from './usePriceInfo';
 export enum BorrowActionsType {
   Borrow = 'Borrow',
   Repay = 'Repay',
-  Adjust = 'Adjust',
 }
 
 export interface BorrowActionsContextType {
@@ -21,18 +19,19 @@ export interface BorrowActionsContextType {
   openPositionsResponse: any | undefined;
   isLoadingOpenPositions: boolean;
   currentPosition: any | undefined;
-  repaySelectedToken: AccountToken | undefined;
-  setRepaySelectedTokenId: (tokenId: string | null) => void;
+  selectedRepayToken: AccountToken | undefined;
+  setSelectedRepayTokenId: (tokenId: string | null) => void;
   type: BorrowActionsType;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   handlers: ReturnType<typeof useSubmit>;
-  selectedCollateralToken: TokenView | null;
-  selectedBorrowToken: TokenView | null;
+  selectedBorrowToken: AccountToken | undefined;
+  setSelectedBorrowTokenId: (tokenId: string | null) => void;
   calculator: ReturnType<typeof useCalculator>;
   buttonStatus: ReturnType<typeof useButtonStatus>;
   priceInfo: ReturnType<typeof usePriceInfo>;
+  borrowableTokens: AccountToken[];
 }
 
 export const defaultContextValues: BorrowActionsContextType = {
@@ -41,15 +40,15 @@ export const defaultContextValues: BorrowActionsContextType = {
   openPositionsResponse: undefined,
   isLoadingOpenPositions: false,
   currentPosition: undefined,
-  repaySelectedToken: undefined,
-  setRepaySelectedTokenId: () => {},
+  selectedRepayToken: undefined,
+  setSelectedRepayTokenId: () => {},
   type: BorrowActionsType.Borrow,
   isOpen: false,
   setIsOpen: () => {},
   form: {} as UseFormReturn<z.infer<typeof borrowActionsSchema>>,
   handlers: {} as ReturnType<typeof useSubmit>,
-  selectedCollateralToken: null,
-  selectedBorrowToken: null,
+  selectedBorrowToken: undefined,
+  setSelectedBorrowTokenId: () => {},
   calculator: {} as ReturnType<typeof useCalculator>,
   buttonStatus: {
     disabled: false,
@@ -59,4 +58,5 @@ export const defaultContextValues: BorrowActionsContextType = {
     isCreditUnavailable: false,
   },
   priceInfo: {} as ReturnType<typeof usePriceInfo>,
+  borrowableTokens: [],
 };

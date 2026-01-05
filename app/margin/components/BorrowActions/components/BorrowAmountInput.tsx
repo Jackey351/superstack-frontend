@@ -5,10 +5,18 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import BigNumber from 'bignumber.js';
+import TokenSelect from './TokenSelect';
 
 const BorrowAmountInput = () => {
-  const { form, selectedBorrowToken, buttonStatus, calculator, handlers } =
-    useBorrowActionsContext();
+  const {
+    form,
+    selectedBorrowToken,
+    setSelectedBorrowTokenId,
+    buttonStatus,
+    calculator,
+    handlers,
+    borrowableTokens,
+  } = useBorrowActionsContext();
   const t = useTranslations();
 
   const collateralAmount = form.watch('core.pay.amountInNative');
@@ -55,15 +63,11 @@ const BorrowAmountInput = () => {
           )
         }
         suffix={
-          <div className="flex items-center gap-1">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={selectedBorrowToken?.imageUrl}
-              alt={selectedBorrowToken?.displaySymbol}
-              className="size-4"
-            />
-            <span>{selectedBorrowToken?.symbol}</span>
-          </div>
+          <TokenSelect
+            availableTokens={borrowableTokens}
+            selectedToken={selectedBorrowToken}
+            setSelectedToken={setSelectedBorrowTokenId}
+          />
         }
         inputClassName="text-base"
         placeholder="0.0"
