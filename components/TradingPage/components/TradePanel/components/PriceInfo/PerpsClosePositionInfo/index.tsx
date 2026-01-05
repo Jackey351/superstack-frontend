@@ -14,6 +14,7 @@ const PerpsClosePositionInfo: FC = () => {
   const t = useTranslations();
   const { form, payToken, isLongOrder, orderType, receiveToken } =
     useOrderService();
+
   const { getPerpsPosition } = usePositions();
   const position = getPerpsPosition({ tokenId: payToken.symbol });
   const formPayPriceInUSD = form.watch('core.pay.priceInUSD');

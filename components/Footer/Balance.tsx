@@ -1,31 +1,31 @@
 // import SolIcon from '../SolIcon';
-import WorkIcon from '@/public/footer_work.svg';
 import VaultIcon from '@/public/footer_vault.svg';
+import WorkIcon from '@/public/footer_work.svg';
 // import BalanceIcon from '@/public/balance.svg';
 // import DisplayNumber from '../DisplayNumber';
 // import { useBalance } from '@/hooks/use-balance';
 import { useActiveWallet } from '@/context/wallet';
 // import HyperliquidUSDCIcon from '../HyperliquidUSDCIcon';
 import { Separator } from '@/components/ui/separator';
+import { useCrossMargin } from '@/context/crossMargin';
+import { useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
 import numbro from 'numbro';
-import Tooltip from '../Tooltip';
-import { useAtomValue } from 'jotai';
 import {
-  creditMaxBorrowAmountAtom,
-  creditPositionsAtom,
+  // creditPositionsAtom,
   totalAccountValueAtom,
 } from '../ActiveWallet/atoms';
-import { CreditStatusIcon } from '../ActiveWallet/routes/Home/CreditStatus';
-import { IS_PROD_UAT_ENV } from '@/constants';
+// import { CreditStatusIcon } from '../ActiveWallet/routes/Home/CreditStatus';
+import Tooltip from '../Tooltip';
 
 const Balance = () => {
   const { wallet } = useActiveWallet();
   const t = useTranslations();
+  const { isCrossMarginEnabled } = useCrossMargin();
 
   const totalAccountValue = useAtomValue(totalAccountValueAtom);
-  const creditPositions = useAtomValue(creditPositionsAtom);
-  const maxToBorrow = useAtomValue(creditMaxBorrowAmountAtom);
+  // const creditPositions = useAtomValue(creditPositionsAtom);
+  // const maxToBorrow = useAtomValue(creditMaxBorrowAmountAtom);
 
   if (!wallet?.solanaAddress) return null;
 
@@ -44,40 +44,21 @@ const Balance = () => {
       >
         {t('Total Account Value')}
       </Tooltip>
-      {!IS_PROD_UAT_ENV && (
+      {isCrossMarginEnabled && (
         <Tooltip
           trigger={
             <div className="flex items-center gap-1.5 font-mono text-slate-500 select-none">
-              <VaultIcon className="size-4" />$
-              {numbro(maxToBorrow ?? 0).format({
-                thousandSeparated: true,
-                mantissa: 2,
-              })}
-              /$
-              {numbro(creditPositions.borrowedAmount ?? 0).format({
-                thousandSeparated: true,
-                mantissa: 2,
-              })}
-              {creditPositions.currentLtv && (
+              <VaultIcon className="size-4" />
+              $100.00/$40.30
+              {/* {creditPositions.currentLtv && (
                 <CreditStatusIcon status={creditPositions.status} />
-              )}
+              )} */}
             </div>
           }
         >
           {
             <div className="flex items-center gap-1">
-              <span>Available to Borrow / Outstanding Borrow</span>
-              {creditPositions.currentLtv && (
-                <span>
-                  (LTV:{' '}
-                  {numbro(creditPositions.currentLtv).format({
-                    mantissa: 2,
-                    thousandSeparated: true,
-                    output: 'percent',
-                  })}
-                  )
-                </span>
-              )}
+              <span>Available to Borrow / Outstanding Borrow. ML: 2.33</span>
             </div>
           }
         </Tooltip>

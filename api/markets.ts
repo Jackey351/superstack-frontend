@@ -167,6 +167,7 @@ export interface SearchSpotData {
   priceChange24h: number;
   volume24h: number;
   volumeChange: number;
+  categories?: string[];
 }
 export function searchSpotsData(
   params: { context?: string; chain?: string },

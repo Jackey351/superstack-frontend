@@ -31,8 +31,8 @@ export enum SearchMode {
   All = 'All',
   Crypto = 'Crypto',
   Stocks = 'Stocks',
-  Commodities = 'Commodities',
-  Forex = 'Forex',
+  Commodities = 'Metals',
+  Forex = 'FX',
   Pools = 'Pools',
   Vaults = 'Vaults',
 }
@@ -77,6 +77,14 @@ export function useSearch() {
     isLoadingSpotsData: isLoadingHypercoreSpotsData,
   } = useSpotsData({
     chain: 'hypercore',
+  });
+  const {
+    spotsData: commoditiesSpotsData,
+    isLoadingSpotsData: isLoadingCommoditiesSpotsData,
+  } = useSpotsData({
+    chain: 'hypercore',
+    enabled: true,
+    category: 'commodities',
   });
   const fullVaultsData = useVaultOrStakeData();
   const navigate = useNavigate();
@@ -217,6 +225,11 @@ export function useSearch() {
 
     if (keywords) {
       hypercoreSpotsData.forEach((spot) => {
+        // Filter out commodities from crypto spot search
+        if (spot.categories?.includes('commodities')) {
+          return;
+        }
+
         const [displaySymbol] = getDisplaySymbolAndName(spot.symbol, spot.name);
         const isMatchSymbol = spot.symbol?.toLowerCase().includes(keywords);
         const isMatchDisplaySymbol = displaySymbol
@@ -307,6 +320,23 @@ export function useSearch() {
     return data;
   }, [commoditiesTableData, query]);
 
+  const commoditiesSpotsFilteredData = useMemo(() => {
+    const data: SearchSpotData[] = [];
+    const keywords = trim(query ?? '').toLowerCase();
+
+    if (keywords) {
+      commoditiesSpotsData.forEach((spot) => {
+        const isMatchName = spot.name?.toLowerCase().includes(keywords);
+        const isMatchSymbol = spot.symbol.toLowerCase().includes(keywords);
+        const isMatchAddress = spot.tokenMint?.toLowerCase() === keywords;
+        if (isMatchName || isMatchSymbol || isMatchAddress) {
+          data.push(spot);
+        }
+      });
+    }
+    return data;
+  }, [commoditiesSpotsData, query]);
+
   const forexData = useMemo(() => {
     const data: Array<PerpsSearchTableData> = [];
     const keywords = trim(query ?? '').toLowerCase();
@@ -348,22 +378,23 @@ export function useSearch() {
   useEffect(() => {
     if (!!query && trim(query).length > 0) {
       // if (!location.pathname.includes('/search')) {
-      if (mode === SearchMode.Crypto) {
-        if (cryptoSubMode === 'spot') {
-          navigate('/search/tokens');
-        } else {
-          navigate('/search/perps');
-        }
-      } else if (mode === SearchMode.Stocks) {
-        navigate('/search/stocks');
-      } else if (mode === SearchMode.Commodities) {
-        navigate('/search/commodities');
-      } else if (mode === SearchMode.Forex) {
-        navigate('/search/forex');
-      } else if (mode === SearchMode.Vaults) {
-        navigate('/search/vaults');
-      }
+      // if (mode === SearchMode.Crypto) {
+      //   if (cryptoSubMode === 'spot') {
+      //     navigate('/search/tokens');
+      //   } else {
+      //     navigate('/search/perps');
+      //   }
+      // } else if (mode === SearchMode.Stocks) {
+      //   navigate('/search/stocks');
+      // } else if (mode === SearchMode.Commodities) {
+      //   navigate('/search/commodities');
+      // } else if (mode === SearchMode.Forex) {
+      //   navigate('/search/forex');
+      // } else if (mode === SearchMode.Vaults) {
+      //   navigate('/search/vaults');
       // }
+      // }
+      navigate('/search/all');
     } else {
       if (location.pathname.includes('/search')) {
         navigate('/');
@@ -371,23 +402,23 @@ export function useSearch() {
     }
   }, [location.pathname, navigate, query, mode, cryptoSubMode]);
   useEffect(() => {
-    if (location.pathname.includes('/search/all')) {
-      setMode(SearchMode.All);
-    } else if (location.pathname.includes('/search/tokens')) {
-      setMode(SearchMode.Crypto);
-      setCryptoSubMode('spot');
-    } else if (location.pathname.includes('/search/pools')) {
-      setMode(SearchMode.Pools);
-    } else if (location.pathname.includes('/search/perps')) {
-      setMode(SearchMode.Crypto);
-      setCryptoSubMode('perps');
-    } else if (location.pathname.includes('/search/stocks')) {
-      setMode(SearchMode.Stocks);
-    } else if (location.pathname.includes('/search/commodities')) {
-      setMode(SearchMode.Commodities);
-    } else if (location.pathname.includes('/search/forex')) {
-      setMode(SearchMode.Forex);
-    }
+    // if (location.pathname.includes('/search/all')) {
+    //   setMode(SearchMode.All);
+    // } else if (location.pathname.includes('/search/tokens')) {
+    //   setMode(SearchMode.Crypto);
+    //   setCryptoSubMode('spot');
+    // } else if (location.pathname.includes('/search/pools')) {
+    //   setMode(SearchMode.Pools);
+    // } else if (location.pathname.includes('/search/perps')) {
+    //   setMode(SearchMode.Crypto);
+    //   setCryptoSubMode('perps');
+    // } else if (location.pathname.includes('/search/stocks')) {
+    //   setMode(SearchMode.Stocks);
+    // } else if (location.pathname.includes('/search/commodities')) {
+    //   setMode(SearchMode.Commodities);
+    // } else if (location.pathname.includes('/search/forex')) {
+    //   setMode(SearchMode.Forex);
+    // }
   }, [location.pathname, setMode, setCryptoSubMode]);
 
   return {
@@ -416,6 +447,8 @@ export function useSearch() {
       commodities: {
         commoditiesData: commoditiesData || [],
         isLoadingCommoditiesData: false,
+        commoditiesSpotsData: commoditiesSpotsFilteredData || [],
+        isLoadingCommoditiesSpotsData: isLoadingCommoditiesSpotsData,
       },
       forex: {
         forexData: forexData || [],

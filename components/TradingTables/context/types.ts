@@ -35,6 +35,7 @@ export enum PerpsTradingTablesSource {
 }
 export interface TradingTablesColumn {
   header: React.ReactNode | (() => React.ReactNode);
+  headerClassName?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   cell: (row: any) => React.ReactNode;
   getRawHeader?: () => string;

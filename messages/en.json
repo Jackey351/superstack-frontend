@@ -1135,5 +1135,19 @@
   "switch_to_basic_mode_description": "You can switch back to Basic Mode anytime once liabilities are zero.",
   "basic_mode_description": "Basic Mode does not support cross-margin yet, we’re working on it. To switch to Basic Mode, you must first clear all liabilities.",
   "switch_to_unified_mode_description": "You can switch back to Unified Mode anytime.",
-  "unavailable_to_switch_to_basic_mode": "You currently have {amount} {tokenName} in outstanding liabilities—please repay before switching modes."
+  "unavailable_to_switch_to_basic_mode": "You currently have {amount} {tokenName} in outstanding liabilities—please repay before switching modes.",
+  "Connect Email": "Connect Email",
+  "Connect Phone Number": "Connect Phone Number",
+  "is linked to another account": "is linked to another account",
+  "This social account is linked to another account": "This social account is linked to another account",
+  "You have already bound to this social account": "You have already bound to this social account",
+  "Wallets": "Wallets",
+  "We just sent a code to": "We just sent a code to",
+  "invalid_verification_code_tip": "Invalid verification code. Please try again.",
+  "Verifying code": "Verifying code",
+  "Sending code": "Sending code",
+  "to resend code": "to resend code",
+  "Resend Code": "Resend Code",
+  "WalletConnect_failed": "Failed to connect wallet",
+  "WalletConnect_completed": "{wallet} connected"
 }

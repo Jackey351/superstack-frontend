@@ -49,6 +49,7 @@ import { PostHogProvider } from '@/context/posthog';
 
 import '@solana/wallet-adapter-react-ui/styles.css';
 import { WaitlistContextProvider } from '@/context/waitlist';
+import { CrossMarginProvider } from '@/context/crossMargin';
 
 dayjs.extend(utc);
 BigNumber.config({
@@ -153,7 +154,9 @@ const ContextGroup: FC<{ children: React.ReactNode }> = ({ children }) => {
                                                       <AnnouncementsProvider>
                                                         <WaitlistContextProvider>
                                                           <TrackerProvider>
-                                                            {children}
+                                                            <CrossMarginProvider>
+                                                              {children}
+                                                            </CrossMarginProvider>
                                                           </TrackerProvider>
                                                         </WaitlistContextProvider>
                                                       </AnnouncementsProvider>

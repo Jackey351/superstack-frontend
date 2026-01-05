@@ -1,6 +1,6 @@
-import BorrowActionsModal from '@/app/credit/components/BorrowActions';
-import { BorrowActionsType } from '@/app/credit/components/BorrowActions/context/types';
-import { useQueryCrossMarginOpenPositions } from '@/app/credit/hooks/useQueryCrossMarginOpenPositions';
+import BorrowActionsModal from '@/app/margin/components/BorrowActions';
+import { BorrowActionsType } from '@/app/margin/components/BorrowActions/context/types';
+import { useQueryCrossMarginOpenPositions } from '@/app/margin/hooks/useQueryCrossMarginOpenPositions';
 import { Button } from '@/components/ui/button';
 import { getLTVStatus, LTVStatus } from '@/lib/ltvStatus';
 import { cn } from '@/lib/utils';

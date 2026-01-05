@@ -12,7 +12,7 @@ export const useQueryCrossMarginGeneralInfo = ({
   const { wallet } = useActiveWallet();
 
   return useQuery({
-    queryKey: ['credit-margin-general-info'],
+    queryKey: ['cross-margin-general-info', undefined],
     queryFn: () => undefined,
     // queryFn: () => wallet?.getCrossMarginGeneralInfo(),
     enabled:

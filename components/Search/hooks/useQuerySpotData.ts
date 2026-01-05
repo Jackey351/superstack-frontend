@@ -47,10 +47,12 @@ export const useQuerySpotData = (
     limit,
     time,
     chain,
+    category,
   }: {
     limit?: number;
     time?: FilterPeriod;
     chain?: string;
+    category?: string;
   },
   {
     enabled,
@@ -69,6 +71,7 @@ export const useQuerySpotData = (
         limit,
         time,
         chain,
+        category,
       },
     ],
     queryFn: ({ queryKey: [, params] }) => fetchSpotsData(params),

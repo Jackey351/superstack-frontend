@@ -1,3 +1,6 @@
+import PerpsIcon from '@/components/PerpsIcon';
+import Tooltip from '@/components/Tooltip';
+import { cn } from '@/lib/utils';
 import { createContext, FC, useContext, useMemo } from 'react';
 import {
   defaultTradingTablesContext,
@@ -9,33 +12,33 @@ import {
 // Hardcoded data for Collateral table
 const collateralData = [
   {
-    coin: 'USDC (Credit)',
+    coin: 'USDC',
     balance: '200.31',
-    value: '$200.31',
+    value: '200.31',
     availableToWithdraw: '200.31',
   },
   {
     coin: 'BTC',
     balance: '0.01',
-    value: '$10,200.11',
+    value: '10,200.11',
     availableToWithdraw: '0.006',
   },
   {
     coin: 'ETH',
     balance: '3.61',
-    value: '$9,819.33',
+    value: '9,819.33',
     availableToWithdraw: '2.32',
   },
   {
     coin: 'SOL',
     balance: '0.00',
-    value: '$0.00',
+    value: '0.00',
     availableToWithdraw: '0.00',
   },
   {
     coin: 'HYPE',
     balance: '0.00',
-    value: '$0.00',
+    value: '0.00',
     availableToWithdraw: '0.00',
   },
 ];
@@ -92,24 +95,54 @@ const interestHistoryData = [
 const collateralColumns: TradingTablesColumn[] = [
   {
     header: 'Coin',
+    headerClassName: 'w-1/4',
     cell: (row: (typeof collateralData)[0]) => (
       <div className="flex items-center gap-2">
-        <span>{row.coin}</span>
+        <PerpsIcon className="size-5 rounded-full" coin={row.coin} />
+        <span className="font-sans text-sm">{row.coin}</span>
       </div>
     ),
   },
   {
     header: 'Balance',
-    cell: (row: (typeof collateralData)[0]) => <span>{row.balance}</span>,
+    headerClassName: 'w-1/4',
+    cell: (row: (typeof collateralData)[0]) => (
+      <span className={cn(!Number(row.balance) && 'text-slate-500')}>
+        {row.balance}
+      </span>
+    ),
   },
   {
     header: 'Value',
-    cell: (row: (typeof collateralData)[0]) => <span>{row.value}</span>,
+    headerClassName: 'w-1/4',
+    cell: (row: (typeof collateralData)[0]) => (
+      <span className={cn(row.value === '0.00' && 'text-slate-500')}>
+        ${row.value}
+      </span>
+    ),
   },
   {
-    header: 'Available to Withdraw',
+    header: (
+      <div>
+        <Tooltip
+          trigger={
+            <span className="cursor-pointer underline decoration-dashed">
+              Available to Withdraw/Trade
+            </span>
+          }
+        >
+          Amount available to trade for non-eligible margin assets or withdraw
+          externally
+        </Tooltip>
+      </div>
+    ),
+    headerClassName: 'w-1/4',
     cell: (row: (typeof collateralData)[0]) => (
-      <span>{row.availableToWithdraw}</span>
+      <span
+        className={cn(!Number(row.availableToWithdraw) && 'text-slate-500')}
+      >
+        {row.availableToWithdraw}
+      </span>
     ),
   },
 ];
@@ -118,14 +151,19 @@ const collateralColumns: TradingTablesColumn[] = [
 const orderHistoryColumns: TradingTablesColumn[] = [
   {
     header: 'Time',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof orderHistoryData)[0]) => <span>{row.time}</span>,
   },
   {
     header: 'Action',
-    cell: (row: (typeof orderHistoryData)[0]) => <span>{row.action}</span>,
+    headerClassName: 'w-1/3',
+    cell: (row: (typeof orderHistoryData)[0]) => (
+      <span className="font-sans text-sm">{row.action}</span>
+    ),
   },
   {
     header: 'Amount',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof orderHistoryData)[0]) => <span>{row.amount}</span>,
   },
 ];
@@ -134,18 +172,22 @@ const orderHistoryColumns: TradingTablesColumn[] = [
 const interestHistoryColumns: TradingTablesColumn[] = [
   {
     header: 'Time',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof interestHistoryData)[0]) => <span>{row.time}</span>,
   },
   {
     header: 'Coin',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof interestHistoryData)[0]) => (
       <div className="flex items-center gap-2">
-        <span>{row.coin}</span>
+        <PerpsIcon className="size-5 rounded-full" coin={row.coin} />
+        <span className="font-sans text-sm">{row.coin}</span>
       </div>
     ),
   },
   {
     header: 'Interest Paid',
+    headerClassName: 'w-1/3',
     cell: (row: (typeof interestHistoryData)[0]) => (
       <span>{row.interestPaid}</span>
     ),

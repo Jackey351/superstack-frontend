@@ -1,0 +1,72 @@
+'use client';
+
+import { createContext, FC, useCallback, useContext, useState } from 'react';
+import AccountModeModal from '@/components/AccountModeModal';
+
+export type CrossMarginAccountMode = 'basic' | 'unified';
+
+interface CrossMarginContextType {
+  accountMode: CrossMarginAccountMode;
+  isCrossMarginEnabled: boolean;
+  requestSwitchToUnified: () => void;
+  requestSwitchToBasic: () => void;
+}
+
+export const CrossMarginContext = createContext<CrossMarginContextType>({
+  accountMode: 'basic',
+  isCrossMarginEnabled: true,
+  requestSwitchToUnified: () => {},
+  requestSwitchToBasic: () => {},
+});
+
+export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const isCrossMarginEnabled = true;
+  const [accountMode, setAccountMode] =
+    useState<CrossMarginAccountMode>('basic');
+  const [modalType, setModalType] = useState<'unified' | 'basic' | null>(null);
+
+  const requestSwitchToUnified = useCallback(() => {
+    setModalType('unified');
+  }, []);
+
+  const requestSwitchToBasic = useCallback(() => {
+    setModalType('basic');
+  }, []);
+
+  const handleConfirm = useCallback(() => {
+    if (modalType === 'unified') {
+      setAccountMode('unified');
+    } else if (modalType === 'basic') {
+      setAccountMode('basic');
+    }
+    setModalType(null);
+  }, [modalType]);
+
+  const handleClose = useCallback(() => {
+    setModalType(null);
+  }, []);
+
+  return (
+    <CrossMarginContext.Provider
+      value={{
+        accountMode,
+        isCrossMarginEnabled,
+        requestSwitchToUnified,
+        requestSwitchToBasic,
+      }}
+    >
+      {children}
+      <AccountModeModal
+        type={modalType}
+        onConfirm={handleConfirm}
+        onClose={handleClose}
+      />
+    </CrossMarginContext.Provider>
+  );
+};
+
+export const useCrossMargin = () => {
+  return useContext(CrossMarginContext);
+};

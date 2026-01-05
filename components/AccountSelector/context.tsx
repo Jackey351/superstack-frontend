@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { useActiveWallet } from '@/context/wallet';
 import { useTranslations } from 'next-intl';
 import { Network } from 'superstack-wallet-sdk';
+import { useCrossMargin } from '@/context/crossMargin';
 
 export enum AccountMode {
   BASIC = 'basic',
@@ -61,42 +62,54 @@ export const AccountSelectorProvider: FC<{
   const [mode, setMode] = useState<AccountMode | null>(null);
   const [accountName, setAccountName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const { isCrossMarginEnabled } = useCrossMargin();
+
   const [currentStep, setCurrentStep] = useState<CreateAccountStep>(
-    CreateAccountStep.SET_ACCOUNT_NAME,
+    isCrossMarginEnabled
+      ? CreateAccountStep.SELECT_MODE
+      : CreateAccountStep.SET_ACCOUNT_NAME,
   );
 
   const onSubmit = useCallback(async () => {
-    if (!wallet?.solanaAddress) {
+    if (!wallet?.ethereumAddress) {
       return;
     }
     setIsLoading(true);
     const loadingToast = toast.loading(t('creating_account'));
     try {
-      const res = await wallet.walletAPI?.createSubAccount(accountName);
-      setTimeout(() => {
-        const accountIndex =
-          res?.account_info.sub_accounts.find(
-            (subAccount) => subAccount.name === accountName,
-          )?.account_index ?? -1;
-        const account = res?.wallets.find(
-          (wallet) =>
-            wallet.account_index === accountIndex &&
-            wallet.network === Network.Ethereum &&
-            wallet.wallet_set.startsWith('Secondary-'),
-        )?.address;
-        if (account) {
-          setWallet({
-            ethereumAddress: account,
-          });
-          toast.success(t('switch_to_account', { accountName }), {
-            id: loadingToast,
-          });
-        } else {
-          toast.success(t('account_created', { accountName }), {
-            id: loadingToast,
-          });
-        }
-      }, 200);
+      if (mode === AccountMode.UNIFIED) {
+        toast.success(t('account_created', { accountName }), {
+          id: loadingToast,
+        });
+        console.log('Cross-margin subaccount created');
+      } else {
+        // Basic mode: use existing wallet API
+        const res = await wallet.walletAPI?.createSubAccount(accountName);
+        setTimeout(() => {
+          const accountIndex =
+            res?.account_info.sub_accounts.find(
+              (subAccount) => subAccount.name === accountName,
+            )?.account_index ?? -1;
+          const account = res?.wallets.find(
+            (wallet) =>
+              wallet.account_index === accountIndex &&
+              wallet.network === Network.Ethereum &&
+              wallet.wallet_set.startsWith('Secondary-'),
+          )?.address;
+          if (account) {
+            setWallet({
+              ethereumAddress: account,
+            });
+            toast.success(t('switch_to_account', { accountName }), {
+              id: loadingToast,
+            });
+          } else {
+            toast.success(t('account_created', { accountName }), {
+              id: loadingToast,
+            });
+          }
+        }, 200);
+      }
     } catch (error) {
       console.error(error);
       toast.error((error as Error)?.message || String(error), {
@@ -109,21 +122,26 @@ export const AccountSelectorProvider: FC<{
     }
   }, [
     accountName,
+    mode,
     setOpen,
     setWallet,
     t,
-    wallet?.solanaAddress,
+    wallet?.ethereumAddress,
     wallet?.walletAPI,
   ]);
 
   useEffect(() => {
     if (!open) {
       setIsLoading(false);
-      setCurrentStep(CreateAccountStep.SET_ACCOUNT_NAME);
+      if (isCrossMarginEnabled) {
+        setCurrentStep(CreateAccountStep.SELECT_MODE);
+      } else {
+        setCurrentStep(CreateAccountStep.SET_ACCOUNT_NAME);
+      }
       setMode(null);
       setAccountName('');
     }
-  }, [open]);
+  }, [open, isCrossMarginEnabled]);
 
   return (
     <AccountSelectorContext.Provider

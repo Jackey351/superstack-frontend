@@ -24,9 +24,9 @@ const Staking = () => {
     <div
       className={cn(
         'mx-auto flex w-full flex-col',
-        'px-4 pt-4 pb-4',
+        'p-4',
         'max-w-[1320px] flex-1',
-        'sm:pt-6 md:h-full',
+        'md:h-full',
       )}
     >
       <div className="flex w-full items-center justify-between gap-3">

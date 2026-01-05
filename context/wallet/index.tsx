@@ -126,7 +126,7 @@ export interface WalletContext {
     options?: RefetchOptions,
   ) => Promise<QueryObserverResult<SessionResponse, Error>>;
   isInitialized: boolean;
-  connect: () => void;
+  connect: (hideLoginModal?: boolean) => void;
   disconnect: () => void;
   isConnecting: boolean;
 }

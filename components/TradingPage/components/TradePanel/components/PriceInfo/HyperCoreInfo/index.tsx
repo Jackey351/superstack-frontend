@@ -9,6 +9,7 @@ const HyperCoreInfo = () => {
       <MaxSlippage />
       <CrossMarginInfo />
       <Receiving />
+      <MaxSlippage />
     </div>
   );
 };

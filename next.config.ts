@@ -4,15 +4,6 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
-  async rewrites() {
-    return [
-      {
-        source: '/margin',
-        destination: '/credit',
-      },
-    ];
-  },
-
   htmlLimitedBots: /.*/, // force metadata rendered in <head>
   productionBrowserSourceMaps: process.env.NEXT_PUBLIC_SITE_ENV !== 'prod', // for debugging
   async headers() {

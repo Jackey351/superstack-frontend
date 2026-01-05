@@ -98,7 +98,7 @@ const Header: FC<{
           <button
             key={option.value}
             className={cn(
-              'border-md relative h-7 cursor-pointer rounded px-2.5 py-0 text-sm font-medium',
+              'border-md relative h-7 cursor-pointer rounded-md px-2.5 py-0 text-sm font-medium',
               activeTimeframe === option.value
                 ? 'border-transparent bg-transparent text-slate-50'
                 : 'hover:bg-white-100 border-transparent bg-transparent text-slate-500 transition-colors duration-200 ease-out',

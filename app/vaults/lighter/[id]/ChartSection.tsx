@@ -154,14 +154,30 @@ export const ChartSection: FC<{
               <button
                 key={tab}
                 className={cn(
-                  'flex h-7 cursor-pointer items-center justify-center rounded-sm px-2 text-sm transition-colors duration-200 hover:text-slate-50',
+                  'relative flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 text-sm font-medium transition-colors duration-200',
                   tabType === tab
-                    ? 'bg-white-400 text-slate-50'
-                    : 'hover:bg-white-400 text-slate-500',
+                    ? 'text-slate-50'
+                    : 'text-slate-500 hover:text-slate-50',
                 )}
                 onClick={() => setTabType(tab as ChartTab)}
               >
-                <span>{tab}</span>
+                {tabType === tab && (
+                  <motion.div
+                    layoutId="lighter-chart-tab-button-background"
+                    className="bg-white-200 border-white-100 absolute inset-[-1px] rounded-md border"
+                    initial={false}
+                    style={{
+                      originY: '0px',
+                    }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 400,
+                      damping: 30,
+                      mass: 0.5,
+                    }}
+                  />
+                )}
+                <span className="relative z-10">{tab}</span>
               </button>
             ))}
           </div>
@@ -171,7 +187,7 @@ export const ChartSection: FC<{
             <button
               key={option.value}
               className={cn(
-                'border-md relative h-7 cursor-pointer rounded px-2.5 py-0 text-sm font-medium',
+                'border-md relative h-7 cursor-pointer rounded-md px-2.5 py-0 text-sm font-medium',
                 activeTimeframe === option.value
                   ? 'border-transparent bg-transparent text-slate-50'
                   : 'hover:bg-dark-900 border-transparent bg-transparent text-slate-500 transition-colors duration-200 ease-out',
