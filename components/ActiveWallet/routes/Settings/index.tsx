@@ -10,6 +10,7 @@ import LogoutButton from './LogoutButton';
 import { UserId } from './UserId';
 import SubAccountName from './SubAccountName';
 import OpenOnMarketsPage from './OpenOnMarketsPage';
+import { BindAccountProvider } from '../../context/BindAccountProvider';
 
 export default function Settings() {
   const t = useTranslations();
@@ -25,12 +26,18 @@ export default function Settings() {
       </div>
 
       <div className="flex flex-col">
+        <div className="pl-4 text-sm text-slate-500">{t('General')}</div>
         <AccountName />
         <SubAccountName />
         <UserId />
-        <LoginMethod />
         <OpenOnMarketsPage />
         <ExportPrivateKey />
+        <div className="pt-4 pl-4 text-sm text-slate-500">
+          {t('Login Method')}
+        </div>
+        <BindAccountProvider>
+          <LoginMethod />
+        </BindAccountProvider>
         <HyperliquidEnv />
         <HyperliquidFaucet />
         <LogoutButton />

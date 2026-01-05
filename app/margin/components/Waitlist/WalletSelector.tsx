@@ -20,7 +20,7 @@ import { useSelectedChain } from '@/components/DepositModal/store';
 
 export type EvmWalletType = 'metamask' | 'rabby' | 'okx' | 'coinbase';
 
-interface WalletOptionConfig {
+export interface WalletOptionConfig {
   id: string;
   type: EvmWalletType;
   name: string;

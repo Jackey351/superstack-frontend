@@ -24,3 +24,10 @@ export const filterCustomAtom =
 export const useFilterCustom = () => {
   return useAtom(filterCustomAtom);
 };
+
+export const searchFilterCustomAtom =
+  atom<z.infer<typeof filterSchema>>(defaultValues);
+
+export const useSearchFilterCustom = () => {
+  return useAtom(searchFilterCustomAtom);
+};

@@ -38,6 +38,7 @@ export function useHighlighted({
   commoditiesData,
   forexData,
   mode,
+  isFilledState,
 }: {
   spotsData: SearchSpotData[];
   perpsData: PerpsSearchTableData[];
@@ -47,6 +48,7 @@ export function useHighlighted({
   commoditiesData?: PerpsSearchTableData[];
   forexData?: PerpsSearchTableData[];
   mode?: SearchMode;
+  isFilledState?: boolean;
 }) {
   const router = useRouter();
   const { onClose } = useSearchContext();
@@ -54,6 +56,13 @@ export function useHighlighted({
     useContext(WatchlistContext);
   const { cryptoSubMode } = useSearchContext();
   const dataRows = useMemo(() => {
+    // In filled state with Crypto mode, show spot first (0-4), then perps (5-9)
+    if (mode === SearchMode.Crypto && isFilledState) {
+      return [
+        ...spotsData.map((i) => ({ type: 'spot' as const, data: i })),
+        ...perpsData.map((i) => ({ type: 'perps' as const, data: i })),
+      ];
+    }
     if (mode === SearchMode.Crypto) {
       if (cryptoSubMode === 'spot') {
         return spotsData.map((i) => ({ type: 'spot', data: i }));
@@ -97,6 +106,7 @@ export function useHighlighted({
     forexData,
     mode,
     cryptoSubMode,
+    isFilledState,
   ]);
   const [innerHighlightedRowIndex, setInnerHighlightedRowIndex] =
     useState<number>(0);
@@ -129,10 +139,19 @@ export function useHighlighted({
     ) =>
       (index: number) => {
         if (isKeyboardNavRef.current) return;
-        setInnerHighlightedRowIndex(index);
+        // In filled state, map section index to global index
+        if (mode === SearchMode.Crypto && isFilledState) {
+          if (_type === 'spot') {
+            setInnerHighlightedRowIndex(index);
+          } else if (_type === 'perps') {
+            setInnerHighlightedRowIndex(spotsData.length + index);
+          }
+        } else {
+          setInnerHighlightedRowIndex(index);
+        }
         setHighlightedSource('hover');
       },
-    [],
+    [mode, isFilledState, spotsData.length],
   );
 
   const { wallet } = useActiveWallet();
@@ -331,6 +350,10 @@ export function useHighlighted({
     highlightedRowIndex: (() => {
       const highlightedType = dataRows[innerHighlightedRowIndex]?.type;
       if (highlightedType === 'spot') {
+        if (mode === SearchMode.Crypto && isFilledState) {
+          // In filled state, return the index within the spot section (0-4)
+          return innerHighlightedRowIndex;
+        }
         return innerHighlightedRowIndex;
       }
       if (
@@ -343,6 +366,10 @@ export function useHighlighted({
         highlightedType === 'perps' &&
         typeof innerHighlightedRowIndex === 'number'
       ) {
+        if (mode === SearchMode.Crypto && isFilledState) {
+          // In filled state, return the index within the perps section (0-4)
+          return innerHighlightedRowIndex - spotsData.length;
+        }
         return innerHighlightedRowIndex;
       }
       if (

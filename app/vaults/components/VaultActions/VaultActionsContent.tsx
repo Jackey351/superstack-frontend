@@ -126,7 +126,7 @@ const VaultActionsContent: FC = () => {
 
   return (
     <>
-      <DialogHeader className="border-white-200 mt-1 flex h-[48px] w-full justify-center">
+      <DialogHeader className="border-white-200 mt-1 flex h-[48px] w-full justify-center border-b">
         <DialogTitle className="relative flex w-full items-center justify-center">
           {![VaultActionsStep.Start, VaultActionsStep.Finish].includes(
             currentStep,

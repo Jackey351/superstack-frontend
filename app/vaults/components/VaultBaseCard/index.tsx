@@ -2,7 +2,6 @@
 import React, { FC, useCallback, useState } from 'react';
 import { VaultActionsType } from '../VaultActions/context/types';
 import { Button } from '@/components/ui/button';
-import Tooltip from '@/components/Tooltip';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import DisplayNumber from '@/components/DisplayNumber';
@@ -68,20 +67,9 @@ const VaultBaseCard: FC<{
           {imageUrl && <img src={imageUrl} alt="" className="size-4" />}
           <span className="truncate text-base text-slate-50">{name}</span>
         </div>
-        {description && (
-          <Tooltip
-            trigger={
-              <div>
-                <div className="w-full truncate text-xs text-slate-500">
-                  {description}
-                </div>
-              </div>
-            }
-            contentClassName="max-w-[400px]"
-          >
-            {description}
-          </Tooltip>
-        )}
+        <div className="w-full truncate text-xs text-slate-500">
+          {description}
+        </div>
       </div>
       {actions.filter((action) => action.visible).length > 0 && (
         <div className="flex gap-2">

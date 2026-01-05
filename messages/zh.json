@@ -1119,5 +1119,19 @@
   "contact us": "contact us",
   "account_created": "Account Created: {accountName}",
   "creating_account": "Creating account",
-  "Reverse Position": "Reverse Position"
+  "Reverse Position": "Reverse Position",
+  "Connect Email": "Connect Email",
+  "Connect Phone Number": "Connect Phone Number",
+  "is linked to another account": "is linked to another account",
+  "This social account is linked to another account": "This social account is linked to another account",
+  "You have already bound to this social account": "You have already bound to this social account",
+  "Wallets": "Wallets",
+  "We just sent a code to": "We just sent a code to",
+  "invalid_verification_code_tip": "Invalid verification code. Please try again.",
+  "Verifying code": "Verifying code",
+  "Sending code": "Sending code",
+  "to resend code": "to resend code",
+  "Resend Code": "Resend Code",
+  "WalletConnect_failed": "Failed to connect wallet",
+  "WalletConnect_completed": "{wallet} connected"
 }

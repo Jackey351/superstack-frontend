@@ -28,19 +28,21 @@ export const marketsPathAtom = atom<string>('/markets/crypto');
 type MarketType = 'spot' | 'perps';
 
 // Spot filters content without the outer container
-const SpotFiltersContent = ({
+export const SpotFiltersContent = ({
   columnStates,
   onColumnStatesChange,
+  isSearch,
 }: {
   columnStates?: Record<string, boolean | undefined>;
   onColumnStatesChange?: (
     newStates: Record<string, boolean | undefined>,
   ) => void;
+  isSearch?: boolean;
 }) => {
   return (
     <>
       <div className="hidden items-center gap-3 md:flex">
-        <SpotCategorySelector />
+        <SpotCategorySelector isSearch={isSearch} />
       </div>
       <div className="ml-auto flex items-center justify-end gap-3">
         <Period />
@@ -55,7 +57,7 @@ const SpotFiltersContent = ({
 };
 
 // Perps filters content without the outer container
-const PerpsFiltersContent = ({
+export const PerpsFiltersContent = ({
   columnStates,
   onColumnStatesChange,
 }: {

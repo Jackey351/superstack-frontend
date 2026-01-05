@@ -378,22 +378,23 @@ export function useSearch() {
   useEffect(() => {
     if (!!query && trim(query).length > 0) {
       // if (!location.pathname.includes('/search')) {
-      if (mode === SearchMode.Crypto) {
-        if (cryptoSubMode === 'spot') {
-          navigate('/search/tokens');
-        } else {
-          navigate('/search/perps');
-        }
-      } else if (mode === SearchMode.Stocks) {
-        navigate('/search/stocks');
-      } else if (mode === SearchMode.Commodities) {
-        navigate('/search/commodities');
-      } else if (mode === SearchMode.Forex) {
-        navigate('/search/forex');
-      } else if (mode === SearchMode.Vaults) {
-        navigate('/search/vaults');
-      }
+      // if (mode === SearchMode.Crypto) {
+      //   if (cryptoSubMode === 'spot') {
+      //     navigate('/search/tokens');
+      //   } else {
+      //     navigate('/search/perps');
+      //   }
+      // } else if (mode === SearchMode.Stocks) {
+      //   navigate('/search/stocks');
+      // } else if (mode === SearchMode.Commodities) {
+      //   navigate('/search/commodities');
+      // } else if (mode === SearchMode.Forex) {
+      //   navigate('/search/forex');
+      // } else if (mode === SearchMode.Vaults) {
+      //   navigate('/search/vaults');
       // }
+      // }
+      navigate('/search/all');
     } else {
       if (location.pathname.includes('/search')) {
         navigate('/');
@@ -401,23 +402,23 @@ export function useSearch() {
     }
   }, [location.pathname, navigate, query, mode, cryptoSubMode]);
   useEffect(() => {
-    if (location.pathname.includes('/search/all')) {
-      setMode(SearchMode.All);
-    } else if (location.pathname.includes('/search/tokens')) {
-      setMode(SearchMode.Crypto);
-      setCryptoSubMode('spot');
-    } else if (location.pathname.includes('/search/pools')) {
-      setMode(SearchMode.Pools);
-    } else if (location.pathname.includes('/search/perps')) {
-      setMode(SearchMode.Crypto);
-      setCryptoSubMode('perps');
-    } else if (location.pathname.includes('/search/stocks')) {
-      setMode(SearchMode.Stocks);
-    } else if (location.pathname.includes('/search/commodities')) {
-      setMode(SearchMode.Commodities);
-    } else if (location.pathname.includes('/search/forex')) {
-      setMode(SearchMode.Forex);
-    }
+    // if (location.pathname.includes('/search/all')) {
+    //   setMode(SearchMode.All);
+    // } else if (location.pathname.includes('/search/tokens')) {
+    //   setMode(SearchMode.Crypto);
+    //   setCryptoSubMode('spot');
+    // } else if (location.pathname.includes('/search/pools')) {
+    //   setMode(SearchMode.Pools);
+    // } else if (location.pathname.includes('/search/perps')) {
+    //   setMode(SearchMode.Crypto);
+    //   setCryptoSubMode('perps');
+    // } else if (location.pathname.includes('/search/stocks')) {
+    //   setMode(SearchMode.Stocks);
+    // } else if (location.pathname.includes('/search/commodities')) {
+    //   setMode(SearchMode.Commodities);
+    // } else if (location.pathname.includes('/search/forex')) {
+    //   setMode(SearchMode.Forex);
+    // }
   }, [location.pathname, setMode, setCryptoSubMode]);
 
   return {

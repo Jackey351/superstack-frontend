@@ -46,9 +46,9 @@ export function useSpotsData({
       enabled: !!chain && enabled,
     },
   );
-
   const spotsData = useMemo<SearchSpotData[]>(() => {
     return (spotsDataRes || []).map((item) => ({
+      ...item,
       tokenMint: item.tokenMint,
       name: item.name,
       pairName: item.pairName,

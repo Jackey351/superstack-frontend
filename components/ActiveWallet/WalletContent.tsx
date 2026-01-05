@@ -14,6 +14,7 @@ import Search from './routes/Search';
 import { SelectDestinationNetwork } from './routes/SelectDestinationNetwork';
 import Settings from './routes/Settings';
 import { WithdrawTo } from './routes/WithdrawTo';
+import WalletList from './routes/Settings/WalletList';
 
 // const MoonPayProvider = dynamic(
 //   () => import('@moonpay/moonpay-react').then((mod) => mod.MoonPayProvider),
@@ -110,6 +111,7 @@ const AnimatedRoutes: FC = () => {
               <Route path="/activity" element={<Activity />} />
               <Route path="/activity-details" element={<ActivityDetails />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/wallet-list" element={<WalletList />} />
             </Routes>
           </motion.div>
         </AnimatePresence>

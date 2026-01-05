@@ -25,8 +25,14 @@ import { useWalletConnectContext } from './context';
 import isMobile from 'is-mobile';
 import { SolanaMobileWalletAdapter } from '@solana-mobile/wallet-adapter-mobile';
 import { useWalletModal } from '@solana/wallet-adapter-react-ui';
+import { formatAddress } from '@/lib/utils';
+import {
+  useWalletConnectStatus,
+  WalletConnectStatus,
+} from './WalletConnectStatusIndicator';
 // import { getAddress } from 'viem';
 
+let timeout: NodeJS.Timeout | undefined;
 const RECENT_LOGIN_WALLET_STORAGE_KEY = 'recent_login_wallet';
 const recentLoginWalletAtom = atomWithStorage<LoginTypeAll | null>(
   RECENT_LOGIN_WALLET_STORAGE_KEY,
@@ -49,7 +55,10 @@ export type GetChallengeWalletType =
   | 'coinbase'
   | 'phantom';
 
-export const useLoginWallets = () => {
+export const useLoginWallets = (
+  isBind?: boolean,
+  onBindSuccess?: () => void,
+) => {
   const t = useTranslations();
   const { client, loginFinishCallback, handleClose } =
     useWalletConnectContext();
@@ -62,6 +71,7 @@ export const useLoginWallets = () => {
   });
   const { setVisible: setWalletModalVisible } = useWalletModal();
   const [isSelectWallet, setIsSelectWallet] = useState(false);
+  const [, setWalletConnectStatus] = useWalletConnectStatus();
 
   const {
     wallet: solanaWallet,
@@ -77,7 +87,6 @@ export const useLoginWallets = () => {
   const [selectedWalletName, setSelectedWalletName] =
     useState<LoginTypeAll | null>(null);
   const [loginIng, setLoginIng] = useState(false);
-
   const isLoginWithWallet = useRef(false);
 
   const [recentLoginWallet, setRecentLoginWallet] = useRecentLoginWallet();
@@ -127,7 +136,11 @@ export const useLoginWallets = () => {
   );
 
   const handleWalletLogin = useCallback(
-    async (name: LoginTypeAll) => {
+    async (
+      name: LoginTypeAll,
+      isBind?: boolean,
+      onBindSuccess?: () => void,
+    ) => {
       try {
         if (isLoginWithWallet.current) {
           return;
@@ -144,11 +157,31 @@ export const useLoginWallets = () => {
           if (challengeResponse && signMessage) {
             const msg = new TextEncoder().encode(challengeResponse.challenge);
             const signature = await signMessage(msg);
-            handleLoginWithChallenge(name, {
-              wallet_address: publicKey?.toString() ?? '',
-              challenge: challengeResponse.challenge,
-              signature: bs58.encode(signature),
-            });
+
+            if (!isBind) {
+              handleLoginWithChallenge(name, {
+                wallet_address: publicKey?.toString() ?? '',
+                challenge: challengeResponse.challenge,
+                signature: bs58.encode(signature),
+              });
+            } else {
+              await client?.bind(name, {
+                wallet_address: publicKey?.toString() ?? '',
+                challenge: challengeResponse.challenge,
+                signature: bs58.encode(signature),
+              });
+              onBindSuccess?.();
+              setWalletConnectStatus({
+                status: WalletConnectStatus.COMPLETED,
+                walletAddress: publicKey?.toString(),
+              });
+              timeout = setTimeout(() => {
+                setWalletConnectStatus({
+                  status: WalletConnectStatus.IDLE,
+                });
+              }, 5000);
+            }
+
             setRecentLoginWallet(name);
           }
         } else {
@@ -165,23 +198,68 @@ export const useLoginWallets = () => {
               message: challengeResponse.challenge,
               account: evmAddress as `0x${string}`,
             });
-            handleLoginWithChallenge(name as LoginType, {
-              wallet_address: evmAddress,
-              challenge: challengeResponse.challenge,
-              signature: signature,
-            });
+            if (!isBind) {
+              handleLoginWithChallenge(name as LoginType, {
+                wallet_address: evmAddress,
+                challenge: challengeResponse.challenge,
+                signature: signature,
+              });
+            } else {
+              await client?.bind(name, {
+                wallet_address: evmAddress,
+                challenge: challengeResponse.challenge,
+                signature: signature,
+              });
+              onBindSuccess?.();
+              setWalletConnectStatus({
+                status: WalletConnectStatus.COMPLETED,
+                walletAddress: evmAddress,
+              });
+              timeout = setTimeout(() => {
+                setWalletConnectStatus({
+                  status: WalletConnectStatus.IDLE,
+                });
+              }, 5000);
+            }
             setRecentLoginWallet(name);
           }
         }
-        setIsWalletLogin(false);
-        setSelectedWalletName(null);
-        isLoginWithWallet.current = false;
-        setLoginIng(false);
-      } catch (e) {
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } catch (e: any) {
         console.error('Failed to login with wallet:', e);
         if (String(e).includes('rejected')) {
           disconnectSolana();
         }
+        if (isBind) {
+          if (
+            e.response?.data?.error ===
+            'You have already bound to this social account'
+          ) {
+            setWalletConnectStatus({
+              status: WalletConnectStatus.ERROR,
+              message: t(e.response.data.error),
+            });
+          } else if (
+            e.response?.data?.error ===
+            'This social account has already been bound to another user'
+          ) {
+            setWalletConnectStatus({
+              status: WalletConnectStatus.ERROR,
+              message: `${formatAddress(name === 'Okx' || name === 'Phantom' ? publicKey?.toString() : evmAddress)} ${t('is linked to another account')}`,
+            });
+          } else {
+            setWalletConnectStatus({
+              status: WalletConnectStatus.ERROR,
+            });
+          }
+          timeout = setTimeout(() => {
+            setWalletConnectStatus({
+              status: WalletConnectStatus.IDLE,
+            });
+          }, 5000);
+        }
+      } finally {
         setIsWalletLogin(false);
         setSelectedWalletName(null);
         isLoginWithWallet.current = false;
@@ -189,6 +267,7 @@ export const useLoginWallets = () => {
       }
     },
     [
+      client,
       disconnectSolana,
       evmAddress,
       evmSignMessage,
@@ -196,7 +275,9 @@ export const useLoginWallets = () => {
       handleLoginWithChallenge,
       publicKey,
       setRecentLoginWallet,
+      setWalletConnectStatus,
       signMessage,
+      t,
     ],
   );
   useEffect(() => {
@@ -220,6 +301,13 @@ export const useLoginWallets = () => {
             await new Promise((resolve) => setTimeout(resolve, 500));
           }
           setLoginIng(true);
+          if (timeout !== undefined) {
+            clearTimeout(timeout);
+            timeout = undefined;
+          }
+          if (isBind) {
+            setWalletConnectStatus({ status: WalletConnectStatus.SIGNING });
+          }
           setSelectedWalletName(name);
           setIsWalletLogin(!isConnectWallet);
           await connectAsync({
@@ -228,7 +316,7 @@ export const useLoginWallets = () => {
           return;
         } else if (name === 'Okx' || name === 'Phantom') {
           if (publicKey) {
-            await disconnectSolana();
+            // await disconnectSolana();
           }
           if (phantom) {
             // const ethProvider = (window as any).phantom?.ethereum;
@@ -240,13 +328,22 @@ export const useLoginWallets = () => {
           }
           if (phantom || okxWallet) {
             setLoginIng(true);
+            if (timeout !== undefined) {
+              clearTimeout(timeout);
+              timeout = undefined;
+            }
+            if (isBind) {
+              setWalletConnectStatus({ status: WalletConnectStatus.SIGNING });
+            }
             setSelectedWalletName(name);
             setIsWalletLogin(!isConnectWallet);
             const wallet = name === 'Phantom' ? phantom : okxWallet;
             if (!wallet) {
               toast.warning(t(`${name} not found`));
               setLoginIng(false);
-
+              if (isBind) {
+                setWalletConnectStatus({ status: WalletConnectStatus.IDLE });
+              }
               return;
             }
 
@@ -258,6 +355,9 @@ export const useLoginWallets = () => {
               ); // MWA 的默认 name 是 'Mobile'
               if (!targetWallet) {
                 setLoginIng(false);
+                if (isBind) {
+                  setWalletConnectStatus({ status: WalletConnectStatus.IDLE });
+                }
                 select(null);
                 setIsSelectWallet(true);
                 setWalletModalVisible(true); // 没有就用默认walletmodal
@@ -273,6 +373,9 @@ export const useLoginWallets = () => {
             }
           } else {
             toast.warning(t(`${name} not found`));
+            if (isBind) {
+              setWalletConnectStatus({ status: WalletConnectStatus.IDLE });
+            }
           }
         } else {
           let connector = null;
@@ -288,6 +391,13 @@ export const useLoginWallets = () => {
             return;
           }
           setLoginIng(true);
+          if (timeout !== undefined) {
+            clearTimeout(timeout);
+            timeout = undefined;
+          }
+          if (isBind) {
+            setWalletConnectStatus({ status: WalletConnectStatus.SIGNING });
+          }
           if (evmAddress) {
             await disconnectWagmi();
             await new Promise((resolve) => setTimeout(resolve, 500));
@@ -303,21 +413,31 @@ export const useLoginWallets = () => {
           }
         }
       } catch (e) {
-        console.error('Failed to connect to wallet:', e);
+        console.error('Failed to connect wallet:', e);
         setLoginIng(false);
-        toast.error(t(`Failed to connect to wallet: ${e}`));
+        if (isBind) {
+          setWalletConnectStatus({
+            status: WalletConnectStatus.ERROR,
+          });
+          timeout = setTimeout(() => {
+            setWalletConnectStatus({
+              status: WalletConnectStatus.IDLE,
+            });
+          }, 5000);
+        }
       }
     },
     [
       walletConnectConnector,
       evmAddress,
+      isBind,
       connectAsync,
       t,
       disconnectWagmi,
+      setWalletConnectStatus,
       publicKey,
       phantom,
       okxWallet,
-      disconnectSolana,
       wallets,
       select,
       setWalletModalVisible,
@@ -383,14 +503,16 @@ export const useLoginWallets = () => {
 
   useEffect(() => {
     if (isWalletLogin && (publicKey || evmAddress)) {
-      handleWalletLogin(selectedWalletName as LoginType);
+      handleWalletLogin(selectedWalletName as LoginType, isBind, onBindSuccess);
     }
   }, [
     isWalletLogin,
     publicKey,
     selectedWalletName,
+    isBind,
     evmAddress,
     handleWalletLogin,
+    onBindSuccess,
   ]);
 
   const recentLoginWalletOption = useMemo(() => {

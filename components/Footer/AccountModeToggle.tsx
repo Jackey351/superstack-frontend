@@ -7,12 +7,12 @@ const AccountModeToggle: FC = () => {
     useCrossMargin();
 
   return (
-    <div className="flex items-center gap-0.5 rounded bg-white/4 p-0.5">
+    <div className="flex items-center gap-0.5 rounded-lg bg-white/4">
       <button
         className={cn(
-          'cursor-pointer rounded px-2 py-0.5 text-xs transition-colors',
+          'cursor-pointer rounded-md border border-transparent px-2 py-0.5 text-xs transition-colors',
           accountMode === 'basic'
-            ? 'bg-[#0092ff]/10 text-[#0092ff]'
+            ? 'bg-brand-primary/10 text-brand-primary border-brand-primary/4'
             : 'text-slate-500',
         )}
         onClick={requestSwitchToBasic}
@@ -21,9 +21,9 @@ const AccountModeToggle: FC = () => {
       </button>
       <button
         className={cn(
-          'cursor-pointer rounded px-2 py-0.5 text-xs transition-colors',
+          'cursor-pointer rounded-md border border-transparent px-2 py-0.5 text-xs transition-colors',
           accountMode === 'unified'
-            ? 'bg-[#0092ff]/10 text-[#0092ff]'
+            ? 'bg-brand-primary/10 text-brand-primary border-brand-primary/4'
             : 'text-slate-500',
         )}
         onClick={requestSwitchToUnified}

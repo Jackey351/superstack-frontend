@@ -37,15 +37,15 @@ const Borrow = () => {
   return (
     <div className="flex flex-col gap-4 p-4">
       {/* Amount Input */}
-      <div className="rounded-lg border border-white/5 bg-black/40 p-4">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm text-slate-500">{t('Borrow Amount')}</span>
-          <div className="flex items-center gap-2 text-sm">
+      <div className="rounded-lg border border-white/5 bg-black/40 p-3 pb-2">
+        <div className="mb-1 flex items-center justify-between">
+          <span className="text-xs text-slate-500">{t('Borrow Amount')}</span>
+          <div className="flex items-center gap-2 text-xs">
             <span className="text-slate-500">{mockAvailableToBorrow}</span>
             <button
               type="button"
               onClick={handleMaxClick}
-              className="rounded bg-[#0092ff]/20 px-2 py-0.5 text-xs text-[#0092ff]"
+              className="bg-brand-primary/10 text-brand-primary rounded px-2 py-0.5 text-xs"
             >
               {t('Max')}
             </button>
@@ -57,7 +57,7 @@ const Borrow = () => {
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0"
-            className="w-full bg-transparent text-2xl text-slate-50 outline-none placeholder:text-slate-600"
+            className="w-full bg-transparent text-xl text-slate-50 outline-none placeholder:text-slate-500"
           />
           <Select
             value={selectedToken.id}
@@ -66,10 +66,12 @@ const Borrow = () => {
               if (token) setSelectedToken(token);
             }}
           >
-            <SelectTrigger className="h-auto w-auto gap-2 border-none bg-transparent p-0 text-base focus:ring-0">
+            <SelectTrigger className="h-auto w-auto gap-2 border-none bg-transparent p-0 text-base hover:bg-transparent focus:ring-0">
               <div className="flex items-center gap-2">
-                <PerpsIcon coin="USDC" className="size-6" />
-                <span className="text-slate-50">{selectedToken.name}</span>
+                <PerpsIcon coin="USDC" className="size-5" />
+                <span className="text-lg text-slate-50">
+                  {selectedToken.name}
+                </span>
               </div>
             </SelectTrigger>
             <SelectContent align="end">
