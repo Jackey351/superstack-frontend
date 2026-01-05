@@ -198,24 +198,21 @@ const Home = () => {
     <div className="flex flex-col overflow-y-auto">
       {mode === SearchMode.Crypto && (
         <>
-          {/* Spot/Perps Toggle */}
-          <div className="border-white-100 flex justify-start gap-3 border-b px-4 py-2">
+          {/* Filters */}
+          <div className="border-white-100 flex items-center justify-start gap-3 border-b px-4 py-2.5">
+            {cryptoSubMode === 'spot' ? (
+              <ChainSelector isSearch />
+            ) : (
+              <PerpsChainSelector filterAtom={perpsSearchFilterAtom} />
+            )}
             <SpotPerpsToggle mode={cryptoSubMode} onChange={setCryptoSubMode} />
-            <div className="h-full w-[1px] bg-white/5"></div>
-            <div className="flex items-center gap-3">
-              {cryptoSubMode === 'spot' ? (
-                <ChainSelector isSearch />
-              ) : (
-                <PerpsChainSelector filterAtom={perpsSearchFilterAtom} />
-              )}
-              {cryptoSubMode === 'spot' ? (
-                <div className="hidden items-center gap-3 md:flex">
-                  <SpotCategorySelector isSearch />
-                </div>
-              ) : (
-                <PerpsCategorySelector filterAtom={perpsSearchFilterAtom} />
-              )}
-            </div>
+            {cryptoSubMode === 'spot' ? (
+              <div className="hidden items-center gap-3 md:flex">
+                <SpotCategorySelector isSearch />
+              </div>
+            ) : (
+              <PerpsCategorySelector filterAtom={perpsSearchFilterAtom} />
+            )}
           </div>
 
           {cryptoSubMode === 'spot' ? (
@@ -253,22 +250,19 @@ const Home = () => {
 
       {mode === SearchMode.Stocks && (
         <>
-          {/* Spot/Perps Toggle */}
-          <div className="border-white-100 flex justify-start gap-3 border-b px-4 py-2">
+          {/* Filters */}
+          <div className="border-white-100 flex items-center justify-start gap-3 border-b px-4 py-2.5">
+            {stocksSubMode === 'spot' ? (
+              <ChainSelector isSearch />
+            ) : (
+              <PerpsChainSelector filterAtom={stocksSearchFilterAtom} />
+            )}
             <SpotPerpsToggle
               mode={stocksSubMode}
               onChange={setStocksSubMode}
               disableSpot={true}
               spotTooltip="Coming Soon"
             />
-            <div className="h-full w-[1px] bg-white/5"></div>
-            <div className="flex items-center gap-3">
-              {stocksSubMode === 'spot' ? (
-                <ChainSelector isSearch />
-              ) : (
-                <PerpsChainSelector filterAtom={stocksSearchFilterAtom} />
-              )}
-            </div>
           </div>
 
           <div className="flex h-full flex-1 flex-col">
@@ -288,20 +282,17 @@ const Home = () => {
 
       {mode === SearchMode.Commodities && (
         <>
-          {/* Spot/Perps Toggle */}
-          <div className="border-white-100 flex justify-start gap-3 border-b px-4 py-2">
+          {/* Filters */}
+          <div className="border-white-100 flex items-center justify-start gap-3 border-b px-4 py-2.5">
+            {commoditiesSubMode === 'spot' ? (
+              <ChainSelector isSearch />
+            ) : (
+              <PerpsChainSelector filterAtom={commoditiesSearchFilterAtom} />
+            )}
             <SpotPerpsToggle
               mode={commoditiesSubMode}
               onChange={setCommoditiesSubMode}
             />
-            <div className="h-full w-[1px] bg-white/5"></div>
-            <div className="flex items-center gap-3">
-              {commoditiesSubMode === 'spot' ? (
-                <ChainSelector isSearch />
-              ) : (
-                <PerpsChainSelector filterAtom={commoditiesSearchFilterAtom} />
-              )}
-            </div>
           </div>
 
           <div className="flex h-full flex-1 flex-col">
@@ -339,22 +330,19 @@ const Home = () => {
 
       {mode === SearchMode.Forex && (
         <>
-          {/* Spot/Perps Toggle */}
-          <div className="border-white-100 flex justify-start gap-3 border-b px-4 py-2">
+          {/* Filters */}
+          <div className="border-white-100 flex items-center justify-start gap-3 border-b px-4 py-2.5">
+            {forexSubMode === 'spot' ? (
+              <ChainSelector isSearch />
+            ) : (
+              <PerpsChainSelector filterAtom={forexSearchFilterAtom} />
+            )}
             <SpotPerpsToggle
               mode={forexSubMode}
               onChange={setForexSubMode}
               disableSpot={true}
               spotTooltip="Coming Soon"
             />
-            <div className="h-full w-[1px] bg-white/5"></div>
-            <div className="flex items-center gap-3">
-              {forexSubMode === 'spot' ? (
-                <ChainSelector isSearch />
-              ) : (
-                <PerpsChainSelector filterAtom={forexSearchFilterAtom} />
-              )}
-            </div>
           </div>
 
           <div className="flex h-full flex-1 flex-col">

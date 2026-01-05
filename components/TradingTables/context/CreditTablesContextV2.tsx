@@ -1,6 +1,7 @@
 import PerpsIcon from '@/components/PerpsIcon';
 import Tooltip from '@/components/Tooltip';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 import { createContext, FC, useContext, useMemo } from 'react';
 import {
   defaultTradingTablesContext,
@@ -8,6 +9,13 @@ import {
   TradingTablesColumn,
   TradingTablesTabs,
 } from './types';
+
+const COIN_TO_PAIR_NAME: Record<string, string> = {
+  BTC: 'UBTC_USDC',
+  ETH: 'UETH_USDC',
+  SOL: 'USOL_USDC',
+  HYPE: 'HYPE_USDC',
+};
 
 // Hardcoded data for Collateral table
 const collateralData = [
@@ -96,12 +104,27 @@ const collateralColumns: TradingTablesColumn[] = [
   {
     header: 'Coin',
     headerClassName: 'w-1/4',
-    cell: (row: (typeof collateralData)[0]) => (
-      <div className="flex items-center gap-2">
-        <PerpsIcon className="size-5 rounded-full" coin={row.coin} />
-        <span className="font-sans text-sm">{row.coin}</span>
-      </div>
-    ),
+    cell: (row: (typeof collateralData)[0]) => {
+      const pairName = COIN_TO_PAIR_NAME[row.coin];
+      const content = (
+        <div className="inline-flex items-center gap-2">
+          <PerpsIcon className="size-5 rounded-full" coin={row.coin} />
+          <span className="font-sans text-sm">{row.coin}</span>
+        </div>
+      );
+      if (pairName) {
+        return (
+          <Link
+            href={`/hypercore/${pairName}`}
+            className="inline-flex"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {content}
+          </Link>
+        );
+      }
+      return content;
+    },
   },
   {
     header: 'Balance',
@@ -126,7 +149,7 @@ const collateralColumns: TradingTablesColumn[] = [
       <div>
         <Tooltip
           trigger={
-            <span className="cursor-pointer underline decoration-dashed">
+            <span className="underline decoration-slate-500/70 decoration-dashed underline-offset-5">
               Available to Withdraw/Trade
             </span>
           }

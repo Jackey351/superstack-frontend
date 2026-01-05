@@ -45,7 +45,7 @@ export type ForexSubMode = 'spot' | 'perps';
 export const searchModeAtom = atom<SearchMode>(SearchMode.Crypto);
 export const cryptoSubModeAtom = atom<CryptoSubMode>('spot');
 export const stocksSubModeAtom = atom<StocksSubMode>('perps');
-export const commoditiesSubModeAtom = atom<CommoditiesSubMode>('perps');
+export const commoditiesSubModeAtom = atom<CommoditiesSubMode>('spot');
 export const forexSubModeAtom = atom<ForexSubMode>('perps');
 
 export function useSearch() {

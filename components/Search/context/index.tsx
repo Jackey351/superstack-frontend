@@ -93,7 +93,7 @@ export const SearchContext = createContext<{
   setCryptoSubMode: () => {},
   stocksSubMode: 'perps',
   setStocksSubMode: () => {},
-  commoditiesSubMode: 'perps',
+  commoditiesSubMode: 'spot',
   setCommoditiesSubMode: () => {},
   forexSubMode: 'perps',
   setForexSubMode: () => {},
