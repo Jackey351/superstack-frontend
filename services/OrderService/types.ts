@@ -31,6 +31,8 @@ export enum OrderType {
   LIMIT = 'Limit',
   STOP_LIMIT = 'Stop Limit',
   STOP_MARKET = 'Stop Market',
+  TAKE_PROFIT_MARKET = 'Take Profit Market',
+  TAKE_PROFIT_LIMIT = 'Take Profit Limit',
   SCALE = 'Scale',
   TWAP = 'TWAP',
 }
@@ -141,9 +143,7 @@ export interface IOrderServiceContext {
   calculator: ReturnType<typeof useTradeCalculator>;
   placeMarketOrder: (shouldShowToast?: boolean) => Promise<string | undefined>;
   placeLimitOrder: (shouldShowToast?: boolean) => Promise<string | undefined>;
-  placeStopLossOrder: (
-    shouldShowToast?: boolean,
-  ) => Promise<string | undefined>;
+  placeTPSLOrder: (shouldShowToast?: boolean) => Promise<string | undefined>;
   placeScaleOrder: (shouldShowToast?: boolean) => Promise<string | undefined>;
   placeTwapOrder: (shouldShowToast?: boolean) => Promise<string | undefined>;
   placePositionTPSLOrder: ReturnType<typeof usePlacePositionTPSLOrder>;

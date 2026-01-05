@@ -26,6 +26,9 @@ export const useSetLimitPrice = (
   const handleStopLossPriceInUSDChangeRef = useRef(
     calculator.handleStopLossTriggerPriceChange,
   );
+  const handleTakeProfitPriceInUSDChangeRef = useRef(
+    calculator.handleTakeProfitTriggerPriceChange,
+  );
 
   const orderTypeRef = useRef(orderType);
 
@@ -39,10 +42,13 @@ export const useSetLimitPrice = (
     handlePayPriceInUSDChangeRef.current = calculator.handlePayPriceInUSDChange;
     handleStopLossPriceInUSDChangeRef.current =
       calculator.handleStopLossTriggerPriceChange;
+    handleTakeProfitPriceInUSDChangeRef.current =
+      calculator.handleTakeProfitTriggerPriceChange;
   }, [
     calculator.handleReceivePriceInUSDChange,
     calculator.handlePayPriceInUSDChange,
     calculator.handleStopLossTriggerPriceChange,
+    calculator.handleTakeProfitTriggerPriceChange,
   ]);
 
   // toggle isSelectedLimitOrder when orderType changes
@@ -63,13 +69,20 @@ export const useSetLimitPrice = (
     if (limitPrice) {
       if (orderTypeRef.current === OrderType.STOP_MARKET) {
         setOrderType(OrderType.STOP_LIMIT);
-      } else if (orderTypeRef.current !== OrderType.STOP_LIMIT) {
+      } else if (orderTypeRef.current === OrderType.TAKE_PROFIT_MARKET) {
+        setOrderType(OrderType.TAKE_PROFIT_LIMIT);
+      } else if (
+        orderTypeRef.current !== OrderType.STOP_LIMIT &&
+        orderTypeRef.current !== OrderType.TAKE_PROFIT_LIMIT
+      ) {
         setOrderType(OrderType.LIMIT);
       }
       requestAnimationFrame(() => {
         if (tradeAction.intent === TradeIntent.Open) {
           if (orderTypeRef.current === OrderType.STOP_LIMIT) {
             handleStopLossPriceInUSDChangeRef.current?.(limitPrice);
+          } else if (orderTypeRef.current === OrderType.TAKE_PROFIT_LIMIT) {
+            handleTakeProfitPriceInUSDChangeRef.current?.(limitPrice);
           } else {
             handleReceivePriceInUSDChangeRef.current?.({ value: limitPrice });
           }

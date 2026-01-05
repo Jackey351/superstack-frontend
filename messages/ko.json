@@ -1140,5 +1140,7 @@
   "WalletConnect_failed": "Failed to connect wallet",
   "WalletConnect_completed": "{wallet} connected",
   "Switch to Unified Mode to Borrow": "Switch to Unified Mode to Borrow",
-  "Interest History": "Interest History"
+  "Interest History": "Interest History",
+  "Take Profit Limit": "Take Profit Limit",
+  "Take Profit Market": "Take Profit Market"
 }

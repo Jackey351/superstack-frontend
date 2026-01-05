@@ -334,6 +334,8 @@ export function getHyperliquidCoinInfo(
               OrderType.LIMIT,
               OrderType.STOP_LIMIT,
               OrderType.STOP_MARKET,
+              OrderType.TAKE_PROFIT_LIMIT,
+              OrderType.TAKE_PROFIT_MARKET,
               OrderType.SCALE,
               OrderType.TWAP,
             ],

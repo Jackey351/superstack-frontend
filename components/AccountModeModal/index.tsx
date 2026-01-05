@@ -40,7 +40,7 @@ const AccountModeModal: FC<AccountModeModalProps> = ({
           </DialogTitle>
         </DialogHeader>
         <DialogDescription className="text-sm leading-relaxed text-slate-300">
-          {displayType === 'unified'
+          {displayType === 'basic'
             ? t('basic_mode_description')
             : t.rich('unified_mode_description', {
                 s: (chunks) => (
@@ -51,11 +51,11 @@ const AccountModeModal: FC<AccountModeModalProps> = ({
               })}
         </DialogDescription>
         <p className="text-sm leading-relaxed text-slate-400">
-          {displayType === 'unified'
+          {displayType === 'basic'
             ? t('switch_to_basic_mode_description')
             : t('switch_to_unified_mode_description')}
         </p>
-        {displayType === 'unified' && (
+        {displayType === 'basic' && (
           <div className="text-sm text-red-500">
             {t('unavailable_to_switch_to_basic_mode', {
               amount: 1000,

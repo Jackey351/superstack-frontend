@@ -30,6 +30,9 @@ export function useReceivePriceChangeEventFromTV() {
   const handleTakeProfitTriggerPriceInUSDChangeRef = useRef(
     calculator.handleTakeProfitTriggerPriceChange,
   );
+  const handleTakeProfitPriceInUSDChangeRef = useRef(
+    calculator.handleTakeProfitPriceChange,
+  );
   useEffect(() => {
     handlePayPriceInUSDChangeRef.current = calculator.handlePayPriceInUSDChange;
     handlePayMarketCapInUSDChangeRef.current =
@@ -44,6 +47,8 @@ export function useReceivePriceChangeEventFromTV() {
       calculator.handleStopLossPriceChange;
     handleTakeProfitTriggerPriceInUSDChangeRef.current =
       calculator.handleTakeProfitTriggerPriceChange;
+    handleTakeProfitPriceInUSDChangeRef.current =
+      calculator.handleTakeProfitPriceChange;
   }, [
     calculator.handlePayMarketCapInUSDChange,
     calculator.handlePayPriceInUSDChange,
@@ -52,6 +57,7 @@ export function useReceivePriceChangeEventFromTV() {
     calculator.handleStopLossPriceChange,
     calculator.handleStopLossTriggerPriceChange,
     calculator.handleTakeProfitTriggerPriceChange,
+    calculator.handleTakeProfitPriceChange,
   ]);
 
   useEffect(() => {
@@ -105,8 +111,12 @@ export function useReceivePriceChangeEventFromTV() {
               );
             }
           } else if (
-            [OrderType.MARKET, OrderType.LIMIT].includes(orderType) &&
-            enableTPSL &&
+            ([
+              OrderType.TAKE_PROFIT_LIMIT,
+              OrderType.TAKE_PROFIT_MARKET,
+            ].includes(orderType) ||
+              ([OrderType.MARKET, OrderType.LIMIT].includes(orderType) &&
+                enableTPSL)) &&
             event.detail.kind === TVLineKind.TPTrigger
           ) {
             const takeProfitTriggerPriceInUSD = form.getValues(
@@ -118,6 +128,17 @@ export function useReceivePriceChangeEventFromTV() {
                   newValue,
               );
             }
+          }
+        } else if (
+          orderType === OrderType.TAKE_PROFIT_LIMIT &&
+          event.detail.kind === TVLineKind.TPPrice
+        ) {
+          const takeProfitPriceInUSD = form.getValues('tpsl.tp.priceInUSD');
+          if (newValue !== takeProfitPriceInUSD) {
+            handleTakeProfitPriceInUSDChangeRef.current(
+              calculator.receivePriceInUSDFormatter?.(BigNumber(newValue)) ??
+                newValue,
+            );
           }
         } else {
           const payPriceInUSD = form.getValues('core.pay.priceInUSD');

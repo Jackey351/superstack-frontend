@@ -5,26 +5,27 @@ import { orderSchema } from '@/services/OrderService/formSchema';
 import { z } from 'zod';
 import BasePriceInput from './BasePriceInput';
 
-const StopLossPriceInput: FC<{
+const TPSLPriceInput: FC<{
   form: UseFormReturn<z.infer<typeof orderSchema>>;
   onClickMid?: (e: React.MouseEvent) => void;
   validator?: (value: string) => boolean;
-  onStopLossPriceChange: (value: string) => void;
-}> = ({ form, onClickMid, validator, onStopLossPriceChange }) => {
+  onTPSLPriceChange: (value: string) => void;
+  mode: 'tp' | 'sl';
+}> = ({ form, onClickMid, validator, onTPSLPriceChange, mode }) => {
   const handleInputChange = useCallback(
     (value: NumberFormatValues, source: SourceInfo) => {
       if (source.source === 'prop') {
         return;
       }
-      onStopLossPriceChange(value.value);
+      onTPSLPriceChange(value.value);
     },
-    [onStopLossPriceChange],
+    [onTPSLPriceChange],
   );
 
   return (
     <BasePriceInput
       title="Price"
-      name="tpsl.sl.priceInUSD"
+      name={`tpsl.${mode}.priceInUSD`}
       form={form}
       showSlider={false}
       supportMarketCap={false}
@@ -35,4 +36,4 @@ const StopLossPriceInput: FC<{
   );
 };
 
-export default StopLossPriceInput;
+export default TPSLPriceInput;

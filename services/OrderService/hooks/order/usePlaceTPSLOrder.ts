@@ -9,7 +9,7 @@ import {
 } from '../../types';
 import { useActiveWallet } from '@/context/wallet';
 import { toast } from 'sonner';
-import { makeHyperPerpsStopLossOrder } from './makeHyperPerpsStopLossOrder';
+import { makeHyperPerpsTPSLOrder } from './makeHyperPerpsTPSL';
 import { useSettings } from '@/hooks/use-settings';
 import { useTranslations } from 'next-intl';
 import { useIsExported } from '@/context/exported';
@@ -17,7 +17,7 @@ import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info'
 import { useLighterAccount } from '@/services/lighter';
 import { makeLighterPerpsStopLossOrder } from './makeLighterPerpsStopLossOrder';
 
-export function usePlaceStopLossOrder({
+export function usePlaceTPSLOrder({
   orderType,
   token,
   form,
@@ -38,7 +38,7 @@ export function usePlaceStopLossOrder({
   const currentPreset =
     spotSettings?.[spotSettings.currentPreset]?.fields?.[buyType];
 
-  const placeStopLossOrder = useCallback(
+  const placeTPSLOrder = useCallback(
     async (shouldShowToast = true) => {
       if (isExported) {
         throw new Error(t('restricted_from_export'));
@@ -48,7 +48,7 @@ export function usePlaceStopLossOrder({
       }
       switch (token.chain) {
         case TokenChain.HyperPerps: {
-          const res = await makeHyperPerpsStopLossOrder({
+          const res = await makeHyperPerpsTPSLOrder({
             orderType,
             token,
             values: form.getValues(),
@@ -115,5 +115,5 @@ export function usePlaceStopLossOrder({
     ],
   );
 
-  return placeStopLossOrder;
+  return placeTPSLOrder;
 }
