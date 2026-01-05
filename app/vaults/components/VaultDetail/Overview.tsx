@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
@@ -36,19 +37,35 @@ export const Overview = ({
       )}
     >
       <div className="mb-5 flex flex-col gap-2 px-4 pt-4">
-        <div className="flex gap-2">
+        <div className="flex gap-1">
           {Object.values(OverviewTab).map((tab) => (
             <button
               key={tab}
               className={cn(
-                'flex h-7 cursor-pointer items-center justify-center rounded-sm px-2 text-sm transition-colors duration-200 hover:text-slate-50',
+                'relative flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 text-sm font-medium transition-colors duration-200',
                 tabType === tab
-                  ? 'border-white-100 bg-white-400 border text-slate-50'
-                  : 'hover:bg-white-400 border border-transparent text-slate-500',
+                  ? 'text-slate-50'
+                  : 'text-slate-500 hover:text-slate-50',
               )}
               onClick={() => setTabType(tab as OverviewTab)}
             >
-              <span>{t(tab)}</span>
+              {tabType === tab && (
+                <motion.div
+                  layoutId="overview-tab-button-background"
+                  className="bg-white-200 border-white-100 absolute inset-[-1px] rounded-md border"
+                  initial={false}
+                  style={{
+                    originY: '0px',
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 400,
+                    damping: 30,
+                    mass: 0.5,
+                  }}
+                />
+              )}
+              <span className="relative z-10">{t(tab)}</span>
             </button>
           ))}
         </div>

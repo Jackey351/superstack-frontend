@@ -126,7 +126,7 @@ const CreateAPIDialog: FC<{ showSignInButton?: boolean }> = () => {
         <DialogContent
           className="h-auto w-full gap-0 rounded-xl border-white/5 bg-white/5 p-0 backdrop-blur-[50px] md:w-[360px]"
           overlayclassname="bg-black/25 backdrop-blur-[2px]"
-          closeclassname="top-7 right-6"
+          closeclassname="top-4 right-4"
         >
           {APIRes ? (
             <>
@@ -200,12 +200,12 @@ const CreateAPIDialog: FC<{ showSignInButton?: boolean }> = () => {
             </>
           ) : (
             <>
-              <DialogHeader>
-                <DialogTitle className="p-5 text-base font-normal">
+              <DialogHeader className="border-white-200 flex h-[52px] w-full justify-center border-b">
+                <DialogTitle className="relative flex w-full items-center justify-center text-base">
                   {t('Create API')}
                 </DialogTitle>
               </DialogHeader>
-              <div className="mx-4 space-y-[22px] pb-4">
+              <div className="mx-4 space-y-[22px] pt-4 pb-4">
                 <div className="space-y-[14px]">
                   <div className="relative">
                     {APIName && (

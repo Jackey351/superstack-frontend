@@ -70,6 +70,13 @@ export const BaseLineChart: FC<{
         borderWidth: 0,
         borderRadius: 4,
         backgroundColor: 'rgba(34, 35, 38, 1)',
+        axisPointer: {
+          type: 'line',
+          lineStyle: {
+            color: 'rgba(255, 255, 255, 0.2)',
+            type: 'dashed',
+          },
+        },
         formatter: (
           params: Array<{ data: [number, number, number]; dataIndex: number }>,
         ) => {
@@ -190,7 +197,7 @@ export const BaseLineChart: FC<{
       className={cn('relative flex w-full flex-1 flex-col gap-4', className)}
     >
       {showHeader && (
-        <div className="mt-2 px-4 pb-4">
+        <div className="mt-3 px-4 pb-4">
           {loading ? (
             <RowSkeleton className="h-6" />
           ) : (

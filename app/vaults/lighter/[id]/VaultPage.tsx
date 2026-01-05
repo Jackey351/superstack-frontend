@@ -100,9 +100,9 @@ export const VaultPage = ({ accountIndex }: { accountIndex: string }) => {
     <div
       className={cn(
         'mx-auto flex h-full w-full flex-col',
-        'px-4 pt-4 pb-4',
+        'p-4',
         'max-w-[1320px] flex-1',
-        'sm:pt-6',
+        'md:h-full',
         // 'portfolio-height',
       )}
     >
