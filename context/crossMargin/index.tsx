@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  createContext,
-  FC,
-  useCallback,
-  useContext,
-  useRef,
-  useState,
-} from 'react';
-import { useSearchParams } from 'next/navigation';
+import { createContext, FC, useCallback, useContext, useState } from 'react';
 import AccountModeModal from '@/components/AccountModeModal';
 
 export type CrossMarginAccountMode = 'basic' | 'unified';
@@ -22,7 +14,7 @@ interface CrossMarginContextType {
 
 export const CrossMarginContext = createContext<CrossMarginContextType>({
   accountMode: 'basic',
-  isCrossMarginEnabled: false,
+  isCrossMarginEnabled: true,
   requestSwitchToUnified: () => {},
   requestSwitchToBasic: () => {},
 });
@@ -30,21 +22,10 @@ export const CrossMarginContext = createContext<CrossMarginContextType>({
 export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const searchParams = useSearchParams();
-  const initializedRef = useRef(false);
-  const [isCrossMarginEnabled, setIsCrossMarginEnabled] = useState(() => {
-    return searchParams.has('cm');
-  });
+  const isCrossMarginEnabled = true;
   const [accountMode, setAccountMode] =
     useState<CrossMarginAccountMode>('basic');
   const [modalType, setModalType] = useState<'unified' | 'basic' | null>(null);
-
-  if (!initializedRef.current && searchParams.has('cm')) {
-    initializedRef.current = true;
-    if (!isCrossMarginEnabled) {
-      setIsCrossMarginEnabled(true);
-    }
-  }
 
   const requestSwitchToUnified = useCallback(() => {
     setModalType('unified');
