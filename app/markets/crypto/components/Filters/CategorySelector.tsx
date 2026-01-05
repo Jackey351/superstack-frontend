@@ -1,4 +1,7 @@
-import { useFilterCustom } from '@/components/CustomFilters/atoms';
+import {
+  useFilterCustom,
+  useSearchFilterCustom,
+} from '@/components/CustomFilters/atoms';
 import {
   Select,
   SelectContent,
@@ -17,24 +20,42 @@ const CATEGORIES = [
   { label: 'Meme', value: 'memes' },
 ];
 
-export const CategorySelector = ({ className }: { className?: string }) => {
+export const CategorySelector = ({
+  isSearch,
+  className,
+}: {
+  isSearch?: boolean;
+  className?: string;
+}) => {
   const [filterCustom, setFilterCustom] = useFilterCustom();
-  const currentCategory = filterCustom.spots.category;
+  const [searchFilterCustom, setSearchFilterCustom] = useSearchFilterCustom();
+  const currentCategory = (isSearch ? searchFilterCustom : filterCustom).spots
+    .category;
   const currentLabel =
     CATEGORIES.find((c) => c.value === currentCategory)?.label ?? 'All';
 
   return (
     <Select
       value={currentCategory}
-      onValueChange={(value) =>
-        setFilterCustom({
-          ...filterCustom,
-          spots: {
-            ...filterCustom.spots,
-            category: value,
-          },
-        })
-      }
+      onValueChange={(value) => {
+        if (isSearch) {
+          setSearchFilterCustom({
+            ...searchFilterCustom,
+            spots: {
+              ...searchFilterCustom.spots,
+              category: value,
+            },
+          });
+        } else {
+          setFilterCustom({
+            ...filterCustom,
+            spots: {
+              ...filterCustom.spots,
+              category: value,
+            },
+          });
+        }
+      }}
     >
       <SelectTrigger
         className={cn(

@@ -1,5 +1,8 @@
 import { PerpCategories, PerpDetail, PerpsTimeframe } from '@/api/perps';
-import { filterCustomAtom } from '@/components/CustomFilters/atoms';
+import {
+  filterCustomAtom,
+  searchFilterCustomAtom,
+} from '@/components/CustomFilters/atoms';
 import { filterSchema } from '@/components/CustomFilters/formSchema';
 import {
   PerpDetailWithDeployers,
@@ -25,11 +28,27 @@ export const perpsFilterAtom = atom(
   },
 );
 
+export const perpsSearchFilterAtom = atom(
+  (get) => get(searchFilterCustomAtom).perps,
+  (get, set, update: PerpsFilter) => {
+    const current = get(searchFilterCustomAtom);
+    set(searchFilterCustomAtom, { ...current, perps: update });
+  },
+);
+
 export const stocksFilterAtom = atom(
   (get) => get(filterCustomAtom).stocks,
   (get, set, update: PerpsFilter) => {
     const current = get(filterCustomAtom);
     set(filterCustomAtom, { ...current, stocks: update });
+  },
+);
+
+export const stocksSearchFilterAtom = atom(
+  (get) => get(searchFilterCustomAtom).stocks,
+  (get, set, update: PerpsFilter) => {
+    const current = get(searchFilterCustomAtom);
+    set(searchFilterCustomAtom, { ...current, stocks: update });
   },
 );
 
@@ -41,7 +60,23 @@ export const commoditiesFilterAtom = atom(
   },
 );
 
+export const commoditiesSearchFilterAtom = atom(
+  (get) => get(filterCustomAtom).commodities,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, commodities: update });
+  },
+);
+
 export const forexFilterAtom = atom(
+  (get) => get(filterCustomAtom).forex,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, forex: update });
+  },
+);
+
+export const forexSearchFilterAtom = atom(
   (get) => get(filterCustomAtom).forex,
   (get, set, update: PerpsFilter) => {
     const current = get(filterCustomAtom);

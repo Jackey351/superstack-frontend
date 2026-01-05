@@ -1,4 +1,7 @@
-import { useFilterCustom } from '@/components/CustomFilters/atoms';
+import {
+  useFilterCustom,
+  useSearchFilterCustom,
+} from '@/components/CustomFilters/atoms';
 import HyperliquidIcon from '@/components/HyperliquidIcon';
 import SolIcon from '@/components/SolIcon';
 import {
@@ -18,12 +21,18 @@ import React, { useMemo } from 'react';
 import LighterIcon from '@/components/LighterIcon';
 
 interface ChainSelectorProps {
+  isSearch?: boolean;
   className?: string;
 }
 
-export const ChainSelector: React.FC<ChainSelectorProps> = ({ className }) => {
+export const ChainSelector: React.FC<ChainSelectorProps> = ({
+  isSearch,
+  className,
+}) => {
   const [filterCustom, setFilterCustom] = useFilterCustom();
-  const selectedChains = filterCustom.spots.chains;
+  const [searchFilterCustom, setSearchFilterCustom] = useSearchFilterCustom();
+  const selectedChains = (isSearch ? searchFilterCustom : filterCustom).spots
+    .chains;
 
   const chains = useMemo(() => {
     return [
@@ -74,13 +83,21 @@ export const ChainSelector: React.FC<ChainSelectorProps> = ({ className }) => {
     <Select
       value={selectedChains[0]}
       onValueChange={(newValue) =>
-        setFilterCustom({
-          ...filterCustom,
-          spots: {
-            ...filterCustom.spots,
-            chains: [newValue],
-          },
-        })
+        isSearch
+          ? setSearchFilterCustom({
+              ...searchFilterCustom,
+              spots: {
+                ...searchFilterCustom.spots,
+                chains: [newValue],
+              },
+            })
+          : setFilterCustom({
+              ...filterCustom,
+              spots: {
+                ...filterCustom.spots,
+                chains: [newValue],
+              },
+            })
       }
     >
       <SelectTrigger
