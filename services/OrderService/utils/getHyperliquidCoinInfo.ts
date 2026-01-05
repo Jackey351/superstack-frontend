@@ -22,7 +22,7 @@ import {
   SpotMetaResponse,
 } from '@nktkas/hyperliquid';
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { HyperCoreMarketData } from '@/context/hyperliquid/useQuerySpotData';
+import { HyperCoreMarketData } from '@/context/hyperliquid/useHyperliquidSpotData';
 import { USD_DECIMALS } from '@/constants';
 import { getDisplaySymbolAndName, truthy } from '@/lib/utils';
 

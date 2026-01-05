@@ -14,7 +14,7 @@ import { throttle } from 'lodash-es';
 export type HyperCoreMarketData = SpotMetaResponse & {
   assetCtxs: SpotMetaAndAssetCtxsResponse[1];
 };
-export const useQuerySpotData = () => {
+export const useHyperliquidSpotData = () => {
   const setSpotAssetData = useSetAtom(spotAssetAtom);
   const setSpotMetaAndAssetCtxs = useSetAtom(spotMetaAndAssetCtxsAtom);
   const [spotData, setSpotData] = useState<HyperCoreMarketData>({
