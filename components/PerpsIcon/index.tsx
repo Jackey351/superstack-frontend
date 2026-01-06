@@ -4,6 +4,8 @@ import { FC, useEffect, useMemo, useState } from 'react';
 import HyperliquidIcon from '../HyperliquidIcon';
 import Image from 'next/image';
 import { TokenChain } from '@/services/OrderService/types';
+import { getDefaultStore } from 'jotai';
+import { tokenImageAtom } from '@/context/hyperliquid/useTokenImage';
 
 const whiteIcons = [
   'ONDO',
@@ -33,11 +35,18 @@ export const getPerpsIconUrl = (coin: string, useProxy = false): string[] => {
     formattedCoin = `${dex.toLowerCase()}:${symbol}`;
   }
 
+  const tokenImages = getDefaultStore().get(tokenImageAtom);
+  const imageUrl = tokenImages[coin] || tokenImages[formattedCoin];
+  if (!imageUrl) {
+    console.log('no image for', coin, formattedCoin);
+  }
+
   const urls = [
+    imageUrl,
     `https://app.hyperliquid.xyz/coins/${formattedCoin}.svg`,
     `https://app.hyperliquid.xyz/coins/${name}.svg`,
     `https://static.superstack.xyz/files/perp-images/${name}.png`,
-  ];
+  ].filter(Boolean);
 
   return useProxy
     ? urls.map((url) => `/api/image-proxy?url=${encodeURIComponent(url)}`)

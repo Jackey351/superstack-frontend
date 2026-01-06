@@ -11,7 +11,7 @@ import { useActiveAssetDataMap } from './useActiveAssetDataMap';
 import { useUpdateLeverage } from './useUpdateLeverage';
 import { useHyperliquidFee } from './fee';
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { HyperCoreMarketData } from './useQuerySpotData';
+import { HyperCoreMarketData } from './useHyperliquidSpotData';
 import { useCheckDexAbstractionEnabled } from './useCheckDexAbstractionEnabled';
 
 export const HyperliquidContext = createContext<{
