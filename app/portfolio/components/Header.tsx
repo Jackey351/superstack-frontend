@@ -98,7 +98,7 @@ const Header: FC<{
           <button
             key={option.value}
             className={cn(
-              'border-md relative h-7 cursor-pointer rounded-md px-2.5 py-0 text-sm font-medium',
+              'border-md relative h-7 cursor-pointer rounded-lg px-2.5 py-0 text-sm font-medium',
               activeTimeframe === option.value
                 ? 'border-transparent bg-transparent text-slate-50'
                 : 'hover:bg-white-100 border-transparent bg-transparent text-slate-500 transition-colors duration-200 ease-out',
@@ -108,7 +108,7 @@ const Header: FC<{
             {activeTimeframe === option.value && (
               <motion.div
                 layoutId="timeframe-button-background"
-                className="bg-white-300 border-white-100 absolute inset-[-1px] rounded-md border"
+                className="bg-white-300 border-white-100 absolute inset-[-1px] rounded-lg border"
                 initial={false}
                 style={{
                   originY: '0px',
@@ -130,7 +130,7 @@ const Header: FC<{
           onValueChange={(value) => setActiveTimeframe(value as TimeRange)}
           value={activeTimeframe}
         >
-          <SelectTrigger className="bg-white-300! border-white-200 h-8! rounded-md py-0 focus-visible:ring-0">
+          <SelectTrigger className="bg-white-300! border-white-200 h-8! rounded-lg py-0 focus-visible:ring-0">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
