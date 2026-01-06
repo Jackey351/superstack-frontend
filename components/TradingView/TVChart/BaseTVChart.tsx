@@ -3,7 +3,7 @@ import {
   ChartingLibraryWidgetOptions,
   ResolutionString,
 } from '@/public/charting_library/charting_library';
-import { FC, memo, useEffect } from 'react';
+import { FC, memo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { baseWidgetOptions } from './utils/widgetOptions';
 import { HyperCoreDatefeed } from '@/components/TradingView/datafeed/HyperCoreDatefeed';
@@ -18,13 +18,16 @@ import { useSubscribeToInputTypeChange } from './setups/subscribeToInputTypeChan
 import { useSubscribeToLineChange } from './setups/subscribeToLineChange';
 import TradingviewSkeleton from '@/components/Skeleton/TradingviewSkeleton';
 import { defaultTradingViewChartContext } from './types';
+import { useActiveWallet } from '@/context/wallet';
 
 const BaseTVChart: FC<{
   datafeed: SpotDatefeed | HyperCoreDatefeed | PerpsDatefeed | undefined;
   settingsResolved?: boolean;
 }> = ({ datafeed, settingsResolved }) => {
+  const { wallet } = useActiveWallet();
   const searchParams = useSearchParams();
   const {
+    widget,
     settingsRef,
     setWidget,
     tvContainerRef,
@@ -32,6 +35,8 @@ const BaseTVChart: FC<{
     setIsLoading,
     isLoading,
   } = useTradingViewChartContext();
+  const widgetRef = useRef(widget);
+  const walletRef = useRef(wallet);
 
   useEffect(() => {
     setWidget(null);
@@ -54,7 +59,7 @@ const BaseTVChart: FC<{
           ? ((settingsRef.current?.defaultInterval || '5') as ResolutionString)
           : ((settingsRef.current?.hlDefaultInterval ||
               '5') as ResolutionString),
-      symbol: datafeed.config.symbol,
+      symbol: datafeed.config.tokenId,
       container: tvRef.current,
       custom_formatters: {
         priceFormatterFactory: (symbolInfo) => {
@@ -159,6 +164,34 @@ const BaseTVChart: FC<{
     settingsRef,
     settingsResolved,
   ]);
+  useEffect(() => {
+    if (datafeed) {
+      datafeed.walletAddress = wallet?.ethereumAddress;
+      try {
+        widget?.activeChart()?.refreshMarks();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }, [wallet?.ethereumAddress, datafeed, widget]);
+  useEffect(() => {
+    widgetRef.current = widget;
+    walletRef.current = wallet;
+  }, [widget, wallet]);
+  useEffect(() => {
+    const refreshMarks = () => {
+      if (!widgetRef.current || !walletRef.current?.ethereumAddress) return;
+      try {
+        widgetRef.current?.activeChart()?.refreshMarks();
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    window.addEventListener('trade-success', refreshMarks);
+    return () => {
+      window.removeEventListener('trade-success', refreshMarks);
+    };
+  }, []);
 
   useRefreshMarks(datafeed);
   useSubscribeToInputTypeChange();

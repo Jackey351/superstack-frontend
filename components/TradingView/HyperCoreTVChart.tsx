@@ -8,7 +8,6 @@ import { memo, useEffect, useState } from 'react';
 import { useSpotMetaData } from '../TradingPage/store/spot';
 import BaseTVChart from './TVChart/BaseTVChart';
 import { useTradingViewChartContext } from './TVChart/context';
-import { useActiveWallet } from '@/context/wallet';
 import { useMonitoringPositionAndOpenOrders } from './hooks/monitoringPositionAndOpenOrders';
 
 const HyperCoreTVChart = ({
@@ -18,7 +17,6 @@ const HyperCoreTVChart = ({
   universeName?: string;
   szDecimals?: number;
 }) => {
-  const { wallet } = useActiveWallet();
   const { selectedPoolData, spotMetaData } = useSpotMetaData();
   const [settingsResolved, setSettingsResolved] = useState(false);
   const { setSettings, settingsRef, setDatafeed, datafeed } =
@@ -32,17 +30,16 @@ const HyperCoreTVChart = ({
     }
 
     const config: HyperCoreDatefeedConfig = {
-      tokenMint: selectedPoolData?.address ?? '',
-      walletAddress: wallet?.ethereumAddress ?? '',
-      chain: spotMetaData?.chain ?? 'hypercore',
+      tokenId: selectedPoolData?.address ?? '',
       symbol: spotMetaData?.symbol ?? '',
       exchange: spotMetaData?.isUserSelected
-        ? (selectedPoolData?.dex ?? 'Hyperliquid')
-        : 'Hyperliquid',
+        ? (selectedPoolData?.dex ?? '')
+        : '',
       universeName: universeName,
-      sizeDecimals: szDecimals,
       type: 'spot',
+      sizeDecimals: szDecimals,
     };
+    console.log('config: ', config);
     setDatafeedConfig((prev) => {
       if (isEqual(prev, config)) {
         return prev;
@@ -50,15 +47,12 @@ const HyperCoreTVChart = ({
       return config;
     });
   }, [
+    selectedPoolData?.address,
     selectedPoolData?.dex,
     spotMetaData?.isUserSelected,
     spotMetaData?.symbol,
     universeName,
     szDecimals,
-    spotMetaData,
-    selectedPoolData,
-    wallet?.solanaAddress,
-    wallet?.ethereumAddress,
   ]);
 
   useEffect(() => {
