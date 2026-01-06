@@ -299,7 +299,9 @@ const Home = () => {
                 spotsData={finalCommoditiesSpotsData}
                 isLoading={isLoadingCommoditiesSpotsData}
                 highlightedRowIndex={
-                  highlightedType === 'spot' ? highlightedRowIndex : undefined
+                  highlightedType === 'commodities'
+                    ? highlightedRowIndex
+                    : undefined
                 }
                 handleHoverOnRow={handleHoverOnRow('spot')}
                 highlightedSource={highlightedSource}

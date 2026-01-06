@@ -317,8 +317,14 @@ export const usePerpsTableData = ({
     } else {
       data = fullData.map((item) => {
         const perpData = assetData?.[item.info.symbol];
-
-        return perpData
+        return perpData &&
+          Object.entries(perpData.assetCtx).some(
+            ([key, value]) =>
+              key !== 'impactPxs' &&
+              value !== '0' &&
+              value !== null &&
+              value !== undefined,
+          )
           ? {
               ...item,
               markPx: Number(perpData.assetCtx.markPx),
@@ -397,8 +403,8 @@ export const usePerpsTableData = ({
 
   return {
     perpsData: combinedData.sort(
-      (a, b) =>
-        Number(b.timeframe_values.volume) - Number(a.timeframe_values.volume),
+      (a, b) => Number(b.dayNtlVlm) - Number(a.dayNtlVlm),
+      // Number(b.timeframe_values.volume) - Number(a.timeframe_values.volume),
     ),
     perpsLoading: perpDetailLoading,
   };

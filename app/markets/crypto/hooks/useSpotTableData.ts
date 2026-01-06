@@ -218,7 +218,9 @@ export const useSpotTableData = (
     }
 
     // Filter out commodities from the default crypto view (when no specific category is set)
-    return data.filter((item) => !item.categories?.includes('commodities'));
+    return data
+      .filter((item) => !item.categories?.includes('commodities'))
+      .sort((a, b) => b.volumeUsd - a.volumeUsd);
   }, [
     accumulatedData,
     selectedChain,
