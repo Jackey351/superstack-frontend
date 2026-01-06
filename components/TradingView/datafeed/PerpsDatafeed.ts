@@ -345,7 +345,6 @@ export class PerpsDatefeed extends Datafeed<
     onDataCallback: GetMarksCallback<Mark>,
     _resolution: ResolutionString,
   ) {
-    console.log('getMarks: ', from, to);
     if (!this.config.walletAddress) {
       onDataCallback([]);
       return;
@@ -395,7 +394,6 @@ export class PerpsDatefeed extends Datafeed<
           };
           return mark;
         });
-      console.log(pills);
       onDataCallback(pills);
     });
   }

@@ -68,7 +68,7 @@ export function useStopMarketOrLimitOrder() {
           priceUSD: Number(takeProfitTriggerPriceInUSD),
           draggable: true,
           kind: TVLineKind.TPTrigger,
-          text: t('Take Profit Price'),
+          text: t('Take Price'),
           orderId: undefined,
         });
         dispatchEvent(

@@ -31,8 +31,8 @@ export enum OrderType {
   LIMIT = 'Limit',
   STOP_LIMIT = 'Stop Limit',
   STOP_MARKET = 'Stop Market',
-  TAKE_PROFIT_MARKET = 'Take Profit Market',
-  TAKE_PROFIT_LIMIT = 'Take Profit Limit',
+  TAKE_PROFIT_MARKET = 'Take Market',
+  TAKE_PROFIT_LIMIT = 'Take Limit',
   SCALE = 'Scale',
   TWAP = 'TWAP',
 }

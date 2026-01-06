@@ -194,6 +194,16 @@ export function useSubscribeToLineChange() {
           });
           break;
         }
+        case TVLineKind.TPPrice: {
+          dispatchLineMoveEvent({
+            widget: widget,
+            settings: settingsRef.current,
+            datafeed: datafeed,
+            lineId: id,
+            kind: TVLineKind.TPPrice,
+          });
+          break;
+        }
       }
     };
     try {

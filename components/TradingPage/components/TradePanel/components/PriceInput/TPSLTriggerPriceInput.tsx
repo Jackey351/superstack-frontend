@@ -24,7 +24,7 @@ const TPSLTriggerPriceInput: FC<{
 
   return (
     <BasePriceInput
-      title={mode === 'tp' ? 'Take Profit Price' : 'Stop Loss Price'}
+      title={mode === 'tp' ? 'Take Price' : 'Stop Price'}
       name={`tpsl.${mode}.triggerPriceInUSD`}
       form={form}
       showSlider={false}

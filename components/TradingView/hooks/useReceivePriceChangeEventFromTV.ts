@@ -128,17 +128,17 @@ export function useReceivePriceChangeEventFromTV() {
                   newValue,
               );
             }
-          }
-        } else if (
-          orderType === OrderType.TAKE_PROFIT_LIMIT &&
-          event.detail.kind === TVLineKind.TPPrice
-        ) {
-          const takeProfitPriceInUSD = form.getValues('tpsl.tp.priceInUSD');
-          if (newValue !== takeProfitPriceInUSD) {
-            handleTakeProfitPriceInUSDChangeRef.current(
-              calculator.receivePriceInUSDFormatter?.(BigNumber(newValue)) ??
-                newValue,
-            );
+          } else if (
+            orderType === OrderType.TAKE_PROFIT_LIMIT &&
+            event.detail.kind === TVLineKind.TPPrice
+          ) {
+            const takeProfitPriceInUSD = form.getValues('tpsl.tp.priceInUSD');
+            if (newValue !== takeProfitPriceInUSD) {
+              handleTakeProfitPriceInUSDChangeRef.current(
+                calculator.receivePriceInUSDFormatter?.(BigNumber(newValue)) ??
+                  newValue,
+              );
+            }
           }
         } else {
           const payPriceInUSD = form.getValues('core.pay.priceInUSD');
