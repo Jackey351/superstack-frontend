@@ -260,13 +260,15 @@ export const useQueryPerpDetail = <TData = Record<string, PerpDetail>>({
         timeframe,
         exchange,
       });
-      return result.perps.reduce(
+      const perpsDetail = result.perps.reduce(
         (acc, perp) => {
           acc[perp.info.perp_id] = perp;
           return acc;
         },
         {} as Record<string, (typeof result.perps)[0]>,
       );
+      setPerpsDetail(perpsDetail);
+      return perpsDetail;
     },
     enabled,
     refetchOnMount,
@@ -274,12 +276,6 @@ export const useQueryPerpDetail = <TData = Record<string, PerpDetail>>({
     select,
     initialData,
   });
-
-  useEffect(() => {
-    if (queryResult.data) {
-      setPerpsDetail(queryResult.data);
-    }
-  }, [queryResult.data, setPerpsDetail]);
 
   return queryResult;
 };
