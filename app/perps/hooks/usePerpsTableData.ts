@@ -397,8 +397,8 @@ export const usePerpsTableData = ({
 
   return {
     perpsData: combinedData.sort(
-      (a, b) =>
-        Number(b.timeframe_values.volume) - Number(a.timeframe_values.volume),
+      (a, b) => Number(b.dayNtlVlm) - Number(a.dayNtlVlm),
+      // Number(b.timeframe_values.volume) - Number(a.timeframe_values.volume),
     ),
     perpsLoading: perpDetailLoading,
   };
