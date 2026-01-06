@@ -9,8 +9,25 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { AssetData, assetDataAtom } from './useWebDataCtxs';
-import { useSetAtom } from 'jotai';
+import { atom, useSetAtom } from 'jotai';
 import { throttle } from 'lodash-es';
+
+export const perpsDetailAtom = atom<Record<string, PerpDetail> | null>(null);
+
+export const perpsImgsAtom = atom((get) => {
+  const perpsDetail = get(perpsDetailAtom);
+  if (!perpsDetail) return null;
+  return Object.values(perpsDetail).reduce<Record<string, string>>(
+    (acc, curr) => {
+      if (curr?.info?.image_url) {
+        acc[curr.info.symbol] = curr.info.image_url;
+        acc[curr.info.perp_id] = curr.info.image_url;
+      }
+      return acc;
+    },
+    {},
+  );
+});
 
 export type PerpData = MetaAndAssetCtxsResponse['0']['universe'][number] &
   MetaAndAssetCtxsResponse['1'][number] & {
@@ -229,7 +246,8 @@ export const useQueryPerpDetail = <TData = Record<string, PerpDetail>>({
   initialData?: Record<string, PerpDetail>;
   exchange?: 'lighter' | 'hyperliquid';
 } = {}) => {
-  return useQuery({
+  const setPerpsDetail = useSetAtom(perpsDetailAtom);
+  const queryResult = useQuery({
     queryKey: [
       'perps-detail',
       {
@@ -256,6 +274,14 @@ export const useQueryPerpDetail = <TData = Record<string, PerpDetail>>({
     select,
     initialData,
   });
+
+  useEffect(() => {
+    if (queryResult.data) {
+      setPerpsDetail(queryResult.data);
+    }
+  }, [queryResult.data, setPerpsDetail]);
+
+  return queryResult;
 };
 
 export type PerpDetailWithDeployers = PerpDetail & { deployers: string[] };
