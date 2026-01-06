@@ -329,7 +329,6 @@ export class HyperCoreDatefeed extends Datafeed<
     onDataCallback: GetMarksCallback<Mark>,
     _resolution: ResolutionString,
   ) {
-    console.log('getMarks: ', from, to);
     if (!this.config.walletAddress) {
       onDataCallback([]);
       return;
@@ -376,7 +375,6 @@ export class HyperCoreDatefeed extends Datafeed<
           };
           return mark;
         });
-      console.log(pills);
       onDataCallback(pills);
     });
   }

@@ -333,7 +333,6 @@ export class SpotDatefeed extends Datafeed<SpotDatefeedConfig, CandleData> {
     onDataCallback: GetMarksCallback<Mark>,
     _resolution: ResolutionString,
   ) {
-    console.log('getMarks: ', from, to);
     if (!this.config.walletAddress) {
       onDataCallback([]);
       return;

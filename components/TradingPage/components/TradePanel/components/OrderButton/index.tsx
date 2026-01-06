@@ -23,7 +23,7 @@ const OrderButton: FC<{
   const {
     placeMarketOrder,
     placeLimitOrder,
-    placeStopLossOrder,
+    placeTPSLOrder,
     placeScaleOrder,
     placeTwapOrder,
     orderType,
@@ -57,12 +57,11 @@ const OrderButton: FC<{
             await placeMarketOrder();
             break;
           }
-          case OrderType.STOP_MARKET: {
-            await placeStopLossOrder();
-            break;
-          }
-          case OrderType.STOP_LIMIT: {
-            await placeStopLossOrder();
+          case OrderType.STOP_MARKET:
+          case OrderType.TAKE_PROFIT_MARKET:
+          case OrderType.STOP_LIMIT:
+          case OrderType.TAKE_PROFIT_LIMIT: {
+            await placeTPSLOrder();
             break;
           }
           case OrderType.SCALE: {
@@ -105,7 +104,7 @@ const OrderButton: FC<{
       placeLimitOrder,
       placeMarketOrder,
       placeScaleOrder,
-      placeStopLossOrder,
+      placeTPSLOrder,
       placeTwapOrder,
       setCurrentBaseTokenForOpenPosition,
       connect,

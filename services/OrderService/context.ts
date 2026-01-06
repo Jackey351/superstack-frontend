@@ -91,7 +91,7 @@ export const initialOrderServiceContext: IOrderServiceContext = {
   calculator: {} as ReturnType<typeof useTradeCalculator>,
   placeMarketOrder: () => Promise.resolve(undefined),
   placeLimitOrder: () => Promise.resolve(undefined),
-  placeStopLossOrder: () => Promise.resolve(undefined),
+  placeTPSLOrder: () => Promise.resolve(undefined),
   placeScaleOrder: () => Promise.resolve(undefined),
   placeTwapOrder: () => Promise.resolve(undefined),
   placePositionTPSLOrder: () => Promise.resolve(''),

@@ -15,7 +15,11 @@ const AccountModeToggle: FC = () => {
             ? 'bg-brand-primary/10 text-brand-primary border-brand-primary/4'
             : 'text-slate-500',
         )}
-        onClick={requestSwitchToBasic}
+        onClick={
+          accountMode === 'basic'
+            ? requestSwitchToUnified
+            : requestSwitchToBasic
+        }
       >
         Basic
       </button>
@@ -26,7 +30,11 @@ const AccountModeToggle: FC = () => {
             ? 'bg-brand-primary/10 text-brand-primary border-brand-primary/4'
             : 'text-slate-500',
         )}
-        onClick={requestSwitchToUnified}
+        onClick={
+          accountMode === 'unified'
+            ? requestSwitchToBasic
+            : requestSwitchToUnified
+        }
       >
         Unified
       </button>

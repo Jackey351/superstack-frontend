@@ -1141,6 +1141,9 @@
   "WalletConnect_completed": "{wallet} connected",
   "Switch to Unified Mode to Borrow": "Switch to Unified Mode to Borrow",
   "Interest History": "Interest History",
+  "Take Limit": "Take Limit",
+  "Take Market": "Take Market",
+  "Take Price": "Take Price",
   "Metals": "Metals",
   "FX": "FX"
 }

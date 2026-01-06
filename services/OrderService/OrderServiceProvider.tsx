@@ -15,7 +15,7 @@ import { useClosePosition } from './hooks/order/useClosePosition';
 import { usePlaceLimitOrder } from './hooks/order/usePlaceLimitOrder';
 import { TradeSide, TradeIntent, OrderType, TradeAction } from './types';
 import { useFormHandlers } from './hooks/useFormHandlers';
-import { usePlaceStopLossOrder } from './hooks/order/usePlaceStopLossOrder';
+import { usePlaceTPSLOrder } from './hooks/order/usePlaceTPSLOrder';
 import { useMonitorPerpsLevarageChange } from './hooks/setup/useMonitorPerpsLevarageChange';
 import { usePlaceScaleOrder } from './hooks/order/usePlaceScaleOrder';
 import { usePlaceTwapOrder } from './hooks/order/usePlaceTwapOrder';
@@ -95,7 +95,7 @@ const OrderServiceProvider: FC<{
     form,
   });
 
-  const placeStopLossOrder = usePlaceStopLossOrder({
+  const placeTPSLOrder = usePlaceTPSLOrder({
     token: tradingToken,
     tradeAction,
     orderType,
@@ -170,7 +170,7 @@ const OrderServiceProvider: FC<{
       calculator,
       placeMarketOrder,
       placeLimitOrder,
-      placeStopLossOrder,
+      placeTPSLOrder,
       placeScaleOrder,
       placeTwapOrder,
       placePositionTPSLOrder,
@@ -199,7 +199,7 @@ const OrderServiceProvider: FC<{
     placeMarketOrder,
     placePositionTPSLOrder,
     placeScaleOrder,
-    placeStopLossOrder,
+    placeTPSLOrder,
     placeTwapOrder,
     receiveToken,
     tradeAction,

@@ -10,7 +10,7 @@ import { Hex } from 'viem';
 import { HYPERLIQUID_NO_FEE_USER_ID_LIST } from '@/constants';
 import { PlaceOrderError } from './processOrder';
 
-export async function makeHyperPerpsStopLossOrder({
+export async function makeHyperPerpsTPSLOrder({
   orderType,
   token,
   values,
@@ -51,33 +51,69 @@ export async function makeHyperPerpsStopLossOrder({
       console.log('values: ', values);
     }
 
-    const triggerPrice = values.tpsl.sl.triggerPriceInUSD;
+    const triggerPrice =
+      orderType === OrderType.TAKE_PROFIT_MARKET ||
+      orderType === OrderType.TAKE_PROFIT_LIMIT
+        ? values.tpsl.tp.triggerPriceInUSD
+        : values.tpsl.sl.triggerPriceInUSD;
 
     let price: string;
-    if (orderType === OrderType.STOP_MARKET) {
-      price = formatPerpsPrice(
-        new BigNumber(triggerPrice).times(
-          1 + (isLongOrder ? +slippagePercent / 100 : -slippagePercent / 100),
-        ),
-        token.sizeDecimals,
-        true,
-      );
-    } else {
-      price = values.tpsl.sl.priceInUSD;
+    switch (orderType) {
+      case OrderType.STOP_MARKET:
+      case OrderType.TAKE_PROFIT_MARKET: {
+        price = formatPerpsPrice(
+          new BigNumber(triggerPrice).times(
+            1 + (isLongOrder ? +slippagePercent / 100 : -slippagePercent / 100),
+          ),
+          token.sizeDecimals,
+          true,
+        );
+        break;
+      }
+      case OrderType.STOP_LIMIT: {
+        price = values.tpsl.sl.priceInUSD;
+        break;
+      }
+      case OrderType.TAKE_PROFIT_LIMIT: {
+        price = values.tpsl.tp.priceInUSD;
+        break;
+      }
+      default: {
+        throw new Error('Invalid order type');
+      }
     }
 
-    if (orderType === OrderType.STOP_LIMIT) {
+    if (
+      orderType === OrderType.STOP_LIMIT ||
+      orderType === OrderType.STOP_MARKET
+    ) {
       if (
         isLongOrder &&
         BigNumber(triggerPrice).isLessThanOrEqualTo(token.currentPriceInUSD)
       ) {
-        throw new Error('Stop order price must be higher than mid');
+        throw new Error('Trigger price must be higher than mid');
       }
       if (
         !isLongOrder &&
         BigNumber(triggerPrice).isGreaterThanOrEqualTo(token.currentPriceInUSD)
       ) {
-        throw new Error('Stop order price must be lower than mid');
+        throw new Error('Trigger price must be lower than mid');
+      }
+    } else if (
+      orderType === OrderType.TAKE_PROFIT_LIMIT ||
+      orderType === OrderType.TAKE_PROFIT_MARKET
+    ) {
+      if (
+        isLongOrder &&
+        BigNumber(triggerPrice).isGreaterThanOrEqualTo(token.currentPriceInUSD)
+      ) {
+        throw new Error('Trigger price must be lower than mid');
+      }
+      if (
+        !isLongOrder &&
+        BigNumber(triggerPrice).isLessThanOrEqualTo(token.currentPriceInUSD)
+      ) {
+        throw new Error('Trigger price must be higher than mid');
       }
     }
 
@@ -99,8 +135,14 @@ export async function makeHyperPerpsStopLossOrder({
           r: values.hyperliquid.reduceOnly,
           t: {
             trigger: {
-              isMarket: orderType === OrderType.STOP_MARKET,
-              tpsl: 'sl',
+              isMarket:
+                orderType === OrderType.STOP_MARKET ||
+                orderType === OrderType.TAKE_PROFIT_MARKET,
+              tpsl: [OrderType.STOP_MARKET, OrderType.STOP_LIMIT].includes(
+                orderType,
+              )
+                ? 'sl'
+                : 'tp',
               triggerPx: triggerPrice,
             },
           },

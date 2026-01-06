@@ -108,12 +108,16 @@ export function useFormHandlers({
     },
     [calculator, tradeAction.intent],
   );
-  const handleResetToMidStopLossTriggerPrice = useCallback(
-    (e: MouseEvent) => {
+  const handleResetToMidTPSLTriggerPrice = useCallback(
+    (mode: 'sl' | 'tp') => (e: MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
       const token = payToken.isBaseToken ? receiveToken : payToken;
-      calculator.handleStopLossTriggerPriceChange(
+      calculator[
+        mode === 'sl'
+          ? 'handleStopLossTriggerPriceChange'
+          : 'handleTakeProfitTriggerPriceChange'
+      ](
         [TokenChain.HyperPerps, TokenChain.HyperCore].includes(token.chain)
           ? formatPerpsPrice(
               BigNumber(receiveToken.currentPriceInUSD),
@@ -125,12 +129,16 @@ export function useFormHandlers({
     },
     [calculator, payToken, receiveToken],
   );
-  const handleResetToMidStopLossPrice = useCallback(
-    (e: MouseEvent) => {
+  const handleResetToMidTPSLPrice = useCallback(
+    (mode: 'sl' | 'tp') => (e: MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
       const token = payToken.isBaseToken ? receiveToken : payToken;
-      calculator.handleStopLossPriceChange(
+      calculator[
+        mode === 'sl'
+          ? 'handleStopLossPriceChange'
+          : 'handleTakeProfitPriceChange'
+      ](
         [TokenChain.HyperPerps, TokenChain.HyperCore].includes(token.chain)
           ? formatPerpsPrice(
               BigNumber(receiveToken.currentPriceInUSD),
@@ -145,8 +153,8 @@ export function useFormHandlers({
 
   return {
     handleClickPayQuickAmount,
-    handleResetToMidStopLossTriggerPrice,
-    handleResetToMidStopLossPrice,
+    handleResetToMidTPSLTriggerPrice,
+    handleResetToMidTPSLPrice,
     handleSellInitials,
   };
 }

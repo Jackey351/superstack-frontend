@@ -1,6 +1,9 @@
 import { hyperliquidService } from '@/services/hyperliquid';
-import { ActiveAssetCtxWsEvent } from '@nktkas/hyperliquid';
-import { useEffect, useRef } from 'react';
+import {
+  ActiveAssetCtxWsEvent,
+  WebSocketSubscription,
+} from '@nktkas/hyperliquid';
+import { useEffect } from 'react';
 
 type Listener = (data: ActiveAssetCtxWsEvent) => void;
 
@@ -8,21 +11,27 @@ export function useSubscribeActiveAssetCtx(
   coin: string | undefined,
   callback: Listener,
 ) {
-  const unsubscribe = useRef<() => void>(null);
-
   useEffect(() => {
     if (!coin) return;
+
+    let cancelled = false;
+    let _sub: WebSocketSubscription | null = null;
 
     hyperliquidService
       .subscribeToActiveAssetCtx(coin, (data) => {
         callback(data);
       })
       .then((sub) => {
-        unsubscribe.current = sub.unsubscribe;
+        if (cancelled) {
+          sub.unsubscribe();
+        } else {
+          _sub = sub;
+        }
       });
 
     return () => {
-      unsubscribe.current?.();
+      cancelled = true;
+      _sub?.unsubscribe();
     };
   }, [callback, coin]);
 }
