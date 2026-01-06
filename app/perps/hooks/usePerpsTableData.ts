@@ -317,8 +317,14 @@ export const usePerpsTableData = ({
     } else {
       data = fullData.map((item) => {
         const perpData = assetData?.[item.info.symbol];
-
-        return perpData
+        return perpData &&
+          Object.entries(perpData.assetCtx).some(
+            ([key, value]) =>
+              key !== 'impactPxs' &&
+              value !== '0' &&
+              value !== null &&
+              value !== undefined,
+          )
           ? {
               ...item,
               markPx: Number(perpData.assetCtx.markPx),

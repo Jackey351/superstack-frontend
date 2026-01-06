@@ -310,7 +310,7 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
           );
         },
         changeRatesortKey: 'volume',
-        sortKey: 'detail.timeframe_values.volume',
+        sortKey: 'detail.state.day_ntl_vlm',
         sortFn: createMultiSortFn('volume', 'detail.timeframe_values.volume'),
         skeleton: <DefaultSkeleton className="flex justify-end" />,
         cell: (row: PerpsTableDataWithExtra) => {
@@ -322,8 +322,9 @@ export function usePerpsTableColumns(options: UsePerpsTableOptions = {}) {
           );
 
           const volume =
-            timeframe === PerpsTimeframe.H24 && row.dayNtlVlm !== undefined
-              ? row.dayNtlVlm
+            timeframe === PerpsTimeframe.H24 &&
+            row.state.day_ntl_vlm !== undefined
+              ? row.state.day_ntl_vlm
               : row.timeframe_values.volume;
 
           return (
