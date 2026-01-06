@@ -19,7 +19,7 @@ const buttonVariants = cva(
           'bg-green-100/90 text-background shadow-xs hover:bg-green-100 disabled:cursor-not-allowed',
         blue: 'bg-brand-primary/15 text-brand-primary shadow-xs hover:bg-brand-primary/25 disabled:cursor-not-allowed border border-brand-primary/5 hover:border-brand-primary/10',
         default:
-          'bg-brand-primary/75 text-slate-50 shadow-xs hover:bg-brand-primary/90 disabled:bg-opacity-50 disabled:cursor-not-allowed',
+          'bg-brand-primary/80 text-slate-50 shadow-xs hover:bg-brand-primary/90 disabled:bg-opacity-50 disabled:cursor-not-allowed',
         destructive:
           'bg-red-500/10 border border-red-500/5 text-red-500 shadow-xs hover:bg-red-500/15 hover:border-red-500/10 disabled:cursor-not-allowed',
         outline:
