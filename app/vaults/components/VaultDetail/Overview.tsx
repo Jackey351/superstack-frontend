@@ -32,7 +32,7 @@ export const Overview = ({
   return (
     <div
       className={cn(
-        'border-white-200 bg-card-gradient flex h-70 max-h-70 min-h-70 w-full flex-1 flex-col overflow-hidden rounded-lg border',
+        'border-white-200 bg-card-gradient flex h-70 max-h-70 min-h-70 w-full flex-1 flex-col overflow-hidden rounded-xl border',
         className,
       )}
     >

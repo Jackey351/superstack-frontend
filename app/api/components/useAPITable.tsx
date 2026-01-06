@@ -85,7 +85,7 @@ const DeleteApiKeyDialogCell: React.FC<{
                   {row.id}
                 </div>
               </div>
-              <CopyIcon value={row.id} iconClassName="text-blue" />
+              <CopyIcon value={row.id} iconClassName="text-brand-primary" />
             </div>
 
             <div className="relative">

@@ -150,7 +150,7 @@ export const PortfolioPage = () => {
           vaultsPortfolioData={vaultsPortfolioData}
           activeTimeRange={activeTimeframe as TimeRange}
         />
-        <div className="border-white-200 bg-card-gradient flex h-70 w-full flex-1 flex-col gap-4 rounded-lg border">
+        <div className="border-white-200 bg-card-gradient flex h-70 w-full flex-1 flex-col gap-4 rounded-xl border">
           <ChartSection
             type={type}
             withCurrentAccountValue={type !== 'vaults'}

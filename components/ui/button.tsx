@@ -17,7 +17,7 @@ const buttonVariants = cva(
         grayText: `bg-inherit px-0! py-0! text-slate-500 shadow-none hover:text-slate-50 hover:bg-inherit disabled:cursor-not-allowed [&&_svg:not([class*='text-'])]:text-slate-500 [&&:hover_svg:not([class*='text-'])]:text-slate-50`,
         green:
           'bg-green-100/90 text-background shadow-xs hover:bg-green-100 disabled:cursor-not-allowed',
-        blue: 'bg-blue/15 text-blue shadow-xs hover:bg-blue/25 disabled:cursor-not-allowed border border-blue/5 hover:border-blue/10',
+        blue: 'bg-brand-primary/15 text-brand-primary shadow-xs hover:bg-brand-primary/25 disabled:cursor-not-allowed border border-brand-primary/5 hover:border-brand-primary/10',
         default:
           'bg-brand-primary/75 text-slate-50 shadow-xs hover:bg-brand-primary/90 disabled:bg-opacity-50 disabled:cursor-not-allowed',
         destructive:

@@ -26,7 +26,7 @@ const BorrowAmountInput = () => {
       <AmountInput
         title={t('Borrow Amount')}
         className={cn(
-          'rounded-md border border-white/5 bg-black/40',
+          'rounded-lg border border-white/5 bg-black/40',
           buttonStatus.receiveInputHasError &&
             !handlers.isLoading &&
             'border-red-500',

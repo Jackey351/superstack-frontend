@@ -380,7 +380,7 @@ const InviteCode = () => {
                               borderWidth: codeError ? '2px' : undefined,
                             }}
                             className={cn(
-                              'h-11.5 flex-[0_0_39px] rounded-md text-2xl',
+                              'h-11.5 flex-[0_0_39px] rounded-lg text-2xl',
                               'border !bg-black/40',
                               codeError
                                 ? 'border-red-100'

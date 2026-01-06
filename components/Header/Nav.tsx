@@ -203,7 +203,7 @@ const Nav: FC<{
           >
             {item.name}
             {item.badge && (
-              <span className="relative ml-1.5 inline-block -translate-y-0.25 rounded border border-[#35F7FE]/2 bg-[#35F7FE]/12 px-1.5 py-0 text-xs text-[#35F7FE]/90">
+              <span className="relative ml-1.5 inline-block -translate-y-0.25 rounded-full border border-[#35F7FE]/4 bg-[#35F7FE]/12 px-1.5 py-0 text-xs text-[#35F7FE]/90">
                 {item.badge}
               </span>
             )}

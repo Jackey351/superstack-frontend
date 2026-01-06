@@ -256,7 +256,7 @@ export const AmountWithButtonRow = ({
               {onButtonClick && (
                 <button
                   onClick={onButtonClick}
-                  className="bg-blue/15 text-blue border-blue/5 hover:bg-blue/25 hover:border-blue/10 rounded-md border px-3 py-1 text-sm font-medium transition-all duration-200"
+                  className="bg-brand-primary/15 text-brand-primary border-brand-primary/5 hover:bg-brand-primary/25 hover:border-brand-primary/10 rounded-md border px-3 py-1 text-sm font-medium transition-all duration-200"
                 >
                   {buttonLabel}
                 </button>

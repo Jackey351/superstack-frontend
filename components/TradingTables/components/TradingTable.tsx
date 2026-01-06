@@ -47,7 +47,7 @@ const TradingTable: FC<
   return (
     <div
       className={cn(
-        'border-white-200 bg-card-gradient flex h-full w-full flex-col overflow-hidden rounded-lg border',
+        'border-white-200 bg-card-gradient flex h-full w-full flex-col overflow-hidden rounded-xl border',
         className,
       )}
     >

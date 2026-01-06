@@ -52,7 +52,7 @@ const SpotPreset: FC<{
       </div> */}
 
       <button className="ml-auto flex cursor-pointer items-center justify-center gap-1 rounded-md transition-colors duration-200">
-        <PresetSettingIcon className="text-blue size-3" />
+        <PresetSettingIcon className="text-brand-primary size-3" />
       </button>
     </div>
   );

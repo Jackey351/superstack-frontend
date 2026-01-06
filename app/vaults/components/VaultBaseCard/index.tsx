@@ -135,7 +135,7 @@ const VaultBaseCard: FC<{
       href={href}
       className={cn(
         'flex h-full cursor-pointer flex-col justify-between gap-5 p-5',
-        'border-white-100 bg-card-gradient rounded-lg border',
+        'border-white-100 bg-card-gradient rounded-xl border',
         'transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.005]',
         className,
       )}
@@ -147,7 +147,7 @@ const VaultBaseCard: FC<{
     <div
       className={cn(
         'flex h-full cursor-pointer flex-col justify-between gap-5 p-5',
-        'border-white-100 bg-card-gradient rounded-lg border',
+        'border-white-100 bg-card-gradient rounded-xl border',
         'transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.005]',
         className,
       )}

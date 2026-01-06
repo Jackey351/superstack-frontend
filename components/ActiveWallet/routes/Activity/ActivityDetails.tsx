@@ -1328,7 +1328,7 @@ const ActivityDetails = () => {
                 <span className="flex items-center gap-2 text-sm text-slate-50">
                   <CopyIcon
                     value={activity.metadata.bridge_id}
-                    iconClassName="text-blue"
+                    iconClassName="text-brand-primary"
                   />
                   {activity.metadata.bridge_id.slice(0, 4)}...
                   {activity.metadata.bridge_id.slice(-4)}

@@ -283,7 +283,7 @@ export default function VirtualBankAccount({
                         {key !== 'payment_rail' && key !== 'currency' && (
                           <CopyIcon
                             value={displayText}
-                            iconClassName="text-blue"
+                            iconClassName="text-brand-primary"
                             className="flex size-9 items-center justify-center rounded-full bg-[#0092FF26]"
                           />
                         )}
