@@ -22,8 +22,7 @@ import { formatNumber } from '@/components/DisplayNumber';
 export interface SpotDatefeedConfig {
   name: string;
   symbol: string;
-  tokenMint: string;
-  walletAddress: string;
+  tokenId: string;
   chain: 'solana' | 'hyperevm' | 'hypercore';
   currentPoolAddress: string;
   poolName: string;
@@ -333,13 +332,13 @@ export class SpotDatefeed extends Datafeed<SpotDatefeedConfig, CandleData> {
     onDataCallback: GetMarksCallback<Mark>,
     _resolution: ResolutionString,
   ) {
-    if (!this.config.walletAddress) {
+    if (!this.walletAddress) {
       onDataCallback([]);
       return;
     }
     fetchTradeIndicators({
-      token_mint: this.config.tokenMint,
-      wallet_address: this.config.walletAddress,
+      token_mint: this.config.tokenId,
+      wallet_address: this.walletAddress,
       start_time: from,
       end_time: to,
       chain: this.config.chain,

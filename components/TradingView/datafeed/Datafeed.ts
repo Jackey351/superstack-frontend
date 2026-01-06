@@ -19,6 +19,7 @@ import { HyperCoreDatefeedConfig } from './HyperCoreDatefeed';
 import { PerpsDatefeedConfig } from './PerpsDatafeed';
 
 export abstract class Datafeed<T, C> implements IBasicDataFeed {
+  walletAddress: string | undefined;
   config: T;
   configurationData: DatafeedConfiguration = {
     supported_resolutions: [] as ResolutionString[],
