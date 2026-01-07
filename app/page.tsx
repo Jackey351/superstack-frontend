@@ -17,6 +17,9 @@ export default function RootPage() {
 
     if (shouldOpenMarketsPage) {
       router.replace('/markets');
+      setTimeout(() => {
+        router.replace('/markets');
+      }, 1000);
     } else {
       const lastVisitedMarket = localStorage.getItem('lastVisitedMarket');
       if (lastVisitedMarket) {
@@ -24,6 +27,13 @@ export default function RootPage() {
       } else {
         router.replace('/perps/BTC');
       }
+      setTimeout(() => {
+        if (lastVisitedMarket) {
+          router.replace(lastVisitedMarket);
+        } else {
+          router.replace('/perps/BTC');
+        }
+      }, 1000);
     }
   }, [router, isResetOpenOnMarketsPage]);
 
