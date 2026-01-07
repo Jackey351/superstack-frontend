@@ -34,28 +34,13 @@ const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
   >(() => {
     return [
       {
-        label: t('Estimated_closed_PnL'),
-        value: `${estimatedClosedPnL.gt(0) ? '+' : ''}${formatNumber({
-          amount: estimatedClosedPnL,
-          output: 'currency',
-        })}`,
-        valueClassName: cn(
-          estimatedClosedPnL.isGreaterThan(0)
-            ? 'text-green-500'
-            : estimatedClosedPnL.isLessThan(0)
-              ? 'text-red-500'
-              : 'text-slate-500',
-        ),
-        visible: !estimatedClosedPnL.isNaN(),
-      },
-      {
         label: (
           <div
             className="flex cursor-pointer items-center gap-2"
             onClick={() => setIsAutoRepay(!isAutoRepay)}
           >
-            <Checkbox checked={isAutoRepay} />
-            <span>{t('Repay Credit')}</span>
+            <Checkbox checked={isAutoRepay} className="size-3.5" />
+            <span>{t('Repay Margin')}</span>
           </div>
         ),
         value: t('outstanding_borrow', {
@@ -80,6 +65,21 @@ const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
           output: 'currency',
         })}`,
         visible: isAutoRepay,
+      },
+      {
+        label: t('Estimated_closed_PnL'),
+        value: `${estimatedClosedPnL.gt(0) ? '+' : ''}${formatNumber({
+          amount: estimatedClosedPnL,
+          output: 'currency',
+        })}`,
+        valueClassName: cn(
+          estimatedClosedPnL.isGreaterThan(0)
+            ? 'text-green-500'
+            : estimatedClosedPnL.isLessThan(0)
+              ? 'text-red-500'
+              : 'text-slate-500',
+        ),
+        visible: !estimatedClosedPnL.isNaN(),
       },
     ];
   }, [estimatedClosedPnL, isAutoRepay, payAmountInNative, setIsAutoRepay, t]);

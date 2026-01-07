@@ -31,7 +31,7 @@ const SelectedProvider: FC<{
     <div onClick={handleClick}>
       <div
         className={cn(
-          'w-fill bg-white-100-gradient border-white-100 hover:bg-white-200 flex items-center gap-3 rounded-lg border px-3 py-2.5 backdrop-blur-[50px] transition-all duration-200',
+          'w-fill bg-white-100-gradient border-white-100 hover:bg-white-200 flex items-center gap-3 rounded-xl border px-3 py-2.5 backdrop-blur-[50px] transition-all duration-200',
           IS_SIT_ENV && 'cursor-pointer',
         )}
       >

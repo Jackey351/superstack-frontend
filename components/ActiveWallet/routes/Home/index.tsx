@@ -251,24 +251,27 @@ const Home = () => {
                       className="size-8 rounded-full bg-gray-600"
                     />
                     <div className="flex flex-col">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <span>{item.displaySymbol}</span>
                         {item.dex !== 'hyperliquid' && (
                           <div className="flex h-4 items-center justify-center rounded-md border border-[#0092FF]/8 bg-[#0092FF]/12 px-1 text-[10px] text-[#0092FF] uppercase">
                             {item.dex}
                           </div>
                         )}
+                        <span
+                          className={cn(
+                            Number(item.position.szi) > 0
+                              ? 'text-green-400'
+                              : 'text-red-400',
+                            'mb-0.5 text-sm',
+                          )}
+                        >
+                          {item.position.leverage.value}x
+                        </span>
                       </div>
-                      <div
-                        className={cn(
-                          Number(item.position.szi) > 0
-                            ? 'text-green-400'
-                            : 'text-red-400',
-                          'text-sm',
-                        )}
-                      >
-                        {Number(item.position.szi) > 0 ? 'Long' : 'Short'}{' '}
-                        {item.position.leverage.value}x
+                      <div className="text-sm text-slate-400">
+                        {Math.abs(Number(item.position.szi))}{' '}
+                        {item.displaySymbol}
                       </div>
                     </div>
                   </div>
@@ -309,16 +312,21 @@ const Home = () => {
                       className="size-8 rounded-full bg-gray-600"
                     />
                     <div className="flex flex-col">
-                      <div>{item.symbol}</div>
-                      <div
-                        className={cn(
-                          Number(item.unrealized_pnl) > 0
-                            ? 'text-green-400'
-                            : 'text-red-400',
-                          'text-sm',
-                        )}
-                      >
-                        {item.positionSide} {item.leverage}x
+                      <div className="flex items-center gap-1.5">
+                        <span>{item.symbol}</span>
+                        <span
+                          className={cn(
+                            item.positionSide === 'Long'
+                              ? 'text-green-400'
+                              : 'text-red-400',
+                            'mb-0.5 text-sm',
+                          )}
+                        >
+                          {item.leverage}x
+                        </span>
+                      </div>
+                      <div className="text-sm text-slate-400">
+                        {Math.abs(Number(item.position))} {item.symbol}
                       </div>
                     </div>
                   </div>

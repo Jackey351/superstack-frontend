@@ -27,7 +27,7 @@ const TokenSelect: FC = () => {
 
   return (
     <div className="mt-8" onClick={handleClick}>
-      <div className="w-fill bg-white-100-gradient border-white-100 hover:bg-white-200 flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 backdrop-blur-[50px] transition-all duration-200">
+      <div className="w-fill bg-white-100-gradient border-white-100 hover:bg-white-200 flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 backdrop-blur-[50px] transition-all duration-200">
         <img src={selectedToken?.imageUrl} className="size-7 rounded-full" />
         <div className="flex h-full flex-col justify-between">
           <span className="text-sm">{selectedToken?.name}</span>
