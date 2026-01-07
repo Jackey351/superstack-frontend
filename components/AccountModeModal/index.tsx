@@ -44,7 +44,7 @@ const AccountModeModal: FC<AccountModeModalProps> = ({
             ? t('basic_mode_description')
             : t.rich('unified_mode_description', {
                 s: (chunks) => (
-                  <Link href="#" className="text-blue underline">
+                  <Link href="#" className="text-brand-primary underline">
                     {chunks}
                   </Link>
                 ),

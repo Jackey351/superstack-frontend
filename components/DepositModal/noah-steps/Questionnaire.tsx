@@ -97,7 +97,7 @@ export default function Questionnaire() {
               type="button"
               className={`flex h-12 items-center rounded-lg border px-4 text-left transition-colors ${
                 formData.incomeSource === option.value
-                  ? 'border-blue-500 bg-blue-500/20 text-blue-400'
+                  ? 'border-brand-primary bg-brand-primary/20 text-brand-primary-hover'
                   : 'bg-dark-800 border-dark-700 hover:bg-dark-700 text-white'
               }`}
               onClick={() => handleInputChange('incomeSource', option.value)}
@@ -121,7 +121,7 @@ export default function Questionnaire() {
               type="button"
               className={`flex h-12 items-center rounded-lg border px-4 text-left transition-colors ${
                 formData.employmentStatus === option.value
-                  ? 'border-blue-500 bg-blue-500/20 text-blue-400'
+                  ? 'border-brand-primary bg-brand-primary/20 text-brand-primary-hover'
                   : 'bg-dark-800 border-dark-700 hover:bg-dark-700 text-white'
               }`}
               onClick={() =>

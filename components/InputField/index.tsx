@@ -28,7 +28,7 @@ const InputField: React.FC<{
     )}
     <Input
       placeholder={label}
-      className={`h-13 rounded-lg ${error ? '!border-red-100' : '!border-white/5'} selection:bg-blue/30 bg-[#0C0D0DB2] px-4 py-[14px] text-sm text-slate-50 selection:text-slate-50 ${
+      className={`h-13 rounded-lg ${error ? '!border-red-100' : '!border-white/5'} selection:bg-brand-primary/30 bg-[#0C0D0DB2] px-4 py-[14px] text-sm text-slate-50 selection:text-slate-50 ${
         showLableIfHasValue && value ? 'pt-7' : ''
       }`}
       value={value}

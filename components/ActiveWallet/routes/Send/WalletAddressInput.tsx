@@ -118,7 +118,7 @@ export const WalletAddressInput = ({ walletType, address }: IProps) => {
       <div className="flex flex-1 flex-col gap-2">
         <div className="flex h-4 cursor-pointer items-center justify-end">
           <span
-            className="text-blue bg-blue/10 rounded-md px-2 py-0.5 text-xs hover:opacity-80"
+            className="text-brand-primary bg-brand-primary/10 rounded-md px-2 py-0.5 text-xs hover:opacity-80"
             onClick={handleChangeWallet}
           >
             {t('Change')}

@@ -18,7 +18,7 @@ const Done: React.FC<DoneProps> = ({ handleDone }) => {
         </div>
       </div>
       <button
-        className="bg-blue w-full cursor-pointer rounded-[100px] p-3 font-medium"
+        className="bg-brand-primary w-full cursor-pointer rounded-[100px] p-3 font-medium"
         onClick={handleDone}
       >
         Done

@@ -211,7 +211,7 @@ export default function ExportPrivateKeyModal({
                   </div>
                   <CopyIcon
                     value={item.privateKey ?? ''}
-                    className="text-blue hover:text-blue"
+                    className="text-brand-primary hover:text-brand-primary-hover"
                     iconClassName="size-5!"
                   />
                 </div>

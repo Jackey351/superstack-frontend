@@ -34,7 +34,7 @@ const CommoditiesFilters = ({
   const selectedChain = filter.chains?.[0];
 
   return (
-    <div className="bg-card-gradient border-white-200 flex h-13 w-full max-w-[1500px] items-center justify-between gap-2 rounded-lg border px-4">
+    <div className="bg-card-gradient border-white-200 flex h-13 w-full max-w-[1500px] items-center justify-between gap-2 rounded-xl border px-4">
       <div className="flex items-center gap-4">
         <span className="hidden md:block">
           {commodityMarketType === 'spot' ? (

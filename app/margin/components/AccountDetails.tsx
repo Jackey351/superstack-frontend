@@ -47,7 +47,7 @@ export const AccountDetails = () => {
             key={item.label}
             className={cn(
               'flex flex-col gap-1 px-4 py-3',
-              'border-white-100 bg-card-gradient rounded-lg border',
+              'border-white-100 bg-card-gradient rounded-xl border',
               'w-full md:w-[260px]',
             )}
           >

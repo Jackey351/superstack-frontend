@@ -132,7 +132,7 @@ export default function VerificationCode() {
           ) : (
             <button
               onClick={handleResendCode}
-              className="text-blue-500 underline hover:text-blue-400"
+              className="text-brand-primary hover:text-brand-primary-hover underline"
             >
               Resend code
             </button>

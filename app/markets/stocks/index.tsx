@@ -33,7 +33,7 @@ export default function StocksPage({
           />
         </div>
         <div className="flex w-full flex-1 justify-center overflow-hidden px-2 md:px-4">
-          <div className="bg-card-gradient border-white-200 mb-1 w-full rounded-lg border shadow-lg sm:w-auto">
+          <div className="bg-card-gradient border-white-200 mb-1 w-full rounded-xl border shadow-lg sm:w-auto">
             <PerpsTable
               initialData={initialData}
               columnStates={columnStates}

@@ -218,7 +218,7 @@ const TradingPageContainer: FC<{
           id={RIGHT_PANEL_ID}
           className="w-[320px] min-w-[300px] pl-2"
         >
-          <div className="border-white-200 bg-card-gradient mr-2 flex h-full flex-[0_0_333px] flex-col overflow-x-hidden overflow-y-auto rounded-lg border">
+          <div className="border-white-200 bg-card-gradient mr-2 flex h-full flex-[0_0_333px] flex-col overflow-x-hidden overflow-y-auto rounded-xl border">
             {rightContent}
           </div>
         </ResizablePanel>

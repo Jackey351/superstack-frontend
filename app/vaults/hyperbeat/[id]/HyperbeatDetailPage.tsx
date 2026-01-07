@@ -212,7 +212,7 @@ export const HyperbeatDetailPage = ({
           <Overview tabs={tabs} />
         </div>
         <div className="flex-1">
-          <div className="border-white-200 bg-card-gradient flex h-full min-h-[400px] w-full flex-col gap-4 rounded-lg border md:min-h-[unset]">
+          <div className="border-white-200 bg-card-gradient flex h-full min-h-[400px] w-full flex-col gap-4 rounded-xl border md:min-h-[unset]">
             <ChartSection
               type={isDnToken ? 'hyperbeatDnToken' : 'hyperbeatVault'}
               activeTimeframe={activeTimeframe}

@@ -49,7 +49,7 @@ const QuickInputRow: FC<{
         {inputs.map((i) => (
           <div
             key={i.name}
-            className="border-white-200 flex h-full flex-1 cursor-pointer flex-row items-center justify-center rounded-md border bg-black/40"
+            className="border-white-200 flex h-full flex-1 cursor-pointer flex-row items-center justify-center rounded-lg border bg-black/40"
           >
             <FormField
               control={form.control}

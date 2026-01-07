@@ -32,7 +32,7 @@ export const Overview = ({
   return (
     <div
       className={cn(
-        'border-white-200 bg-card-gradient flex h-70 max-h-70 min-h-70 w-full flex-1 flex-col overflow-hidden rounded-lg border',
+        'border-white-200 bg-card-gradient flex h-70 max-h-70 min-h-70 w-full flex-1 flex-col overflow-hidden rounded-xl border',
         className,
       )}
     >
@@ -42,7 +42,7 @@ export const Overview = ({
             <button
               key={tab}
               className={cn(
-                'relative flex h-7 cursor-pointer items-center justify-center rounded-md px-2.5 text-sm font-medium transition-colors duration-200',
+                'relative flex h-7 cursor-pointer items-center justify-center rounded-lg px-2.5 text-sm font-medium transition-colors duration-200',
                 tabType === tab
                   ? 'text-slate-50'
                   : 'text-slate-500 hover:text-slate-50',
@@ -52,7 +52,7 @@ export const Overview = ({
               {tabType === tab && (
                 <motion.div
                   layoutId="overview-tab-button-background"
-                  className="bg-white-200 border-white-100 absolute inset-[-1px] rounded-md border"
+                  className="bg-white-200 border-white-100 absolute inset-[-1px] rounded-lg border"
                   initial={false}
                   style={{
                     originY: '0px',

@@ -135,7 +135,7 @@ const FilterContent: FC<FilterContentProps> = ({
                                 }
                                 return true;
                               }}
-                              className="h-ful w-full rounded-md bg-black/40"
+                              className="h-ful w-full rounded-lg bg-black/40"
                               customInput={Input}
                               thousandSeparator
                               placeholder={t('Min')}
@@ -171,7 +171,7 @@ const FilterContent: FC<FilterContentProps> = ({
                                 }
                                 return true;
                               }}
-                              className="h-ful w-full rounded-md bg-black/40"
+                              className="h-ful w-full rounded-lg bg-black/40"
                               customInput={Input}
                               thousandSeparator
                               placeholder={t('Max')}
@@ -216,7 +216,7 @@ const FilterContent: FC<FilterContentProps> = ({
                                 }
                                 return true;
                               }}
-                              className="h-ful w-full rounded-md bg-black/40"
+                              className="h-ful w-full rounded-lg bg-black/40"
                               customInput={Input}
                               thousandSeparator
                               placeholder={t('Min')}
@@ -252,7 +252,7 @@ const FilterContent: FC<FilterContentProps> = ({
                                 }
                                 return true;
                               }}
-                              className="h-ful w-full rounded-md bg-black/40"
+                              className="h-ful w-full rounded-lg bg-black/40"
                               customInput={Input}
                               thousandSeparator
                               placeholder={t('Max')}
@@ -297,7 +297,7 @@ const FilterContent: FC<FilterContentProps> = ({
                                 }
                                 return true;
                               }}
-                              className="h-ful w-full rounded-md bg-black/40"
+                              className="h-ful w-full rounded-lg bg-black/40"
                               customInput={Input}
                               thousandSeparator
                               placeholder={t('Min')}
@@ -333,7 +333,7 @@ const FilterContent: FC<FilterContentProps> = ({
                                 }
                                 return true;
                               }}
-                              className="h-ful w-full rounded-md bg-black/40"
+                              className="h-ful w-full rounded-lg bg-black/40"
                               customInput={Input}
                               thousandSeparator
                               placeholder={t('Max')}

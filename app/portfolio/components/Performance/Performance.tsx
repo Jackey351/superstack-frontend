@@ -175,7 +175,7 @@ export const Performance: FC<{
   const t = useTranslations();
 
   return (
-    <div className="border-white-200 bg-card-gradient flex h-70 w-full flex-1 flex-col rounded-lg border">
+    <div className="border-white-200 bg-card-gradient flex h-70 w-full flex-1 flex-col rounded-xl border">
       <h2 className="flex items-center justify-between gap-1 p-4">
         <span className="text-base">{t('Performance')}</span>
       </h2>
