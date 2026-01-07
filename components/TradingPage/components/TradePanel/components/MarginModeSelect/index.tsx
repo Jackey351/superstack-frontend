@@ -5,6 +5,7 @@ import React, { FC } from 'react';
 import MarginModal from './MarginModal';
 import { Button } from '@/components/ui/button';
 import Tooltip from '@/components/Tooltip';
+import { cn } from '@/lib/utils';
 
 const MarginModeSelect: FC<{
   onlyIsolated: boolean;
@@ -14,7 +15,11 @@ const MarginModeSelect: FC<{
   const leverageType = tradingToken.leverageType;
 
   const trigger = (
-    <Button variant="secondary" size="sm" className="flex-1">
+    <Button
+      variant="secondary"
+      size="sm"
+      className={cn('flex-1', onlyIsolated && 'cursor-default')}
+    >
       <span className="text-[13px] text-slate-400">{t('Margin')}: </span>
       <span className="text-[13px]">
         {leverageType === LeverageType.CROSS ? t('Cross') : t('Isolated')}
@@ -24,7 +29,7 @@ const MarginModeSelect: FC<{
 
   if (onlyIsolated) {
     return (
-      <Tooltip trigger={trigger}>
+      <Tooltip trigger={trigger} side="bottom">
         {t('Only Isolated margin is available for this asset')}
       </Tooltip>
     );

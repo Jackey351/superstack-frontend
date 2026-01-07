@@ -51,7 +51,7 @@ const RepayAmountInput = () => {
             key={percentage}
             variant="secondary"
             size="sm"
-            className="flex-1 text-xs"
+            className="flex-1 text-sm"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();

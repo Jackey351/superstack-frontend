@@ -300,7 +300,7 @@ export const EvmWalletSelector = ({
           key={option.id}
           variant="ghost"
           className={cn(
-            'group bg-white-300 border-white-100 relative flex h-12 w-full items-center justify-between rounded-lg border px-3 hover:bg-white/8',
+            'group bg-white-300 border-white-100 relative flex h-12 w-full items-center justify-between rounded-xl border px-3 hover:bg-white/8',
             option.notInstalled && 'opacity-50',
           )}
           disabled={disabled || loadingId !== null}
