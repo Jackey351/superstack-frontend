@@ -54,6 +54,7 @@ const PerpsClosePositionInfo: FC = () => {
 
   return (
     <div className="mx-3 flex flex-col gap-2 rounded-lg border border-white/2 bg-white/4 p-3">
+      <CrossMarginInfo />
       <Row
         label={t('Closing PnL')}
         labelClassName="text-xs"
@@ -89,7 +90,6 @@ const PerpsClosePositionInfo: FC = () => {
             : '-'
         }
       />
-      <CrossMarginInfo />
       <Row
         label={t('Receiving')}
         labelClassName="text-xs"
