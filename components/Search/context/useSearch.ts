@@ -113,7 +113,7 @@ export function useSearch() {
       setMode(SearchMode.Crypto);
       setCryptoSubMode('perps');
     } else if (pathname.includes('vaults') || pathname.includes('staking')) {
-      setMode(SearchMode.Vaults);
+      setMode(SearchMode.Crypto);
     } else if (
       (isOpenOnMarketsPage
         ? pathname === '/'
