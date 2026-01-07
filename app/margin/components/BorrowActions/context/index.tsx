@@ -69,7 +69,6 @@ export const BorrowActionsProvider: FC<{
   const calculator = useCalculator({
     form,
     type,
-    currentPosition,
     isOpen,
   });
   const handlers = useSubmit({

@@ -69,8 +69,8 @@ export interface ExchangeResponse {
 // Loan Quote Types
 // ============================================================================
 
-export interface QuestLoanAmountRequest {
-  collateral_assets: Record<string, string | number>;
+export interface QuestBorrowQuoteRequest {
+  address: string;
 }
 
 export interface CollateralAssetInfo {
@@ -78,7 +78,7 @@ export interface CollateralAssetInfo {
   contribution: number;
 }
 
-export interface QuestLoanAmountResponse {
+export interface QuestBorrowQuoteResponse {
   quote_id: string;
   collateral_asset_infos: Record<string, CollateralAssetInfo>;
   total_collateral_value: number;
@@ -115,12 +115,11 @@ export interface DoLoanResponse {
 // Redeem Quote Types
 // ============================================================================
 
-export interface QuestRedeemAmountRequest {
-  user_id: string;
-  account_id: string;
+export interface QuestRepayQuoteRequest {
+  address: string;
 }
 
-export interface QuestRedeemAmountResponse {
+export interface QuestRepayQuoteResponse {
   status: 'success' | 'error';
   message?: string;
   redeem_amount?: number;
@@ -342,9 +341,9 @@ export function postExchange(data: ExchangeRequest) {
 // API Functions - Borrowing
 // ============================================================================
 
-export function questLoanAmount(data: QuestLoanAmountRequest) {
-  return request.post<QuestLoanAmountResponse>(
-    '/api/cross-margin/v1/quest_loan_amount',
+export function questBorrowQuote(data: QuestBorrowQuoteRequest) {
+  return request.post<QuestBorrowQuoteResponse>(
+    '/api/cross-margin/v1/loan_quote',
     {
       data,
       rawResponse: true,
@@ -362,9 +361,9 @@ export function doLoan(data: DoLoanRequest, userId: string) {
   });
 }
 
-export function questRedeemAmount(data: QuestRedeemAmountRequest) {
-  return request.post<QuestRedeemAmountResponse>(
-    '/api/cross-margin/v1/quest_redeem_amount',
+export function questRepayQuote(data: QuestRepayQuoteRequest) {
+  return request.post<QuestRepayQuoteResponse>(
+    '/api/cross-margin/v1/repay_quote',
     {
       data,
       rawResponse: true,
