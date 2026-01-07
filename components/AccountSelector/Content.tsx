@@ -26,7 +26,7 @@ const AccountSelectorContent: FC<{
       <Popover open={accountSelectorOpen} onOpenChange={setAccountSelectorOpen}>
         <PopoverTrigger asChild>{trigger}</PopoverTrigger>
         <PopoverContent
-          className="bg-white-100-gradient border-white-200 w-[260px] translate-x-2 rounded-lg border p-0 backdrop-blur-[50px]"
+          className="bg-white-100-gradient border-white-200 w-[260px] translate-x-2 overflow-hidden rounded-xl border p-0 backdrop-blur-[50px]"
           align="center"
           sideOffset={9}
         >

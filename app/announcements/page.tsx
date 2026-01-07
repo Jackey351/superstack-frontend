@@ -222,7 +222,7 @@ const AnnouncementsPage = () => {
           : filteredAnnouncements.map((card, index) => (
               <div
                 key={card.created_at_millis ?? index}
-                className="border-white-100 flex h-[200px] cursor-pointer flex-col rounded-xl border bg-white/4 p-4"
+                className="border-white-100 bg-card-gradient flex h-[200px] cursor-pointer flex-col rounded-xl border p-4"
                 onClick={() => {
                   setAnnouncement(card);
                   setIsOpen(true);

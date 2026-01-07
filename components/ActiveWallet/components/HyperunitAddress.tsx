@@ -116,7 +116,7 @@ const HyperunitAddress: FC<{ className?: string }> = ({ className }) => {
             <Link
               href="https://app.hyperunit.xyz/"
               target="_blank"
-              className="text-blue"
+              className="text-brand-primary"
               rel="noopener noreferrer"
             >
               <ExternalLinkIcon className="size-3.5" />

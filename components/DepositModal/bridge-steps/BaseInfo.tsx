@@ -233,7 +233,9 @@ export default function BaseInfo({
           isPending
         }
       >
-        {isPending && <Loader2 className="text-blue size-5 animate-spin" />}
+        {isPending && (
+          <Loader2 className="text-brand-primary size-5 animate-spin" />
+        )}
         {t(
           formData.country.riskClassification === 'Prohibited' ||
             formData.country.riskClassification === 'Controlled'

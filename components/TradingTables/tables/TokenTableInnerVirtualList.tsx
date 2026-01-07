@@ -287,7 +287,7 @@ export const TokenTableInnerVirtualList: FC<{
   return (
     <div
       key={selectedChain}
-      className="relative h-full overflow-y-auto rounded-lg"
+      className="relative h-full overflow-y-auto rounded-xl"
       ref={containerRef}
       onScroll={handleScroll}
     >

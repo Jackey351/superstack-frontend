@@ -171,7 +171,10 @@ const CreateAPIDialog: FC<{ showSignInButton?: boolean }> = () => {
                         {APIRes.name}
                       </div>
                     </div>
-                    <CopyIcon value={APIRes.name} iconClassName="text-blue" />
+                    <CopyIcon
+                      value={APIRes.name}
+                      iconClassName="text-brand-primary"
+                    />
                   </div>
                   <div className="border-white-100 flex items-center gap-3 rounded-lg border bg-[#0C0D0DB2] pr-4">
                     <div className="relative w-full">
@@ -186,7 +189,7 @@ const CreateAPIDialog: FC<{ showSignInButton?: boolean }> = () => {
                     </div>
                     <CopyIcon
                       value={APIRes.api_key}
-                      iconClassName="text-blue"
+                      iconClassName="text-brand-primary"
                     />
                   </div>
                 </div>

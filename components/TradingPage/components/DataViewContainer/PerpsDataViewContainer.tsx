@@ -68,7 +68,7 @@ export const PerpsDataViewContainer = () => {
         <div
           className={cn(
             'flex h-full flex-1 flex-col overflow-hidden',
-            'text-mono bg-card-gradient rounded-lg',
+            'text-mono bg-card-gradient rounded-xl',
             isOpen ? 'border-white-200 border' : '',
           )}
           style={{
@@ -160,7 +160,7 @@ export const PerpsDataViewContainer = () => {
       <motion.div
         className={cn(
           'flex h-full flex-1 flex-col overflow-hidden',
-          'text-mono bg-card-gradient rounded-lg',
+          'text-mono bg-card-gradient rounded-xl',
           isOpen ? 'border-white-200 border' : '',
         )}
         initial={{

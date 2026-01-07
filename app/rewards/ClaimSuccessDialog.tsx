@@ -55,7 +55,7 @@ export default function ClaimSuccessDialog({
               {t('Share Referral Link')}
             </button>
             <button
-              className="bg-blue flex-1 cursor-pointer rounded-full py-3 text-sm text-white"
+              className="bg-brand-primary flex-1 cursor-pointer rounded-full py-3 text-sm text-white"
               onClick={() => onOpenChange(false)}
             >
               {t('Done')}

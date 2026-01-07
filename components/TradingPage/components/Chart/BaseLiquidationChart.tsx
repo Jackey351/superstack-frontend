@@ -464,7 +464,7 @@ export const LiquidationDistribution = memo(
       };
 
       return {
-        backgroundColor: '#12141C',
+        backgroundColor: '#14151B',
         animation: false,
         progressive: 200,
         progressiveThreshold: 3000,

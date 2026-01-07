@@ -43,7 +43,7 @@ export const VaultSummary = ({
           className={cn(
             'flex flex-1 flex-col gap-1 px-4 py-3',
             className,
-            'border-white-100 bg-card-gradient rounded-lg border',
+            'border-white-100 bg-card-gradient rounded-xl border',
           )}
         >
           <span className="text-sm text-slate-500">{item.title}</span>

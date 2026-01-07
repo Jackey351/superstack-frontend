@@ -49,7 +49,7 @@ const NumberInput: FC<{
                   }
                   return true;
                 }}
-                className="w-full rounded-md bg-black/40"
+                className="w-full rounded-lg bg-black/40"
                 customInput={Input}
                 thousandSeparator
                 placeholder={placeholder ? t(placeholder) : undefined}

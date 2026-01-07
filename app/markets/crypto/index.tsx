@@ -142,7 +142,7 @@ export default function MarketsPage({
     <div className="flex h-full flex-col items-center overflow-hidden">
       <div className="flex h-full w-full flex-col gap-3 overflow-hidden">
         <div className="sticky top-[0.05rem] z-10 flex w-full justify-center gap-1 px-2 md:px-4">
-          <div className="bg-card-gradient border-white-200 flex h-13 w-full max-w-[1500px] items-center gap-4 rounded-lg border px-4">
+          <div className="bg-card-gradient border-white-200 flex h-13 w-full max-w-[1500px] items-center gap-4 rounded-xl border px-4">
             {/* Chain Selector */}
             <div className="hidden md:block">
               {marketType === 'spot' ? (
@@ -170,7 +170,7 @@ export default function MarketsPage({
           </div>
         </div>
         <div className="flex w-full flex-1 justify-center overflow-hidden px-2 md:px-4">
-          <div className="bg-card-gradient border-white-200 mb-1 flex w-full justify-center rounded-lg border shadow-lg lg:w-auto">
+          <div className="bg-card-gradient border-white-200 mb-1 flex w-full justify-center rounded-xl border shadow-lg lg:w-auto">
             {marketType === 'spot' ? (
               <SpotTable
                 initialData={initialData}

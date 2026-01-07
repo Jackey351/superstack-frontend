@@ -82,7 +82,7 @@ const SearchHistory = () => {
           </div>
           <Button
             variant="blue"
-            className="h-7 w-12 flex-shrink-0 gap-0 rounded-md px-1.5 text-xs"
+            className="h-7 w-12 flex-shrink-0 gap-0 rounded-lg px-1.5 text-xs"
             onClick={clearHistory}
           >
             Clear

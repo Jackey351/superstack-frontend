@@ -61,8 +61,8 @@ body {
   --color-white-500: hsl(0, 0%, 100%, 0.1);
   --color-blue: hsl(204, 100%, 50%);
   --color-background: hsl(240, 4%, 5%);
-  --color-brand-primary: hsl(204, 100%, 50%);
-  --color-brand-primary-hover: hsl(204, 100%, 60%);
+  --color-brand-primary: hsl(210, 100%, 50%);
+  --color-brand-primary-hover: hsl(210, 100%, 60%);
   --color-brand-red: hsl(347, 75%, 55%);
   --color-brand-green: hsl(157, 100%, 40%);
   --color-brand-yellow: hsl(44, 100%, 47%);
@@ -263,8 +263,8 @@ body {
 
 .bg-card-gradient {
   background: linear-gradient(to bottom right, 
-  hsl(228, 20%, 9%) 0%,
-  hsl(228, 20%, 8.5%) 100%);
+  hsl(230, 15%, 9%) 0%,
+  hsl(230, 15%, 8%) 100%);
 }
 
 .wallet-adapter-modal {

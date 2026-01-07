@@ -51,7 +51,7 @@ const LayoutContent: FC<{
     <Suspense fallback={null}>
       <div
         className={cn(
-          'dark h-[100dvh] w-full bg-[hsl(220,45%,5%)] text-slate-50 antialiased',
+          'dark h-[100dvh] w-full bg-[hsl(230,20%,6%)] text-slate-50 antialiased',
           ![
             '/perps',
             '/spot',

@@ -182,7 +182,7 @@ const WalletSelection: FC = () => {
           <p>
             For now, you can deposit to your{' '}
             <span
-              className="text-blue cursor-pointer"
+              className="text-brand-primary cursor-pointer"
               onClick={() => {
                 setTargetChain(ChainType.HYPERCORE);
               }}
@@ -191,7 +191,7 @@ const WalletSelection: FC = () => {
             </span>{' '}
             on Superstack and use{' '}
             <span
-              className="text-blue cursor-pointer"
+              className="text-brand-primary cursor-pointer"
               onClick={() => {
                 window.dispatchEvent(new Event('close-deposit-modal'));
                 window.dispatchEvent(new Event('open-swap-modal'));

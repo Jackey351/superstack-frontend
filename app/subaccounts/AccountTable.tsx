@@ -309,7 +309,7 @@ const AccountTable: FC<{
     <div
       className={cn(
         'flex w-full flex-1 flex-col gap-2 overflow-hidden',
-        'border-white-100 bg-card-gradient rounded-lg border',
+        'border-white-100 bg-card-gradient rounded-xl border',
         className,
       )}
     >

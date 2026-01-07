@@ -873,8 +873,8 @@ const Send = ({
                         className="flex h-14 cursor-pointer items-center"
                         onClick={handleAddBankAccount}
                       >
-                        <div className="text-blue flex items-center gap-2 pl-2 text-sm">
-                          <Plus className="text-blue size-4" />
+                        <div className="text-brand-primary flex items-center gap-2 pl-2 text-sm">
+                          <Plus className="text-brand-primary size-4" />
                           {t('Add a bank account')}
                         </div>
                       </div>

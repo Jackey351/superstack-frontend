@@ -498,11 +498,13 @@ export default function Waitlist() {
                         />
                       </div>
                       {isLoading ? (
-                        <Loader2 className={`text-blue size-4 animate-spin`} />
+                        <Loader2
+                          className={`text-brand-primary size-4 animate-spin`}
+                        />
                       ) : isEdit ? (
                         <CheckIcon
                           onClick={handleConfirm}
-                          className={`text-blue w-4 ${errorType !== -1 ? 'opacity-50' : 'cursor-pointer'}`}
+                          className={`text-brand-primary w-4 ${errorType !== -1 ? 'opacity-50' : 'cursor-pointer'}`}
                         />
                       ) : (
                         <EditIcon
