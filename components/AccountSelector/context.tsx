@@ -62,7 +62,7 @@ export const AccountSelectorProvider: FC<{
   const [mode, setMode] = useState<AccountMode | null>(null);
   const [accountName, setAccountName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { isCrossMarginEnabled } = useCrossMargin();
+  const { isCrossMarginEnabled, setAccountMode } = useCrossMargin();
 
   const [currentStep, setCurrentStep] = useState<CreateAccountStep>(
     isCrossMarginEnabled
@@ -77,39 +77,33 @@ export const AccountSelectorProvider: FC<{
     setIsLoading(true);
     const loadingToast = toast.loading(t('creating_account'));
     try {
-      if (mode === AccountMode.UNIFIED) {
+      const res = await wallet.walletAPI?.createSubAccount(accountName);
+      setTimeout(() => {
+        const accountIndex =
+          res?.account_info.sub_accounts.find(
+            (subAccount) => subAccount.name === accountName,
+          )?.account_index ?? -1;
+        const account = res?.wallets.find(
+          (wallet) =>
+            wallet.account_index === accountIndex &&
+            wallet.network === Network.Ethereum &&
+            wallet.wallet_set.startsWith('Secondary-'),
+        )?.address;
+
+        if (account) {
+          setWallet({
+            ethereumAddress: account,
+          });
+        }
+        if (mode === AccountMode.UNIFIED) {
+          setAccountMode('unified');
+        } else {
+          setAccountMode('basic');
+        }
         toast.success(t('account_created', { accountName }), {
           id: loadingToast,
         });
-        console.log('Cross-margin subaccount created');
-      } else {
-        // Basic mode: use existing wallet API
-        const res = await wallet.walletAPI?.createSubAccount(accountName);
-        setTimeout(() => {
-          const accountIndex =
-            res?.account_info.sub_accounts.find(
-              (subAccount) => subAccount.name === accountName,
-            )?.account_index ?? -1;
-          const account = res?.wallets.find(
-            (wallet) =>
-              wallet.account_index === accountIndex &&
-              wallet.network === Network.Ethereum &&
-              wallet.wallet_set.startsWith('Secondary-'),
-          )?.address;
-          if (account) {
-            setWallet({
-              ethereumAddress: account,
-            });
-            toast.success(t('switch_to_account', { accountName }), {
-              id: loadingToast,
-            });
-          } else {
-            toast.success(t('account_created', { accountName }), {
-              id: loadingToast,
-            });
-          }
-        }, 200);
-      }
+      }, 200);
     } catch (error) {
       console.error(error);
       toast.error((error as Error)?.message || String(error), {
@@ -123,6 +117,7 @@ export const AccountSelectorProvider: FC<{
   }, [
     accountName,
     mode,
+    setAccountMode,
     setOpen,
     setWallet,
     t,

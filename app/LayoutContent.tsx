@@ -15,6 +15,7 @@ import StatusIndicator from '@/components/StatusIndicator';
 import RouteQueryInjector from './RouteQueryInjector';
 import AnnouncementNotification from './announcements/components/AnnouncementNotification';
 import MarketsSubNav from '@/components/MarketsSubNav';
+import UnifiedModeBanner from '@/components/UnifiedModeBanner';
 
 if (typeof window !== 'undefined') {
   initialize();
@@ -72,6 +73,7 @@ const LayoutContent: FC<{
         <RouteQueryInjector />
         {!['/tos', '/privacy'].includes(pathname) && <InviteCode />}
         <div className="flex h-full w-full flex-col">
+          <UnifiedModeBanner />
           <Header />
           {pathname.startsWith('/markets/') && <MarketsSubNav />}
           <StatusIndicator />

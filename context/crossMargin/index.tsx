@@ -9,6 +9,7 @@ export type CrossMarginAccountMode = 'basic' | 'unified';
 
 interface CrossMarginContextType {
   accountMode: CrossMarginAccountMode;
+  setAccountMode: (mode: CrossMarginAccountMode) => void;
   isCrossMarginEnabled: boolean;
   requestSwitchToUnified: () => void;
   requestSwitchToBasic: () => void;
@@ -16,6 +17,7 @@ interface CrossMarginContextType {
 
 export const CrossMarginContext = createContext<CrossMarginContextType>({
   accountMode: 'basic',
+  setAccountMode: () => {},
   isCrossMarginEnabled: true,
   requestSwitchToUnified: () => {},
   requestSwitchToBasic: () => {},
@@ -57,6 +59,7 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
     <CrossMarginContext.Provider
       value={{
         accountMode,
+        setAccountMode,
         isCrossMarginEnabled,
         requestSwitchToUnified,
         requestSwitchToBasic,

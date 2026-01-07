@@ -26,11 +26,14 @@ import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
 import { useTrackerContext } from '@/context/tracker';
 import { useAtomValue } from 'jotai';
 import { marketsPathAtom } from '@/app/markets/crypto';
+import { UNIFIED_BANNER_HEIGHT } from '@/components/UnifiedModeBanner';
+import { useCrossMargin } from '@/context/crossMargin';
 
 const HeaderContainer = () => {
   const query = useSearchParams();
   const { trackerOpen, setTrackerOpen } = useTrackerContext();
   const marketsPath = useAtomValue(marketsPathAtom);
+  const { accountMode } = useCrossMargin();
 
   // ⌘E to toggle tracker/watchlist
   useEffect(() => {
@@ -55,10 +58,15 @@ const HeaderContainer = () => {
     return null;
   }
 
+  const headerTopOffset = accountMode === 'unified' ? UNIFIED_BANNER_HEIGHT : 0;
+
   return (
     <>
       <div className="h-16 w-screen" />
-      <header className="fixed top-0 right-0 left-0 z-1 flex h-16 w-screen items-center justify-between px-4">
+      <header
+        className="fixed right-0 left-0 z-1 flex h-16 w-screen items-center justify-between px-4"
+        style={{ top: headerTopOffset }}
+      >
         <div className="xs:gap-4 flex items-center gap-2 md:gap-7 md:pl-1">
           {isMobile && <MobileDrawer />}
           <Link
