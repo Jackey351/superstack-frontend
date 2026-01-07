@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { HyperSpotBalance } from '@/context/positions/usePositions';
 import { useActiveWallet } from '@/context/wallet';
-import { HyperCoreMarketData } from '@/context/hyperliquid/useQuerySpotData';
+import { HyperCoreMarketData } from '@/context/hyperliquid/useHyperliquidSpotData';
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import { formatPerpsSize } from '@/lib/perpsPriceFormatter';
 import BigNumber from 'bignumber.js';

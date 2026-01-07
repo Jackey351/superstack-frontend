@@ -8,13 +8,18 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { spotAssetAtom, spotMetaAndAssetCtxsAtom } from './useWebDataCtxs';
-import { useSetAtom } from 'jotai';
+import { atom, useSetAtom } from 'jotai';
 import { throttle } from 'lodash-es';
+import { fullQueryLimit } from '@/components/Search/hooks/useQuerySpotData';
+import { FilterPeriod, SpotData } from '@/api/markets';
+
+export const spotImgsAtom = atom<Record<string, string> | null>(null);
 
 export type HyperCoreMarketData = SpotMetaResponse & {
   assetCtxs: SpotMetaAndAssetCtxsResponse[1];
 };
-export const useQuerySpotData = () => {
+export const useHyperliquidSpotData = () => {
+  const setSpotImgs = useSetAtom(spotImgsAtom);
   const setSpotAssetData = useSetAtom(spotAssetAtom);
   const setSpotMetaAndAssetCtxs = useSetAtom(spotMetaAndAssetCtxsAtom);
   const [spotData, setSpotData] = useState<HyperCoreMarketData>({
@@ -71,6 +76,35 @@ export const useQuerySpotData = () => {
     );
     setSpotMetaAndAssetCtxs(spotData);
   }, [spotData, setSpotAssetData, setSpotMetaAndAssetCtxs]);
+
+  // global spot data
+  const queryData = useQuery<SpotData[]>({
+    queryKey: [
+      'spot-markets-data',
+      {
+        limit: fullQueryLimit,
+        time: FilterPeriod.H24,
+        chain: 'hypercore',
+      },
+    ],
+    queryFn: () => Promise.reject('Should not run'),
+    enabled: false,
+  });
+
+  useEffect(() => {
+    if (queryData.data) {
+      const imgs = queryData.data.reduce<Record<string, string>>(
+        (acc, curr) => {
+          if (curr.imageUrl) {
+            acc[curr.symbol] = curr.imageUrl;
+          }
+          return acc;
+        },
+        {},
+      );
+      setSpotImgs(imgs);
+    }
+  }, [queryData.data, setSpotImgs]);
 
   return useMemo(() => {
     return {
