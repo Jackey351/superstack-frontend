@@ -16,9 +16,9 @@ export default function RootPage() {
       openOnMarketsPage && JSON.parse(openOnMarketsPage);
 
     if (shouldOpenMarketsPage) {
-      router.replace('/markets');
+      router.replace('/markets/crypto');
       setTimeout(() => {
-        router.replace('/markets');
+        router.replace('/markets/crypto');
       }, 1000);
     } else {
       const lastVisitedMarket = localStorage.getItem('lastVisitedMarket');
