@@ -4,6 +4,7 @@ import { UseFormReturn } from 'react-hook-form';
 import { orderSchema } from '@/services/OrderService/formSchema';
 import { z } from 'zod';
 import BasePriceInput from './BasePriceInput';
+import { useTranslations } from 'next-intl';
 
 const TPSLTriggerPriceInput: FC<{
   form: UseFormReturn<z.infer<typeof orderSchema>>;
@@ -12,6 +13,7 @@ const TPSLTriggerPriceInput: FC<{
   onTPSLTriggerPriceChange: (value: string) => void;
   mode: 'tp' | 'sl';
 }> = ({ form, onClickMid, validator, onTPSLTriggerPriceChange, mode }) => {
+  const t = useTranslations();
   const handleInputChange = useCallback(
     (value: NumberFormatValues, source: SourceInfo) => {
       if (source.source === 'prop') {
@@ -24,7 +26,7 @@ const TPSLTriggerPriceInput: FC<{
 
   return (
     <BasePriceInput
-      title={mode === 'tp' ? 'Take Price' : 'Stop Price'}
+      title={mode === 'tp' ? t('Take Price') : t('Stop Price')}
       name={`tpsl.${mode}.triggerPriceInUSD`}
       form={form}
       showSlider={false}

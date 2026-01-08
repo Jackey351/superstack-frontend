@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 export const KEYBOARD_SHORTCUTS = {
   // Global shortcuts
   SEARCH: { key: 'k', meta: true, svg: '/hotkey_k.svg', description: 'Search' },
@@ -60,6 +62,36 @@ export const KEYBOARD_SHORTCUTS = {
 } as const;
 
 export type ShortcutKey = keyof typeof KEYBOARD_SHORTCUTS;
+
+export const createKeyboardShortcuts = (
+  t: ReturnType<typeof useTranslations>,
+) => ({
+  // Global shortcuts
+  SEARCH: { ...KEYBOARD_SHORTCUTS.SEARCH, description: t('Search') },
+  PROFILE: { ...KEYBOARD_SHORTCUTS.PROFILE, description: t('Profile') },
+  TRACKER: { ...KEYBOARD_SHORTCUTS.TRACKER, description: t('Tracker') },
+  WATCHLIST: { ...KEYBOARD_SHORTCUTS.WATCHLIST, description: t('Watchlist') },
+
+  // Search modal shortcuts
+  NAVIGATE_UP: {
+    ...KEYBOARD_SHORTCUTS.NAVIGATE_UP,
+    description: t('Navigate'),
+  },
+  NAVIGATE_DOWN: {
+    ...KEYBOARD_SHORTCUTS.NAVIGATE_DOWN,
+    description: t('Navigate'),
+  },
+  SWITCH_TAB_LEFT: {
+    ...KEYBOARD_SHORTCUTS.SWITCH_TAB_LEFT,
+    description: t('Switch Tabs'),
+  },
+  SWITCH_TAB_RIGHT: {
+    ...KEYBOARD_SHORTCUTS.SWITCH_TAB_RIGHT,
+    description: t('Switch Tabs'),
+  },
+  SELECT: { ...KEYBOARD_SHORTCUTS.SELECT, description: t('Select') },
+  CLOSE: { ...KEYBOARD_SHORTCUTS.CLOSE, description: t('Close') },
+});
 
 export function matchesShortcut(
   event: KeyboardEvent,

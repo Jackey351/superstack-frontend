@@ -14,7 +14,7 @@ import {
 const MARKET_TABS = [
   { name: 'Crypto', href: '/markets/crypto', disabled: false },
   { name: 'Stocks', href: '/markets/stocks', disabled: false },
-  { name: 'Metals', href: '/markets/commodities', disabled: false },
+  { name: 'Commodities', href: '/markets/commodities', disabled: false },
   { name: 'FX', href: '/markets/forex', disabled: false },
   { name: 'Prediction', href: '#', disabled: true, tooltip: 'Coming Soon' },
 ];

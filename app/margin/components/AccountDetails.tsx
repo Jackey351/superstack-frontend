@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 const SafeBadge = () => {
   return (
@@ -14,17 +15,18 @@ const SafeBadge = () => {
 };
 
 export const AccountDetails = () => {
+  const t = useTranslations();
   const statItems = [
     {
-      label: 'Available to Borrow',
+      label: t('Available to Borrow'),
       renderValue: () => <div className="text-xl">0 USDC</div>,
     },
     {
-      label: 'Outstanding Borrow',
+      label: t('Outstanding Borrow'),
       renderValue: () => <div className="text-xl">0 USDC</div>,
     },
     {
-      label: 'Margin Level',
+      label: t('Margin Level'),
       renderValue: () => (
         <div className="flex items-center gap-2">
           <div className="text-xl">0</div>
@@ -33,14 +35,14 @@ export const AccountDetails = () => {
       ),
     },
     {
-      label: 'Interest Paid',
+      label: t('Interest Paid'),
       renderValue: () => <div className="text-xl">0 USDC</div>,
     },
   ];
 
   return (
     <div className="mt-5">
-      <h2 className="mb-4 text-lg font-medium">Account Details</h2>
+      <h2 className="mb-4 text-lg font-medium">{t('Account Details')}</h2>
       <div className="flex flex-wrap gap-4">
         {statItems.map((item) => (
           <div
