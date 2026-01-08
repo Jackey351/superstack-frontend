@@ -3,7 +3,7 @@ import { reflinkCodeAtom } from '@/context/referral';
 // import { useEventCallback } from '@/hooks/use-event-callback';
 import { useRefLink } from '@/hooks/use-ref-link';
 import { useAtom } from 'jotai';
-
+import { getBaseUrl } from '@/constants';
 import {
   createContext,
   FC,
@@ -93,7 +93,7 @@ export const WalletConnectProvider: FC<{
       }>,
     ) => {
       const walletServiceBaseUrl =
-        process.env.NEXT_PUBLIC_WALLET_BASE_URL ??
+        getBaseUrl().walletServiceBaseUrl ??
         'https://wallet-service.superstack.xyz';
       if (walletServiceBaseUrl) {
         try {

@@ -85,6 +85,41 @@ export const isHyperliquidTestnet = () => {
     return false;
   }
 };
+export const getBaseUrl = () => {
+  let walletServiceBaseUrl = process.env.NEXT_PUBLIC_WALLET_BASE_URL;
+  let crossMarginServiceBaseUrl =
+    process.env.NEXT_PUBLIC_CROSS_MARGIN_SERVICE_BASE_URL;
+  try {
+    if (!window) {
+      return {
+        walletServiceBaseUrl,
+        crossMarginServiceBaseUrl,
+      };
+    }
+
+    let isCMTest = false;
+    try {
+      isCMTest = localStorage.getItem('cmtest') === '1';
+    } catch {
+      isCMTest = false;
+    }
+
+    if (isCMTest) {
+      walletServiceBaseUrl = 'https://wallet.test.superstack.xyz/';
+      crossMarginServiceBaseUrl = 'cross-margin.test.superstack.xyz/';
+    }
+
+    return {
+      walletServiceBaseUrl,
+      crossMarginServiceBaseUrl,
+    };
+  } catch {
+    return {
+      walletServiceBaseUrl,
+      crossMarginServiceBaseUrl,
+    };
+  }
+};
 
 export const MIN_BRIDGE_AMOUNT = Number(
   process.env.NEXT_PUBLIC_MIN_BRIDGE_AMOUNT || '1',

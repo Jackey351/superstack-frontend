@@ -56,8 +56,8 @@ import {
   getAccounts,
   getGeneralInfo,
   listSubaccounts,
-  questLoanAmount,
-  questRedeemAmount,
+  questBorrowQuote,
+  questRepayQuote,
 } from './crossMargin';
 
 declare module '@tanstack/react-query' {
@@ -282,12 +282,12 @@ declare module '@tanstack/react-query' {
           Parameters<typeof getGeneralInfo> | undefined,
         ]
       | [
-          'cross-margin-quest-loan-amount',
-          Parameters<typeof questLoanAmount>[0],
+          'cross-margin-quest-borrow-quote',
+          Parameters<typeof questBorrowQuote>[0],
         ]
       | [
-          'cross-margin-quest-redeem-amount',
-          Parameters<typeof questRedeemAmount>[0],
+          'cross-margin-quest-repay-quote',
+          Parameters<typeof questRepayQuote>[0],
         ]
       | ['cross-margin-subaccounts', Parameters<typeof listSubaccounts>[0]]
       | ['cross-margin-accounts', Parameters<typeof getAccounts>]

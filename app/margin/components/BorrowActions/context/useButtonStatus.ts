@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { UseFormReturn } from 'react-hook-form';
 import { BorrowActionsType } from './types';
 import { z } from 'zod';
@@ -9,23 +8,23 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePriceInfo } from './usePriceInfo';
 import { MIN_BORROW_AMOUNT } from '.';
+import {
+  QuestBorrowQuoteResponse,
+  QuestRepayQuoteResponse,
+} from '@/api/crossMargin';
 
 export const useButtonStatus = ({
   form,
   type,
-  currentPosition,
   priceInfo,
-  generalInfo,
   borrowQuote,
   repayQuote,
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
-  currentPosition: any | undefined;
   priceInfo: ReturnType<typeof usePriceInfo>;
-  generalInfo: any | undefined;
-  borrowQuote: any | undefined;
-  repayQuote: any | undefined;
+  borrowQuote: QuestBorrowQuoteResponse | undefined;
+  repayQuote: QuestRepayQuoteResponse | undefined;
 }) => {
   const t = useTranslations();
   const payAmountInNative = form.watch('core.pay.amountInNative');
@@ -38,7 +37,7 @@ export const useButtonStatus = ({
     let buttonText = '';
     let payInputHasError = false;
     let receiveInputHasError = false;
-    let isCreditUnavailable = false;
+    // let isCreditUnavailable = false;
     switch (type) {
       case BorrowActionsType.Borrow: {
         buttonText = t('Borrow');
@@ -66,30 +65,34 @@ export const useButtonStatus = ({
           disabled = true;
           buttonText = t('Insufficient Balance');
           payInputHasError = true;
-        } else if (
-          typeof generalInfo?.borrowed_info.HypercorePerpsUSDC
-            .max_borrowable_amount === 'number' &&
-          BigNumber(receiveAmountInNative).isGreaterThan(
-            generalInfo?.borrowed_info.HypercorePerpsUSDC.max_borrowable_amount,
-          )
-        ) {
-          disabled = true;
-          receiveInputHasError = true;
-        } else if (priceInfo.isCurrentLtvTooLarge) {
+        }
+        // else if (
+        //   typeof generalInfo?.borrowed_info.HypercorePerpsUSDC
+        //     .max_borrowable_amount === 'number' &&
+        //   BigNumber(receiveAmountInNative).isGreaterThan(
+        //     generalInfo?.borrowed_info.HypercorePerpsUSDC.max_borrowable_amount,
+        //   )
+        // ) {
+        //   disabled = true;
+        //   receiveInputHasError = true;
+        // }
+        else if (priceInfo.isCurrentLtvTooLarge) {
           disabled = true;
           buttonText = t('current_ltv_too_large');
           payInputHasError = true;
-        } else if (
-          typeof generalInfo?.borrowed_info.HypercorePerpsUSDC
-            .available_amount === 'number' &&
-          BigNumber(receiveAmountInNative).isGreaterThan(
-            generalInfo?.borrowed_info.HypercorePerpsUSDC.available_amount,
-          )
-        ) {
-          disabled = true;
-          buttonText = t('Credit Unavailable');
-          isCreditUnavailable = true;
-        } else if (
+        }
+        //  else if (
+        //   typeof generalInfo?.borrowed_info.HypercorePerpsUSDC
+        //     .available_amount === 'number' &&
+        //   BigNumber(receiveAmountInNative).isGreaterThan(
+        //     generalInfo?.borrowed_info.HypercorePerpsUSDC.available_amount,
+        //   )
+        // ) {
+        //   disabled = true;
+        //   buttonText = t('Credit Unavailable');
+        //   isCreditUnavailable = true;
+        // }
+        else if (
           BigNumber(receiveAmountInNative).isGreaterThan(
             borrowQuote.max_borrowed_amount,
           )
@@ -102,19 +105,19 @@ export const useButtonStatus = ({
       }
       case BorrowActionsType.Repay: {
         buttonText = t('Repay');
-        if (!repayQuote) {
-          disabled = true;
-        } else if (
-          BigNumber(
-            currentPosition?.borrowed_amount ?? '0',
-          ).isLessThanOrEqualTo(0)
-        ) {
-          disabled = true;
-        } else if (false) {
-          disabled = true;
-          buttonText = t('Amount Exceeds Loan');
-          payInputHasError = true;
-        }
+        // if (!repayQuote) {
+        //   disabled = true;
+        // } else if (
+        //   BigNumber(
+        //     currentPosition?.borrowed_amount ?? '0',
+        //   ).isLessThanOrEqualTo(0)
+        // ) {
+        //   disabled = true;
+        // } else if (false) {
+        //   disabled = true;
+        //   buttonText = t('Amount Exceeds Loan');
+        //   payInputHasError = true;
+        // }
         break;
       }
       default: {
@@ -126,7 +129,7 @@ export const useButtonStatus = ({
       buttonText,
       payInputHasError,
       receiveInputHasError,
-      isCreditUnavailable,
+      isCreditUnavailable: false,
     };
   }, [
     type,
@@ -135,11 +138,8 @@ export const useButtonStatus = ({
     borrowQuote,
     payAmountInNative,
     receiveAmountInNative,
-    generalInfo?.borrowed_info.HypercorePerpsUSDC.max_borrowable_amount,
-    generalInfo?.borrowed_info.HypercorePerpsUSDC.available_amount,
     priceInfo.isCurrentLtvTooLarge,
     repayQuote,
-    currentPosition?.borrowed_amount,
     adjustDirection,
   ]);
 };

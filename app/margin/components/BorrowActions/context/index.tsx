@@ -69,7 +69,6 @@ export const BorrowActionsProvider: FC<{
   const calculator = useCalculator({
     form,
     type,
-    currentPosition,
     isOpen,
   });
   const handlers = useSubmit({
@@ -91,9 +90,7 @@ export const BorrowActionsProvider: FC<{
   const buttonStatus = useButtonStatus({
     form,
     type,
-    currentPosition,
     priceInfo,
-    generalInfo,
     borrowQuote: calculator.borrowQuote,
     repayQuote: calculator.repayQuote,
   });
