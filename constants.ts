@@ -105,8 +105,8 @@ export const getBaseUrl = () => {
     }
 
     if (isCMTest) {
-      walletServiceBaseUrl = 'https://wallet.test.superstack.xyz/';
-      crossMarginServiceBaseUrl = 'cross-margin.test.superstack.xyz/';
+      walletServiceBaseUrl = 'https://wallet.test.superstack.xyz';
+      crossMarginServiceBaseUrl = 'cross-margin.test.superstack.xyz';
     }
 
     return {
