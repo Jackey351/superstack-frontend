@@ -4,7 +4,6 @@ import { useBorrowActionsContext } from '../context';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import BigNumber from 'bignumber.js';
 import TokenSelect from './TokenSelect';
 
 const BorrowAmountInput = () => {
@@ -18,8 +17,6 @@ const BorrowAmountInput = () => {
     borrowableTokens,
   } = useBorrowActionsContext();
   const t = useTranslations();
-
-  const collateralAmount = form.watch('core.pay.amountInNative');
 
   return (
     <div className="flex w-full flex-col items-center justify-start gap-2.5">
@@ -40,27 +37,23 @@ const BorrowAmountInput = () => {
         name="core.receive.amountInNative"
         key="core.receive.amountInNative"
         subtitle={
-          BigNumber(
-            calculator.borrowQuote?.collateral_asset_infos['BTC'].amount ?? '0',
-          ).isEqualTo(collateralAmount) && (
-            <div className="flex flex-row items-center gap-2">
-              {calculator.borrowQuote?.max_borrowed_amount}
-              <Button
-                variant="text"
-                size="sm"
-                className="text-xs"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  calculator.handleBorrowBorrowAmountInNativeChange(
-                    calculator.borrowQuote?.max_borrowed_amount ?? '0',
-                  );
-                }}
-              >
-                {t('Max')}
-              </Button>
-            </div>
-          )
+          <div className="flex flex-row items-center gap-2">
+            {calculator.borrowQuote?.max_borrowed_amount ?? '0'}
+            <Button
+              variant="blue"
+              size="sm"
+              className="h-auto! px-1.5! py-0.5! text-xs"
+              onClick={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                calculator.handleBorrowBorrowAmountInNativeChange(
+                  calculator.borrowQuote?.max_borrowed_amount ?? '0',
+                );
+              }}
+            >
+              {t('Max')}
+            </Button>
+          </div>
         }
         suffix={
           <TokenSelect

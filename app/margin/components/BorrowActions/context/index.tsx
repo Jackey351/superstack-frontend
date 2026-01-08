@@ -90,9 +90,7 @@ export const BorrowActionsProvider: FC<{
   const buttonStatus = useButtonStatus({
     form,
     type,
-    currentPosition,
     priceInfo,
-    generalInfo,
     borrowQuote: calculator.borrowQuote,
     repayQuote: calculator.repayQuote,
   });

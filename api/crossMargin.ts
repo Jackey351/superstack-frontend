@@ -1,5 +1,5 @@
 import { request } from '@/lib/request';
-
+import { getBaseUrl } from '@/constants';
 // ============================================================================
 // Common Types
 // ============================================================================
@@ -298,20 +298,22 @@ export interface ClearAllMockDepthsResponse {
 // API Functions - Health Check
 // ============================================================================
 
+const { crossMarginServiceBaseUrl: baseURL } = getBaseUrl();
+
 export function ping() {
-  return request.get<string>('/api/cross-margin/ping', {
+  return request.get<string>(`${baseURL}/api/v1/ping`, {
     rawResponse: true,
   });
 }
 
 export function healthCheck() {
-  return request.get<HealthCheckResponse>('/api/cross-margin/hc', {
+  return request.get<HealthCheckResponse>(`${baseURL}/api/v1/hc`, {
     rawResponse: true,
   });
 }
 
 export function getStatus() {
-  return request.get<StatusResponse>('/api/cross-margin/v1/status', {
+  return request.get<StatusResponse>(`${baseURL}/api/v1/status`, {
     rawResponse: true,
   });
 }
@@ -321,7 +323,7 @@ export function getStatus() {
 // ============================================================================
 
 export function getGeneralInfo() {
-  return request.get<GeneralInfoResponse>('/api/cross-margin/v1/general_info', {
+  return request.get<GeneralInfoResponse>(`${baseURL}/api/v1/general_info`, {
     rawResponse: true,
   });
 }
@@ -331,7 +333,7 @@ export function getGeneralInfo() {
 // ============================================================================
 
 export function postExchange(data: ExchangeRequest) {
-  return request.post<ExchangeResponse>('/api/cross-margin/v1/exchange', {
+  return request.post<ExchangeResponse>(`${baseURL}/api/v1/exchange`, {
     data,
     rawResponse: true,
   });
@@ -343,7 +345,7 @@ export function postExchange(data: ExchangeRequest) {
 
 export function questBorrowQuote(data: QuestBorrowQuoteRequest) {
   return request.post<QuestBorrowQuoteResponse>(
-    '/api/cross-margin/v1/loan_quote',
+    `${baseURL}/api/v1/loan_quote`,
     {
       data,
       rawResponse: true,
@@ -352,7 +354,7 @@ export function questBorrowQuote(data: QuestBorrowQuoteRequest) {
 }
 
 export function doLoan(data: DoLoanRequest, userId: string) {
-  return request.post<DoLoanResponse>('/api/cross-margin/v1/do_loan', {
+  return request.post<DoLoanResponse>(`${baseURL}/api/v1/do_loan`, {
     data,
     rawResponse: true,
     headers: {
@@ -363,7 +365,7 @@ export function doLoan(data: DoLoanRequest, userId: string) {
 
 export function questRepayQuote(data: QuestRepayQuoteRequest) {
   return request.post<QuestRepayQuoteResponse>(
-    '/api/cross-margin/v1/repay_quote',
+    `${baseURL}/api/v1/repay_quote`,
     {
       data,
       rawResponse: true,
@@ -372,7 +374,7 @@ export function questRepayQuote(data: QuestRepayQuoteRequest) {
 }
 
 export function doRepay(data: DoRepayRequest) {
-  return request.post<DoRepayResponse>('/api/cross-margin/v1/do_repay', {
+  return request.post<DoRepayResponse>(`${baseURL}/api/v1/do_repay`, {
     data,
     rawResponse: true,
   });
@@ -384,7 +386,7 @@ export function doRepay(data: DoRepayRequest) {
 
 export function createSubaccount(data: CreateSubaccountRequest) {
   return request.post<CreateSubaccountResponse>(
-    '/api/cross-margin/v1/subaccounts/create',
+    `${baseURL}/api/v1/subaccounts/create`,
     {
       data,
       rawResponse: true,
@@ -393,18 +395,15 @@ export function createSubaccount(data: CreateSubaccountRequest) {
 }
 
 export function listSubaccounts(walletAddress: string) {
-  return request.get<ListSubaccountsResponse>(
-    '/api/cross-margin/v1/subaccounts',
-    {
-      params: { walletAddress },
-      rawResponse: true,
-    },
-  );
+  return request.get<ListSubaccountsResponse>(`${baseURL}/api/v1/subaccounts`, {
+    params: { walletAddress },
+    rawResponse: true,
+  });
 }
 
 export function refreshSubaccounts(data: RefreshSubaccountsRequest) {
   return request.post<RefreshSubaccountsResponse>(
-    '/api/cross-margin/internal/subaccounts/refresh',
+    `${baseURL}/api/v1/internal/subaccounts/refresh`,
     {
       data,
       rawResponse: true,
@@ -418,7 +417,7 @@ export function refreshSubaccounts(data: RefreshSubaccountsRequest) {
 
 export function getAccountByIds(data: GetAccountByIdsRequest) {
   return request.post<GetAccountByIdsResponse>(
-    '/api/cross-margin/v1/get_account_by_ids',
+    `${baseURL}/api/v1/get_account_by_ids`,
     {
       data,
       rawResponse: true,
@@ -427,12 +426,9 @@ export function getAccountByIds(data: GetAccountByIdsRequest) {
 }
 
 export function getAccounts() {
-  return request.post<GetAccountsResponse>(
-    '/api/cross-margin/v1/get_accounts',
-    {
-      rawResponse: true,
-    },
-  );
+  return request.post<GetAccountsResponse>(`${baseURL}/api/v1/get_accounts`, {
+    rawResponse: true,
+  });
 }
 
 // ============================================================================
@@ -441,7 +437,7 @@ export function getAccounts() {
 
 export function addMockPosition(data: AddMockPositionRequest) {
   return request.post<AddMockPositionResponse>(
-    '/api/cross-margin/internal/add_mock_position',
+    `${baseURL}/api/v1/internal/add_mock_position`,
     {
       data,
       rawResponse: true,
@@ -451,7 +447,7 @@ export function addMockPosition(data: AddMockPositionRequest) {
 
 export function mockPrice(data: MockPriceRequest) {
   return request.post<MockPriceResponse>(
-    '/api/cross-margin/internal/mock_md_price',
+    `${baseURL}/api/v1/internal/mock_md_price`,
     {
       data,
       rawResponse: true,
@@ -461,7 +457,7 @@ export function mockPrice(data: MockPriceRequest) {
 
 export function clearMockPrice(data: ClearMockPriceRequest) {
   return request.post<ClearMockPriceResponse>(
-    '/api/cross-margin/internal/clear_mock_md_price',
+    `${baseURL}/api/v1/internal/clear_mock_md_price`,
     {
       data,
       rawResponse: true,
@@ -471,7 +467,7 @@ export function clearMockPrice(data: ClearMockPriceRequest) {
 
 export function clearAllMockPrices() {
   return request.post<ClearAllMockPricesResponse>(
-    '/api/cross-margin/internal/clear_all_mock_md_prices',
+    `${baseURL}/api/v1/internal/clear_all_mock_md_prices`,
     {
       rawResponse: true,
     },
@@ -480,7 +476,7 @@ export function clearAllMockPrices() {
 
 export function mockDepth(data: MockDepthRequest) {
   return request.post<MockDepthResponse>(
-    '/api/cross-margin/internal/mock_md_depth',
+    `${baseURL}/api/v1/internal/mock_md_depth`,
     {
       data,
       rawResponse: true,
@@ -490,7 +486,7 @@ export function mockDepth(data: MockDepthRequest) {
 
 export function clearMockDepth(data: ClearMockDepthRequest) {
   return request.post<ClearMockDepthResponse>(
-    '/api/cross-margin/internal/clear_mock_md_depth',
+    `${baseURL}/api/v1/internal/clear_mock_md_depth`,
     {
       data,
       rawResponse: true,
@@ -500,7 +496,7 @@ export function clearMockDepth(data: ClearMockDepthRequest) {
 
 export function clearAllMockDepths() {
   return request.post<ClearAllMockDepthsResponse>(
-    '/api/cross-margin/internal/clear_all_mock_md_depths',
+    `${baseURL}/api/v1/internal/clear_all_mock_md_depths`,
     {
       rawResponse: true,
     },

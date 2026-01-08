@@ -50,6 +50,7 @@ import { PostHogProvider } from '@/context/posthog';
 import '@solana/wallet-adapter-react-ui/styles.css';
 import { WaitlistContextProvider } from '@/context/waitlist';
 import { CrossMarginProvider } from '@/context/crossMargin';
+import { getBaseUrl } from '@/constants';
 
 dayjs.extend(utc);
 BigNumber.config({
@@ -112,7 +113,7 @@ const ContextGroup: FC<{ children: React.ReactNode }> = ({ children }) => {
                 <CliqueWalletProvider
                   config={{
                     modalManager,
-                    baseURL: process.env.NEXT_PUBLIC_WALLET_BASE_URL!,
+                    baseURL: getBaseUrl().walletServiceBaseUrl!,
                     solanaCluster: {
                       name: process.env.NEXT_PUBLIC_SOLANA_NAME as
                         | 'mainnet-beta'

@@ -62,8 +62,8 @@ export function useCalculator({
     },
     enabled:
       !!wallet?.ethereumAddress && type === BorrowActionsType.Repay && isOpen,
-    refetchInterval: (query) => {
-      const expiresAt = query.state.data?.expires_at;
+    refetchInterval: () => {
+      const expiresAt = 30000;
       if (!expiresAt) return 30000;
       const diff = Math.min(Math.max(expiresAt - Date.now() - 5000, 0), 30000);
       return diff;
