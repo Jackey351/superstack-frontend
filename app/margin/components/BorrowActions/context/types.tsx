@@ -55,7 +55,6 @@ export const defaultContextValues: BorrowActionsContextType = {
     buttonText: '',
     payInputHasError: false,
     receiveInputHasError: false,
-    isCreditUnavailable: false,
   },
   priceInfo: {} as ReturnType<typeof usePriceInfo>,
   borrowableTokens: [],
