@@ -116,14 +116,6 @@ const Borrow = () => {
           </div>
         ))}
       </div>
-      {buttonStatus.isCreditUnavailable && (
-        <div className="flex items-center gap-1">
-          <Info className="size-3 flex-shrink-0 flex-grow-0 text-red-500" />
-          <span className="text-xs text-red-500">
-            {t('credit_unavailable_note')}
-          </span>
-        </div>
-      )}
       {isAxiosError<{ error: string }>(calculator.borrowQuoteError) &&
         calculator.borrowQuoteError.response?.data?.error && (
           <div className="flex items-center gap-1">

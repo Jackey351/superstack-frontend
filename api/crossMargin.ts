@@ -299,6 +299,7 @@ export interface ClearAllMockDepthsResponse {
 // ============================================================================
 
 const { crossMarginServiceBaseUrl: baseURL } = getBaseUrl();
+console.log('baseURL: ', baseURL);
 
 export function ping() {
   return request.get<string>(`${baseURL}/api/v1/ping`, {

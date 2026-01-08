@@ -6,38 +6,26 @@ import { isEmptyNumber, isValidNumber } from '@/lib/isValidNumber';
 import BigNumber from 'bignumber.js';
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { usePriceInfo } from './usePriceInfo';
 import { MIN_BORROW_AMOUNT } from '.';
-import {
-  QuestBorrowQuoteResponse,
-  QuestRepayQuoteResponse,
-} from '@/api/crossMargin';
+import { useCrossMargin } from '@/context/crossMargin';
 
 export const useButtonStatus = ({
   form,
   type,
-  priceInfo,
-  borrowQuote,
-  repayQuote,
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
-  priceInfo: ReturnType<typeof usePriceInfo>;
-  borrowQuote: QuestBorrowQuoteResponse | undefined;
-  repayQuote: QuestRepayQuoteResponse | undefined;
 }) => {
+  const { borrowQuote } = useCrossMargin();
   const t = useTranslations();
-  const payAmountInNative = form.watch('core.pay.amountInNative');
   const payAmountInUSD = form.watch('core.pay.amountInUSD');
   const receiveAmountInNative = form.watch('core.receive.amountInNative');
-  const adjustDirection = form.watch('adjustDirection');
 
   return useMemo(() => {
     let disabled = false;
     let buttonText = '';
     let payInputHasError = false;
     let receiveInputHasError = false;
-    // let isCreditUnavailable = false;
     switch (type) {
       case BorrowActionsType.Borrow: {
         buttonText = t('Borrow');
@@ -50,49 +38,13 @@ export const useButtonStatus = ({
         } else if (!borrowQuote) {
           disabled = true;
         } else if (
-          isEmptyNumber(payAmountInNative) ||
-          !isValidNumber(payAmountInNative) ||
           isEmptyNumber(receiveAmountInNative) ||
           !isValidNumber(receiveAmountInNative)
         ) {
           disabled = true;
+        } else if (BigNumber(receiveAmountInNative).isLessThanOrEqualTo(0)) {
+          disabled = true;
         } else if (
-          BigNumber(payAmountInNative).isLessThanOrEqualTo(0) ||
-          BigNumber(receiveAmountInNative).isLessThanOrEqualTo(0)
-        ) {
-          disabled = true;
-        } else if (BigNumber(payAmountInNative).isGreaterThan(1)) {
-          disabled = true;
-          buttonText = t('Insufficient Balance');
-          payInputHasError = true;
-        }
-        // else if (
-        //   typeof generalInfo?.borrowed_info.HypercorePerpsUSDC
-        //     .max_borrowable_amount === 'number' &&
-        //   BigNumber(receiveAmountInNative).isGreaterThan(
-        //     generalInfo?.borrowed_info.HypercorePerpsUSDC.max_borrowable_amount,
-        //   )
-        // ) {
-        //   disabled = true;
-        //   receiveInputHasError = true;
-        // }
-        else if (priceInfo.isCurrentLtvTooLarge) {
-          disabled = true;
-          buttonText = t('current_ltv_too_large');
-          payInputHasError = true;
-        }
-        //  else if (
-        //   typeof generalInfo?.borrowed_info.HypercorePerpsUSDC
-        //     .available_amount === 'number' &&
-        //   BigNumber(receiveAmountInNative).isGreaterThan(
-        //     generalInfo?.borrowed_info.HypercorePerpsUSDC.available_amount,
-        //   )
-        // ) {
-        //   disabled = true;
-        //   buttonText = t('Credit Unavailable');
-        //   isCreditUnavailable = true;
-        // }
-        else if (
           BigNumber(receiveAmountInNative).isGreaterThan(
             borrowQuote.max_borrowed_amount,
           )
@@ -129,17 +81,6 @@ export const useButtonStatus = ({
       buttonText,
       payInputHasError,
       receiveInputHasError,
-      isCreditUnavailable: false,
     };
-  }, [
-    type,
-    t,
-    payAmountInUSD,
-    borrowQuote,
-    payAmountInNative,
-    receiveAmountInNative,
-    priceInfo.isCurrentLtvTooLarge,
-    repayQuote,
-    adjustDirection,
-  ]);
+  }, [type, t, payAmountInUSD, borrowQuote, receiveAmountInNative]);
 };
