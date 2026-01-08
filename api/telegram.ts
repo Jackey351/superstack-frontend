@@ -1,6 +1,7 @@
 import { request } from '@/lib/request';
+import { getBaseUrl } from '@/constants';
 
-const baseURL = process.env.NEXT_PUBLIC_WALLET_BASE_URL;
+const baseURL = getBaseUrl().walletServiceBaseUrl;
 
 export interface SessionResponse {
   id: string;
