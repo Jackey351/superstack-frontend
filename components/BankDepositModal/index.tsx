@@ -180,7 +180,7 @@ const BankDepositModal = () => {
               key={item.id}
               variant="ghost"
               className={cn(
-                'group bg-white-300 border-white-100 relative flex h-12 w-full items-center justify-between rounded-lg border px-3 hover:bg-white/8',
+                'group bg-white-300 border-white-100 relative flex h-12 w-full items-center justify-between rounded-xl border px-3 hover:bg-white/8',
               )}
               onClick={() => item.onClick()}
               disabled={item.disabled}

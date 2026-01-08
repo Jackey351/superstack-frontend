@@ -1,12 +1,15 @@
 'use client';
 
 import { createContext, FC, useCallback, useContext, useState } from 'react';
+import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import AccountModeModal from '@/components/AccountModeModal';
 
 export type CrossMarginAccountMode = 'basic' | 'unified';
 
 interface CrossMarginContextType {
   accountMode: CrossMarginAccountMode;
+  setAccountMode: (mode: CrossMarginAccountMode) => void;
   isCrossMarginEnabled: boolean;
   requestSwitchToUnified: () => void;
   requestSwitchToBasic: () => void;
@@ -14,6 +17,7 @@ interface CrossMarginContextType {
 
 export const CrossMarginContext = createContext<CrossMarginContextType>({
   accountMode: 'basic',
+  setAccountMode: () => {},
   isCrossMarginEnabled: true,
   requestSwitchToUnified: () => {},
   requestSwitchToBasic: () => {},
@@ -22,6 +26,7 @@ export const CrossMarginContext = createContext<CrossMarginContextType>({
 export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const t = useTranslations();
   const isCrossMarginEnabled = true;
   const [accountMode, setAccountMode] =
     useState<CrossMarginAccountMode>('basic');
@@ -38,11 +43,13 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   const handleConfirm = useCallback(() => {
     if (modalType === 'unified') {
       setAccountMode('unified');
+      toast.success(t('Switched to Unified Mode'));
     } else if (modalType === 'basic') {
       setAccountMode('basic');
+      toast.success(t('Switched to Basic Mode'));
     }
     setModalType(null);
-  }, [modalType]);
+  }, [modalType, t]);
 
   const handleClose = useCallback(() => {
     setModalType(null);
@@ -52,6 +59,7 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
     <CrossMarginContext.Provider
       value={{
         accountMode,
+        setAccountMode,
         isCrossMarginEnabled,
         requestSwitchToUnified,
         requestSwitchToBasic,

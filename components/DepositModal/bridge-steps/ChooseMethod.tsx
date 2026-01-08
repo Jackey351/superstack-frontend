@@ -43,7 +43,7 @@ export default function ChooseMethod({
       {paymentRailOptions.map((item) => (
         <div
           key={item.paymentRail}
-          className="group relative flex cursor-pointer items-center gap-2.5 rounded-lg border border-white/5 bg-white/5 p-3 hover:bg-white/8"
+          className="group relative flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 p-3 hover:bg-white/8"
           onClick={() => {
             setSelectedPaymentRail(item.paymentRail);
             if (!customerId) {

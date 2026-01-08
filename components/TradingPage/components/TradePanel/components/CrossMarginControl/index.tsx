@@ -23,7 +23,7 @@ const CrossMarginControl = () => {
     <div className="flex flex-col gap-2.5">
       <div className="-mb-0.5 flex items-center justify-between">
         <span className="text-xs text-slate-500">
-          {isOpenPosition ? t('Borrow Credit') : t('Repay Credit')}
+          {isOpenPosition ? t('Borrow Margin') : t('Repay Margin')}
         </span>
         <Switch
           checked={isOpenPosition ? isAutoBorrow : isAutoRepay}

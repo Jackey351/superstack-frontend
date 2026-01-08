@@ -235,7 +235,7 @@ const WatchlistModal: FC<{
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.15, ease: 'easeOut' }}
                   className={cn(
-                    'border-white-200 bg-white-100-gradient overflow-hidden rounded-lg border text-xs backdrop-blur-[50px]',
+                    'border-white-200 bg-white-100-gradient overflow-hidden rounded-xl border text-xs backdrop-blur-[50px]',
                     'flex h-full w-full flex-col',
                   )}
                 >
@@ -264,7 +264,7 @@ const WatchlistModal: FC<{
                           key={m.key}
                           variant={mode === m.key ? 'secondary' : 'ghost'}
                           className={cn(
-                            'relative h-auto! rounded-md border-none px-2 py-1 text-sm',
+                            'relative h-auto! rounded-lg border-none px-2 py-1 text-sm',
                             mode === m.key
                               ? 'bg-transparent text-slate-50 hover:border-transparent hover:bg-transparent'
                               : 'text-slate-500 hover:text-slate-500',
@@ -280,7 +280,7 @@ const WatchlistModal: FC<{
                                   ? undefined
                                   : 'watchlist-desktop-tab-background'
                               }
-                              className="bg-white-300 border-white-100 absolute inset-0 rounded-md border"
+                              className="bg-white-300 border-white-100 absolute inset-0 rounded-lg border"
                               initial={false}
                               style={{
                                 originY: '0px',

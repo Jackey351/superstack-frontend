@@ -39,7 +39,7 @@ const VaultSelect: FC = () => {
 
   return (
     <div className="mt-4" onClick={handleClick}>
-      <div className="w-fill bg-white-100-gradient border-white-100 hover:bg-white-200 flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 backdrop-blur-[50px] transition-all duration-200">
+      <div className="w-fill bg-white-100-gradient border-white-100 hover:bg-white-200 flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 backdrop-blur-[50px] transition-all duration-200">
         <div className="flex size-7 items-center justify-center rounded-full bg-white/10">
           <VaultIcon className="size-4" />
         </div>
