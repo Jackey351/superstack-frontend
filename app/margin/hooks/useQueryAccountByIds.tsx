@@ -10,7 +10,11 @@ export const useQueryAccountByIds = ({
 }) => {
   return useQuery({
     queryKey: ['cross-margin-accounts-by-ids', { account_ids: accountIds }],
-    queryFn: () => getAccountByIds({ account_ids: accountIds }),
+    // queryFn: () => getAccountByIds({ account_ids: accountIds }),
+    queryFn: () =>
+      getAccountByIds({
+        account_ids: ['0xcd40de60c8f216d1fc8feb87453875fb8d8280e9'],
+      }),
     enabled: enabled && accountIds.length > 0,
   });
 };

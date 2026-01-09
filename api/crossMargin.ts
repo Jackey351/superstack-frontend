@@ -179,22 +179,29 @@ export interface RefreshSubaccountsResponse {
 // ============================================================================
 
 export interface Account {
-  user_id: string;
   account_id: string;
+  created_at: string;
+  updated_at: string;
   account_status: 'active' | 'liquidating' | string;
-  balances: Record<string, number>;
+  do_liquidation_flag: boolean;
+  is_bankrupt: boolean;
   borrowed_usdc: string;
   accumulated_interest: string;
   interest_rate: number;
+  balances: Record<string, { asset_id: string; amount: string }>;
+  positions: Record<string, unknown>;
+  open_orders: Record<string, unknown>;
   total_collateral_value: number;
-  collateral_ratio: number;
   liquidation_strength: number;
   liquidation_threshold: number;
   margin_call_threshold: number;
-  do_liquidation_flag: boolean;
-  is_bankrupt: boolean;
-  created_at: string;
-  updated_at: string;
+  last_interest_rate_update: number;
+  liquidation_info: unknown | null;
+  usdc_to_repay: string | null;
+  available_to_borrow: number;
+  outstanding_borrow: number;
+  margin_level: number;
+  interest_paid: number;
 }
 
 export interface GetAccountByIdsRequest {
@@ -202,6 +209,7 @@ export interface GetAccountByIdsRequest {
 }
 
 export interface GetAccountByIdsResponse {
+  success: boolean;
   accounts: Account[];
   not_found_ids: string[];
   total_requested: number;

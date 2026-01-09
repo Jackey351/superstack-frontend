@@ -10,7 +10,9 @@ import { AccountDetails, MarginStats } from './components';
 import BorrowActionsModal from './components/BorrowActions';
 import { BorrowActionsType } from './components/BorrowActions/context/types';
 import { useQueryCrossMarginGeneralInfo } from './hooks/useQueryCrossMarginGeneralInfo';
+import { useQueryAccountByIds } from './hooks/useQueryAccountByIds';
 import { useCrossMargin } from '@/context/crossMargin';
+import { useActiveWallet } from '@/context/wallet';
 import { CrossMarginTables } from '@/components/TradingTables/CrossMarginTables';
 
 const CrossMargin: FC = () => {
@@ -18,8 +20,14 @@ const CrossMargin: FC = () => {
     TradingTablesTabs.Collateral,
   );
   const t = useTranslations();
+  const { wallet } = useActiveWallet();
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
+  const { data: accountData, isLoading: isLoadingAccount } =
+    useQueryAccountByIds({
+      accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
+      enabled: !!wallet?.ethereumAddress,
+    });
   const { accountMode, requestSwitchToUnified } = useCrossMargin();
 
   return (
@@ -72,7 +80,10 @@ const CrossMargin: FC = () => {
       </div>
 
       <MarginStats data={generalInfo} isLoading={isLoadingGeneralInfo} />
-      <AccountDetails />
+      <AccountDetails
+        account={accountData?.accounts?.[0]}
+        isLoading={isLoadingAccount}
+      />
       <div className="flex flex-1 flex-col">
         <div className="flex w-full flex-1 flex-col items-center">
           <CrossMarginTablesProvider
