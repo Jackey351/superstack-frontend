@@ -121,7 +121,7 @@ export const WalletConnectProvider: FC<{
       if (!e.detail.hideLoginModal) {
         const urlParams = new URLSearchParams(window.location.search);
         const walletOauthProvider = urlParams.get('wallet_oauth_provider');
-        if (!walletOauthProvider && !localStorage.getItem('userId')) {
+        if (!walletOauthProvider && !e.detail.client.walletInfo) {
           setIsOpen(true);
         }
       }
