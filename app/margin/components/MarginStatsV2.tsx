@@ -1,23 +1,47 @@
 import { cn } from '@/lib/utils';
 import { useQueryCrossMarginGeneralInfo } from '../hooks/useQueryCrossMarginGeneralInfo';
 import { useTranslations } from 'next-intl';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export const MarginStatsV2 = ({
-  data: _data,
-  isLoading: _isLoading,
+  data,
+  isLoading,
 }: {
   data: Awaited<ReturnType<typeof useQueryCrossMarginGeneralInfo>>['data'];
   isLoading: boolean;
 }) => {
   const t = useTranslations();
+
+  const formatPercent = (value: number | undefined) => {
+    if (value === undefined) return '-';
+    return new Intl.NumberFormat(undefined, {
+      style: 'percent',
+      maximumFractionDigits: 6,
+    }).format(value);
+  };
+
   const statItems = [
     {
       label: t('Borrow Interest (Hourly)'),
-      renderValue: () => <div className="text-xl">0.00056%</div>,
+      renderValue: () =>
+        isLoading ? (
+          <Skeleton className="h-7 w-24" />
+        ) : (
+          <div className="text-xl">
+            {formatPercent(data?.interest_rate_hourly)}
+          </div>
+        ),
     },
     {
       label: t('Borrow Interest (Annualized)'),
-      renderValue: () => <div className="text-xl">4.906949%</div>,
+      renderValue: () =>
+        isLoading ? (
+          <Skeleton className="h-7 w-24" />
+        ) : (
+          <div className="text-xl">
+            {formatPercent(data?.interest_rate_annual)}
+          </div>
+        ),
     },
   ];
 
