@@ -58,7 +58,9 @@ const Balance = () => {
         >
           {
             <div className="flex items-center gap-1">
-              <span>Available to Borrow / Outstanding Borrow. ML: 2.33</span>
+              <span>
+                {t('Available to Borrow')} / {t('Outstanding Borrow')}. ML: 2.33
+              </span>
             </div>
           }
         </Tooltip>
