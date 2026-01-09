@@ -1,0 +1,59 @@
+import { useQueryInterestHistory } from '@/app/margin/hooks/useQueryInterestHistory';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
+import { BasicTextHeader } from '../../cells/BasicText';
+import { DateTimeCell } from '../../cells/DateTime';
+import numbro from 'numbro';
+import { InterestHistoryResponse } from '@/api/crossMargin';
+import { TokenNameCell } from '../../cells/TokenName';
+
+type TableRow = InterestHistoryResponse['data'][number];
+
+export function useCrossMarginInterestHistory() {
+  const t = useTranslations();
+  const { data, isLoading } = useQueryInterestHistory();
+
+  const records = useMemo(() => data?.data ?? [], [data]);
+
+  const columns = useMemo(() => {
+    return [
+      {
+        header: <BasicTextHeader title={t('Time')} align="left" />,
+        cell: (row: TableRow) => {
+          return <DateTimeCell unixTimestamp={row.created_at} align="left" />;
+        },
+      },
+      {
+        header: <BasicTextHeader title={t('Coin')} align="left" />,
+        cell: (row: TableRow) => {
+          return (
+            <TokenNameCell
+              usePerpsIcon
+              displayName={row.symbol}
+              symbol={row.symbol}
+            />
+          );
+        },
+      },
+      {
+        header: <BasicTextHeader title={t('Interest Paid')} align="left" />,
+        cell: (row: TableRow) => {
+          return (
+            <span>
+              {numbro(row.amount).format({
+                thousandSeparated: true,
+              })}{' '}
+              {row.symbol}
+            </span>
+          );
+        },
+      },
+    ];
+  }, [t]);
+
+  return {
+    columns,
+    data: records,
+    loading: isLoading,
+  };
+}

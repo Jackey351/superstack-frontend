@@ -1,8 +1,8 @@
 import { useActiveWallet } from '@/context/wallet';
 import { createContext, FC, useContext } from 'react';
-import { useCreditOrderHistory } from '../tables/credit/useCreditOrderHistory';
-import { useCreditPositionHistory } from '../tables/credit/useCreditPositionHistory';
-import { useCreditPositions } from '../tables/credit/useCreditPositions';
+import { useCreditOrderHistory } from '../tables/crossmargin/useCrossMarginCreditOrderHistory';
+import { useCreditPositionHistory } from '../tables/crossmargin/useCreditPositionHistory';
+import { useCreditPositions } from '../tables/crossmargin/useCreditPositions';
 import {
   ActiveTwapType,
   defaultTradingTablesContext,

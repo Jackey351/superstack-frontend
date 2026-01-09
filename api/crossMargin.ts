@@ -215,6 +215,36 @@ export interface GetAccountsResponse {
 }
 
 // ============================================================================
+// History Types
+// ============================================================================
+
+export interface OperationHistoryResponse {
+  status: 'success' | 'error';
+  count: number;
+  data: {
+    id: number;
+    address: string;
+    event_type: string;
+    symbol: string;
+    amount: string;
+    created_at: number;
+  }[];
+}
+
+export interface InterestHistoryResponse {
+  status: 'success' | 'error';
+  count: number;
+  data: {
+    address: string;
+    amount: string;
+    created_at: number;
+    id: number;
+    symbol: string;
+    updated_at: number;
+  }[];
+}
+
+// ============================================================================
 // Internal/Debug Types
 // ============================================================================
 
@@ -429,6 +459,38 @@ export function getAccounts() {
   return request.post<GetAccountsResponse>(`${baseURL}/api/v1/get_accounts`, {
     rawResponse: true,
   });
+}
+
+// ============================================================================
+// API Functions - History
+// ============================================================================
+
+export function getOperationHistory(data: {
+  address: string;
+  limit?: number;
+  offset?: number;
+}) {
+  return request.post<OperationHistoryResponse>(
+    `${baseURL}/api/v1/operation_history`,
+    {
+      data,
+      rawResponse: true,
+    },
+  );
+}
+
+export function getInterestHistory(data: {
+  address: string;
+  limit?: number;
+  offset?: number;
+}) {
+  return request.post<InterestHistoryResponse>(
+    `${baseURL}/api/v1/interest_history`,
+    {
+      data,
+      rawResponse: true,
+    },
+  );
 }
 
 // ============================================================================

@@ -55,6 +55,8 @@ import {
   getAccountByIds,
   getAccounts,
   getGeneralInfo,
+  getInterestHistory,
+  getOperationHistory,
   listSubaccounts,
   questBorrowQuote,
   questRepayQuote,
@@ -292,6 +294,14 @@ declare module '@tanstack/react-query' {
       | ['cross-margin-subaccounts', Parameters<typeof listSubaccounts>[0]]
       | ['cross-margin-accounts', Parameters<typeof getAccounts>]
       | ['cross-margin-accounts-by-ids', Parameters<typeof getAccountByIds>[0]]
+      | [
+          'cross-margin-interest-history',
+          Parameters<typeof getInterestHistory>[0],
+        ]
+      | [
+          'cross-margin-operation-history',
+          Parameters<typeof getOperationHistory>[0],
+        ]
       | ['fetchMyWaitlist', string]
       // lighter
       | ['lighter-perps-search']
