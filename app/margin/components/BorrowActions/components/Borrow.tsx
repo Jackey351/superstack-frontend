@@ -50,10 +50,7 @@ const Borrow = () => {
       },
       {
         label: t('Hourly Interest Rate'),
-        value: numbro(
-          generalInfo?.borrowed_info.HypercorePerpsUSDC.interest_rate_annual ??
-            0,
-        ).format({
+        value: numbro(generalInfo?.interest_rate_hourly ?? 0).format({
           mantissa: 3,
           thousandSeparated: true,
           output: 'percent',
@@ -61,10 +58,7 @@ const Borrow = () => {
       },
       {
         label: t('Annualized Interest Rate'),
-        value: numbro(
-          generalInfo?.borrowed_info.HypercorePerpsUSDC.interest_rate_annual ??
-            0,
-        ).format({
+        value: numbro(generalInfo?.interest_rate_annual ?? 0).format({
           mantissa: 3,
           thousandSeparated: true,
           output: 'percent',
@@ -72,7 +66,8 @@ const Borrow = () => {
       },
     ];
   }, [
-    generalInfo?.borrowed_info.HypercorePerpsUSDC.interest_rate_annual,
+    generalInfo?.interest_rate_annual,
+    generalInfo?.interest_rate_hourly,
     priceInfo,
     t,
   ]);
@@ -82,7 +77,7 @@ const Borrow = () => {
       <div className="flex flex-col gap-2">
         <BorrowAmountInput />
       </div>
-      <div className="flex items-center gap-1">
+      {/* <div className="flex items-center gap-1">
         <Info className="size-3 flex-shrink-0 flex-grow-0 text-slate-500" />
         <span className="text-xs text-slate-500">
           {t('borrow_beta_note', {
@@ -91,7 +86,7 @@ const Borrow = () => {
                 .max_borrowable_amount ?? 100,
           })}
         </span>
-      </div>
+      </div> */}
       <div className="flex flex-col gap-3">
         {rows.map((row) => (
           <div key={row.label} className="flex flex-col gap-2">

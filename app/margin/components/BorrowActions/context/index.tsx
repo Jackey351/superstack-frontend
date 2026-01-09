@@ -20,7 +20,6 @@ import { useButtonStatus } from './useButtonStatus';
 import { useCalculator } from './useCalculator';
 import { useSubmit } from './useSubmit';
 import { useQueryCrossMarginGeneralInfo } from '@/app/margin/hooks/useQueryCrossMarginGeneralInfo';
-import { useQueryCrossMarginOpenPositions } from '@/app/margin/hooks/useQueryCrossMarginOpenPositions';
 import { useAtomValue } from 'jotai';
 import { tokenListAtom } from '@/components/ActiveWallet/atoms';
 import { usePriceInfo } from './usePriceInfo';
@@ -38,12 +37,6 @@ export const BorrowActionsProvider: FC<{
 }> = ({ children, isOpen, type, setIsOpen }) => {
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
-  const { data: openPositionsResponse, isLoading: isLoadingOpenPositions } =
-    useQueryCrossMarginOpenPositions();
-  const currentPosition = useMemo(() => {
-    return undefined;
-    // return openPositionsResponse?.positions?.[0];
-  }, []);
   const tokenList = useAtomValue(tokenListAtom);
   const borrowableTokens = useMemo(() => {
     return tokenList.filter(
@@ -78,12 +71,10 @@ export const BorrowActionsProvider: FC<{
     setIsOpen,
     borrowQuote: calculator.borrowQuote,
     repayQuote: calculator.repayQuote,
-    currentPosition,
     selectedRepayToken,
   });
   const priceInfo = usePriceInfo({
     generalInfo,
-    currentPosition,
     form,
     isOpen,
   });
@@ -112,9 +103,6 @@ export const BorrowActionsProvider: FC<{
       selectedBorrowToken,
       generalInfo,
       isLoadingGeneralInfo,
-      openPositionsResponse,
-      isLoadingOpenPositions,
-      currentPosition,
       selectedRepayToken,
       setSelectedRepayTokenId,
       priceInfo,
@@ -132,9 +120,6 @@ export const BorrowActionsProvider: FC<{
     selectedBorrowToken,
     generalInfo,
     isLoadingGeneralInfo,
-    openPositionsResponse,
-    isLoadingOpenPositions,
-    currentPosition,
     selectedRepayToken,
     setSelectedRepayTokenId,
     priceInfo,

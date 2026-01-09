@@ -299,7 +299,6 @@ export interface ClearAllMockDepthsResponse {
 // ============================================================================
 
 const { crossMarginServiceBaseUrl: baseURL } = getBaseUrl();
-console.log('baseURL: ', baseURL);
 
 export function ping() {
   return request.get<string>(`${baseURL}/api/v1/ping`, {
@@ -502,4 +501,19 @@ export function clearAllMockDepths() {
       rawResponse: true,
     },
   );
+}
+
+export function reuqestSwtichAccountMode(data: {
+  mode: 'basic' | 'unified';
+  mainAddress: string;
+  subaccountAddress?: string;
+}) {
+  return request.post<{
+    address: string;
+    mode: 'basic' | 'unified';
+    mainAddress: string;
+  }>(`${baseURL}/api/v1/account_mode`, {
+    data,
+    rawResponse: true,
+  });
 }
