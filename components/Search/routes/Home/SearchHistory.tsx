@@ -10,11 +10,12 @@ import {
 import TokenAvatar from '@/components/TokenAvatar';
 import VaultIcon from '@/public/vault.svg';
 import StakingIcon from '@/public/validator.svg';
+import { useTranslations } from 'next-intl';
 
 const SearchHistory = () => {
   const { history, clearHistory } = useSearchHistory();
   const { onClose } = useContext(SearchContext);
-
+  const t = useTranslations();
   const renderAvatar = useCallback((item: SearchHistoryItem) => {
     if (item.perpsIconName) {
       return (
@@ -85,7 +86,7 @@ const SearchHistory = () => {
             className="h-7 w-12 flex-shrink-0 gap-0 rounded-lg px-1.5 text-xs"
             onClick={clearHistory}
           >
-            Clear
+            {t('Clear')}
           </Button>
         </div>
       </div>

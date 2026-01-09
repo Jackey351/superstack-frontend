@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import { useQueryCrossMarginGeneralInfo } from '../hooks/useQueryCrossMarginGeneralInfo';
+import { useTranslations } from 'next-intl';
 
 export const MarginStatsV2 = ({
   data: _data,
@@ -8,13 +9,14 @@ export const MarginStatsV2 = ({
   data: Awaited<ReturnType<typeof useQueryCrossMarginGeneralInfo>>['data'];
   isLoading: boolean;
 }) => {
+  const t = useTranslations();
   const statItems = [
     {
-      label: 'Borrow Interest (Hourly)',
+      label: t('Borrow Interest (Hourly)'),
       renderValue: () => <div className="text-xl">0.00056%</div>,
     },
     {
-      label: 'Borrow Interest (Annualized)',
+      label: t('Borrow Interest (Annualized)'),
       renderValue: () => <div className="text-xl">4.906949%</div>,
     },
   ];

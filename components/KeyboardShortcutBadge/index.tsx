@@ -1,7 +1,8 @@
 import { FC } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
-import { KEYBOARD_SHORTCUTS, ShortcutKey } from '@/lib/keyboard-shortcuts';
+import { createKeyboardShortcuts, ShortcutKey } from '@/lib/keyboard-shortcuts';
+import { useTranslations } from 'next-intl';
 
 interface KeyboardShortcutBadgeProps {
   /** Use a key from KEYBOARD_SHORTCUTS for consistent labels */
@@ -24,7 +25,9 @@ const KeyboardShortcutBadge: FC<KeyboardShortcutBadgeProps> = ({
   className,
   iconClassName,
 }) => {
-  const config = shortcutKey ? KEYBOARD_SHORTCUTS[shortcutKey] : null;
+  const t = useTranslations();
+  const shortcuts = createKeyboardShortcuts(t);
+  const config = shortcutKey ? shortcuts[shortcutKey] : null;
   const svgPath = config?.svg ?? shortcut;
   const displayLabel = showLabel
     ? (label ??

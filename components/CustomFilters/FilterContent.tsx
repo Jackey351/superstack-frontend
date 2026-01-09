@@ -17,6 +17,7 @@ import { useFilterCustom } from './atoms';
 import PerpsFilterForm from './PerpsFilterForm';
 import { cloneDeep } from 'lodash-es';
 import { FilterType } from './index';
+import { useTranslations } from 'next-intl';
 
 const FilterContent: FC<{
   setOpen: (open: boolean) => void;
@@ -25,7 +26,7 @@ const FilterContent: FC<{
   filterType: FilterType;
 }> = ({ setOpen, diff, form, filterType }) => {
   const [, setFilterCustom] = useFilterCustom();
-
+  const t = useTranslations();
   const handleApply = useCallback(
     async (e: React.MouseEvent<HTMLButtonElement>) => {
       e.preventDefault();
@@ -56,14 +57,14 @@ const FilterContent: FC<{
               <ListFilter className="size-4 flex-shrink-0" />
               <span className="mt-0.5 font-normal">
                 {filterType === 'perps'
-                  ? 'Perps Filter'
+                  ? t('Perps Filter')
                   : filterType === 'stocks'
-                    ? 'Stocks Filter'
+                    ? t('Stocks Filter')
                     : filterType === 'commodities'
-                      ? 'Commodities Filter'
+                      ? t('Commodities Filter')
                       : filterType === 'forex'
-                        ? 'Forex Filter'
-                        : 'Filter'}
+                        ? t('Forex Filter')
+                        : t('Filter')}
               </span>
               {diff > 0 && (
                 <span className="bg-brand-primary/80 flex size-4 items-center justify-center rounded-xs text-xs font-medium">
@@ -93,10 +94,10 @@ const FilterContent: FC<{
             className="flex-1 rounded-full"
             onClick={handleReset}
           >
-            Reset
+            {t('Reset')}
           </Button>
           <Button className="flex-1 rounded-full" onClick={handleApply}>
-            Save
+            {t('Save')}
           </Button>
         </DrawerFooter>
       </div>

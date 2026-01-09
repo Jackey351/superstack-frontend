@@ -3,9 +3,11 @@ import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import Slider from '../Slider';
 import AmountInput from '../AmountInput';
 import Balance from '../TradingPage/components/TradePanel/components/PayAmountInput/components/Balance';
+import { useTranslations } from 'next-intl';
 
 const Size: FC = () => {
   const { form, calculator } = useOrderService();
+  const t = useTranslations();
 
   const handleMaxClick = useCallback(() => {
     calculator.handlePayAmountInPercentageOfBalanceChange({
@@ -27,7 +29,7 @@ const Size: FC = () => {
         name="core.pay.amountInUSD"
         placeholder="0.0"
         min={0}
-        title="Size"
+        title={t('Size')}
         subtitle={<Balance onClick={handleMaxClick} />}
         inputClassName="text-base [&::placeholder]:font-sans"
         suffixClassName="text-xs"

@@ -71,7 +71,7 @@ const Nav: FC<{
         href: '/margin',
         visible: !wallet || !!wallet?.isHyperliquidMainEthereumAddress,
         authRequired: false,
-        badge: 'New',
+        badge: t('New'),
       },
       {
         name: t('Vaults'),

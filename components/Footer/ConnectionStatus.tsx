@@ -15,7 +15,7 @@ const ConnectionStatus = () => {
       <HoverCardTrigger asChild>
         <div className="flex items-center gap-1 select-none">
           <SignalHigh className="mb-0.5 size-4 text-[#36E28F]" />
-          <div className="text-sm text-[#36E28F]">Stable</div>
+          <div className="text-sm text-[#36E28F]">{t('Stable')}</div>
         </div>
       </HoverCardTrigger>
       <HoverCardContent className="bg-white-100-gradient border-white-200 relative left-[12px] w-[320px] border backdrop-blur-[50px]">
