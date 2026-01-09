@@ -1,0 +1,16 @@
+import { useQuery } from '@tanstack/react-query';
+import { getAccountByIds } from '@/api/crossMargin';
+
+export const useQueryAccountByIds = ({
+  accountIds,
+  enabled = true,
+}: {
+  accountIds: string[];
+  enabled?: boolean;
+}) => {
+  return useQuery({
+    queryKey: ['cross-margin-accounts-by-ids', { account_ids: accountIds }],
+    queryFn: () => getAccountByIds({ account_ids: accountIds }),
+    enabled: enabled && accountIds.length > 0,
+  });
+};

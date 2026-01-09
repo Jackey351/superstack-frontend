@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import TradingTable from './components/TradingTable';
 import { TradingTablesTabs } from './context/types';
-import { useCreditTablesContext } from './context/CreditTablesContext';
+import { useCreditTablesContext } from './context/CrossMarginTablesContext';
 
 export const CreditTables: FC<{
   className?: string;

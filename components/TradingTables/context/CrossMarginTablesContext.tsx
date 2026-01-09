@@ -127,11 +127,11 @@ const createCollateralColumns = (
   },
 ];
 
-export const CreditTablesContextV2 = createContext<
+export const CrossMarginTablesContext = createContext<
   Omit<ITradingTablesContext, 'source'>
 >(defaultTradingTablesContext);
 
-export const CreditTablesProviderV2: FC<{
+export const CrossMarginTablesProvider: FC<{
   children: React.ReactNode;
   loading: boolean;
   activeTab: TradingTablesTabs;
@@ -175,7 +175,7 @@ export const CreditTablesProviderV2: FC<{
   }, [activeTab, t, externalLoading, orderHistory, interestHistory]);
 
   return (
-    <CreditTablesContextV2.Provider
+    <CrossMarginTablesContext.Provider
       value={{
         walletAddress: undefined,
         tradable: true,
@@ -198,10 +198,10 @@ export const CreditTablesProviderV2: FC<{
       }}
     >
       {children}
-    </CreditTablesContextV2.Provider>
+    </CrossMarginTablesContext.Provider>
   );
 };
 
-export const useCreditTablesContextV2 = () => {
-  return useContext(CreditTablesContextV2);
+export const useCrossMarginTablesContext = () => {
+  return useContext(CrossMarginTablesContext);
 };

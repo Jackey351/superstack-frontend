@@ -1,13 +1,13 @@
 import { FC } from 'react';
 import TradingTable from './components/TradingTable';
+import { useCrossMarginTablesContext } from './context/CrossMarginTablesContext';
 import { TradingTablesTabs } from './context/types';
-import { useCreditTablesContextV2 } from './context/CreditTablesContextV2';
 
-export const CreditTablesV2: FC<{
+export const CrossMarginTables: FC<{
   className?: string;
 }> = ({ className }) => {
   const { activeTab, setActiveTab, data, loading, error, columns } =
-    useCreditTablesContextV2();
+    useCrossMarginTablesContext();
 
   return (
     <>
