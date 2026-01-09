@@ -9,6 +9,7 @@ import {
   TradingTablesColumn,
   TradingTablesTabs,
 } from './types';
+import { useTranslations } from 'next-intl';
 
 const COIN_TO_PAIR_NAME: Record<string, string> = {
   BTC: 'UBTC_USDC',
@@ -99,10 +100,11 @@ const interestHistoryData = [
   },
 ];
 
-// Collateral columns
-const collateralColumns: TradingTablesColumn[] = [
+const createCollateralColumns = (
+  t: ReturnType<typeof useTranslations>,
+): TradingTablesColumn[] => [
   {
-    header: 'Coin',
+    header: t('Coin'),
     headerClassName: 'w-1/4',
     cell: (row: (typeof collateralData)[0]) => {
       const pairName = COIN_TO_PAIR_NAME[row.coin];
@@ -127,7 +129,7 @@ const collateralColumns: TradingTablesColumn[] = [
     },
   },
   {
-    header: 'Balance',
+    header: t('Balance'),
     headerClassName: 'w-1/4',
     cell: (row: (typeof collateralData)[0]) => (
       <span className={cn(!Number(row.balance) && 'text-slate-500')}>
@@ -136,7 +138,7 @@ const collateralColumns: TradingTablesColumn[] = [
     ),
   },
   {
-    header: 'Value',
+    header: t('Value'),
     headerClassName: 'w-1/4',
     cell: (row: (typeof collateralData)[0]) => (
       <span className={cn(row.value === '0.00' && 'text-slate-500')}>
@@ -150,12 +152,13 @@ const collateralColumns: TradingTablesColumn[] = [
         <Tooltip
           trigger={
             <span className="underline decoration-slate-500/70 decoration-dashed underline-offset-5">
-              Available to Withdraw/Trade
+              {t('Available to Withdraw/Trade')}
             </span>
           }
         >
-          Amount available to trade for non-eligible margin assets or withdraw
-          externally
+          {t(
+            'Amount available to trade for non-eligible margin assets or withdraw externally',
+          )}
         </Tooltip>
       </div>
     ),
@@ -170,36 +173,38 @@ const collateralColumns: TradingTablesColumn[] = [
   },
 ];
 
-// Order History columns
-const orderHistoryColumns: TradingTablesColumn[] = [
+const createOrderHistoryColumns = (
+  t: ReturnType<typeof useTranslations>,
+): TradingTablesColumn[] => [
   {
-    header: 'Time',
+    header: t('Time'),
     headerClassName: 'w-1/3',
     cell: (row: (typeof orderHistoryData)[0]) => <span>{row.time}</span>,
   },
   {
-    header: 'Action',
+    header: t('Action'),
     headerClassName: 'w-1/3',
     cell: (row: (typeof orderHistoryData)[0]) => (
       <span className="font-sans text-sm">{row.action}</span>
     ),
   },
   {
-    header: 'Amount',
+    header: t('Amount'),
     headerClassName: 'w-1/3',
     cell: (row: (typeof orderHistoryData)[0]) => <span>{row.amount}</span>,
   },
 ];
 
-// Interest History columns
-const interestHistoryColumns: TradingTablesColumn[] = [
+const createInterestHistoryColumns = (
+  t: ReturnType<typeof useTranslations>,
+): TradingTablesColumn[] => [
   {
-    header: 'Time',
+    header: t('Time'),
     headerClassName: 'w-1/3',
     cell: (row: (typeof interestHistoryData)[0]) => <span>{row.time}</span>,
   },
   {
-    header: 'Coin',
+    header: t('Coin'),
     headerClassName: 'w-1/3',
     cell: (row: (typeof interestHistoryData)[0]) => (
       <div className="flex items-center gap-2">
@@ -209,7 +214,7 @@ const interestHistoryColumns: TradingTablesColumn[] = [
     ),
   },
   {
-    header: 'Interest Paid',
+    header: t('Interest Paid'),
     headerClassName: 'w-1/3',
     cell: (row: (typeof interestHistoryData)[0]) => (
       <span>{row.interestPaid}</span>
@@ -227,23 +232,24 @@ export const CreditTablesProviderV2: FC<{
   activeTab: TradingTablesTabs;
   setActiveTab: (tab: TradingTablesTabs) => void;
 }> = ({ children, loading, activeTab, setActiveTab }) => {
+  const t = useTranslations();
   const { columns, data } = useMemo(() => {
     switch (activeTab) {
       case TradingTablesTabs.Collateral: {
         return {
-          columns: collateralColumns,
+          columns: createCollateralColumns(t),
           data: collateralData,
         };
       }
       case TradingTablesTabs.OrderHistory: {
         return {
-          columns: orderHistoryColumns,
+          columns: createOrderHistoryColumns(t),
           data: orderHistoryData,
         };
       }
       case TradingTablesTabs.InterestHistory: {
         return {
-          columns: interestHistoryColumns,
+          columns: createInterestHistoryColumns(t),
           data: interestHistoryData,
         };
       }
@@ -254,7 +260,7 @@ export const CreditTablesProviderV2: FC<{
         };
       }
     }
-  }, [activeTab]);
+  }, [activeTab, t]);
 
   return (
     <CreditTablesContextV2.Provider

@@ -31,7 +31,7 @@ export enum SearchMode {
   All = 'All',
   Crypto = 'Crypto',
   Stocks = 'Stocks',
-  Commodities = 'Metals',
+  Commodities = 'Commodities',
   Forex = 'FX',
   Pools = 'Pools',
   Vaults = 'Vaults',

@@ -49,7 +49,7 @@ const WalletConnect: FC<{
     <>
       {showSignInButton && (
         <Button
-          className="h-9 rounded-md px-3 py-0 text-[15px] font-medium md:h-8"
+          className="h-9 rounded-lg px-3 py-0 text-[15px] font-medium md:h-8"
           onClick={() => {
             // connect();
             setIsOpen(true);

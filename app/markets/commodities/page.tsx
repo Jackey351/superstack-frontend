@@ -14,14 +14,14 @@ import { metadata as rootMetadata } from '../../layout';
 
 export const metadata: Metadata = {
   ...rootMetadata,
-  title: 'SUPERSTACK | Metals',
+  title: 'SUPERSTACK | Commodities',
   openGraph: {
     ...rootMetadata.openGraph,
-    title: 'SUPERSTACK | Metals',
+    title: 'SUPERSTACK | Commodities',
   },
   twitter: {
     ...rootMetadata.twitter,
-    title: 'SUPERSTACK | Metals',
+    title: 'SUPERSTACK | Commodities',
   },
 };
 
