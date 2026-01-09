@@ -54,8 +54,6 @@ const HeaderContainer = () => {
   // const { geoBlocked } = useGeoBlocking();
   const { setIsResetOpenOnMarketsPage } = useCWI();
 
-  // console.log({ geoBlocked });
-
   if (query.get('hideHeader') === 'true') {
     return null;
   }
