@@ -165,7 +165,7 @@ const AmountInput = <TFieldValues extends FieldValues = FieldValues>({
   return (
     <div
       className={cn(
-        'flex w-full flex-col rounded-md border border-white/5 bg-black/40',
+        'flex w-full flex-col rounded-lg border border-white/5 bg-black/40',
         {
           'gap-2 px-3 py-3': size === 'md',
           'gap-1 px-3 py-2': size === 'sm',

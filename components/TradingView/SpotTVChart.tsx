@@ -3,14 +3,12 @@ import {
   SpotDatefeedConfig,
 } from '@/components/TradingView/datafeed/SpotDatefeed';
 import { memo, useEffect } from 'react';
-import { useActiveWallet } from '@/context/wallet';
 import BaseTVChart from './TVChart/BaseTVChart';
 import { useTradingViewChartContext } from './TVChart/context';
 import { useSpotMetaData } from '@/components/TradingPage/store/spot';
 
 const SpotTVChart = () => {
   const { settingsRef, setDatafeed, datafeed } = useTradingViewChartContext();
-  const { wallet } = useActiveWallet();
   const { spotMetaData, selectedPoolData } = useSpotMetaData();
 
   useEffect(() => {
@@ -43,30 +41,21 @@ const SpotTVChart = () => {
       ['solana', 'hyperevm'].includes(spotMetaData.chain)
     ) {
       const newData: SpotDatefeedConfig = {
-        tokenMint: spotMetaData.tokenMint,
-        walletAddress: wallet?.ethereumAddress ?? '',
+        tokenId: spotMetaData.tokenMint,
         name: spotMetaData.name,
         symbol: spotMetaData.symbol,
-        chain: spotMetaData.chain,
         currentPoolAddress: selectedPoolData.address,
         poolName: spotMetaData.isUserSelected
           ? selectedPoolData.dex
           : 'Superstack',
-        sizeDecimals: spotMetaData.decimals,
         type: 'spot',
+        chain: spotMetaData.chain,
+        sizeDecimals: spotMetaData.decimals,
       };
       const datafeed = new SpotDatefeed(newData, settingsRef.current);
       setDatafeed(datafeed);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    selectedPoolData?.address,
-    setDatafeed,
-    settingsRef,
-    spotMetaData?.tokenMint,
-    wallet?.ethereumAddress,
-    wallet?.solanaAddress,
-  ]);
+  }, [selectedPoolData, setDatafeed, settingsRef, spotMetaData]);
 
   return <BaseTVChart datafeed={datafeed} />;
 };

@@ -100,9 +100,9 @@ export const VaultPage = ({ accountIndex }: { accountIndex: string }) => {
     <div
       className={cn(
         'mx-auto flex h-full w-full flex-col',
-        'px-4 pt-4 pb-4',
+        'p-4',
         'max-w-[1320px] flex-1',
-        'sm:pt-6',
+        'md:h-full',
         // 'portfolio-height',
       )}
     >
@@ -158,7 +158,7 @@ export const VaultPage = ({ accountIndex }: { accountIndex: string }) => {
           <Overview tabs={tabs} />
         </div>
         <div className="flex-1">
-          <div className="border-white-200 bg-card-gradient flex h-full min-h-[400px] w-full flex-col gap-4 rounded-lg border md:min-h-[unset]">
+          <div className="border-white-200 bg-card-gradient flex h-full min-h-[400px] w-full flex-col gap-4 rounded-xl border md:min-h-[unset]">
             <ChartSection accountIndex={accountIndex} />
           </div>
         </div>

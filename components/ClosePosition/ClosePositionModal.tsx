@@ -14,9 +14,8 @@ import { Form } from '../ui/form';
 import { TokenChain, OrderType } from '@/services/OrderService/types';
 import { cn } from '@/lib/utils';
 import SubmitButton from './SubmitButton';
-import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
-import { formatNumber } from '../DisplayNumber';
+import Rows from './Rows';
 
 const ClosePositionModal: FC<{
   open?: boolean;
@@ -26,10 +25,7 @@ const ClosePositionModal: FC<{
 }> = ({ open, onOpenChange, trigger, entryPriceInUSD }) => {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(open);
-  const { form, tradingToken, isLongOrder, calculator, orderType } =
-    useOrderService();
-  const payPriceInUSD = form.watch('core.pay.priceInUSD');
-  const payAmountInNative = form.watch('core.pay.amountInNative');
+  const { form, tradingToken, calculator, orderType } = useOrderService();
   const initialValuesSet = useRef(false);
   const isPerps = tradingToken.chain === TokenChain.HyperPerps;
 
@@ -92,14 +88,6 @@ const ClosePositionModal: FC<{
     }
   }, [isOpen]);
 
-  const estimatedClosedPnL = isLongOrder
-    ? BigNumber(entryPriceInUSD ?? '0')
-        .minus(payPriceInUSD)
-        .multipliedBy(payAmountInNative)
-    : BigNumber(payPriceInUSD)
-        .minus(entryPriceInUSD ?? '0')
-        .multipliedBy(payAmountInNative);
-
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
@@ -131,26 +119,7 @@ const ClosePositionModal: FC<{
               <Size />
             </form>
           </Form>
-          {!estimatedClosedPnL.isNaN() && (
-            <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
-              {t('Estimated_closed_PnL')}:{' '}
-              <span
-                className={cn(
-                  estimatedClosedPnL.isGreaterThan(0)
-                    ? 'text-green-500'
-                    : estimatedClosedPnL.isLessThan(0)
-                      ? 'text-red-500'
-                      : 'text-slate-500',
-                )}
-              >
-                {estimatedClosedPnL.gt(0) ? '+' : ''}
-                {formatNumber({
-                  amount: estimatedClosedPnL,
-                  output: 'currency',
-                })}
-              </span>
-            </div>
-          )}
+          <Rows entryPriceInUSD={entryPriceInUSD} />
           <SubmitButton onClose={handleClose} />
         </div>
       </DialogContent>

@@ -33,12 +33,14 @@ export function usePlaceMarketOrder({
   orderType,
   payToken,
   receiveToken,
+  tradingToken,
   form,
   tradeAction,
 }: {
   orderType: OrderType;
   payToken: TokenView;
   receiveToken: TokenView;
+  tradingToken: TokenView;
   tradeAction: TradeAction;
   form: IOrderServiceContext['form'];
 }) {
@@ -81,7 +83,7 @@ export function usePlaceMarketOrder({
         handleCollectHIP3Balance(),
       ];
 
-      switch (receiveToken.chain) {
+      switch (tradingToken.chain) {
         case TokenChain.HyperPerps: {
           steps.push({
             disabled: false,
@@ -236,6 +238,7 @@ export function usePlaceMarketOrder({
       wallet,
       payToken,
       receiveToken,
+      tradingToken,
       handleCollectHyperliquidBalance,
       handleCollectHIP3Balance,
       t,

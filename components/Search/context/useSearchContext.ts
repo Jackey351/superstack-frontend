@@ -11,6 +11,10 @@ export function useSearchContext() {
     setCryptoSubMode,
     stocksSubMode,
     setStocksSubMode,
+    commoditiesSubMode,
+    setCommoditiesSubMode,
+    forexSubMode,
+    setForexSubMode,
     searchResult,
     onClose,
   } = useContext(SearchContext);
@@ -24,6 +28,10 @@ export function useSearchContext() {
     setCryptoSubMode,
     stocksSubMode,
     setStocksSubMode,
+    commoditiesSubMode,
+    setCommoditiesSubMode,
+    forexSubMode,
+    setForexSubMode,
     searchResult,
     onClose,
   };

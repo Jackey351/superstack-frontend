@@ -38,7 +38,7 @@ const Tabs: FC<{
             <Button
               variant={activeTab === tab ? 'secondary' : 'ghost'}
               className={cn(
-                'relative h-8! rounded-md border-none px-3 text-sm',
+                'relative h-8! rounded-lg border-none px-3 text-sm',
                 activeTab === tab
                   ? 'bg-transparent text-slate-50 hover:border-transparent hover:bg-transparent'
                   : 'text-slate-500 hover:text-slate-500',
@@ -47,7 +47,7 @@ const Tabs: FC<{
               {activeTab === tab && (
                 <motion.div
                   layoutId="vaults-tab-background"
-                  className="border-white-100 absolute inset-0 rounded-md border bg-white/8"
+                  className="border-white-100 absolute inset-0 rounded-lg border bg-white/8"
                   initial={false}
                   style={{
                     originY: '0px',

@@ -6,6 +6,7 @@ import { orderSchema } from '../../formSchema';
 import z from 'zod';
 import { lighterService } from '@/services/lighter';
 import { LighterOrderParams, WalletClient } from 'superstack-wallet-sdk';
+import { PlaceOrderError } from './processOrder';
 
 export async function makeLighterTwapOrder({
   wallet,
@@ -176,6 +177,6 @@ export async function makeLighterTwapOrder({
         ? errorMessage.slice(0, 300) + '...'
         : errorMessage;
     console.error(errorMessage);
-    throw new Error(errorMessage);
+    throw new PlaceOrderError(errorMessage);
   }
 }

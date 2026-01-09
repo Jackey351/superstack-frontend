@@ -13,18 +13,15 @@ import { CandleSnapshotParameters } from '@nktkas/hyperliquid';
 import { ITradingViewChartSettings } from '../TVChart/types';
 import { TickCandleAggregator } from './TickCandleAggregator';
 import { TVLatestPriceEvent } from '../TVChart/utils/events';
-import { fetchCandleData, fetchTradeIndicators } from '@/api/spotDetail';
-import { formatNumber } from '@/components/DisplayNumber';
+import { fetchCandleData } from '@/api/spotDetail';
 
 export interface HyperCoreDatefeedConfig {
-  tokenMint: string;
-  walletAddress: string;
-  chain: 'solana' | 'hyperevm' | 'hypercore';
+  tokenId: string;
   symbol: string;
   exchange: string;
   universeName: string;
+  type: 'spot';
   sizeDecimals: number;
-  type: 'spot' | 'perp';
 }
 
 export class HyperCoreDatefeed extends Datafeed<
@@ -329,56 +326,49 @@ export class HyperCoreDatefeed extends Datafeed<
     onDataCallback: GetMarksCallback<Mark>,
     _resolution: ResolutionString,
   ) {
-    console.log('getMarks: ', from, to);
-    if (!this.config.walletAddress) {
+    if (!this.walletAddress) {
       onDataCallback([]);
       return;
     }
-    fetchTradeIndicators({
-      token_mint: this.config.tokenMint,
-      wallet_address: this.config.walletAddress,
-      start_time: from,
-      end_time: to,
-      chain: this.config.chain,
-      type: this.config.type,
-    }).then((res) => {
-      const pills = res.pills
-        .sort((a, b) => b.timestamp - a.timestamp)
-        .map((i) => {
-          const mark: Mark = {
-            id: i.timestamp,
-            time: i.timestamp,
-            color:
-              i.action === 'buy'
-                ? {
-                    background: '#00B271',
-                    border: '#00B271',
-                  }
-                : {
-                    background: '#E23658',
-                    border: '#E23658',
-                  },
-            // $${numbro(
-            //   i.amount_usd,
-            // ).format({
-            //   thousandSeparated: true,
-            //   mantissa: 2,
-            // })}
-            text: `${i.action === 'buy' ? 'Bought' : 'Sold'} at ${formatNumber({
-              amount: i.price_usd,
-              output: 'currency',
-            })}`,
-            label: i.action === 'buy' ? 'B' : 'S',
-            labelFontColor: 'white',
-            minSize: 20,
-            borderWidth: 0,
-            hoveredBorderWidth: 0,
-          };
-          return mark;
-        });
-      console.log(pills);
-      onDataCallback(pills);
-    });
+    hyperliquidService.infoClient
+      .userFillsByTime({
+        aggregateByTime: true,
+        endTime: to * 1000,
+        startTime: from * 1000,
+        user: this.walletAddress as `0x${string}`,
+      })
+      .then((res) => {
+        const marks: Mark[] = (res ?? [])
+          .filter((i) => i.coin === this.config.tokenId)
+          .map((i) => {
+            return {
+              id: i.hash,
+              time: i.time / 1000,
+              color:
+                i.side === 'B'
+                  ? {
+                      background: '#00B271CC',
+                      border: '#00B271',
+                    }
+                  : {
+                      background: '#E23658CC',
+                      border: '#E23658',
+                    },
+              text: `${i.dir} at ${i.px}`,
+              label: i.side === 'B' ? 'B' : 'S',
+              labelFontColor: 'white',
+              minSize: 20,
+              borderWidth: 0,
+              hoveredBorderWidth: 0,
+            };
+          })
+          .sort((a, b) => b.time - a.time);
+        onDataCallback(marks);
+      })
+      .catch((err) => {
+        console.error('Error fetching marks: ', err);
+        onDataCallback([]);
+      });
   }
 
   private getPrice(

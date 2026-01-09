@@ -22,9 +22,11 @@ import {
   SpotMetaResponse,
 } from '@nktkas/hyperliquid';
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { HyperCoreMarketData } from '@/context/hyperliquid/useQuerySpotData';
+import { HyperCoreMarketData } from '@/context/hyperliquid/useHyperliquidSpotData';
 import { USD_DECIMALS } from '@/constants';
 import { getDisplaySymbolAndName, truthy } from '@/lib/utils';
+import { getDefaultStore } from 'jotai';
+import { tokenImageAtom } from '@/context/hyperliquid/useTokenImage';
 
 interface HyperCoreParams {
   pairName?: string;
@@ -125,12 +127,12 @@ export function getHyperliquidCoinInfo(
           token.name,
           token.fullName ?? '',
         );
-        let imageUrl = `https://app.hyperliquid.xyz/coins/${displaySymbol}_spot.svg`;
-        if (['XAUT0', 'USDT0'].includes(token.name)) {
-          imageUrl = `https://app.hyperliquid.xyz/coins/${displaySymbol.replace('0', '')}_spot.svg`;
-        }
-        if (['AAVE0', 'AVAX0', 'LINK0', 'BZEC'].includes(token.name)) {
-          imageUrl = `https://app.hyperliquid.xyz/coins/${token.name}_spot.svg`;
+        const tokenImages = getDefaultStore().get(tokenImageAtom);
+
+        const imageUrl = tokenImages[token.name] || tokenImages[displaySymbol];
+
+        if (!imageUrl) {
+          console.log('no image for', token.name, displaySymbol);
         }
 
         return {
@@ -250,16 +252,23 @@ export function getHyperliquidCoinInfo(
         return position.position.coin === symbol;
       });
 
-      if (perpsMarketData) {
+      if (perpsMarketData && hyperCoreMarketData.tokens.length > 0) {
         let dex = 'hyperliquid';
-        const displaySymbol = perpsMarketData.name;
+        let displaySymbol = perpsMarketData.name;
         if (symbol.includes(':')) {
           dex = dex.split(':')[0];
+          displaySymbol = symbol.split(':')[1];
         }
         const collateralToken = hyperCoreMarketData.tokens.find((i) => {
           return i.index === perpsMarketData.collateralTokenIndex;
         });
         const balance = BigNumber(position?.position.szi ?? '0').abs();
+        const tokenImages = getDefaultStore().get(tokenImageAtom);
+        const imageUrl =
+          tokenImages[perpsMarketData.name] || tokenImages[displaySymbol];
+        if (!imageUrl) {
+          console.log('no image for', perpsMarketData.name, displaySymbol);
+        }
         return {
           id: `hyperperps_${perpsMarketData.name}`,
           isTruelyResolved: typeof activeAssetData?.leverage.value === 'number',
@@ -269,7 +278,7 @@ export function getHyperliquidCoinInfo(
           universeName: perpsMarketData.name,
           hyperevmAddress: undefined,
           hyperevmDecimals: 0,
-          imageUrl: `https://app.hyperliquid.xyz/coins/${perpsMarketData.name}.svg`,
+          imageUrl,
           priceDecimals: 6 - perpsMarketData.szDecimals,
           sizeDecimals: perpsMarketData.szDecimals,
           hyperliquidWeiDecimals: 0,
@@ -333,6 +342,8 @@ export function getHyperliquidCoinInfo(
               OrderType.LIMIT,
               OrderType.STOP_LIMIT,
               OrderType.STOP_MARKET,
+              OrderType.TAKE_PROFIT_LIMIT,
+              OrderType.TAKE_PROFIT_MARKET,
               OrderType.SCALE,
               OrderType.TWAP,
             ],

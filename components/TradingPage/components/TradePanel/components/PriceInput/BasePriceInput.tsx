@@ -66,7 +66,7 @@ const BasePriceInput: FC<{
     <div className="flex w-full flex-col items-center justify-start gap-2.5">
       <AmountInput
         size="sm"
-        className="gap-2 rounded-md border border-white/5 bg-black/40 py-3"
+        className="gap-2 rounded-lg border border-white/5 bg-black/40 py-3"
         title={
           <div
             onClick={onInputTypeChange}

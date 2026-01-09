@@ -40,7 +40,7 @@ const AnnouncementDetailDialog = () => {
             ),
           )}
         </div>
-        <div className="pt-2 text-xs text-slate-500">
+        <div className="pt-4 text-xs text-slate-500">
           {formatDate(announcement.created_at_millis)}
         </div>
       </DialogContent>

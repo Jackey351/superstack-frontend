@@ -7,7 +7,8 @@ import PoolTokenCard from '@/components/PoolTokenCard';
 const TokenInfo: FC<{
   tokenData: TokenMetadata | undefined;
   poolData: PoolData;
-}> = ({ tokenData, poolData }) => {
+  showAddToWatchlist?: boolean;
+}> = ({ tokenData, poolData, showAddToWatchlist = true }) => {
   return (
     <div className="flex items-center gap-2">
       {poolData.isDefault ? (
@@ -28,6 +29,7 @@ const TokenInfo: FC<{
         </div>
       ) : (
         <PoolTokenCard
+          showAddToWatchlist={showAddToWatchlist}
           tokenMint={tokenData?.tokenMint ?? ''}
           imageUrl={tokenData?.imageUrl ?? ''}
           name={tokenData?.name ?? ''}

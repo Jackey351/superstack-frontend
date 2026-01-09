@@ -15,6 +15,7 @@ const PoolTokenCard: FC<{
   chain: string;
   baseSymbol?: string;
   hideSubAvatar?: boolean;
+  showAddToWatchlist?: boolean;
 }> = ({
   imageUrl,
   name,
@@ -24,6 +25,7 @@ const PoolTokenCard: FC<{
   chain,
   baseSymbol,
   hideSubAvatar,
+  showAddToWatchlist = true,
 }) => {
   const { updateWatchlist, tokenWatchlist, poolWatchlist } = useWatchlist();
   const isWatching = poolAddress
@@ -44,21 +46,22 @@ const PoolTokenCard: FC<{
   );
   return (
     <div className="flex items-center gap-2 text-sm">
-      {poolWatchlist.find((p) => p.address === poolAddress) ? (
-        <div
-          className="group cursor-pointer rounded-md py-3 pr-1 transition-colors duration-200"
-          onClick={handleUpdateWatchlist}
-        >
-          <CheckIcon className="text-brand-primary size-3 shrink-0 transition-colors duration-200" />
-        </div>
-      ) : (
-        <div
-          className="group cursor-pointer rounded-md py-3 pr-1 transition-colors duration-200"
-          onClick={handleUpdateWatchlist}
-        >
-          <PlusIcon className="size-3 shrink-0 text-slate-500/50 transition-colors duration-200 group-hover:text-slate-300" />
-        </div>
-      )}
+      {showAddToWatchlist &&
+        (poolWatchlist.find((p) => p.address === poolAddress) ? (
+          <div
+            className="group cursor-pointer rounded-md py-3 pr-1 transition-colors duration-200"
+            onClick={handleUpdateWatchlist}
+          >
+            <CheckIcon className="text-brand-primary size-3 shrink-0 transition-colors duration-200" />
+          </div>
+        ) : (
+          <div
+            className="group cursor-pointer rounded-md py-3 pr-1 transition-colors duration-200"
+            onClick={handleUpdateWatchlist}
+          >
+            <PlusIcon className="size-3 shrink-0 text-slate-500/50 transition-colors duration-200 group-hover:text-slate-300" />
+          </div>
+        ))}
       <div className="relative h-8 w-8">
         <TokenAvatar
           tokenMint={tokenMint}

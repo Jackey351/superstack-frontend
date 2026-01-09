@@ -11,10 +11,12 @@ export function useSpotsData({
   limit = fullQueryLimit,
   chain,
   enabled = true,
+  category,
 }: {
   limit?: number;
   chain?: string;
   enabled?: boolean;
+  category?: string;
 }) {
   const queryClient = useQueryClient();
   const {
@@ -26,6 +28,7 @@ export function useSpotsData({
       limit,
       time: FilterPeriod.H24,
       chain,
+      category,
     },
     {
       initialData: () => {
@@ -35,6 +38,7 @@ export function useSpotsData({
             limit: initialQueryLimit,
             time: FilterPeriod.H24,
             chain,
+            category,
           },
         ]) as SpotData[];
         return data;
@@ -42,9 +46,9 @@ export function useSpotsData({
       enabled: !!chain && enabled,
     },
   );
-
   const spotsData = useMemo<SearchSpotData[]>(() => {
     return (spotsDataRes || []).map((item) => ({
+      ...item,
       tokenMint: item.tokenMint,
       name: item.name,
       pairName: item.pairName,
@@ -62,6 +66,7 @@ export function useSpotsData({
       priceChange24h: item.priceChange,
       volume24h: item.volumeUsd,
       volumeChange: item.volumeChange,
+      categories: item.categories,
     }));
   }, [spotsDataRes]);
 

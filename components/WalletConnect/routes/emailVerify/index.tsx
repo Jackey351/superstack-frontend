@@ -17,9 +17,11 @@ import { useLoginModal } from 'superstack-wallet-sdk';
 import { useWalletConnectContext } from '../../context';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 const EmailVerify = () => {
   const navigate = useNavigate();
+  const t = useTranslations();
   const { client, loginFinishCallback, handleClose } =
     useWalletConnectContext();
   const [lastSentTime, setLastSentTime] = useState<number | null>(null);
@@ -168,7 +170,7 @@ const EmailVerify = () => {
         <div onClick={() => navigate('/')} className="absolute left-0">
           <ArrowLeft className="size-4 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
         </div>
-        <span>Verification Code</span>
+        <span>{t('Verification Code')}</span>
       </div>
 
       <p
@@ -177,7 +179,7 @@ const EmailVerify = () => {
           sendingCode || initialLoading ? 'opacity-0' : 'opacity-100',
         )}
       >
-        We just sent a code to {email || phone}
+        {t('We just sent a code to')} {email || phone}
       </p>
 
       <Form {...form}>
@@ -235,14 +237,14 @@ const EmailVerify = () => {
 
       {codeError && (
         <p className="mt-4 text-sm text-red-100">
-          Invalid verification code. Please try again.
+          {t('invalid_verification_code_tip')}
         </p>
       )}
 
       {verifyingCode && (
         <div className="mt-4 flex items-center gap-2 text-sm text-slate-400">
           <Loader2 className="size-4 animate-spin" />
-          <span>Verifying code...</span>
+          <span>{t('Verifying code')}...</span>
         </div>
       )}
 
@@ -250,7 +252,7 @@ const EmailVerify = () => {
         {sendingCode ? (
           <div className="flex items-center gap-2 text-sm text-slate-400">
             <Loader2 className="size-4 animate-spin" />
-            <span>Sending code...</span>
+            <span>{t('Sending code')}...</span>
           </div>
         ) : lastSentTime ? (
           <div className="flex items-center gap-1 text-sm text-slate-400">
@@ -267,11 +269,11 @@ const EmailVerify = () => {
                 setLastSentTime(null);
               }}
             />
-            <span> to resend code</span>
+            <span> {t('to resend code')}</span>
           </div>
         ) : (
           <Button variant="text" className="text-sm" onClick={handleResendCode}>
-            Resend Code
+            {t('Resend Code')}
           </Button>
         )}
       </div>

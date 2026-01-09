@@ -1,6 +1,33 @@
 import { IntlFunc } from '@/types';
 import { toast } from 'sonner';
 
+export class OrderStepError extends Error {
+  step: number;
+  constructor(message: string, step: number) {
+    super(message);
+    this.name = 'OrderStepError';
+    this.step = step;
+  }
+}
+export class CollectBalanceError extends OrderStepError {
+  constructor(message: string) {
+    super(message, 1);
+    this.name = 'CollectBalanceError';
+  }
+}
+export class CollectHIP3BalanceError extends OrderStepError {
+  constructor(message: string) {
+    super(message, 2);
+    this.name = 'CollectHIP3BalanceError';
+  }
+}
+export class PlaceOrderError extends OrderStepError {
+  constructor(message: string) {
+    super(message, 3);
+    this.name = 'PlaceOrderError';
+  }
+}
+
 export interface OrderStep {
   toastMessage: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

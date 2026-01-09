@@ -1,5 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export function processHyperliquidError(res: any) {
+export function processHyperliquidError(
+  res: any,
+  errorClass?: new (message: string) => Error,
+) {
   let error = '';
   if (res?.status === 'err') {
     error = res?.response ?? 'unknown error';
@@ -27,6 +30,6 @@ export function processHyperliquidError(res: any) {
   }
 
   if (error) {
-    throw new Error(error);
+    throw new (errorClass || Error)(error);
   }
 }

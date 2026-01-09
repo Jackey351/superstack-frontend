@@ -46,13 +46,17 @@ const tokenMap = {
     icon: <USDCIcon className="size-4" />,
     symbol: 'USDC',
   },
+  [BaseToken.Placeholder]: {
+    icon: <></>,
+    symbol: '',
+  },
 };
 
 const BaseCoinSelect: FC<{
   supportedPayTokens: BaseToken[];
 }> = ({ supportedPayTokens }) => {
   const { payToken } = useOrderService();
-  const { setCurrentBaseToken } = useTradingPageContext();
+  const { setCurrentBaseTokenForOpenPosition } = useTradingPageContext();
 
   const trigger = (
     <div className="flex items-center gap-1">
@@ -69,7 +73,7 @@ const BaseCoinSelect: FC<{
 
   return (
     <Select
-      onValueChange={(v) => setCurrentBaseToken(payToken.chain, v as BaseToken)}
+      onValueChange={(v) => setCurrentBaseTokenForOpenPosition(v as BaseToken)}
       value={payToken.id}
     >
       <SelectTrigger className="border-none bg-transparent! p-0! focus-visible:ring-0 focus-visible:outline-none">

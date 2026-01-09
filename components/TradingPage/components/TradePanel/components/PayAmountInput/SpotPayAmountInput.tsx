@@ -77,7 +77,7 @@ const SpotPayAmountInput: FC = () => {
     <div className="flex w-full flex-col items-center justify-start gap-2.5">
       <AmountInput
         title={t('Amount')}
-        className="rounded-md border border-white/5 bg-black/40"
+        className="rounded-lg border border-white/5 bg-black/40"
         shouldRestoreInvalidValueOnBlur={false}
         // footer={
         //   !currentPayToken.symbol ||

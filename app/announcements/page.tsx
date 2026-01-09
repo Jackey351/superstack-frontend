@@ -176,7 +176,7 @@ const AnnouncementsPage = () => {
   const showingSkeletons = filteredAnnouncements.length === 0 && isFetching;
 
   return (
-    <div className="mx-auto flex max-w-[1355px] flex-col gap-4 px-4 pt-4 sm:pt-6">
+    <div className="mx-auto flex max-w-[1355px] flex-col gap-4 px-4 pt-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl">{t('Announcements')}</h1>
       </div>
@@ -190,14 +190,14 @@ const AnnouncementsPage = () => {
               onClick={() => setSelectedTag(tag.title)}
               role="button"
               className={cn(
-                'relative cursor-pointer rounded-[100px] border border-transparent bg-transparent px-3 py-1 text-sm text-slate-500 transition-colors duration-200 ease-out',
+                'relative cursor-pointer rounded-lg border border-transparent bg-transparent px-3 py-1 text-sm text-slate-500 transition-colors duration-200 ease-out',
                 isActive && 'border-white-100 text-slate-50',
               )}
             >
               {isActive && (
                 <motion.div
                   layoutId="announcement-tag-background"
-                  className="absolute inset-[-1px] rounded-[100px] bg-white/8"
+                  className="absolute inset-[-1px] rounded-lg bg-white/8"
                   initial={false}
                   style={{
                     originY: '0px',
@@ -222,7 +222,7 @@ const AnnouncementsPage = () => {
           : filteredAnnouncements.map((card, index) => (
               <div
                 key={card.created_at_millis ?? index}
-                className="border-white-100 flex h-[200px] cursor-pointer flex-col rounded-xl border bg-white/4 p-4"
+                className="border-white-100 bg-card-gradient flex h-[200px] cursor-pointer flex-col rounded-xl border p-4"
                 onClick={() => {
                   setAnnouncement(card);
                   setIsOpen(true);

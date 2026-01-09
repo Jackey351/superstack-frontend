@@ -7,6 +7,8 @@ import {
   useSearch,
   CryptoSubMode,
   StocksSubMode,
+  CommoditiesSubMode,
+  ForexSubMode,
 } from './useSearch';
 import { PerpsSearchTableData } from '../hooks/usePerpsSearchTableData';
 import { VaultOrStakeSearchTableData } from './useVaultOrStakeData';
@@ -44,6 +46,10 @@ export const SearchContext = createContext<{
   setCryptoSubMode: (mode: CryptoSubMode) => void;
   stocksSubMode: StocksSubMode;
   setStocksSubMode: (mode: StocksSubMode) => void;
+  commoditiesSubMode: CommoditiesSubMode;
+  setCommoditiesSubMode: (mode: CommoditiesSubMode) => void;
+  forexSubMode: ForexSubMode;
+  setForexSubMode: (mode: ForexSubMode) => void;
   searchResult: {
     crypto: {
       spotsData: SearchSpotData[];
@@ -53,6 +59,16 @@ export const SearchContext = createContext<{
     stocks: {
       stocksData: PerpsSearchTableData[];
       isLoadingStocksData: boolean;
+    };
+    commodities: {
+      commoditiesData: PerpsSearchTableData[];
+      isLoadingCommoditiesData: boolean;
+      commoditiesSpotsData: SearchSpotData[];
+      isLoadingCommoditiesSpotsData: boolean;
+    };
+    forex: {
+      forexData: PerpsSearchTableData[];
+      isLoadingForexData: boolean;
     };
     pools: {
       poolsData: SearchPoolsData[];
@@ -77,6 +93,10 @@ export const SearchContext = createContext<{
   setCryptoSubMode: () => {},
   stocksSubMode: 'perps',
   setStocksSubMode: () => {},
+  commoditiesSubMode: 'spot',
+  setCommoditiesSubMode: () => {},
+  forexSubMode: 'perps',
+  setForexSubMode: () => {},
   searchResult: {
     crypto: {
       spotsData: [],
@@ -86,6 +106,16 @@ export const SearchContext = createContext<{
     stocks: {
       stocksData: [],
       isLoadingStocksData: false,
+    },
+    commodities: {
+      commoditiesData: [],
+      isLoadingCommoditiesData: false,
+      commoditiesSpotsData: [],
+      isLoadingCommoditiesSpotsData: false,
+    },
+    forex: {
+      forexData: [],
+      isLoadingForexData: false,
     },
     pools: {
       poolsData: [],
@@ -133,6 +163,10 @@ export const SearchProvider: FC<{
     setCryptoSubMode,
     stocksSubMode,
     setStocksSubMode,
+    commoditiesSubMode,
+    setCommoditiesSubMode,
+    forexSubMode,
+    setForexSubMode,
     searchResult,
   } = useSearch();
 
@@ -166,6 +200,10 @@ export const SearchProvider: FC<{
         setCryptoSubMode,
         stocksSubMode,
         setStocksSubMode,
+        commoditiesSubMode,
+        setCommoditiesSubMode,
+        forexSubMode,
+        setForexSubMode,
         searchResult,
       }}
     >

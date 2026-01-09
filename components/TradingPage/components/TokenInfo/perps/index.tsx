@@ -41,7 +41,7 @@ const PerpsTokenInfo = () => {
   }, [universe, assetCtxs]);
 
   return (
-    <div className="border-white-200 bg-card-gradient flex shrink-0 flex-col items-start justify-start overflow-hidden rounded-lg border px-3 md:h-14 md:flex-[0_0_56px] md:flex-row md:items-center md:justify-between md:gap-7">
+    <div className="border-white-200 bg-card-gradient flex shrink-0 flex-col items-start justify-start overflow-hidden rounded-xl border px-3 md:h-14 md:flex-[0_0_56px] md:flex-row md:items-center md:justify-between md:gap-7">
       <div className="flex w-full items-center justify-between gap-2 py-3 md:w-auto md:border-b md:border-none md:py-0">
         {universe?.name && universe.maxLeverage !== undefined ? (
           <div>
@@ -75,7 +75,7 @@ const PerpsTokenInfo = () => {
             }}
             variant="blue"
             size="icon"
-            className="h-8 w-8 rounded-md md:hidden"
+            className="h-8 w-8 md:hidden"
           >
             <Share2Icon className="size-4" />
           </Button>
@@ -202,7 +202,7 @@ const PerpsTokenInfo = () => {
               <Button
                 variant="blue"
                 size="icon"
-                className="hidden h-8 w-8 rounded-md md:inline-flex"
+                className="hidden h-8 w-8 md:inline-flex"
               >
                 <Share2Icon className="size-4" />
               </Button>

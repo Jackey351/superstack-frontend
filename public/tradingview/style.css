@@ -1,7 +1,7 @@
 .theme-dark:root {
-  --tv-color-platform-background: #12141C !important;
-  --tv-color-pane-background: #12141C !important;
-  --tv-color-pane-background-secondary: #12141C !important;
+  --tv-color-platform-background: #14151B !important;
+  --tv-color-pane-background: #14151B !important;
+  --tv-color-pane-background-secondary: #14151B !important;
   --tv-color-toolbar-toggle-button-background-active: #0092FF !important;
   --tv-color-toolbar-toggle-button-background-active-hover: #0092FF !important;
   --tv-color-toolbar-button-text-active: #0092FF !important;
@@ -38,7 +38,7 @@ div[class*="tooltip-"]:not([class*="button-"]),
   backdrop-filter: blur(50px) !important;
   -webkit-backdrop-filter: blur(50px) !important;
   border-radius: 8px !important;
-  transform: translateX(12px) !important;
+  /* transform: translateX(12px) !important; */
 }
 
 div[class*="tooltip-"]:not([class*="button-"])::before,

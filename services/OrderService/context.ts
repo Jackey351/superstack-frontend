@@ -91,7 +91,7 @@ export const initialOrderServiceContext: IOrderServiceContext = {
   calculator: {} as ReturnType<typeof useTradeCalculator>,
   placeMarketOrder: () => Promise.resolve(undefined),
   placeLimitOrder: () => Promise.resolve(undefined),
-  placeStopLossOrder: () => Promise.resolve(undefined),
+  placeTPSLOrder: () => Promise.resolve(undefined),
   placeScaleOrder: () => Promise.resolve(undefined),
   placeTwapOrder: () => Promise.resolve(undefined),
   placePositionTPSLOrder: () => Promise.resolve(''),
@@ -99,6 +99,10 @@ export const initialOrderServiceContext: IOrderServiceContext = {
   cancelTwapOrder: () => Promise.resolve(),
   closePosition: () => Promise.resolve(undefined),
   formHandlers: {} as ReturnType<typeof useFormHandlers>,
+  isAutoBorrow: false,
+  setIsAutoBorrow: () => {},
+  isAutoRepay: false,
+  setIsAutoRepay: () => {},
 };
 
 export const OrderServiceContext = createContext<IOrderServiceContext>(

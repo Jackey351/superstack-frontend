@@ -23,9 +23,10 @@ import {
 } from '@solana/web3.js';
 import { useQuery } from '@tanstack/react-query';
 import BigNumber from 'bignumber.js';
-import { useAtom } from 'jotai';
-import { useEffect, useMemo, useState } from 'react';
+import { useSetAtom } from 'jotai';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { tokenListAtom } from '../atoms';
+import isEqual from 'lodash-es/isEqual';
 import {
   AccountToken,
   AccountTokenChain,
@@ -181,7 +182,8 @@ export function useAccountTokenList() {
 
   const { solBalance, hypeBalance, refetchSolBalance } = useBalance();
   const [tokenList, setTokenList] = useState<AccountToken[]>([]);
-  const [, setFinalTokenList] = useAtom(tokenListAtom);
+  const setFinalTokenList = useSetAtom(tokenListAtom);
+  const lastTokenListRef = useRef<AccountToken[] | null>(null);
   const [solToken, setSolToken] = useState<AccountToken>(SOL_TOKEN);
   const [solUsdcToken, setSolUsdcToken] =
     useState<AccountToken>(SOL_USDC_TOKEN);
@@ -403,6 +405,13 @@ export function useAccountTokenList() {
   }, [refetchSolTokenAccounts, refetchSolBalance]);
 
   useEffect(() => {
+    if (
+      lastTokenListRef.current &&
+      isEqual(lastTokenListRef.current, _finalTokenList)
+    ) {
+      return;
+    }
+    lastTokenListRef.current = _finalTokenList;
     setFinalTokenList(_finalTokenList);
   }, [_finalTokenList, setFinalTokenList]);
 

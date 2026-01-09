@@ -4,7 +4,7 @@ import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperli
 import { TokenChain } from '@/services/OrderService/types';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { HyperCoreMarketData } from '../hyperliquid/useQuerySpotData';
+import { HyperCoreMarketData } from '../hyperliquid/useHyperliquidSpotData';
 
 export function useCoinPrice(
   hyperliquidUserData: HyperliquidUserData | null,

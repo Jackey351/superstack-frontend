@@ -18,7 +18,7 @@ const PoolSelect = () => {
       trigger={
         <Button
           variant="secondary"
-          className="h-8 cursor-pointer gap-1 rounded-md pr-1! pl-2!"
+          className="h-8 cursor-pointer gap-1 pr-1! pl-2!"
         >
           {/* <span className="relative mr-1 flex items-center">
             {selectedPool ? (

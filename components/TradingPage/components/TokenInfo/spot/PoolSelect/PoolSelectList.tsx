@@ -27,7 +27,11 @@ const PoolSelectList: FC<{
           onClick={handleRowClick()}
         >
           <div className="flex w-full items-center justify-between gap-2">
-            <TokenInfo tokenData={spotMetaData!} poolData={row} />
+            <TokenInfo
+              tokenData={spotMetaData!}
+              poolData={row}
+              showAddToWatchlist={false}
+            />
             <PriceCol
               priceUsd={row.priceUsd}
               priceChange24h={row.priceChange}

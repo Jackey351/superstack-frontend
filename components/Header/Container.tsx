@@ -18,16 +18,22 @@ import { Button } from '../ui/button';
 import { useIsExported } from '@/context/exported';
 import { useSearchParams } from 'next/navigation';
 import LanguageMenu from '../LanguageMenu';
-import { useGeoBlocking } from '@/context/geoblocking';
-import { GeoBlockedDialog } from '../GeoBlockedDialog';
+// import { useGeoBlocking } from '@/context/geoblocking';
+// import { GeoBlockedDialog } from '../GeoBlockedDialog';
 import { useWalletConnectContext } from '../WalletConnect/context';
 import { useCWI } from '@/hooks/use-cwi';
 import { KEYBOARD_SHORTCUTS, matchesShortcut } from '@/lib/keyboard-shortcuts';
 import { useTrackerContext } from '@/context/tracker';
+import { useAtomValue } from 'jotai';
+import { marketsPathAtom } from '@/app/markets/crypto';
+import { UNIFIED_BANNER_HEIGHT } from '@/components/UnifiedModeBanner';
+import { useCrossMargin } from '@/context/crossMargin';
 
 const HeaderContainer = () => {
   const query = useSearchParams();
   const { trackerOpen, setTrackerOpen } = useTrackerContext();
+  const marketsPath = useAtomValue(marketsPathAtom);
+  const { accountMode } = useCrossMargin();
 
   // ⌘E to toggle tracker/watchlist
   useEffect(() => {
@@ -45,23 +51,30 @@ const HeaderContainer = () => {
   const isWalletConnected = !!wallet?.solanaAddress && !isOpen;
   const isMobile = useIsMobile();
   const [isExported] = useIsExported();
-  const { geoBlocked } = useGeoBlocking();
+  // const { geoBlocked } = useGeoBlocking();
   const { setIsResetOpenOnMarketsPage } = useCWI();
 
-  console.log({ geoBlocked });
+  // console.log({ geoBlocked });
 
   if (query.get('hideHeader') === 'true') {
     return null;
   }
 
+  const headerTopOffset = accountMode === 'unified' ? UNIFIED_BANNER_HEIGHT : 0;
+
   return (
     <>
       <div className="h-16 w-screen" />
-      <header className="border-dark-900 fixed top-0 right-0 left-0 z-1 flex h-16 w-screen items-center justify-between px-4">
+      <header
+        className="fixed right-0 left-0 z-1 flex h-16 w-screen items-center justify-between px-4"
+        style={{ top: headerTopOffset }}
+      >
         <div className="xs:gap-4 flex items-center gap-2 md:gap-7 md:pl-1">
           {isMobile && <MobileDrawer />}
           <Link
-            href={wallet?.isHyperliquidVaultEthereumAddress ? '/perps' : '/'}
+            href={
+              wallet?.isHyperliquidVaultEthereumAddress ? '/perps' : marketsPath
+            }
             className="hidden sm:block"
             onClick={() => {
               setIsResetOpenOnMarketsPage(true);
@@ -85,7 +98,7 @@ const HeaderContainer = () => {
                 trigger={
                   <Button
                     variant="secondary"
-                    className="flex size-9 flex-1 flex-col items-center justify-center rounded-md px-0 py-0 md:size-8"
+                    className="flex size-9 flex-1 flex-col items-center justify-center rounded-lg px-0 py-0 md:size-8"
                     asChild
                   >
                     <div className="flex size-7 items-center justify-center p-0">
@@ -97,7 +110,7 @@ const HeaderContainer = () => {
             )}
 
           {!isWalletConnected && <WalletConnect />}
-          <GeoBlockedDialog open={geoBlocked} />
+          {/* <GeoBlockedDialog open={geoBlocked} /> */}
           <LanguageMenu />
           {isWalletConnected && <ActiveWallet className="" />}
         </div>

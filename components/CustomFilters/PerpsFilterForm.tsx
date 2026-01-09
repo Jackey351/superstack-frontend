@@ -8,6 +8,7 @@ import { selectedTimeframeAtom } from '@/app/perps/components/Filters/TimeframeS
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { MarketIcon } from '@/components/MarketIcon/MarketIcon';
+import { FilterType } from './index';
 
 const DEPLOYERS = [
   { label: 'All', value: 'all' },
@@ -19,9 +20,13 @@ const DEPLOYERS = [
 ];
 const PerpsFilterForm: FC<{
   form: UseFormReturn<z.infer<typeof filterSchema>>;
-}> = ({ form }) => {
+  filterType?: Exclude<FilterType, 'spots'>;
+}> = ({ form, filterType = 'perps' }) => {
   const timeframe = useAtomValue(selectedTimeframeAtom);
   const t = useTranslations();
+
+  // Use the appropriate field prefix based on filterType
+  const fieldPrefix = filterType;
 
   return (
     <div className="flex flex-col gap-5 px-4 py-3">
@@ -32,13 +37,13 @@ const PerpsFilterForm: FC<{
         <div className="flex flex-row gap-2">
           <NumberInput
             form={form}
-            name="perps.changePercent.min"
+            name={`${fieldPrefix}.changePercent.min`}
             placeholder="Min"
             suffix="%"
           />
           <NumberInput
             form={form}
-            name="perps.changePercent.max"
+            name={`${fieldPrefix}.changePercent.max`}
             placeholder="Max"
             suffix="%"
           />
@@ -51,14 +56,14 @@ const PerpsFilterForm: FC<{
         <div className="flex flex-row gap-2">
           <NumberInput
             form={form}
-            name="perps.volumePercent.min"
+            name={`${fieldPrefix}.volumePercent.min`}
             placeholder="Min"
             suffix="$"
             min={0}
           />
           <NumberInput
             form={form}
-            name="perps.volumePercent.max"
+            name={`${fieldPrefix}.volumePercent.max`}
             placeholder="Max"
             suffix="$"
             min={0}
@@ -70,13 +75,13 @@ const PerpsFilterForm: FC<{
         <div className="flex flex-row gap-2">
           <NumberInput
             form={form}
-            name="perps.funding.min"
+            name={`${fieldPrefix}.funding.min`}
             placeholder="Min"
             suffix="%"
           />
           <NumberInput
             form={form}
-            name="perps.funding.max"
+            name={`${fieldPrefix}.funding.max`}
             placeholder="Max"
             suffix="%"
           />
@@ -87,14 +92,14 @@ const PerpsFilterForm: FC<{
         <div className="flex flex-row gap-2">
           <NumberInput
             form={form}
-            name="perps.openInterestUsd.min"
+            name={`${fieldPrefix}.openInterestUsd.min`}
             placeholder="Min"
             suffix="$"
             min={0}
           />
           <NumberInput
             form={form}
-            name="perps.openInterestUsd.max"
+            name={`${fieldPrefix}.openInterestUsd.max`}
             placeholder="Max"
             suffix="$"
             min={0}
@@ -105,15 +110,18 @@ const PerpsFilterForm: FC<{
         <div className="text-sm text-slate-100">{t('Deployer')}</div>
         <div className="grid grid-cols-3 gap-2">
           {DEPLOYERS.map((deployer) => {
-            const currentDeployer = form.watch('perps.deployer');
+            const currentDeployer = form.watch(`${fieldPrefix}.deployer`);
             return (
               <button
                 key={deployer.value}
                 type="button"
-                onClick={() => form.setValue('perps.deployer', deployer.value)}
+                onClick={() =>
+                  form.setValue(`${fieldPrefix}.deployer`, deployer.value)
+                }
                 className={cn(
                   'flex h-10 cursor-pointer items-center gap-2 rounded-[8px] border border-transparent px-2 text-sm text-slate-500 transition-colors',
-                  currentDeployer === deployer.value && 'bg-white-300',
+                  currentDeployer === deployer.value &&
+                    'bg-white-300 border-white-100 border text-slate-50',
                 )}
               >
                 {deployer.value !== 'all' && (

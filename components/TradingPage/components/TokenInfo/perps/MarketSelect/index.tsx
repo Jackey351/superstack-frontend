@@ -20,10 +20,7 @@ const MarketSelect: FC<{
       trigger={
         <Button
           variant="secondary"
-          className={cn(
-            'h-8 cursor-pointer gap-1 rounded-md pr-1! pl-2!',
-            className,
-          )}
+          className={cn('h-8 cursor-pointer gap-1 pr-1! pl-2!', className)}
         >
           <span className="relative mr-1 flex items-center">
             <MarketIcon

@@ -35,7 +35,7 @@ const lineMap = {
     color: '#868686',
   },
   [TVLineKind.TPPrice]: {
-    color: '#0092ff',
+    color: '#868686',
   },
   [TVLineKind.SLPrice]: {
     color: '#868686',

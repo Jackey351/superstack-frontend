@@ -15,7 +15,7 @@ import { useClosePosition } from './hooks/order/useClosePosition';
 import { usePlaceLimitOrder } from './hooks/order/usePlaceLimitOrder';
 import { TradeSide, TradeIntent, OrderType, TradeAction } from './types';
 import { useFormHandlers } from './hooks/useFormHandlers';
-import { usePlaceStopLossOrder } from './hooks/order/usePlaceStopLossOrder';
+import { usePlaceTPSLOrder } from './hooks/order/usePlaceTPSLOrder';
 import { useMonitorPerpsLevarageChange } from './hooks/setup/useMonitorPerpsLevarageChange';
 import { usePlaceScaleOrder } from './hooks/order/usePlaceScaleOrder';
 import { usePlaceTwapOrder } from './hooks/order/usePlaceTwapOrder';
@@ -23,6 +23,7 @@ import { useCancelTwapOrder } from './hooks/order/useCancelTwapOrder';
 import { usePlacePositionTPSLOrder } from './hooks/order/usePlacePositionTPSLOrder';
 import { useMonitorBalanceChange } from './hooks/setup/useMonitorBalanceChange';
 import { TokenParams } from './hooks/useToken/types';
+import { useCrossMargin } from '@/context/crossMargin';
 // import { useMonitorJupiterOrderTypeChange } from './hooks/setup/useMonitorJupiterOrderTypeChange';
 
 const OrderServiceProvider: FC<{
@@ -47,6 +48,9 @@ const OrderServiceProvider: FC<{
   tradeAction,
   tpsl,
 }) => {
+  const { accountMode } = useCrossMargin();
+  const [isAutoBorrow, setIsAutoBorrow] = useState(false);
+  const [isAutoRepay, setIsAutoRepay] = useState(false);
   const [orderType, setOrderType] = useState(defaultOrderType);
   const { payToken, receiveToken, baseTokenList } = useToken({
     payToken: payTokenParams,
@@ -76,6 +80,7 @@ const OrderServiceProvider: FC<{
   const placeMarketOrder = usePlaceMarketOrder({
     payToken,
     receiveToken,
+    tradingToken,
     tradeAction,
     orderType,
     form,
@@ -84,12 +89,13 @@ const OrderServiceProvider: FC<{
   const placeLimitOrder = usePlaceLimitOrder({
     payToken,
     receiveToken,
+    tradingToken,
     tradeAction,
     orderType,
     form,
   });
 
-  const placeStopLossOrder = usePlaceStopLossOrder({
+  const placeTPSLOrder = usePlaceTPSLOrder({
     token: tradingToken,
     tradeAction,
     orderType,
@@ -140,6 +146,12 @@ const OrderServiceProvider: FC<{
   useEffect(() => {
     calculatorRef.current = calculator;
   }, [calculator]);
+  useEffect(() => {
+    if (accountMode === 'basic') {
+      setIsAutoBorrow(false);
+      setIsAutoRepay(false);
+    }
+  }, [accountMode]);
 
   const values = useMemo(() => {
     return {
@@ -158,7 +170,7 @@ const OrderServiceProvider: FC<{
       calculator,
       placeMarketOrder,
       placeLimitOrder,
-      placeStopLossOrder,
+      placeTPSLOrder,
       placeScaleOrder,
       placeTwapOrder,
       placePositionTPSLOrder,
@@ -166,6 +178,10 @@ const OrderServiceProvider: FC<{
       cancelTwapOrder,
       closePosition,
       formHandlers,
+      isAutoBorrow,
+      setIsAutoBorrow,
+      isAutoRepay,
+      setIsAutoRepay,
     };
   }, [
     active,
@@ -183,11 +199,15 @@ const OrderServiceProvider: FC<{
     placeMarketOrder,
     placePositionTPSLOrder,
     placeScaleOrder,
-    placeStopLossOrder,
+    placeTPSLOrder,
     placeTwapOrder,
     receiveToken,
     tradeAction,
     tradingToken,
+    isAutoBorrow,
+    setIsAutoBorrow,
+    isAutoRepay,
+    setIsAutoRepay,
   ]);
 
   return (

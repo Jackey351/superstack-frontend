@@ -150,7 +150,7 @@ export const PnlRow = ({
               {type !== 'vaultsAccount' && (
                 <PNLShare
                   trigger={
-                    <ShareIcon className="hover:text-blue size-5 cursor-pointer text-slate-500 transition-colors duration-200 hover:brightness-120" />
+                    <ShareIcon className="size-5 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50 hover:brightness-120" />
                   }
                   open={pnlShareModalOpen}
                   onOpenChange={(isOpen) => {
@@ -256,7 +256,7 @@ export const AmountWithButtonRow = ({
               {onButtonClick && (
                 <button
                   onClick={onButtonClick}
-                  className="bg-blue/15 text-blue border-blue/5 hover:bg-blue/25 hover:border-blue/10 rounded-md border px-3 py-1 text-sm font-medium transition-all duration-200"
+                  className="bg-brand-primary/15 text-brand-primary border-brand-primary/5 hover:bg-brand-primary/25 hover:border-brand-primary/10 rounded-md border px-3 py-1 text-sm font-medium transition-all duration-200"
                 >
                   {buttonLabel}
                 </button>

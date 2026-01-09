@@ -29,7 +29,7 @@ export const settingsOverrides: Partial<WidgetOverrides> = {
   'mainSeriesProperties.line': LineStyle.Solid,
   'mainSeriesProperties.lineStyle.colorType': 'solid',
   'mainSeriesProperties.lineStyle.linewidth': 2,
-  'mainSeriesProperties.lineStyle.color': '#0099ff',
+  'mainSeriesProperties.lineStyle.color': '#007BFF',
 
   // Grid settings
   'paneProperties.vertGridProperties.color': '#FFFFFF0A',
@@ -37,9 +37,9 @@ export const settingsOverrides: Partial<WidgetOverrides> = {
   'paneProperties.topMargin': 30,
 
   // Background
-  'paneProperties.background': '#12141C',
-  'paneProperties.backgroundGradientStartColor': '#12141C',
-  'paneProperties.backgroundGradientEndColor': '#12141C',
+  'paneProperties.background': '#14151B',
+  'paneProperties.backgroundGradientStartColor': '#14151B',
+  'paneProperties.backgroundGradientEndColor': '#14151B',
 
   // Separator
   'paneProperties.separatorColor': '#3B4250',

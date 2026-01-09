@@ -40,15 +40,17 @@ const TokenShareContent: FC<{
   return (
     <DialogContent
       className={cn(
-        'bg-white-100 border-white-100 flex w-[360px]! flex-col items-center justify-center gap-2 border px-0 pt-3 pb-0 backdrop-blur-[50px] [&>button]:top-6!',
+        'bg-white-100 border-white-100 flex w-[360px]! flex-col items-center justify-center gap-2 border px-0 pt-1 pb-0 backdrop-blur-[50px] [&>button]:top-5!',
       )}
       style={{
         backgroundImage: dominantColor,
       }}
     >
-      <DialogHeader className="w-full text-left">
-        <DialogTitle className="px-4 pt-1 text-left text-lg font-normal">
-          {t('Share Market')}
+      <DialogHeader className="border-white-200 flex h-[48px] w-full justify-center border-b">
+        <DialogTitle className="relative flex w-full items-center justify-center">
+          <span className="mx-auto text-base font-normal">
+            {t('Share Market')}
+          </span>
         </DialogTitle>
       </DialogHeader>
       <div

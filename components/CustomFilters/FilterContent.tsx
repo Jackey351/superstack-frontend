@@ -16,13 +16,14 @@ import { Form } from '@/components/ui/form';
 import { useFilterCustom } from './atoms';
 import PerpsFilterForm from './PerpsFilterForm';
 import { cloneDeep } from 'lodash-es';
+import { FilterType } from './index';
 
 const FilterContent: FC<{
   setOpen: (open: boolean) => void;
   diff: number;
   form: UseFormReturn<z.infer<typeof filterSchema>>;
-  perps?: boolean;
-}> = ({ setOpen, diff, form, perps }) => {
+  filterType: FilterType;
+}> = ({ setOpen, diff, form, filterType }) => {
   const [, setFilterCustom] = useFilterCustom();
 
   const handleApply = useCallback(
@@ -40,8 +41,10 @@ const FilterContent: FC<{
     (e: React.MouseEvent<HTMLButtonElement>) => {
       e.preventDefault();
       form.reset(defaultValues);
+      setFilterCustom(cloneDeep(defaultValues));
+      setOpen(false);
     },
-    [form],
+    [form, setFilterCustom, setOpen],
   );
 
   return (
@@ -52,7 +55,15 @@ const FilterContent: FC<{
             <div className="flex items-center justify-center gap-2">
               <ListFilter className="size-4 flex-shrink-0" />
               <span className="mt-0.5 font-normal">
-                {perps ? 'Perps Filter' : 'Filter'}
+                {filterType === 'perps'
+                  ? 'Perps Filter'
+                  : filterType === 'stocks'
+                    ? 'Stocks Filter'
+                    : filterType === 'commodities'
+                      ? 'Commodities Filter'
+                      : filterType === 'forex'
+                        ? 'Forex Filter'
+                        : 'Filter'}
               </span>
               {diff > 0 && (
                 <span className="bg-brand-primary/80 flex size-4 items-center justify-center rounded-xs text-xs font-medium">
@@ -68,10 +79,10 @@ const FilterContent: FC<{
         <div className="flex h-full flex-col overflow-auto">
           <Form {...form}>
             <form className="flex flex-1 flex-col overflow-y-auto">
-              {perps ? (
-                <PerpsFilterForm form={form} />
-              ) : (
+              {filterType === 'spots' ? (
                 <SpotFilterForm form={form} />
+              ) : (
+                <PerpsFilterForm form={form} filterType={filterType} />
               )}
             </form>
           </Form>

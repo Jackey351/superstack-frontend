@@ -26,7 +26,7 @@ const SearchResultVault = () => {
   }
 
   return (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto">
+    <div className="flex h-full flex-col overflow-y-auto">
       <div className="flex h-full flex-col">
         {/* <div className="flex items-center gap-2 px-3">
           <div onClick={() => navigate('/search/all')}>

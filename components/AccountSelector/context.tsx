@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { useActiveWallet } from '@/context/wallet';
 import { useTranslations } from 'next-intl';
 import { Network } from 'superstack-wallet-sdk';
+import { useCrossMargin } from '@/context/crossMargin';
 
 export enum AccountMode {
   BASIC = 'basic',
@@ -61,12 +62,16 @@ export const AccountSelectorProvider: FC<{
   const [mode, setMode] = useState<AccountMode | null>(null);
   const [accountName, setAccountName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const { isCrossMarginEnabled, setAccountMode } = useCrossMargin();
+
   const [currentStep, setCurrentStep] = useState<CreateAccountStep>(
-    CreateAccountStep.SET_ACCOUNT_NAME,
+    isCrossMarginEnabled
+      ? CreateAccountStep.SELECT_MODE
+      : CreateAccountStep.SET_ACCOUNT_NAME,
   );
 
   const onSubmit = useCallback(async () => {
-    if (!wallet?.solanaAddress) {
+    if (!wallet?.ethereumAddress) {
       return;
     }
     setIsLoading(true);
@@ -84,18 +89,20 @@ export const AccountSelectorProvider: FC<{
             wallet.network === Network.Ethereum &&
             wallet.wallet_set.startsWith('Secondary-'),
         )?.address;
+
         if (account) {
           setWallet({
             ethereumAddress: account,
           });
-          toast.success(t('switch_to_account', { accountName }), {
-            id: loadingToast,
-          });
-        } else {
-          toast.success(t('account_created', { accountName }), {
-            id: loadingToast,
-          });
         }
+        if (mode === AccountMode.UNIFIED) {
+          setAccountMode('unified');
+        } else {
+          setAccountMode('basic');
+        }
+        toast.success(t('account_created', { accountName }), {
+          id: loadingToast,
+        });
       }, 200);
     } catch (error) {
       console.error(error);
@@ -109,21 +116,27 @@ export const AccountSelectorProvider: FC<{
     }
   }, [
     accountName,
+    mode,
+    setAccountMode,
     setOpen,
     setWallet,
     t,
-    wallet?.solanaAddress,
+    wallet?.ethereumAddress,
     wallet?.walletAPI,
   ]);
 
   useEffect(() => {
     if (!open) {
       setIsLoading(false);
-      setCurrentStep(CreateAccountStep.SET_ACCOUNT_NAME);
+      if (isCrossMarginEnabled) {
+        setCurrentStep(CreateAccountStep.SELECT_MODE);
+      } else {
+        setCurrentStep(CreateAccountStep.SET_ACCOUNT_NAME);
+      }
       setMode(null);
       setAccountName('');
     }
-  }, [open]);
+  }, [open, isCrossMarginEnabled]);
 
   return (
     <AccountSelectorContext.Provider

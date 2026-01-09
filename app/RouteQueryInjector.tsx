@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams, useRouter } from 'next/navigation';
-import { useAtom } from 'jotai';
+import { useAtom, useSetAtom } from 'jotai';
 import { reflinkCodeAtom } from '@/context/referral';
+import { marketsPathAtom } from '@/app/markets/crypto';
 
 export default function RouteQueryInjector() {
   const pathname = usePathname();
@@ -11,6 +12,7 @@ export default function RouteQueryInjector() {
   const router = useRouter();
   const handlingRef = useRef(false);
   const [reflinkCode, setReflinkCode] = useAtom(reflinkCodeAtom);
+  const setMarketsPath = useSetAtom(marketsPathAtom);
   // const [, setIsNoRendering] = useAtom(isNoRenderingAtom);
 
   const isInitialMount = useRef(true);
@@ -62,10 +64,13 @@ export default function RouteQueryInjector() {
       pathname.startsWith('/spot/') ||
       pathname.startsWith('/perps/')
     ) {
-      // updateCWI({ extra: { ...extra, lastVisitedMarket: pathname } });
       localStorage.setItem('lastVisitedMarket', pathname);
     }
-  }, [pathname]);
+    if (pathname.startsWith('/markets/')) {
+      localStorage.setItem('lastVisitedMarketsTable', pathname);
+      setMarketsPath(pathname);
+    }
+  }, [pathname, setMarketsPath]);
 
   useEffect(() => {
     if (!reflinkCode) {

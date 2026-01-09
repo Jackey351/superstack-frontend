@@ -1,10 +1,10 @@
-import MarketsPage from '@/app/markets';
+import MarketsPage from '@/app/markets/crypto';
 import {
   defaultSpotColumnStates,
   defaultPerpsColumnStates,
   getInitialSpotData,
   getInitialPerpsData,
-} from '@/app/page';
+} from '@/app/markets/crypto/page';
 import { getServerCookie } from '@/lib/serverCookies';
 
 export default async function ReflinkRedirectPage() {

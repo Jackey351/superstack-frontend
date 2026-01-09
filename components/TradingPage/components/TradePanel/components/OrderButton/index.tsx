@@ -10,6 +10,7 @@ import { useButtonStatus } from './useButtonStatus';
 import { useIsExported } from '@/context/exported';
 import Tooltip from '@/components/Tooltip';
 import { useTradingPageContext } from '@/components/TradingPage/context';
+import { OrderStepError } from '@/services/OrderService/hooks/order/processOrder';
 
 const OrderButton: FC<{
   className?: string;
@@ -18,11 +19,11 @@ const OrderButton: FC<{
   const t = useTranslations();
   const [isMounted, setIsMounted] = useState(false);
   const { wallet, connect } = useActiveWallet();
-  const { setCurrentBaseToken } = useTradingPageContext();
+  const { setCurrentBaseTokenForOpenPosition } = useTradingPageContext();
   const {
     placeMarketOrder,
     placeLimitOrder,
-    placeStopLossOrder,
+    placeTPSLOrder,
     placeScaleOrder,
     placeTwapOrder,
     orderType,
@@ -56,12 +57,11 @@ const OrderButton: FC<{
             await placeMarketOrder();
             break;
           }
-          case OrderType.STOP_MARKET: {
-            await placeStopLossOrder();
-            break;
-          }
-          case OrderType.STOP_LIMIT: {
-            await placeStopLossOrder();
+          case OrderType.STOP_MARKET:
+          case OrderType.TAKE_PROFIT_MARKET:
+          case OrderType.STOP_LIMIT:
+          case OrderType.TAKE_PROFIT_LIMIT: {
+            await placeTPSLOrder();
             break;
           }
           case OrderType.SCALE: {
@@ -90,10 +90,11 @@ const OrderButton: FC<{
             (error as Error)?.message || String(error) || 'Transaction failed',
           );
         }, 0);
-        setCurrentBaseToken(
-          tradingToken.chain,
-          tradingToken.availableBasePayTokens[0],
-        );
+        if (error instanceof OrderStepError && error.step === 3) {
+          setCurrentBaseTokenForOpenPosition(
+            tradingToken.availableBasePayTokens[0],
+          );
+        }
       } finally {
         setLoading(false);
       }
@@ -103,13 +104,12 @@ const OrderButton: FC<{
       placeLimitOrder,
       placeMarketOrder,
       placeScaleOrder,
-      placeStopLossOrder,
+      placeTPSLOrder,
       placeTwapOrder,
-      setCurrentBaseToken,
+      setCurrentBaseTokenForOpenPosition,
       connect,
       setLoading,
       tradingToken.availableBasePayTokens,
-      tradingToken.chain,
       wallet?.solanaAddress,
       isOpenPosition,
       calculator,
@@ -135,7 +135,7 @@ const OrderButton: FC<{
                 variant="default"
                 disabled
                 className={cn(
-                  'h-12 w-full rounded-md bg-white/8 py-0 text-base font-medium text-slate-300 md:h-9 md:text-sm',
+                  'h-12 w-full bg-white/8 py-0 text-base font-medium text-slate-300 md:h-9 md:text-sm',
                   className,
                 )}
               >
@@ -158,7 +158,7 @@ const OrderButton: FC<{
           onClick={handleClick}
           variant={buttonVariant}
           className={cn(
-            'h-12 w-full rounded-md py-0 text-base font-medium text-black md:h-9 md:text-sm',
+            'h-12 w-full py-0 text-base font-medium text-black md:h-9 md:text-sm',
             disabled && 'opacity-50',
             className,
           )}
@@ -172,7 +172,7 @@ const OrderButton: FC<{
           onClick={handleClick}
           variant="default"
           className={cn(
-            'h-12 w-full rounded-md py-0 text-base font-medium text-white md:h-9 md:text-sm',
+            'h-12 w-full py-0 text-base font-medium text-white md:h-9 md:text-sm',
             className,
           )}
         >

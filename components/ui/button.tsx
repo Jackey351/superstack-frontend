@@ -5,7 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  "cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
@@ -17,9 +17,9 @@ const buttonVariants = cva(
         grayText: `bg-inherit px-0! py-0! text-slate-500 shadow-none hover:text-slate-50 hover:bg-inherit disabled:cursor-not-allowed [&&_svg:not([class*='text-'])]:text-slate-500 [&&:hover_svg:not([class*='text-'])]:text-slate-50`,
         green:
           'bg-green-100/90 text-background shadow-xs hover:bg-green-100 disabled:cursor-not-allowed',
-        blue: 'bg-blue/15 text-blue shadow-xs hover:bg-blue/25 disabled:cursor-not-allowed border border-blue/5 hover:border-blue/10',
+        blue: 'bg-brand-primary/15 text-brand-primary shadow-xs hover:bg-brand-primary/25 disabled:cursor-not-allowed border border-brand-primary/5 hover:border-brand-primary/10',
         default:
-          'bg-brand-primary/75 text-slate-50 shadow-xs hover:bg-brand-primary/90 disabled:bg-opacity-50 disabled:cursor-not-allowed',
+          'bg-brand-primary/80 text-slate-50 shadow-xs hover:bg-brand-primary/90 disabled:bg-opacity-50 disabled:cursor-not-allowed',
         destructive:
           'bg-red-500/10 border border-red-500/5 text-red-500 shadow-xs hover:bg-red-500/15 hover:border-red-500/10 disabled:cursor-not-allowed',
         outline:
@@ -27,15 +27,15 @@ const buttonVariants = cva(
         secondary:
           'bg-white-300 border border-white-100 text-secondary-foreground shadow-xs hover:bg-white/8 hover:border-white-100 disabled:cursor-not-allowed',
         ghost:
-          'hover:bg-white-100 hover:text-accent-foreground dark:hover:bg-white-100 disabled:cursor-not-allowed',
+          'border border-transparent hover:bg-white-100 hover:text-accent-foreground dark:hover:bg-white-100 disabled:cursor-not-allowed',
         link: 'text-primary underline-offset-4 hover:underline disabled:cursor-not-allowed',
         text: `p-0! h-[unset]! text-brand-primary hover:brightness-120 disabled:text-slate-500 disabled:opacity-50 disabled:cursor-not-allowed [&&_svg:not([class*='text-'])]:text-brand-primary`,
         icon: 'bg-transparent border-none px-0! py-0! has-[>svg]:px-0!',
       },
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',
-        sm: 'h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5',
-        lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
+        sm: 'h-8 rounded-lg gap-1.5 px-3 has-[>svg]:px-2.5',
+        lg: 'h-10 rounded-lg px-6 has-[>svg]:px-4',
         icon: 'size-9',
       },
     },

@@ -1,5 +1,5 @@
-import { useQueryCrossMarginGeneralInfo } from '@/app/credit/hooks/useQueryCrossMarginGeneralInfo';
-import { useQueryCrossMarginOpenPositions } from '@/app/credit/hooks/useQueryCrossMarginOpenPositions';
+import { useQueryCrossMarginGeneralInfo } from '@/app/margin/hooks/useQueryCrossMarginGeneralInfo';
+import { useQueryCrossMarginOpenPositions } from '@/app/margin/hooks/useQueryCrossMarginOpenPositions';
 import { getLTVStatus } from '@/lib/ltvStatus';
 import { useQuery } from '@tanstack/react-query';
 import { useAtomValue, useSetAtom } from 'jotai';

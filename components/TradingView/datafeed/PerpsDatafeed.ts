@@ -12,19 +12,13 @@ import { Datafeed } from './Datafeed';
 import { CandleSnapshotParameters } from '@nktkas/hyperliquid';
 import { fetchCandleData } from '@/api/perps';
 import { TickCandleAggregator } from './TickCandleAggregator';
-import { fetchTradeIndicators } from '@/api/spotDetail';
-import { formatNumber } from '@/components/DisplayNumber';
-import { formatUnderlinedString } from '@/lib/utils';
 
 export interface PerpsDatefeedConfig {
-  walletAddress: string;
-  symbol: string;
+  tokenId: string;
   displaySymbol?: string;
-  address: string;
   marketName: string;
+  type: 'perp';
   sizeDecimals: number;
-  type: 'spot' | 'perp';
-  chain: 'solana' | 'hyperevm' | 'hypercore';
 }
 
 export class PerpsDatefeed extends Datafeed<
@@ -66,7 +60,7 @@ export class PerpsDatefeed extends Datafeed<
           params.interval === '30s'
         ) {
           return fetchCandleData(
-            params.config.address,
+            params.config.tokenId,
             params.interval as CandleSnapshotParameters['interval'],
             // params.start_time * 1000,
             0,
@@ -96,7 +90,7 @@ export class PerpsDatefeed extends Datafeed<
         }
         return hyperliquidService.tradingView
           .getBars(
-            params.config.address,
+            params.config.tokenId,
             params.interval as CandleSnapshotParameters['interval'],
             params.start_time * 1000,
             params.end_time * 1000,
@@ -202,7 +196,7 @@ export class PerpsDatefeed extends Datafeed<
           ]);
         }
         const subscription = await hyperliquidService.subscribeToTrades(
-          decodeURIComponent(params.config.symbol),
+          decodeURIComponent(params.config.tokenId),
           (orderBook) => {
             agg.push(orderBook);
           },
@@ -287,7 +281,7 @@ export class PerpsDatefeed extends Datafeed<
         config: PerpsDatefeedConfig,
         resolution: ResolutionString,
       ) => {
-        return `${config.address}-${config.marketName}-${resolution}`;
+        return `${config.tokenId}-${config.marketName}-${resolution}`;
       },
     });
   }
@@ -298,9 +292,9 @@ export class PerpsDatefeed extends Datafeed<
   ) {
     setTimeout(() => {
       onSymbolResolvedCallback({
-        ticker: this.config.symbol,
-        name: this.config.symbol,
-        description: this.config.displaySymbol ?? this.config.symbol,
+        ticker: this.config.tokenId,
+        name: this.config.tokenId,
+        description: this.config.displaySymbol ?? this.config.tokenId,
         type: 'crypto',
         session: '24x7',
         timezone: 'Etc/UTC',
@@ -345,58 +339,48 @@ export class PerpsDatefeed extends Datafeed<
     onDataCallback: GetMarksCallback<Mark>,
     _resolution: ResolutionString,
   ) {
-    console.log('getMarks: ', from, to);
-    if (!this.config.walletAddress) {
+    if (!this.walletAddress) {
       onDataCallback([]);
       return;
     }
-    fetchTradeIndicators({
-      token_mint: this.config.address,
-      wallet_address: this.config.walletAddress,
-      start_time: from,
-      end_time: to,
-      chain: this.config.chain,
-      type: this.config.type,
-    }).then((res) => {
-      const pills = res.pills
-        .sort((a, b) => b.timestamp - a.timestamp)
-        .map((i) => {
-          const mark: Mark = {
-            id: i.timestamp,
-            time: i.timestamp,
-            color:
-              i.action === 'open_long' || i.action === 'close_short'
-                ? {
-                    background: '#00B271CC',
-                    border: '#00B271',
-                  }
-                : {
-                    background: '#E23658CC',
-                    border: '#E23658',
-                  },
-            // $${numbro(
-            //   i.amount_usd,
-            // ).format({
-            //   thousandSeparated: true,
-            //   mantissa: 2,
-            // })}
-            text: `${formatUnderlinedString(i.action)} at ${formatNumber({
-              amount: i.price_usd,
-              output: 'currency',
-            })}`,
-            label:
-              i.action === 'open_long' || i.action === 'close_short'
-                ? 'B'
-                : 'S',
-            labelFontColor: 'white',
-            minSize: 20,
-            borderWidth: 0,
-            hoveredBorderWidth: 0,
-          };
-          return mark;
-        });
-      console.log(pills);
-      onDataCallback(pills);
-    });
+    hyperliquidService.infoClient
+      .userFillsByTime({
+        aggregateByTime: true,
+        endTime: to * 1000,
+        startTime: from * 1000,
+        user: this.walletAddress as `0x${string}`,
+      })
+      .then((res) => {
+        const marks: Mark[] = (res ?? [])
+          .filter((i) => i.coin === this.config.tokenId)
+          .map((i) => {
+            return {
+              id: i.hash,
+              time: i.time / 1000,
+              color:
+                i.side === 'B'
+                  ? {
+                      background: '#00B271CC',
+                      border: '#00B271',
+                    }
+                  : {
+                      background: '#E23658CC',
+                      border: '#E23658',
+                    },
+              text: `${i.dir} at ${i.px}`,
+              label: i.side === 'B' ? 'B' : 'S',
+              labelFontColor: 'white',
+              minSize: 20,
+              borderWidth: 0,
+              hoveredBorderWidth: 0,
+            };
+          })
+          .sort((a, b) => b.time - a.time);
+        onDataCallback(marks);
+      })
+      .catch((err) => {
+        console.error('Error fetching marks: ', err);
+        onDataCallback([]);
+      });
   }
 }

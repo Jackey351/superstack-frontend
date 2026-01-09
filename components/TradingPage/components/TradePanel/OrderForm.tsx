@@ -13,14 +13,15 @@ import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import { useSendPriceChangeEventToTV } from '@/components/TradingView/hooks/useSendPriceChangeEventToTV';
 import { useReceivePriceChangeEventFromTV } from '@/components/TradingView/hooks/useReceivePriceChangeEventFromTV';
 import TPSL from './components/TPSL';
-import StopLossTriggerPriceInput from './components/PriceInput/StopLossTriggerPriceInput';
-import StopLossPriceInput from './components/PriceInput/StopLossPriceInput';
+import TPSLTriggerPriceInput from './components/PriceInput/TPSLTriggerPriceInput';
+import TPSLPriceInput from './components/PriceInput/TPSLPriceInput';
 import ReduceOnly from './components/ReduceOnly';
 import HyperScale from './components/HyperScale';
 import HyperTWAP from './components/HyperTWAP';
 import TIFSelect from './components/TIFSelect';
 import PerpsPayAmountInput from './components/PayAmountInput/PerpsPayAmountInput';
 import BasePayTokenSelect from './components/BasePayTokenSelect';
+import CrossMarginControl from './components/CrossMarginControl';
 
 const OrderForm: FC<{
   form: UseFormReturn<z.infer<typeof orderSchema>>;
@@ -58,20 +59,46 @@ const OrderForm: FC<{
       validator={tradingToken.validators.price}
     />
   );
-  const stopLossTriggerPriceInput = (
-    <StopLossTriggerPriceInput
+  const tpslTriggerPriceInput = (
+    <TPSLTriggerPriceInput
       form={form}
-      onClickMid={formHandlers.handleResetToMidStopLossTriggerPrice}
+      onClickMid={formHandlers.handleResetToMidTPSLTriggerPrice(
+        [OrderType.STOP_MARKET, OrderType.STOP_LIMIT].includes(orderType)
+          ? 'sl'
+          : 'tp',
+      )}
       validator={tradingToken.validators.price}
-      onStopLossTriggerPriceChange={calculator.handleStopLossTriggerPriceChange}
+      onTPSLTriggerPriceChange={
+        [OrderType.STOP_MARKET, OrderType.STOP_LIMIT].includes(orderType)
+          ? calculator.handleStopLossTriggerPriceChange
+          : calculator.handleTakeProfitTriggerPriceChange
+      }
+      mode={
+        [OrderType.STOP_MARKET, OrderType.STOP_LIMIT].includes(orderType)
+          ? 'sl'
+          : 'tp'
+      }
     />
   );
-  const stopLossPriceInput = (
-    <StopLossPriceInput
+  const tpslPriceInput = (
+    <TPSLPriceInput
       form={form}
-      onClickMid={formHandlers.handleResetToMidStopLossPrice}
+      onClickMid={formHandlers.handleResetToMidTPSLPrice(
+        [OrderType.STOP_MARKET, OrderType.STOP_LIMIT].includes(orderType)
+          ? 'sl'
+          : 'tp',
+      )}
       validator={tradingToken.validators.price}
-      onStopLossPriceChange={calculator.handleStopLossPriceChange}
+      onTPSLPriceChange={
+        [OrderType.STOP_MARKET, OrderType.STOP_LIMIT].includes(orderType)
+          ? calculator.handleStopLossPriceChange
+          : calculator.handleTakeProfitPriceChange
+      }
+      mode={
+        [OrderType.STOP_MARKET, OrderType.STOP_LIMIT].includes(orderType)
+          ? 'sl'
+          : 'tp'
+      }
     />
   );
   const tpsl = (
@@ -95,6 +122,7 @@ const OrderForm: FC<{
   const hyperScale = <HyperScale form={form} />;
   const hyperTWAP = <HyperTWAP form={form} />;
   const basePayTokenSelect = <BasePayTokenSelect />;
+  const crossMarginControl = <CrossMarginControl />;
 
   return (
     <div className="flex flex-col gap-3 px-3 pt-3 pb-[41px]">
@@ -103,8 +131,11 @@ const OrderForm: FC<{
           case OrderType.MARKET: {
             return (
               <>
-                {basePayTokenSelect}
-                {payAmountInput}
+                <div className="flex flex-col gap-3">
+                  {basePayTokenSelect}
+                  {crossMarginControl}
+                  {payAmountInput}
+                </div>
                 {tradingToken.reduceOnlyAvailable &&
                   isOpenPosition &&
                   reduceOnly}
@@ -115,8 +146,9 @@ const OrderForm: FC<{
           case OrderType.LIMIT: {
             return (
               <>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
+                  {crossMarginControl}
                   {limitPriceInput}
                   {payAmountInput}
                 </div>
@@ -130,12 +162,14 @@ const OrderForm: FC<{
               </>
             );
           }
-          case OrderType.STOP_MARKET: {
+          case OrderType.STOP_MARKET:
+          case OrderType.TAKE_PROFIT_MARKET: {
             return (
               <>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
-                  {stopLossTriggerPriceInput}
+                  {crossMarginControl}
+                  {tpslTriggerPriceInput}
                   {payAmountInput}
                 </div>
                 {/* {token.maxLeverage > 0 && leverage} */}
@@ -143,13 +177,15 @@ const OrderForm: FC<{
               </>
             );
           }
-          case OrderType.STOP_LIMIT: {
+          case OrderType.STOP_LIMIT:
+          case OrderType.TAKE_PROFIT_LIMIT: {
             return (
               <>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                   {basePayTokenSelect}
-                  {stopLossTriggerPriceInput}
-                  {stopLossPriceInput}
+                  {crossMarginControl}
+                  {tpslTriggerPriceInput}
+                  {tpslPriceInput}
                   {payAmountInput}
                 </div>
                 {/* {token.maxLeverage > 0 && leverage} */}
@@ -160,8 +196,11 @@ const OrderForm: FC<{
           case OrderType.SCALE: {
             return (
               <>
-                {basePayTokenSelect}
-                {payAmountInput}
+                <div className="flex flex-col gap-3">
+                  {basePayTokenSelect}
+                  {crossMarginControl}
+                  {payAmountInput}
+                </div>
                 {hyperScale}
                 {/* {token.maxLeverage > 0 && leverage} */}
                 <div className="flex items-center justify-between gap-2">
@@ -174,8 +213,11 @@ const OrderForm: FC<{
           case OrderType.TWAP: {
             return (
               <>
-                {basePayTokenSelect}
-                {payAmountInput}
+                <div className="flex flex-col gap-3">
+                  {basePayTokenSelect}
+                  {crossMarginControl}
+                  {payAmountInput}
+                </div>
                 {hyperTWAP}
                 {/* {token.maxLeverage > 0 && leverage} */}
                 {tradingToken.reduceOnlyAvailable && reduceOnly}

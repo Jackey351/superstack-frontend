@@ -20,7 +20,7 @@ export default function GlobalError({
         <div className="flex min-h-screen flex-col items-center justify-center">
           <h2 className="mb-4 text-xl font-semibold">Something went wrong!</h2>
           <button
-            className="rounded bg-blue-500 px-4 py-2 text-white"
+            className="bg-brand-primary rounded px-4 py-2 text-white"
             onClick={() => reset()}
           >
             Try again

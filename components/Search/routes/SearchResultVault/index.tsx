@@ -12,7 +12,9 @@ import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 const SearchResultPerps = () => {
   // const navigate = useNavigate();
-  const { searchResult, cryptoSubMode, setCryptoSubMode } = useSearchContext();
+
+  const { mode, searchResult, cryptoSubMode, setCryptoSubMode } =
+    useSearchContext();
   const {
     highlightedRowIndex,
     highlightedType,
@@ -23,6 +25,7 @@ const SearchResultPerps = () => {
     perpsData: searchResult.crypto.perpsData,
     poolsData: [],
     vaultsData: [],
+    mode,
   });
 
   const currentData =
@@ -37,9 +40,9 @@ const SearchResultPerps = () => {
   }
 
   return (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto">
+    <div className="flex h-full flex-col overflow-y-auto">
       {/* Spot/Perps Toggle */}
-      <div className="flex justify-start px-4 pt-2">
+      <div className="border-white-100 flex justify-start border-b px-4 py-2">
         <SpotPerpsToggle mode={cryptoSubMode} onChange={setCryptoSubMode} />
       </div>
 

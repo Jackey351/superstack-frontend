@@ -4,6 +4,8 @@ import { TokenView } from '../../types';
 import { useCallback } from 'react';
 import { collectHyperliquidBalance } from '../bridge/collectHyperliquidBalance';
 import { useTranslations } from 'next-intl';
+import { CollectBalanceError } from './processOrder';
+import { processHyperliquidError } from '@/lib/processHyperliquidError';
 
 export function useCollectHyperliquidBalance({
   payToken,
@@ -19,9 +21,14 @@ export function useCollectHyperliquidBalance({
 
   const handleCollectHyperliquidBalance = useCallback(() => {
     if (!wallet?.ethereumAddress) {
-      throw new Error('Wallet not connected');
+      throw new CollectBalanceError('Wallet not connected');
     }
-    if (payToken.chain === receiveToken.chain) {
+    if (
+      payToken.chain === receiveToken.chain ||
+      ![BaseToken.HyperPerpsUSDC, BaseToken.HyperSpotUSDC].includes(
+        payToken.id as BaseToken,
+      )
+    ) {
       return {
         disabled: true,
         step: () => Promise.resolve(),
@@ -34,12 +41,14 @@ export function useCollectHyperliquidBalance({
         if (receiveToken.chain === TokenChain.HyperCore) {
           return {
             disabled: false,
-            step: () =>
-              collectHyperliquidBalance({
+            step: async () => {
+              const res = await collectHyperliquidBalance({
                 walletAddress: wallet.ethereumAddress,
                 direction: 'toSpot',
                 amount: formValues.core.pay.amountInNative,
-              }),
+              });
+              processHyperliquidError(res, CollectBalanceError);
+            },
             toastMessage: t('converting_to', {
               receiveToken: BaseToken.HyperSpotUSDC,
             }),
@@ -58,12 +67,14 @@ export function useCollectHyperliquidBalance({
         ) {
           return {
             disabled: false,
-            step: () =>
-              collectHyperliquidBalance({
+            step: async () => {
+              const res = await collectHyperliquidBalance({
                 walletAddress: wallet.ethereumAddress,
                 direction: 'toPerps',
                 amount: formValues.core.pay.marginInNative,
-              }),
+              });
+              processHyperliquidError(res, CollectBalanceError);
+            },
             toastMessage: t('converting_to', {
               receiveToken: BaseToken.HyperPerpsUSDC,
             }),
@@ -84,6 +95,7 @@ export function useCollectHyperliquidBalance({
       }
     }
   }, [
+    payToken.id,
     wallet?.ethereumAddress,
     payToken.chain,
     receiveToken.chain,

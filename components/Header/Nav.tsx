@@ -1,4 +1,5 @@
 import { portfolioTabAtom } from '@/app/portfolio/components/PortfolioPage';
+import { marketsPathAtom } from '@/app/markets/crypto';
 import { cn } from '@/lib/utils';
 import { useActiveWallet } from '@/context/wallet';
 import { useAtomValue } from 'jotai';
@@ -42,24 +43,19 @@ const Nav: FC<{
   const isMobile = useIsMobile();
   const { isResetOpenOnMarketsPage, setIsResetOpenOnMarketsPage } = useCWI();
   const portfolioTab = useAtomValue(portfolioTabAtom);
+  const marketsPath = useAtomValue(marketsPathAtom);
   const linkClassName =
     'text-left text-slate-500 transition-colors duration-200 hover:text-slate-50 cursor-pointer';
+
+  const marketsHref = pathname.startsWith('/markets/') ? pathname : marketsPath;
 
   const navItems = useMemo<NavItem[]>(() => {
     return [
       {
-        name: t('spot_crypto'),
-        href: '/',
+        name: t('Markets'),
+        href: marketsHref,
         visible: !wallet || !wallet?.isHyperliquidVaultEthereumAddress,
         authRequired: false,
-        highlightWhenExactMatch: true,
-      },
-      {
-        name: t('Stocks'),
-        href: '/stocks',
-        visible: !wallet || !wallet?.isHyperliquidVaultEthereumAddress,
-        authRequired: false,
-        highlightWhenExactMatch: true,
       },
       {
         name: t('balance_page_title'),
@@ -104,7 +100,7 @@ const Nav: FC<{
       //   authRequired: true,
       // },
     ];
-  }, [isMobile, portfolioTab, setTrackerOpen, t, wallet]);
+  }, [isMobile, marketsHref, portfolioTab, setTrackerOpen, t, wallet]);
   const dropdownNavItems = useMemo<NavItem[]>(() => {
     return [
       {
@@ -113,12 +109,12 @@ const Nav: FC<{
         visible: !wallet || !!wallet?.isHyperliquidMainEthereumAddress,
         authRequired: true,
       },
-      // {
-      //   name: t('API'),
-      //   href: '/api',
-      //   visible: !wallet || !!wallet?.isHyperliquidMainEthereumAddress,
-      //   authRequired: false,
-      // },
+      {
+        name: t('API'),
+        href: '/api',
+        visible: !wallet || !!wallet?.isHyperliquidMainEthereumAddress,
+        authRequired: false,
+      },
       {
         name: t('Docs'),
         href: 'https://docs.superstack.xyz/',
@@ -146,7 +142,7 @@ const Nav: FC<{
         onLinkClick?.();
         onClick?.();
         setDropdownNavOpen(false);
-        if (href === '/') {
+        if (href === '/markets' || href?.startsWith('/markets/')) {
           setIsResetOpenOnMarketsPage(true);
         }
       },
@@ -170,6 +166,20 @@ const Nav: FC<{
           );
         }
 
+        const isActive =
+          item.name === t('Markets')
+            ? pathname.startsWith('/markets')
+            : (pathname === '/' && !isOpenOnMarketsPage
+                ? lastVisitedMarket?.includes(item.href)
+                : pathname.includes(item.href)) &&
+              (item.highlightWhenExactMatch
+                ? (pathname === '/' &&
+                  !isOpenOnMarketsPage &&
+                  !isResetOpenOnMarketsPage
+                    ? lastVisitedMarket
+                    : pathname) === item.href
+                : true);
+
         return (
           <Link
             key={item.name}
@@ -181,17 +191,7 @@ const Nav: FC<{
             }
             className={cn(
               linkClassName,
-              (pathname === '/' && !isOpenOnMarketsPage
-                ? lastVisitedMarket?.includes(item.href)
-                : pathname.includes(item.href)) &&
-                (item.highlightWhenExactMatch
-                  ? (pathname === '/' &&
-                    !isOpenOnMarketsPage &&
-                    !isResetOpenOnMarketsPage
-                      ? lastVisitedMarket
-                      : pathname) === item.href
-                  : true) &&
-                'text-slate-50',
+              isActive && 'text-slate-50',
               className,
             )}
             prefetch
@@ -203,7 +203,7 @@ const Nav: FC<{
           >
             {item.name}
             {item.badge && (
-              <span className="relative ml-1.5 inline-block -translate-y-0.25 rounded border border-[#35F7FE]/2 bg-[#35F7FE]/12 px-1.5 py-0 text-xs text-[#35F7FE]/90">
+              <span className="relative ml-1.5 inline-block -translate-y-0.25 rounded-full border border-[#35F7FE]/4 bg-[#35F7FE]/12 px-1.5 py-0 text-xs text-[#35F7FE]/90">
                 {item.badge}
               </span>
             )}
@@ -226,6 +226,7 @@ const Nav: FC<{
       isResetOpenOnMarketsPage,
       lastVisitedMarket,
       pathname,
+      t,
     ],
   );
 

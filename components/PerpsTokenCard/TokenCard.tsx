@@ -15,7 +15,16 @@ const TokenCard: FC<{
   maxLeverage?: number;
   marketName?: string;
   imageUrl?: string;
-}> = ({ chain, name, displaySymbol, maxLeverage, marketName, imageUrl }) => {
+  showAddToWatchlist?: boolean;
+}> = ({
+  chain,
+  name,
+  displaySymbol,
+  maxLeverage,
+  marketName,
+  imageUrl,
+  showAddToWatchlist = true,
+}) => {
   const { updateWatchlist, perpsWatchlist } = useWatchlist();
 
   const handleUpdateWatchlist = useCallback(
@@ -37,21 +46,22 @@ const TokenCard: FC<{
 
   return (
     <div className="flex items-center">
-      {perpsWatchlist.find((perps) => perps.coin === name) ? (
-        <div
-          className="group cursor-pointer rounded-md py-3 pr-3 transition-colors duration-200"
-          onClick={handleUpdateWatchlist(name)}
-        >
-          <CheckIcon className="text-brand-primary size-3 shrink-0 transition-colors duration-200" />
-        </div>
-      ) : (
-        <div
-          className="group cursor-pointer rounded-md py-3 pr-3 transition-colors duration-200"
-          onClick={handleUpdateWatchlist(name)}
-        >
-          <PlusIcon className="size-3 shrink-0 text-slate-500/50 transition-colors duration-200 group-hover:text-slate-300" />
-        </div>
-      )}
+      {showAddToWatchlist &&
+        (perpsWatchlist.find((perps) => perps.coin === name) ? (
+          <div
+            className="group cursor-pointer rounded-md py-3 pr-3 transition-colors duration-200"
+            onClick={handleUpdateWatchlist(name)}
+          >
+            <CheckIcon className="text-brand-primary size-3 shrink-0 transition-colors duration-200" />
+          </div>
+        ) : (
+          <div
+            className="group cursor-pointer rounded-md py-3 pr-3 transition-colors duration-200"
+            onClick={handleUpdateWatchlist(name)}
+          >
+            <PlusIcon className="size-3 shrink-0 text-slate-500/50 transition-colors duration-200 group-hover:text-slate-300" />
+          </div>
+        ))}
       <div className="flex items-center gap-3.5">
         <PerpsIcon
           chain={!IS_PROD_ENV ? chain : undefined}

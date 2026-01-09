@@ -1,4 +1,4 @@
-import { useQueryCrossMarginHistory } from '@/app/credit/hooks/useQueryCrossMarginHistory';
+import { useQueryCrossMarginHistory } from '@/app/margin/hooks/useQueryCrossMarginHistory';
 import { useTranslations } from 'next-intl';
 import numbro from 'numbro';
 import { useMemo } from 'react';

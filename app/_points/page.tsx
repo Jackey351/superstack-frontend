@@ -128,7 +128,7 @@ export default function Points() {
   }, []);
 
   return (
-    <div className="flex min-h-[calc(92vh-100px)] flex-col items-center justify-center px-4 pt-4 sm:pt-6">
+    <div className="flex min-h-[calc(92vh-100px)] flex-col items-center justify-center p-4">
       <div className="bg-[linear-gradient(90deg,rgba(214,223,245,0.5)_0%,rgba(214,223,245,0.3)_100%)] bg-clip-text text-[28px] font-medium text-transparent">
         {t('My Points')}
       </div>

@@ -1,8 +1,9 @@
 import { usePerpsTableColumns } from '@/app/perps/hooks/usePerpsTableColumns';
-import { useFilterCustom } from '@/components/CustomFilters/atoms';
+import { perpsFilterAtom } from '@/app/perps/hooks/usePerpsTableData';
 import { Button } from '@/components/ui/button';
 import { setServerCookie } from '@/lib/serverCookies';
 import { cn } from '@/lib/utils';
+import { useAtomValue } from 'jotai';
 import { CheckIcon, Settings } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -15,16 +16,18 @@ interface ColumnOption {
 export const TableColumnSelector = ({
   columnStates,
   onColumnStatesChange,
+  filterAtom = perpsFilterAtom,
 }: {
   onColumnStatesChange?: (
     newStates: Record<string, boolean | undefined>,
   ) => void;
   columnStates?: Record<string, boolean | undefined>;
+  filterAtom?: typeof perpsFilterAtom;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const { columns } = usePerpsTableColumns();
-  const [filterCustom] = useFilterCustom();
-  const selectedChain = filterCustom.perps.chains?.[0];
+  const filter = useAtomValue(filterAtom);
+  const selectedChain = filter.chains?.[0];
 
   const options = useMemo(() => {
     return columns
@@ -48,14 +51,19 @@ export const TableColumnSelector = ({
 
     onColumnStatesChange?.(newColumnStates);
 
-    await setServerCookie('perps-table-columns', { ...newColumnStates });
+    await setServerCookie(
+      filterAtom === perpsFilterAtom
+        ? 'perps-table-columns'
+        : 'stocks-table-columns',
+      { ...newColumnStates },
+    );
   };
 
   return (
     <div className="relative">
       <Button
         variant="secondary"
-        className="flex h-8 items-center justify-center gap-2 rounded-md px-2! text-xs"
+        className="flex h-8 items-center justify-center gap-2 rounded-lg px-2! text-xs"
         onClick={() => setIsOpen(!isOpen)}
       >
         <Settings className="size-4 flex-shrink-0" />
@@ -74,7 +82,7 @@ export const TableColumnSelector = ({
                 <button
                   key={column.id}
                   className={cn(
-                    'flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-sm transition-colors',
+                    'flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-sm transition-colors',
                     column.enabled
                       ? 'hover:bg-white-200 text-slate-50'
                       : 'hover:bg-white-200 text-slate-400',

@@ -53,7 +53,7 @@ export const TimeframeSelector: React.FC<TimeSelectorProps> = ({
     >
       <SelectTrigger
         className={cn(
-          'data-[state=open]:bg-white-300 bg-white-300 border-white-200 focus-visible:bg-white-300 !h-8 rounded-md py-0 outline-none hover:bg-white/8 focus-visible:ring-0!',
+          'data-[state=open]:bg-white-300 bg-white-300 border-white-200 focus-visible:bg-white-300 !h-8 rounded-lg py-0 outline-none hover:bg-white/8 focus-visible:ring-0!',
           className,
         )}
       >

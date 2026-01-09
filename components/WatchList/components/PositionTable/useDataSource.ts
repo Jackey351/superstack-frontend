@@ -36,6 +36,17 @@ export function useDataSource() {
   useEffect(() => {
     const positions: PositionItem[] = [];
     for (const position of perpsPositionsData) {
+      const token = getHyperliquidCoinInfo({
+        symbol: position.position.coin,
+        chain: TokenChain.HyperPerps,
+        perpsPositions: perpsPositionsData,
+        perpsMarketDataList: perpsMarketData,
+        hyperCoreMarketData,
+        activeAssetData: undefined,
+      });
+      if (!token) {
+        continue;
+      }
       const marketPrice = perpsMarketData.find(
         (market) => market.name === position.position.coin,
       )?.markPx;
@@ -48,8 +59,8 @@ export function useDataSource() {
       }
       positions.push({
         id: `perps-${position.position.coin}`,
-        symbol: position.position.coin,
-        imageUrl: '',
+        symbol: token.displaySymbol,
+        imageUrl: token.imageUrl,
         tokenMint: '',
         isLongPosition: Number(position.position.szi) > 0,
         leverage: position.position.leverage.value,

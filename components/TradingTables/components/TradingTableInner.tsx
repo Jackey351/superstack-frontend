@@ -237,7 +237,10 @@ export const TradingTableInner: FC<TradingTableInnerProps> = ({
               return (
                 <TableHead
                   key={index}
-                  className="h-8 px-3 py-0 text-xs text-slate-400 [&>span]:!block [&>span]:!w-full"
+                  className={cn(
+                    'h-8 px-3 py-0 text-xs text-slate-400 [&>span]:!block [&>span]:!w-full',
+                    col.headerClassName,
+                  )}
                 >
                   {typeof col.header === 'function' ? col.header() : col.header}
                 </TableHead>

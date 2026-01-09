@@ -23,15 +23,10 @@ export const isSettingOpenOnMarketsPageAtom = atom<boolean | undefined>();
 export const resetOpenOnMarketsPageAtom = atom<boolean | undefined>();
 
 export type ExtraType = {
-  openOnMarketsPage?: boolean | undefined;
-  lastVisitedMarket?: string | undefined;
   dismissAnnouncementNotificationIds?: number[];
 };
 
-export const ExtraAtom = atom<ExtraType>({
-  openOnMarketsPage: undefined,
-  lastVisitedMarket: undefined,
-});
+export const ExtraAtom = atom<ExtraType>({});
 
 export interface CWIContext {
   isFetchingCWI: boolean | undefined;
@@ -42,8 +37,6 @@ export interface CWIContext {
   isSettingOpenOnMarketsPage: boolean | undefined;
   isResetOpenOnMarketsPage: boolean | undefined;
   extra: {
-    openOnMarketsPage?: boolean | undefined;
-    lastVisitedMarket?: string | undefined;
     dismissAnnouncementNotificationIds?: number[];
   };
   setCustomerId: React.Dispatch<SetStateAction<string | undefined>>;
@@ -69,8 +62,6 @@ export const CWIContext = createContext<CWIContext>({
   transferId: undefined,
   withdrawId: undefined,
   extra: {
-    openOnMarketsPage: undefined,
-    lastVisitedMarket: undefined,
     dismissAnnouncementNotificationIds: [],
   },
   isSettingOpenOnMarketsPage: undefined,
@@ -116,8 +107,6 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
       setTransferId(undefined);
       setWithdrawId(undefined);
       setExtra({
-        openOnMarketsPage: undefined,
-        lastVisitedMarket: undefined,
         dismissAnnouncementNotificationIds: [],
       });
       setIsSettingOpenOnMarketsPage(undefined);
@@ -135,6 +124,9 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
   ]);
 
   useEffect(() => {
+    if (isFetchingCWI) {
+      return;
+    }
     if (cwiData) {
       setCustomerId(cwiData?.customer_id);
       setIsKYCDone(cwiData?.is_kyc_done);
@@ -148,15 +140,14 @@ export const CWIProvider: FC<{ children: React.ReactNode }> = ({
       setTransferId(undefined);
       setWithdrawId(undefined);
       setExtra({
-        openOnMarketsPage: undefined,
-        lastVisitedMarket: undefined,
         dismissAnnouncementNotificationIds: [],
       });
-      setIsSettingOpenOnMarketsPage(undefined);
-      setIsResetOpenOnMarketsPage(undefined);
+      // setIsSettingOpenOnMarketsPage(undefined);
+      // setIsResetOpenOnMarketsPage(undefined);
     }
   }, [
     cwiData,
+    isFetchingCWI,
     setCustomerId,
     setIsKYCDone,
     setExtra,

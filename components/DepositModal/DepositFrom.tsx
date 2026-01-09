@@ -97,7 +97,7 @@ export const DepositFrom = () => {
             key={option.id}
             variant="ghost"
             className={cn(
-              'group bg-white-300 border-white-100 relative flex h-15 w-full items-center justify-start gap-2.5 rounded-lg border px-3 hover:bg-white/8',
+              'group bg-white-300 border-white-100 relative flex h-15 w-full items-center justify-start gap-2.5 rounded-xl border px-3 hover:bg-white/8',
             )}
             onClick={option.onClick}
             disabled={option.disabled}

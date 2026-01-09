@@ -5,7 +5,7 @@ import { lighterService } from '@/services/lighter';
 import { useQuery } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
-import { PerpDetail } from '@/api/perps';
+import { PerpCategories, PerpDetail } from '@/api/perps';
 import { Asset, AssetType } from '@/types/asset';
 
 export type PerpsSearchTableData = {
@@ -70,12 +70,23 @@ export const usePerpsSearchTableData = ({
 
     // Filter based on asset type
     if (asset === AssetType.Stocks) {
-      filteredPerpDetail = filteredPerpDetail.filter((item) =>
-        item.info.perp_id.startsWith('xyz:'),
+      filteredPerpDetail = filteredPerpDetail.filter(
+        (item) => item.categorys[PerpCategories.STOCKS] ?? false,
+      );
+    } else if (asset === AssetType.Commodities) {
+      filteredPerpDetail = filteredPerpDetail.filter(
+        (item) => item.categorys[PerpCategories.COMMODITIES] ?? false,
+      );
+    } else if (asset === AssetType.Forex) {
+      filteredPerpDetail = filteredPerpDetail.filter(
+        (item) => item.categorys[PerpCategories.FOREX] ?? false,
       );
     } else {
       filteredPerpDetail = filteredPerpDetail.filter(
-        (item) => !item.info.perp_id.startsWith('xyz:'), // Filter out xyz: tokens
+        (item) =>
+          !(item.categorys[PerpCategories.STOCKS] ?? false) &&
+          !(item.categorys[PerpCategories.COMMODITIES] ?? false) &&
+          !(item.categorys[PerpCategories.FOREX] ?? false), // Filter out stocks, commodities, and forex categories
       );
     }
 

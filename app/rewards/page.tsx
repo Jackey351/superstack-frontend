@@ -254,7 +254,7 @@ export default function RewardsPage() {
           })}`}</div>
           {Number(referralStats?.unclaimed_rewards_usd ?? '0') > 0 && (
             <div
-              className="text-blue cursor-pointer rounded-md bg-[#0092FF1A] px-1.5 py-0.5 text-xs font-medium"
+              className="text-brand-primary cursor-pointer rounded-md bg-[#0092FF1A] px-1.5 py-0.5 text-xs font-medium"
               onClick={async () => {
                 const res = await claimReferralReward();
                 if (res?.amount_claimed && res.amount_claimed > 0) {
@@ -283,7 +283,7 @@ export default function RewardsPage() {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-96px)] px-4 pt-4 sm:pt-6">
+    <div className="min-h-[calc(100vh-96px)] px-4 pt-4">
       <div className="mx-auto max-w-[800px]">
         <div className="flex items-center justify-between pb-[18px]">
           <h1 className="text-2xl">{t('Referral')}</h1>
@@ -292,7 +292,7 @@ export default function RewardsPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Button variant="blue" className="h-8 rounded-md">
+            <Button variant="blue" className="h-8 rounded-lg">
               {t('Learn More')}
               <ExternalLink className="size-2.5" />
             </Button>
@@ -304,7 +304,7 @@ export default function RewardsPage() {
           {stats.map((item) => (
             <Card
               key={item.label}
-              className="border-white-200 bg-card-gradient rounded-lg border py-3"
+              className="border-white-200 bg-card-gradient rounded-xl border py-3"
             >
               <CardContent className="text-center">
                 <div className="pb-1 text-xs text-slate-400">{item.label}</div>
@@ -425,11 +425,13 @@ export default function RewardsPage() {
                     />
                   </div>
                   {isLoading ? (
-                    <Loader2 className={`text-blue size-4 animate-spin`} />
+                    <Loader2
+                      className={`text-brand-primary size-4 animate-spin`}
+                    />
                   ) : isEdit ? (
                     <CheckIcon
                       onClick={handleConfirm}
-                      className={`text-blue w-4 ${errorType !== -1 ? 'opacity-50' : 'cursor-pointer'}`}
+                      className={`text-brand-primary w-4 ${errorType !== -1 ? 'opacity-50' : 'cursor-pointer'}`}
                     />
                   ) : (
                     <EditIcon

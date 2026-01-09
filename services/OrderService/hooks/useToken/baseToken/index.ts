@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import {
   BaseToken,
   TokenChain,
@@ -11,12 +11,14 @@ import { useCoinPrice } from '@/hooks/use-coin-price';
 import BigNumber from 'bignumber.js';
 import {
   BASE_TOKEN_HYPE,
+  BASE_TOKEN_HYPER_PERPS_USDC,
   BASE_TOKEN_HYPER_SPOT_USDC,
   BASE_TOKEN_HYPER_SPOT_USDE,
   BASE_TOKEN_HYPER_SPOT_USDH,
-  BASE_TOKEN_LIST,
   BASE_TOKEN_SOL,
   BASE_TOKEN_SOLANA_USDC,
+  BASE_TOKEN_LIGHTER_PERPS_USDC,
+  BASE_TOKEN_PLACEHOLDER,
 } from './baseTokenList';
 import { useHyperPerps } from './useHyperPerps';
 import { useLighterPerps } from './useLighterPerps';
@@ -32,23 +34,15 @@ export function useBaseTokenList(
   },
   tradeSide: TradeSide,
 ) {
-  const [baseTokenList, setBaseTokenList] =
-    useState<TokenView[]>(BASE_TOKEN_LIST);
-
   const { solToUsdc, hypeToUsdc } = useCoinPrice();
-  const {
-    solBalance,
-    hyperUsdcBalance,
-    hypeBalance,
-    solanaUsdcBalance,
-    hyperSpotBalance,
-  } = useBalance();
+  const { solBalance, hypeBalance, solanaUsdcBalance, hyperSpotBalance } =
+    useBalance();
   const { hypercorePositionsData } = usePositions();
   const hyperPerps = useHyperPerps(token, tradeSide);
   const lighterPerps = useLighterPerps(token, tradeSide);
   const { hyperCoreMarketData } = useHyperliquidMarketData();
 
-  useEffect(() => {
+  const baseTokenList = useMemo<TokenView[]>(() => {
     const hyperSpotUSDE = getHyperliquidCoinInfo({
       pairName: 'USDE_USDC',
       hyperCoreMarketData,
@@ -72,7 +66,7 @@ export function useBaseTokenList(
         balanceInUSD: BigNumber(solBalance).times(solToUsdc).toString(),
         currentPriceInUSD: solToUsdc,
       },
-      hyperPerps,
+      { ...BASE_TOKEN_HYPER_PERPS_USDC, ...hyperPerps },
       {
         ...BASE_TOKEN_HYPER_SPOT_USDC,
         isTruelyResolved: true,
@@ -111,23 +105,21 @@ export function useBaseTokenList(
         hasPosition: BigNumber(hypeBalance).isGreaterThan(0),
         currentPriceInUSD: hypeToUsdc,
       },
-      lighterPerps,
+      { ...BASE_TOKEN_LIGHTER_PERPS_USDC, ...lighterPerps },
+      BASE_TOKEN_PLACEHOLDER,
     ].filter(truthy);
-    setBaseTokenList(newBaseTokenList);
+    return newBaseTokenList;
   }, [
-    hyperPerps,
     hypeBalance,
     hypeToUsdc,
+    hyperCoreMarketData,
+    hyperPerps,
     hyperSpotBalance,
-    hyperUsdcBalance,
+    hypercorePositionsData,
+    lighterPerps,
     solBalance,
     solToUsdc,
     solanaUsdcBalance,
-    token.chain,
-    tradeSide,
-    lighterPerps,
-    hypercorePositionsData,
-    hyperCoreMarketData,
   ]);
 
   return baseTokenList;

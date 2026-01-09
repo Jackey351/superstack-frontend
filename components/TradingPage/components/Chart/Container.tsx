@@ -83,7 +83,7 @@ const Container: FC<{
   }
 
   return (
-    <div className="border-white-200 flex h-full w-full flex-col overflow-hidden rounded-lg border bg-[hsl(228,20%,9%)]">
+    <div className="border-white-200 flex h-full w-full flex-col overflow-hidden rounded-xl border bg-[hsl(230,15%,9%)]">
       {showHeader && (
         <div className="flex w-full flex-[0_0_36px] items-center justify-between overflow-hidden">
           <div className="relative flex flex-1 items-center overflow-x-auto px-3">

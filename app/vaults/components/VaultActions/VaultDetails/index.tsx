@@ -117,7 +117,7 @@ const VaultDetails = () => {
             <FormItem>
               <div
                 className={cn(
-                  'border-white-200 focus-visible:border-dark-700 relative h-13 w-full rounded-md border bg-black/40',
+                  'border-white-200 focus-visible:border-dark-700 relative h-13 w-full rounded-lg border bg-black/40',
                 )}
               >
                 <label
@@ -156,7 +156,7 @@ const VaultDetails = () => {
             <FormItem className="mt-4">
               <div
                 className={cn(
-                  'border-white-200 focus-visible:border-dark-700 relative min-h-13 w-full rounded-md border bg-black/40',
+                  'border-white-200 focus-visible:border-dark-700 relative min-h-13 w-full rounded-lg border bg-black/40',
                 )}
               >
                 <label

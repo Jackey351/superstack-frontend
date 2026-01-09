@@ -9,7 +9,7 @@ const Search: FC<{
   const t = useTranslations();
 
   return (
-    <div className="flex items-center gap-2 rounded-md border border-white/10 bg-black/40 px-3">
+    <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/40 px-3">
       <SearchIcon className="size-4 text-slate-500" />
       <input
         placeholder={`${t('Search validators')}...`}

@@ -8,11 +8,13 @@ import { isValidNumber } from '@/lib/isValidNumber';
 import { cn } from '@/lib/utils';
 import { usePositions } from '@/hooks/use-positions';
 import { OrderType } from '@/services/OrderService/types';
+import CrossMarginInfo from '../CrossMarginInfo';
 
 const PerpsClosePositionInfo: FC = () => {
   const t = useTranslations();
   const { form, payToken, isLongOrder, orderType, receiveToken } =
     useOrderService();
+
   const { getPerpsPosition } = usePositions();
   const position = getPerpsPosition({ tokenId: payToken.symbol });
   const formPayPriceInUSD = form.watch('core.pay.priceInUSD');
@@ -52,6 +54,7 @@ const PerpsClosePositionInfo: FC = () => {
 
   return (
     <div className="mx-3 flex flex-col gap-2 rounded-lg border border-white/2 bg-white/4 p-3">
+      <CrossMarginInfo />
       <Row
         label={t('Closing PnL')}
         labelClassName="text-xs"

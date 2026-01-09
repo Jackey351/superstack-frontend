@@ -47,12 +47,12 @@ function APIMainComponent() {
           target="_blank"
           rel="noreferrer noopener"
         >
-          <Button className="bg-white-300 border-white-100 h-9 rounded-md border px-3 font-medium hover:bg-white/8">
+          <Button className="bg-white-300 border-white-100 h-9 rounded-lg border px-3 font-medium hover:bg-white/8">
             {t('Read Docs')}
           </Button>
         </Link>
         <Button
-          className="h-9 rounded-md px-3 font-medium"
+          className="h-9 rounded-lg px-3 font-medium"
           onClick={() => {
             if (!wallet?.solanaAddress) {
               connect();

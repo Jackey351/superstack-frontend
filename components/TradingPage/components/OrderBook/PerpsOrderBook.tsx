@@ -13,11 +13,11 @@ import Container from './components/Container';
 import { useHyperliquidOrderbook } from './hooks/useHyperliquidOrderbook';
 import { formatPerpsPriceFixed } from '@/lib/perpsPriceFormatter';
 
-const useHyperliquidPerpsOrderbook = () => {
+const useHyperliquidPerpsOrderbook = (enabled: boolean) => {
   const { tokenId } = useParsePerpsId();
 
   const { books, options, symbol, optionValue, handleOptionChange } =
-    useHyperliquidOrderbook(tokenId);
+    useHyperliquidOrderbook(tokenId, enabled);
 
   const { universe } = useContext(PerpsContext);
   const szDecimals = useMemo(() => {
@@ -125,7 +125,8 @@ const useLighterPerpsOrderbook = () => {
 const PerpsOrderBook = ({ hidden }: { hidden?: boolean }) => {
   const searchParams = useSearchParams();
   const provider = searchParams.get('provider');
-  const hyperliquidOrderbook = useHyperliquidPerpsOrderbook();
+  const hyperliquidEnabled = provider !== 'lighter' && !hidden;
+  const hyperliquidOrderbook = useHyperliquidPerpsOrderbook(hyperliquidEnabled);
 
   const lighterOrderbook = useLighterPerpsOrderbook();
 

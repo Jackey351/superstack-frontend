@@ -25,6 +25,7 @@ import ReflinkForm from './ReflinkForm';
 import AccessCodeForm from './AccessCodeForm';
 import { IS_PROD_ENV } from '@/constants';
 import { useActiveWallet } from '@/context/wallet';
+import { useWalletStatus } from 'superstack-wallet-sdk';
 
 const enableWithoutCode =
   process.env.NEXT_PUBLIC_ENABLE_ENTER_WITHOUT_CODE === 'true';
@@ -39,6 +40,7 @@ const InviteCode = () => {
     isAccessCodeAuthorizedAtom,
   );
   const { wallet, isInitialized, connect, disconnect } = useActiveWallet();
+  const { isInitialized: isSDKInitialized } = useWalletStatus();
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState(false);
   const [step, setStep] = useState(0);
@@ -215,12 +217,17 @@ const InviteCode = () => {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    if (isInitialized) {
+    if (isSDKInitialized) {
       if (isAuthenticated) {
         if (wallet?.rootSolanaAddress) {
           // Check both access code and invite status
           checkAccessCode();
           fetchInviteStatus();
+          if (isEventListenerAdded) {
+            setTimeout(() => {
+              connect(true);
+            }, 100);
+          }
         }
       } else if (isEventListenerAdded) {
         setEnterWithoutCodeSuccess(undefined);
@@ -236,7 +243,7 @@ const InviteCode = () => {
     fetchInviteStatus,
     checkAccessCode,
     isAuthenticated,
-    isInitialized,
+    isSDKInitialized,
     setIsInvited,
     wallet?.rootSolanaAddress,
     setEnterWithoutCodeSuccess,
@@ -373,7 +380,7 @@ const InviteCode = () => {
                               borderWidth: codeError ? '2px' : undefined,
                             }}
                             className={cn(
-                              'h-11.5 flex-[0_0_39px] rounded-md text-2xl',
+                              'h-11.5 flex-[0_0_39px] rounded-lg text-2xl',
                               'border !bg-black/40',
                               codeError
                                 ? 'border-red-100'

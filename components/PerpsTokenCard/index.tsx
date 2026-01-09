@@ -10,6 +10,7 @@ const PerpsTokenCard: FC<{
   onClick?: () => void;
   classname?: string;
   imageUrl?: string;
+  showAddToWatchlist?: boolean;
 }> = ({
   name,
   displaySymbol,
@@ -19,6 +20,7 @@ const PerpsTokenCard: FC<{
   onClick,
   classname,
   imageUrl,
+  showAddToWatchlist = true,
 }) => {
   return (
     <div
@@ -26,6 +28,7 @@ const PerpsTokenCard: FC<{
       onClick={onClick}
     >
       <TokenCard
+        showAddToWatchlist={showAddToWatchlist}
         chain={chain}
         name={name}
         displaySymbol={displaySymbol}

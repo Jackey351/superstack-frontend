@@ -26,6 +26,8 @@ export function useButtonStatus() {
   const receiveAmountInNative = form.watch('core.receive.amountInNative');
   const stopLossTriggerPriceInUSD = form.watch('tpsl.sl.triggerPriceInUSD');
   const stopLossPriceInUSD = form.watch('tpsl.sl.priceInUSD');
+  const takeProfitTriggerPriceInUSD = form.watch('tpsl.tp.triggerPriceInUSD');
+  const takeProfitPriceInUSD = form.watch('tpsl.tp.priceInUSD');
   const scaleValues = form.watch('hyperliquid.scale');
   const twapValues = form.watch('hyperliquid.twap');
   const reduceOnly = form.watch('hyperliquid.reduceOnly');
@@ -84,7 +86,12 @@ export function useButtonStatus() {
     buttonText = t('No Position');
   } else if (
     BigNumber(finalPayAmountInPercentOfBalance).isGreaterThan(100) &&
-    ![OrderType.STOP_MARKET, OrderType.STOP_LIMIT].includes(orderType)
+    ![
+      OrderType.STOP_MARKET,
+      OrderType.STOP_LIMIT,
+      OrderType.TAKE_PROFIT_MARKET,
+      OrderType.TAKE_PROFIT_LIMIT,
+    ].includes(orderType)
   ) {
     disabled = true;
     buttonText = t('Insufficient balance');
@@ -97,6 +104,17 @@ export function useButtonStatus() {
     orderType === OrderType.STOP_LIMIT &&
     (BigNumber(stopLossTriggerPriceInUSD).isNaN() ||
       BigNumber(stopLossPriceInUSD).isNaN())
+  ) {
+    disabled = true;
+  } else if (
+    orderType === OrderType.TAKE_PROFIT_MARKET &&
+    BigNumber(takeProfitTriggerPriceInUSD).isNaN()
+  ) {
+    disabled = true;
+  } else if (
+    orderType === OrderType.TAKE_PROFIT_LIMIT &&
+    (BigNumber(takeProfitTriggerPriceInUSD).isNaN() ||
+      BigNumber(takeProfitPriceInUSD).isNaN())
   ) {
     disabled = true;
   } else if (

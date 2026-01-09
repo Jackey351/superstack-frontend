@@ -3,6 +3,7 @@ import DepositStatusIndicator from '../DepositModal/DepositStatusIndicator';
 import WithdrawStatusIndicator from '../WithdrawToModal/WithdrawStatusIndicator';
 import SwapStatusIndicator from '../SwapModal/SwapStatusIndicator';
 import BankWithdrawStatusIndicator from '../WithdrawToModal/BankWithdrawStatusIndicator';
+import WalletConnectStatusIndicator from '../WalletConnect/WalletConnectStatusIndicator';
 
 const StatusIndicator = () => {
   return (
@@ -11,6 +12,7 @@ const StatusIndicator = () => {
       <WithdrawStatusIndicator />
       <BankWithdrawStatusIndicator />
       <SwapStatusIndicator />
+      <WalletConnectStatusIndicator />
     </>
   );
 };

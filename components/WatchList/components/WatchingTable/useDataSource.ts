@@ -7,7 +7,7 @@ import { defaultValues } from '@/components/CustomFilters/formSchema';
 import {
   SpotTableData,
   useSpotTableData,
-} from '@/app/markets/hooks/useSpotTableData';
+} from '@/app/markets/crypto/hooks/useSpotTableData';
 import {
   PerpsTableDataWithExtra,
   usePerpsTableData,
@@ -62,6 +62,7 @@ const useWatchingPerpsData = ({
     enabled,
     timeframe: PerpsTimeframe.H24,
     filterPerps: defaultValues.perps,
+    asset: undefined,
   });
 
   return useMemo(() => {

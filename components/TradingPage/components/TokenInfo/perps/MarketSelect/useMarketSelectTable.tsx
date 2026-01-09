@@ -31,6 +31,7 @@ export function useMarketSelectTable({
         cell: (row: MarketSelectData) => {
           return (
             <PerpsTokenCard
+              showAddToWatchlist={false}
               chain={row.chain}
               name={row.name}
               displaySymbol={row.displaySymbol}

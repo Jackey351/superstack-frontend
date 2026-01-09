@@ -6,13 +6,13 @@ import { useSearchContext } from '../context/useSearchContext';
 import { useTranslations } from 'next-intl';
 import SearchHistory from '../routes/Home/SearchHistory';
 import { SearchMode } from '../context/useSearch';
-import { motion } from 'framer-motion';
-import { useActiveWallet } from '@/context/wallet';
+import { AnimatePresence, motion } from 'framer-motion';
+// import { useActiveWallet } from '@/context/wallet';
 import { truthy } from '@/lib/utils';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 
 const SearchBar: FC = () => {
-  const { wallet } = useActiveWallet();
+  // const { wallet } = useActiveWallet();
   const { query, setQuery, mode, setMode } = useSearchContext();
   const t = useTranslations();
 
@@ -35,43 +35,57 @@ const SearchBar: FC = () => {
           className="mr-8 hidden scale-135 md:flex"
         />
       </div>
-      <div className="w-full">
+      <div className="w-full overflow-hidden">
         <SearchHistory />
-        <div className="relative flex pt-2 pl-4">
-          {[
-            SearchMode.Crypto,
-            SearchMode.Stocks,
-            (!wallet || !!wallet?.isHyperliquidMainEthereumAddress) &&
-              SearchMode.Vaults,
-          ]
-            .filter(truthy)
-            .map((item, index) => (
-              <div
-                key={index}
-                className={`relative w-18 cursor-pointer px-[10px] pb-[10px] text-center transition-colors duration-200 hover:text-slate-50 ${
-                  mode === item ? 'text-slate-50' : 'text-slate-500'
-                }`}
-                onClick={() => setMode(item)}
-              >
-                {t(item)}
-                {mode === item && (
-                  <motion.div
-                    className="absolute right-0 bottom-0 left-0 h-px bg-white"
-                    layoutId="activeSearchBarTabLine"
-                    style={{
-                      originY: '0px',
-                    }}
-                    transition={{
-                      type: 'spring',
-                      stiffness: 400,
-                      damping: 30,
-                      mass: 0.5,
-                    }}
-                  />
-                )}
+        <AnimatePresence initial={false}>
+          {query.trim().length === 0 && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+              className="overflow-hidden"
+            >
+              <div className="scrollbar-hide relative flex overflow-x-auto pt-2 pl-4">
+                {[
+                  SearchMode.Crypto,
+                  SearchMode.Stocks,
+                  SearchMode.Commodities,
+                  SearchMode.Forex,
+                  // (!wallet || !!wallet?.isHyperliquidMainEthereumAddress) &&
+                  //   SearchMode.Vaults,
+                ]
+                  .filter(truthy)
+                  .map((item, index) => (
+                    <div
+                      key={index}
+                      className={`relative flex-shrink-0 cursor-pointer px-3 pb-[10px] text-center transition-colors duration-200 hover:text-slate-50 ${
+                        mode === item ? 'text-slate-50' : 'text-slate-500'
+                      }`}
+                      onClick={() => setMode(item)}
+                    >
+                      {t(item)}
+                      {mode === item && (
+                        <motion.div
+                          className="absolute right-0 bottom-0 left-0 h-px bg-white"
+                          layoutId="activeSearchBarTabLine"
+                          style={{
+                            originY: '0px',
+                          }}
+                          transition={{
+                            type: 'spring',
+                            stiffness: 400,
+                            damping: 30,
+                            mass: 0.5,
+                          }}
+                        />
+                      )}
+                    </div>
+                  ))}
               </div>
-            ))}
-        </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

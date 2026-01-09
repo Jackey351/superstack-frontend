@@ -1,5 +1,6 @@
 import { PerpsPortfolioStats, SpotPortfolioStats } from '@/api/portfolio';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { FC, useState } from 'react';
 import { AccountValueChart } from './AccountValueChart';
@@ -31,19 +32,35 @@ export const ChartSection: FC<{
   return (
     <div className={cn('flex h-full w-full flex-col', className)}>
       <div className="flex flex-col gap-2 px-4 pt-4">
-        <div className="flex gap-2">
+        <div className="flex gap-1">
           {Object.values(ChartTab).map((tab) => (
             <button
               key={tab}
               className={cn(
-                'flex h-7 cursor-pointer items-center justify-center rounded-md px-2 text-sm transition-colors duration-200 hover:text-slate-50',
+                'relative flex h-7 cursor-pointer items-center justify-center rounded-lg px-2.5 text-sm font-medium transition-colors duration-200',
                 tabType === tab
-                  ? 'bg-white-300 text-slate-50'
-                  : 'hover:bg-white-100 text-slate-500',
+                  ? 'text-slate-50'
+                  : 'text-slate-500 hover:text-slate-50',
               )}
               onClick={() => setTabType(tab as ChartTab)}
             >
-              <span>{t(tab)}</span>
+              {tabType === tab && (
+                <motion.div
+                  layoutId="portfolio-chart-tab-button-background"
+                  className="bg-white-200 border-white-100 absolute inset-[-1px] rounded-lg border"
+                  initial={false}
+                  style={{
+                    originY: '0px',
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 400,
+                    damping: 30,
+                    mass: 0.5,
+                  }}
+                />
+              )}
+              <span className="relative z-10">{t(tab)}</span>
             </button>
           ))}
         </div>

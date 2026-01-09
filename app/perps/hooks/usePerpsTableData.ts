@@ -1,5 +1,8 @@
 import { PerpCategories, PerpDetail, PerpsTimeframe } from '@/api/perps';
-import { filterCustomAtom } from '@/components/CustomFilters/atoms';
+import {
+  filterCustomAtom,
+  searchFilterCustomAtom,
+} from '@/components/CustomFilters/atoms';
 import { filterSchema } from '@/components/CustomFilters/formSchema';
 import {
   PerpDetailWithDeployers,
@@ -15,10 +18,71 @@ import { useMemo } from 'react';
 import z from 'zod';
 import { Asset, AssetType } from '@/types/asset';
 
-export const perpsFilterAtom = atom((get) => {
-  const filterCustom = get(filterCustomAtom);
-  return filterCustom.perps;
-});
+export type PerpsFilter = z.infer<typeof filterSchema>['perps'];
+
+export const perpsFilterAtom = atom(
+  (get) => get(filterCustomAtom).perps,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, perps: update });
+  },
+);
+
+export const perpsSearchFilterAtom = atom(
+  (get) => get(searchFilterCustomAtom).perps,
+  (get, set, update: PerpsFilter) => {
+    const current = get(searchFilterCustomAtom);
+    set(searchFilterCustomAtom, { ...current, perps: update });
+  },
+);
+
+export const stocksFilterAtom = atom(
+  (get) => get(filterCustomAtom).stocks,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, stocks: update });
+  },
+);
+
+export const stocksSearchFilterAtom = atom(
+  (get) => get(searchFilterCustomAtom).stocks,
+  (get, set, update: PerpsFilter) => {
+    const current = get(searchFilterCustomAtom);
+    set(searchFilterCustomAtom, { ...current, stocks: update });
+  },
+);
+
+export const commoditiesFilterAtom = atom(
+  (get) => get(filterCustomAtom).commodities,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, commodities: update });
+  },
+);
+
+export const commoditiesSearchFilterAtom = atom(
+  (get) => get(filterCustomAtom).commodities,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, commodities: update });
+  },
+);
+
+export const forexFilterAtom = atom(
+  (get) => get(filterCustomAtom).forex,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, forex: update });
+  },
+);
+
+export const forexSearchFilterAtom = atom(
+  (get) => get(filterCustomAtom).forex,
+  (get, set, update: PerpsFilter) => {
+    const current = get(filterCustomAtom);
+    set(filterCustomAtom, { ...current, forex: update });
+  },
+);
 
 export type PerpsTableData = PerpDetail;
 
@@ -62,7 +126,7 @@ export const usePerpsTableData = ({
   enabled = true,
   filterPerps,
   exchange,
-  asset = AssetType.Crypto,
+  asset,
 }: {
   category?: string;
   limit?: number;
@@ -97,22 +161,35 @@ export const usePerpsTableData = ({
     // Filter based on asset type
     let filteredPerps = Object.values(perpList) as PerpDetailWithDeployers[];
     if (asset === AssetType.Stocks) {
-      // Stocks page: show ONLY xyz: tokens
-      filteredPerps = filteredPerps.filter((item) =>
-        item.info.perp_id.startsWith('xyz:'),
-      );
-    } else {
-      // Crypto/Perps page: filter OUT xyz: tokens
+      // Stocks page: show ONLY stocks category
       filteredPerps = filteredPerps.filter(
-        (item) => !item.info.perp_id.startsWith('xyz:'),
+        (item) => item.categorys[PerpCategories.STOCKS] ?? false,
+      );
+    } else if (asset === AssetType.Commodities) {
+      // Commodities page: show ONLY commodities category
+      filteredPerps = filteredPerps.filter(
+        (item) => item.categorys[PerpCategories.COMMODITIES] ?? false,
+      );
+    } else if (asset === AssetType.Forex) {
+      // Forex page: show ONLY forex category
+      filteredPerps = filteredPerps.filter(
+        (item) => item.categorys[PerpCategories.FOREX] ?? false,
+      );
+    } else if (asset === AssetType.Crypto) {
+      // Crypto/Perps page: filter OUT stocks, commodities, and forex categories
+      filteredPerps = filteredPerps.filter(
+        (item) =>
+          !(item.categorys[PerpCategories.STOCKS] ?? false) &&
+          !(item.categorys[PerpCategories.COMMODITIES] ?? false) &&
+          !(item.categorys[PerpCategories.FOREX] ?? false),
       );
     }
 
     const tableData = filteredPerps.map((item) => {
       const symbol = item.info.symbol;
       const perpId = item.info.perp_id;
-      const displaySymbol = symbol.startsWith('xyz:')
-        ? symbol.replace('xyz:', '')
+      const displaySymbol = symbol.includes(':')
+        ? symbol.split(':')[1]
         : symbol;
       const openInterestUsd =
         Number(item.state.open_interest) *
@@ -240,8 +317,14 @@ export const usePerpsTableData = ({
     } else {
       data = fullData.map((item) => {
         const perpData = assetData?.[item.info.symbol];
-
-        return perpData
+        return perpData &&
+          Object.entries(perpData.assetCtx).some(
+            ([key, value]) =>
+              key !== 'impactPxs' &&
+              value !== '0' &&
+              value !== null &&
+              value !== undefined,
+          )
           ? {
               ...item,
               markPx: Number(perpData.assetCtx.markPx),
@@ -320,8 +403,8 @@ export const usePerpsTableData = ({
 
   return {
     perpsData: combinedData.sort(
-      (a, b) =>
-        Number(b.timeframe_values.volume) - Number(a.timeframe_values.volume),
+      (a, b) => Number(b.dayNtlVlm) - Number(a.dayNtlVlm),
+      // Number(b.timeframe_values.volume) - Number(a.timeframe_values.volume),
     ),
     perpsLoading: perpDetailLoading,
   };

@@ -80,7 +80,7 @@ export default function Upload() {
         <div
           className={`flex h-80 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors ${
             dragOver
-              ? 'border-blue-500 bg-blue-500/10'
+              ? 'border-brand-primary bg-brand-primary/10'
               : 'border-dark-700 bg-dark-800 hover:bg-dark-700'
           }`}
           onDragOver={handleDragOver}

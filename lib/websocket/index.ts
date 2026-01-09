@@ -2,6 +2,7 @@
 import { WebSocketTransport } from './websocket_transport';
 
 let wsTransport: WebSocketTransport | null = null;
+let activeSubscriptions = 0;
 
 export function getWsTransport() {
   if (
@@ -16,6 +17,17 @@ export function getWsTransport() {
   return wsTransport;
 }
 
+function closeWsTransportIfIdle() {
+  if (activeSubscriptions === 0 && wsTransport) {
+    wsTransport
+      .close()
+      .catch(() => undefined)
+      .finally(() => {
+        wsTransport = null;
+      });
+  }
+}
+
 type WsSub = { unsubscribe(): void };
 
 export function subscribeWsUpdate<
@@ -24,6 +36,8 @@ export function subscribeWsUpdate<
 >(type: string, filters: TFilters, filterFn?: (msg: TMsg) => TMsg) {
   let cancelled = false;
   let inner: WsSub | null = null;
+  let registered = false;
+  let resubAbortHandler: (() => void) | null = null;
 
   return {
     subscribe(
@@ -53,6 +67,22 @@ export function subscribeWsUpdate<
             } catch {}
           } else {
             inner = sub;
+            registered = true;
+            activeSubscriptions += 1;
+            const resubSignal = (sub as any)?.resubscribeSignal as
+              | AbortSignal
+              | undefined;
+            if (resubSignal) {
+              const onAbort = () => {
+                if (registered) {
+                  activeSubscriptions = Math.max(0, activeSubscriptions - 1);
+                  closeWsTransportIfIdle();
+                  registered = false;
+                }
+              };
+              resubAbortHandler = onAbort;
+              resubSignal.addEventListener('abort', onAbort, { once: true });
+            }
           }
         })
         .catch((err) => {
@@ -65,6 +95,19 @@ export function subscribeWsUpdate<
           cancelled = true;
           if (inner) {
             inner.unsubscribe();
+            if (registered) {
+              activeSubscriptions = Math.max(0, activeSubscriptions - 1);
+              closeWsTransportIfIdle();
+              registered = false;
+            }
+            if (resubAbortHandler) {
+              try {
+                (
+                  (inner as any)?.resubscribeSignal as AbortSignal | undefined
+                )?.removeEventListener('abort', resubAbortHandler);
+              } catch {}
+              resubAbortHandler = null;
+            }
           }
         },
       };

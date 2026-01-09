@@ -90,7 +90,7 @@ export const TPSLCell: FC<{
       </div>
       {editable && (
         <EditIcon
-          className="text-brand-primary size-4 cursor-pointer"
+          className="size-4 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50"
           onClick={(e: MouseEvent) => {
             e.preventDefault();
             e.stopPropagation();
