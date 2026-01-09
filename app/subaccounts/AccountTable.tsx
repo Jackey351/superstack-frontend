@@ -95,7 +95,7 @@ const AccountTable: FC<{
               {row.isMaster ? (
                 <UpdateNameModal
                   trigger={
-                    <EditIcon className="hover:text-brand-primary size-4 cursor-pointer text-slate-500" />
+                    <EditIcon className="size-4 cursor-pointer text-slate-500 hover:text-slate-50" />
                   }
                 />
               ) : (
@@ -103,7 +103,7 @@ const AccountTable: FC<{
                   initialName={row.name}
                   subAccountAddress={row.address}
                   trigger={
-                    <EditIcon className="hover:text-brand-primary size-4 cursor-pointer text-slate-500" />
+                    <EditIcon className="size-4 cursor-pointer text-slate-500 hover:text-slate-50" />
                   }
                 />
               )}

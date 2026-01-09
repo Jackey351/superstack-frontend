@@ -26,6 +26,7 @@ import WalletList from './routes/Settings/WalletList';
 const AnimatedRoutes: FC = () => {
   const location = useLocation();
   const prevLocationRef = useRef<string>(location.pathname);
+  const isFirstRender = useRef(true);
 
   const slideVariants = {
     enter: (direction: number) => ({
@@ -42,10 +43,14 @@ const AnimatedRoutes: FC = () => {
     }),
   };
 
+  useEffect(() => {
+    isFirstRender.current = false;
+  }, []);
+
   const transition: Transition = {
     type: 'spring',
     bounce: 0,
-    duration: 0.12,
+    duration: 0.23,
   };
 
   // Tabbar animation variants - always slide left
@@ -72,7 +77,13 @@ const AnimatedRoutes: FC = () => {
   };
 
   // Define route order for transition direction
-  const routeOrder = ['/', '/activity', '/activity-details', '/settings'];
+  const routeOrder = [
+    '/',
+    '/activity',
+    '/activity-details',
+    '/settings',
+    '/wallet-list',
+  ];
   const currentIndex = routeOrder.indexOf(location.pathname);
   const prevIndex = routeOrder.indexOf(prevLocationRef.current);
   const direction = currentIndex > prevIndex ? 1 : -1;
@@ -84,17 +95,16 @@ const AnimatedRoutes: FC = () => {
   return (
     <div className="flex h-full w-full flex-1 flex-col">
       <div className="flex flex-1 flex-col overflow-hidden">
-        <AnimatePresence mode="wait" custom={direction}>
+        <AnimatePresence mode="popLayout" custom={direction}>
           <motion.div
             key={location.pathname}
             custom={direction}
             variants={slideVariants}
-            initial={'enter'}
+            initial={isFirstRender.current ? false : 'enter'}
             animate={'center'}
             exit={'exit'}
             transition={transition}
             className="flex h-full w-full flex-1 flex-col"
-            onAnimationComplete={() => {}}
           >
             <Routes location={location}>
               <Route path="/" element={<Home />} />

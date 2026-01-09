@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeHeader } from '../../cells/DateTime';
 import { TokenNameHeader } from '../../cells/TokenName';
-import { TPSLHeader } from '../../cells/TPSL';
+// import { TPSLHeader } from '../../cells/TPSL';
 import { usePerpsOpenOrdersTableData } from './usePerpsOpenOrdersTableData';
 import { useSpotOpenOrdersTableData } from './useSpotOpenOrdersTableData';
 import { Button } from '@/components/ui/button';
@@ -81,11 +81,12 @@ export function useOpenOrdersTableColumns(
         ),
         cell: (row: OpenOrderItem) => row.triggerCondition,
       },
-      {
-        header: <TPSLHeader align="left" />,
-        cell: (row: OpenOrderItem) => row.tpSl,
-        getRawHeader: () => t('TP/SL'),
-      },
+      // TP/SL column hidden
+      // {
+      //   header: <TPSLHeader align="left" />,
+      //   cell: (row: OpenOrderItem) => row.tpSl,
+      //   getRawHeader: () => t('TP/SL'),
+      // },
       {
         header: () => {
           const buttonText =

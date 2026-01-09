@@ -28,7 +28,7 @@ const CryptoWallets = ({ isConnectWallet }: { isConnectWallet?: boolean }) => {
           <Button
             key={option.name}
             variant="secondary"
-            className="group focus-visible:border-white-200 relative flex flex-[0_0_48px] items-center justify-start gap-3 rounded-lg px-4 py-0! text-base focus-visible:ring-0"
+            className="group focus-visible:border-white-200 relative flex flex-[0_0_48px] items-center justify-start gap-3 rounded-xl px-4 py-0! text-base focus-visible:ring-0"
             onClick={() =>
               handleWalletConnect(option.name as LoginType, isConnectWallet)
             }
