@@ -1,5 +1,6 @@
 import { request } from '@/lib/request';
 import { getBaseUrl } from '@/constants';
+import type { ExchangeResponse } from 'superstack-wallet-sdk';
 // ============================================================================
 // Common Types
 // ============================================================================
@@ -48,21 +49,6 @@ export interface GeneralInfoResponse {
   interest_rate_hourly: number;
   interest_rate_annual: number;
   assets: Record<string, AssetInfo>;
-}
-
-// ============================================================================
-// Exchange Types
-// ============================================================================
-
-export interface ExchangeRequest {
-  action: unknown;
-  expires_after?: number;
-  is_mainnet?: boolean;
-  wallet_address: string;
-}
-
-export interface ExchangeResponse {
-  payload: unknown;
 }
 
 // ============================================================================
@@ -389,17 +375,6 @@ export function getGeneralInfo() {
 }
 
 // ============================================================================
-// API Functions - Exchange
-// ============================================================================
-
-export function postExchange(data: ExchangeRequest) {
-  return request.post<ExchangeResponse>(`${baseURL}/api/v1/exchange`, {
-    data,
-    rawResponse: true,
-  });
-}
-
-// ============================================================================
 // API Functions - Borrowing
 // ============================================================================
 
@@ -618,26 +593,12 @@ export function requestSwtichAccountMode(data: {
   });
 }
 
-export function requestSignAndSendCrossMarginHyperliquidTransaction(
-  params: unknown,
-) {
-  return request.post<
-    | {
-        status: 'err';
-        response: string;
-      }
-    | {
-        status: 'ok';
-        response: {
-          type: string;
-          data: {
-            statuses: unknown[];
-            status?: { error: string };
-          };
-        };
-      }
-  >(`${baseURL}/api/v1/exchange`, {
-    data: params,
-    rawResponse: true,
-  });
+export function requestSignCrossMarginHyperliquidTransaction(params: unknown) {
+  return request.post<ExchangeResponse['payload']>(
+    `${baseURL}/api/v1/exchange`,
+    {
+      data: params,
+      rawResponse: true,
+    },
+  );
 }
