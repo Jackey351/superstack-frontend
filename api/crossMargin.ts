@@ -217,6 +217,13 @@ export interface GetAssetsByIdsResponse {
     usdc_perp_value: number;
     non_usdc_collateral_value: number;
     total_collateral_value: number;
+    collaterals: {
+      symbol: string;
+      balance: number;
+      price: number;
+      value: number;
+      available_to_withdraw: number;
+    }[];
   }[];
   not_found_ids: string[];
   total_requested: number;
