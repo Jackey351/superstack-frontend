@@ -111,12 +111,15 @@ const Borrow = () => {
           </div>
         ))}
       </div>
-      {isAxiosError<{ error: string }>(calculator.borrowQuoteError) &&
+      {isAxiosError<{ error?: string; message?: string }>(
+        calculator.borrowQuoteError,
+      ) &&
         calculator.borrowQuoteError.response?.data?.error && (
           <div className="flex items-center gap-1">
             <Info className="size-3 flex-shrink-0 flex-grow-0 text-red-500" />
             <span className="text-xs text-red-500">
-              {calculator.borrowQuoteError.response?.data?.error}
+              {calculator.borrowQuoteError.response?.data?.message ||
+                calculator.borrowQuoteError.response?.data?.error}
             </span>
           </div>
         )}

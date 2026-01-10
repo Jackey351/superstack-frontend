@@ -75,16 +75,14 @@ export interface QuestBorrowQuoteRequest {
 
 export interface CollateralAssetInfo {
   amount: string;
-  contribution: number;
 }
 
 export interface QuestBorrowQuoteResponse {
-  quote_id: string;
   collateral_asset_infos: Record<string, CollateralAssetInfo>;
   total_collateral_value: number;
   borrowed_asset: string;
-  max_borrowed_amount: string;
-  max_borrowed_value: number;
+  min_borrowable_amount: string;
+  max_borrowable_amount: string;
   created_at: number;
   expires_at: number;
 }
@@ -94,13 +92,11 @@ export interface QuestBorrowQuoteResponse {
 // ============================================================================
 
 export interface DoLoanRequest {
-  borrow_request: {
-    quote_id: string;
-    borrowed_amount: string;
-    collateral_assets: Record<string, string>;
-  };
-  quoted_max_borrow_value: number;
-  collateral_receiver_address?: string;
+  userId: string;
+  address: string;
+  intent_borrow_asset: string;
+  intent_borrow_value: string;
+  destination: string;
 }
 
 export interface DoLoanResponse {
@@ -507,6 +503,7 @@ export function reuqestSwtichAccountMode(data: {
   mode: 'basic' | 'unified';
   mainAddress: string;
   subaccountAddress?: string;
+  userId: string;
 }) {
   return request.post<{
     address: string;

@@ -81,10 +81,11 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const handleConfirm = useCallback(() => {
-    if (wallet?.ethereumMainAddress && modalType) {
+    if (wallet?.ethereumMainAddress && modalType && wallet?.userId) {
       reuqestSwtichAccountMode({
         mode: modalType,
         mainAddress: wallet?.ethereumMainAddress ?? '',
+        userId: wallet?.userId ?? '',
       })
         .then(() => {
           setAccountMode(modalType);
@@ -100,7 +101,13 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
           toast.error(error.message);
         });
     }
-  }, [modalType, t, wallet?.ethereumMainAddress, wallet?.walletAPI]);
+  }, [
+    modalType,
+    t,
+    wallet?.ethereumMainAddress,
+    wallet?.walletAPI,
+    wallet?.userId,
+  ]);
 
   const handleClose = useCallback(() => {
     setModalType(null);

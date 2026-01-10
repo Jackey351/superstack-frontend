@@ -24,8 +24,6 @@ import { useAtomValue } from 'jotai';
 import { tokenListAtom } from '@/components/ActiveWallet/atoms';
 import { usePriceInfo } from './usePriceInfo';
 
-export const MIN_BORROW_AMOUNT = 20;
-
 export const BorrowActionsContext =
   createContext<BorrowActionsContextType>(defaultContextValues);
 

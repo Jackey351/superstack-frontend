@@ -93,18 +93,18 @@ export function useCalculator({
   }, [borrowAmount, form]);
   useEffect(() => {
     if (
-      borrowQuote?.max_borrowed_amount &&
+      borrowQuote?.max_borrowable_amount &&
       !borrowQuoteError &&
       !isBorrowAmountTouched.current
     ) {
       form.setValue(
         'core.receive.amountInNative',
-        BigNumber(borrowQuote?.max_borrowed_amount ?? '0')
+        BigNumber(borrowQuote?.max_borrowable_amount ?? '0')
           .dp(USD_DECIMALS, BigNumber.ROUND_DOWN)
           .toString(),
       );
     }
-  }, [borrowQuote?.max_borrowed_amount, borrowQuoteError, form]);
+  }, [borrowQuote?.max_borrowable_amount, borrowQuoteError, form]);
 
   return useMemo(() => {
     return {
