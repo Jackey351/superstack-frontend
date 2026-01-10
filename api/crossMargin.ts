@@ -223,6 +223,24 @@ export interface GetAccountsResponse {
 }
 
 // ============================================================================
+// Assets Types
+// ============================================================================
+
+export interface GetAssetsByIdsResponse {
+  success: boolean;
+  assets: {
+    account_id: string;
+    usdc_spot_value: number;
+    usdc_perp_value: number;
+    non_usdc_collateral_value: number;
+    total_collateral_value: number;
+  }[];
+  not_found_ids: string[];
+  total_requested: number;
+  total_found: number;
+}
+
+// ============================================================================
 // History Types
 // ============================================================================
 
@@ -467,6 +485,16 @@ export function getAccounts() {
   return request.post<GetAccountsResponse>(`${baseURL}/api/v1/get_accounts`, {
     rawResponse: true,
   });
+}
+
+export function getAssetsByIds(data: { account_ids: string[] }) {
+  return request.post<GetAssetsByIdsResponse>(
+    `${baseURL}/api/v1/get_assets_by_ids`,
+    {
+      data,
+      rawResponse: true,
+    },
+  );
 }
 
 // ============================================================================

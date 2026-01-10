@@ -2,7 +2,7 @@ import PerpsIcon from '@/components/PerpsIcon';
 import Tooltip from '@/components/Tooltip';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { createContext, FC, useContext, useMemo } from 'react';
+import { createContext, FC, useContext, useEffect, useMemo } from 'react';
 import {
   defaultTradingTablesContext,
   ITradingTablesContext,
@@ -12,6 +12,8 @@ import {
 import { useTranslations } from 'next-intl';
 import { useCrossMarginInterestHistory } from '../tables/crossmargin/useCrossMarginInterestHistory';
 import { useCreditOrderHistory } from '../tables/crossmargin/useCrossMarginCreditOrderHistory';
+import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
+import { useActiveWallet } from '@/context/wallet';
 
 const COIN_TO_PAIR_NAME: Record<string, string> = {
   BTC: 'UBTC_USDC',
@@ -138,8 +140,16 @@ export const CrossMarginTablesProvider: FC<{
   setActiveTab: (tab: TradingTablesTabs) => void;
 }> = ({ children, loading: externalLoading, activeTab, setActiveTab }) => {
   const t = useTranslations();
+  const { wallet } = useActiveWallet();
   const orderHistory = useCreditOrderHistory();
   const interestHistory = useCrossMarginInterestHistory();
+  const { data: assetsData } = useQueryAssetsByIds({
+    accountId: wallet?.ethereumAddress,
+  });
+
+  useEffect(() => {
+    console.log('assetsData', assetsData);
+  }, [assetsData]);
 
   const { columns, data, loading } = useMemo(() => {
     switch (activeTab) {

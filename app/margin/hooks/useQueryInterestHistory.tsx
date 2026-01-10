@@ -19,13 +19,13 @@ export const useQueryInterestHistory = ({
       'cross-margin-interest-history',
       { address: address!, limit, offset },
     ],
-    // queryFn: () => getInterestHistory({ address: address!, limit, offset }),
-    queryFn: () =>
-      getInterestHistory({
-        address: '0xcd40de60c8f216d1fc8feb87453875fb8d8280e9',
-        limit,
-        offset,
-      }),
+    queryFn: () => getInterestHistory({ address: address!, limit, offset }),
+    // queryFn: () =>
+    //   getInterestHistory({
+    //     address: '0xcd40de60c8f216d1fc8feb87453875fb8d8280e9',
+    //     limit,
+    //     offset,
+    //   }),
     enabled: enabled && !!address,
   });
 };
