@@ -1,3 +1,4 @@
+import { requestSignAndSendCrossMarginHyperliquidTransaction } from '@/api/crossMargin';
 import { requestPostHyperliquidTransaction } from '@/api/signV2';
 import {
   OrderParameters,
@@ -21,11 +22,11 @@ import {
   Withdraw3Parameters,
 } from '@nktkas/hyperliquid';
 import { WalletClient } from 'superstack-wallet-sdk';
-// import { IS_PROD_ENV } from '@/constants';
 
 export class OrderService {
   private isMainnet: boolean;
   private wallet: WalletClient | undefined;
+  private isUnifiedMode: boolean = false;
 
   constructor(isMainnet: boolean = false) {
     this.isMainnet = isMainnet;
@@ -39,6 +40,10 @@ export class OrderService {
     this.wallet = wallet;
   }
 
+  public setIsUnifiedMode(isUnifiedMode: boolean): void {
+    this.isUnifiedMode = isUnifiedMode;
+  }
+
   public async placeOrder(
     args: OrderParameters,
     options: { vaultAddress?: `0x${string}`; walletAddress: string },
@@ -46,19 +51,24 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.order(args, options);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const params = {
       action: { ...args, type: 'order' },
+      userId: this.wallet.walletInfo?.id,
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(params);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(params);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   public async placeTWAPOrder(
@@ -68,19 +78,24 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.twapOrder(args, options);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const params = {
       action: { ...args, type: 'twapOrder' },
+      userId: this.wallet.walletInfo?.id,
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(params);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(params);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   public async updateLeverage(
@@ -90,19 +105,24 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.updateLeverage(args, options);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const params = {
       action: { ...args, type: 'updateLeverage' },
+      userId: this.wallet.walletInfo?.id,
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(params);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(params);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   public async cancelOrder(
@@ -118,20 +138,24 @@ export class OrderService {
       o: param.orderId,
     }));
 
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.cancel({ cancels: args }, options);
-    // }
-
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { cancels: args, type: 'cancel' },
+      userId: this.wallet.walletInfo?.id,
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async twapCancel(
@@ -141,19 +165,24 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.twapCancel(args, options);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'twapCancel' },
+      userId: this.wallet.walletInfo?.id,
       vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async createSubAccount(
@@ -163,18 +192,23 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.createSubAccount(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'createSubAccount' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async subAccountModify(
@@ -184,18 +218,23 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.subAccountModify(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'subAccountModify' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async subAccountTransfer(
@@ -205,18 +244,23 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.subAccountTransfer(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'subAccountTransfer' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async subAccountSpotTransfer(
@@ -226,18 +270,23 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.subAccountSpotTransfer(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'subAccountSpotTransfer' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async sendAsset(
@@ -247,22 +296,27 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.sendAsset(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: {
         ...args,
         type: 'sendAsset',
         fromSubAccount: args.fromSubAccount ?? '',
       },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async vaultTransfer(
@@ -272,36 +326,46 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.vaultTransfer(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'vaultTransfer' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async cDeposit(args: CDepositParameters, options: { walletAddress: string }) {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.cDeposit(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'cDeposit' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async tokenDelegate(
@@ -311,18 +375,23 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.tokenDelegate(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'tokenDelegate' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async cWithdraw(
@@ -332,36 +401,46 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.cWithdraw(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'cWithdraw' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async spotSend(args: SpotSendParameters, options: { walletAddress: string }) {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.spotSend(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'spotSend' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async userDexAbstraction(
@@ -371,18 +450,23 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.userDexAbstraction(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'userDexAbstraction' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async createVault(
@@ -392,36 +476,46 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.createVault(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'createVault' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async usdSend(args: UsdSendParameters, options: { walletAddress: string }) {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.usdSend(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'usdSend' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async approveBuilderFee(
@@ -431,18 +525,23 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.approveBuilderFee(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'approveBuilderFee' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 
   async withdraw3(
@@ -452,17 +551,22 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
-    // if (IS_PROD_ENV) {
-    //   return await this.exchangeClient?.withdraw3(args);
-    // }
-    const signatureResponse = await this.wallet.exchange({
+    const payload = {
       action: { ...args, type: 'withdraw3' },
+      userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
-    });
-    const res = await requestPostHyperliquidTransaction(
-      signatureResponse.payload,
-    );
-    return res;
+    };
+    if (this.isUnifiedMode) {
+      const res =
+        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
+      return res;
+    } else {
+      const signatureResponse = await this.wallet.exchange(payload);
+      const res = await requestPostHyperliquidTransaction(
+        signatureResponse.payload,
+      );
+      return res;
+    }
   }
 }

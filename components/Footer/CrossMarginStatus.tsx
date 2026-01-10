@@ -6,6 +6,7 @@ import VaultIcon from '@/public/footer_vault.svg';
 import { useTranslations } from 'next-intl';
 import numbro from 'numbro';
 import Tooltip from '../Tooltip';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
   if (!status) return null;
@@ -93,11 +94,11 @@ const CrossMarginStatus = () => {
 
   const { data: accountData } = useQueryAccountByIds({
     accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
-    enabled: !!wallet?.ethereumAddress && accountMode === 'unified',
+    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
   });
   const account = accountData?.accounts?.[0];
 
-  if (accountMode !== 'unified') return null;
+  if (accountMode !== AccountMode.Unified) return null;
 
   return (
     <Tooltip

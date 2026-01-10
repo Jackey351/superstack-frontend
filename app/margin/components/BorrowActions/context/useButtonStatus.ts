@@ -7,18 +7,21 @@ import BigNumber from 'bignumber.js';
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useCrossMargin } from '@/context/crossMargin';
+import { QuestRepayQuoteResponse } from '@/api/crossMargin';
 
 export const useButtonStatus = ({
   form,
   type,
+  repayQuote,
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
+  repayQuote: QuestRepayQuoteResponse | undefined;
 }) => {
   const { borrowQuote } = useCrossMargin();
   const t = useTranslations();
-  const payAmountInUSD = form.watch('core.pay.amountInUSD');
   const receiveAmountInNative = form.watch('core.receive.amountInNative');
+  const repayAmount = form.watch('core.pay.amountInNative');
 
   return useMemo(() => {
     let disabled = false;
@@ -29,7 +32,7 @@ export const useButtonStatus = ({
       case BorrowActionsType.Borrow: {
         buttonText = t('Borrow');
         if (
-          BigNumber(payAmountInUSD).isLessThan(
+          BigNumber(receiveAmountInNative).isLessThan(
             borrowQuote?.min_borrowable_amount ?? '0',
           )
         ) {
@@ -60,19 +63,17 @@ export const useButtonStatus = ({
       }
       case BorrowActionsType.Repay: {
         buttonText = t('Repay');
-        // if (!repayQuote) {
-        //   disabled = true;
-        // } else if (
-        //   BigNumber(
-        //     currentPosition?.borrowed_amount ?? '0',
-        //   ).isLessThanOrEqualTo(0)
-        // ) {
-        //   disabled = true;
-        // } else if (false) {
-        //   disabled = true;
-        //   buttonText = t('Amount Exceeds Loan');
-        //   payInputHasError = true;
-        // }
+        if (
+          !repayQuote ||
+          !isValidNumber(repayAmount) ||
+          isEmptyNumber(repayAmount)
+        ) {
+          disabled = true;
+        } else if (false) {
+          disabled = true;
+          buttonText = t('Amount Exceeds Loan');
+          payInputHasError = true;
+        }
         break;
       }
       default: {
@@ -85,5 +86,5 @@ export const useButtonStatus = ({
       payInputHasError,
       receiveInputHasError,
     };
-  }, [type, t, payAmountInUSD, borrowQuote, receiveAmountInNative]);
+  }, [type, t, borrowQuote, receiveAmountInNative, repayQuote, repayAmount]);
 };

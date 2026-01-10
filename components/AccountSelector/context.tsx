@@ -10,13 +10,8 @@ import {
 import { toast } from 'sonner';
 import { useActiveWallet } from '@/context/wallet';
 import { useTranslations } from 'next-intl';
-import { Network } from 'superstack-wallet-sdk';
+import { AccountMode, Network } from 'superstack-wallet-sdk';
 import { useCrossMargin } from '@/context/crossMargin';
-
-export enum AccountMode {
-  BASIC = 'basic',
-  UNIFIED = 'unified',
-}
 
 export enum CreateAccountStep {
   SELECT_MODE = 'select_mode',
@@ -95,10 +90,10 @@ export const AccountSelectorProvider: FC<{
             ethereumAddress: account,
           });
         }
-        if (mode === AccountMode.UNIFIED) {
-          setAccountMode('unified');
+        if (mode === AccountMode.Unified) {
+          setAccountMode(AccountMode.Unified);
         } else {
-          setAccountMode('basic');
+          setAccountMode(AccountMode.Advanced);
         }
         toast.success(t('account_created', { accountName }), {
           id: loadingToast,

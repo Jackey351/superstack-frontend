@@ -92,11 +92,11 @@ export interface QuestBorrowQuoteResponse {
 // ============================================================================
 
 export interface DoLoanRequest {
-  userId: string;
+  user_id: string;
   address: string;
   intent_borrow_asset: string;
   intent_borrow_value: string;
-  destination: string;
+  destination: 'spot' | 'perps';
 }
 
 export interface DoLoanResponse {
@@ -119,8 +119,8 @@ export interface QuestRepayQuoteResponse {
   status: 'success' | 'error';
   message?: string;
   redeem_amount?: number;
-  borrowed_value?: number;
-  borrowed_interest_cost?: number;
+  borrowed_usdc?: number;
+  accumulated_interest?: number;
 }
 
 // ============================================================================
@@ -129,7 +129,8 @@ export interface QuestRepayQuoteResponse {
 
 export interface DoRepayRequest {
   user_id: string;
-  account_id: string;
+  address: string;
+  usdc_to_repay: number;
 }
 
 export interface DoRepayResponse {
@@ -405,13 +406,10 @@ export function questBorrowQuote(data: QuestBorrowQuoteRequest) {
   );
 }
 
-export function doLoan(data: DoLoanRequest, userId: string) {
+export function doLoan(data: DoLoanRequest) {
   return request.post<DoLoanResponse>(`${baseURL}/api/v1/do_loan`, {
     data,
     rawResponse: true,
-    headers: {
-      'X-User-Id': userId,
-    },
   });
 }
 
@@ -597,18 +595,42 @@ export function clearAllMockDepths() {
   );
 }
 
-export function reuqestSwtichAccountMode(data: {
-  mode: 'basic' | 'unified';
+export function requestSwtichAccountMode(data: {
+  mode: 'basic' | 'advanced' | 'unified';
   mainAddress: string;
   subaccountAddress?: string;
   userId: string;
 }) {
   return request.post<{
     address: string;
-    mode: 'basic' | 'unified';
+    mode: 'basic' | 'advanced' | 'unified';
     mainAddress: string;
   }>(`${baseURL}/api/v1/account_mode`, {
     data,
+    rawResponse: true,
+  });
+}
+
+export function requestSignAndSendCrossMarginHyperliquidTransaction(
+  params: unknown,
+) {
+  return request.post<
+    | {
+        status: 'err';
+        response: string;
+      }
+    | {
+        status: 'ok';
+        response: {
+          type: string;
+          data: {
+            statuses: unknown[];
+            status?: { error: string };
+          };
+        };
+      }
+  >(`${baseURL}/api/v1/exchange`, {
+    data: params,
     rawResponse: true,
   });
 }

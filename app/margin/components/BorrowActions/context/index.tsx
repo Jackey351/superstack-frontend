@@ -41,12 +41,6 @@ export const BorrowActionsProvider: FC<{
       (token) => token.isHyperPerpsUSDC || token.isHyperSpotUSDC,
     );
   }, [tokenList]);
-  const [selectedRepayTokenId, setSelectedRepayTokenId] = useState<
-    string | null
-  >(null);
-  const selectedRepayToken = useMemo(() => {
-    return tokenList.find((token) => token.id === selectedRepayTokenId);
-  }, [selectedRepayTokenId, tokenList]);
   const [selectedBorrowTokenId, setSelectedBorrowTokenId] = useState<
     string | null
   >(null);
@@ -64,12 +58,10 @@ export const BorrowActionsProvider: FC<{
   });
   const handlers = useSubmit({
     form,
-    type,
     selectedBorrowToken,
     setIsOpen,
     borrowQuote: calculator.borrowQuote,
     repayQuote: calculator.repayQuote,
-    selectedRepayToken,
   });
   const priceInfo = usePriceInfo({
     generalInfo,
@@ -79,13 +71,13 @@ export const BorrowActionsProvider: FC<{
   const buttonStatus = useButtonStatus({
     form,
     type,
+    repayQuote: calculator.repayQuote,
   });
 
   useEffect(() => {
     const token = borrowableTokens.find((t) => t.isHyperPerpsUSDC);
     if (token) {
       setSelectedBorrowTokenId((prev) => prev ?? token.id);
-      setSelectedRepayTokenId((prev) => prev ?? token.id);
     }
   }, [borrowableTokens]);
 
@@ -101,8 +93,6 @@ export const BorrowActionsProvider: FC<{
       selectedBorrowToken,
       generalInfo,
       isLoadingGeneralInfo,
-      selectedRepayToken,
-      setSelectedRepayTokenId,
       priceInfo,
       setSelectedBorrowTokenId,
       borrowableTokens,
@@ -118,8 +108,6 @@ export const BorrowActionsProvider: FC<{
     selectedBorrowToken,
     generalInfo,
     isLoadingGeneralInfo,
-    selectedRepayToken,
-    setSelectedRepayTokenId,
     priceInfo,
     borrowableTokens,
   ]);

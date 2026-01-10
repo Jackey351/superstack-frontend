@@ -14,6 +14,7 @@ import { useQueryAccountByIds } from './hooks/useQueryAccountByIds';
 import { useCrossMargin } from '@/context/crossMargin';
 import { useActiveWallet } from '@/context/wallet';
 import { CrossMarginTables } from '@/components/TradingTables/CrossMarginTables';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 const CrossMargin: FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<TradingTablesTabs>(
@@ -49,7 +50,7 @@ const CrossMargin: FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          {accountMode === 'basic' ? (
+          {accountMode !== AccountMode.Unified ? (
             <Button
               className="h-9 px-4 font-medium"
               onClick={requestSwitchToUnified}

@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Account } from '@/api/crossMargin';
 import { getMarginStatus, MarginStatus } from '../utils';
+import { useCrossMargin } from '@/context/crossMargin';
 
 const MarginBadge = ({ status }: { status: MarginStatus }) => {
   if (!status) return null;
@@ -57,8 +58,9 @@ export const AccountDetails = ({
   account: Account | undefined;
   isLoading: boolean;
 }) => {
+  const { borrowQuote } = useCrossMargin();
   const t = useTranslations();
-  const availableToBorrow = formatUsdc(account?.available_to_borrow);
+  const availableToBorrow = formatUsdc(borrowQuote?.max_borrowable_amount);
   const outstandingBorrow = formatUsdc(account?.outstanding_borrow);
   const marginLevel = formatNumber(account?.margin_level);
   const interestPaid = formatUsdc(account?.interest_paid);

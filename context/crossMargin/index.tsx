@@ -13,14 +13,14 @@ import { useTranslations } from 'next-intl';
 import AccountModeModal from '@/components/AccountModeModal';
 import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '../wallet';
-import { questBorrowQuote, reuqestSwtichAccountMode } from '@/api/crossMargin';
+import { questBorrowQuote, requestSwtichAccountMode } from '@/api/crossMargin';
 import { QuestBorrowQuoteResponse } from '@/api/crossMargin';
-
-export type CrossMarginAccountMode = 'basic' | 'unified';
+import { AccountMode } from 'superstack-wallet-sdk';
+import { hyperliquidService } from '@/services/hyperliquid';
 
 interface CrossMarginContextType {
-  accountMode: CrossMarginAccountMode;
-  setAccountMode: (mode: CrossMarginAccountMode) => void;
+  accountMode: AccountMode;
+  setAccountMode: (mode: AccountMode) => void;
   isCrossMarginEnabled: boolean;
   requestSwitchToUnified: () => void;
   requestSwitchToBasic: () => void;
@@ -30,7 +30,7 @@ interface CrossMarginContextType {
 }
 
 export const CrossMarginContext = createContext<CrossMarginContextType>({
-  accountMode: 'basic',
+  accountMode: AccountMode.Advanced,
   setAccountMode: () => {},
   isCrossMarginEnabled: true,
   requestSwitchToUnified: () => {},
@@ -46,9 +46,10 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   const { wallet } = useActiveWallet();
   const t = useTranslations();
   const isCrossMarginEnabled = true;
-  const [accountMode, setAccountMode] =
-    useState<CrossMarginAccountMode>('basic');
-  const [modalType, setModalType] = useState<'unified' | 'basic' | null>(null);
+  const [accountMode, setAccountMode] = useState<AccountMode>(
+    AccountMode.Advanced,
+  );
+  const [modalType, setModalType] = useState<AccountMode | null>(null);
   const {
     data: borrowQuote,
     isFetching: isFetchingBorrowQuote,
@@ -63,7 +64,7 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
     queryFn: ({ queryKey: [, params] }) => {
       return questBorrowQuote(params);
     },
-    enabled: !!wallet?.ethereumAddress && accountMode === 'unified',
+    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
     refetchInterval: (query) => {
       const expiresAt = query.state.data?.expires_at;
       if (!expiresAt) return 30000;
@@ -73,17 +74,23 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   });
 
   const requestSwitchToUnified = useCallback(() => {
-    setModalType('unified');
+    setModalType(AccountMode.Unified);
   }, []);
 
   const requestSwitchToBasic = useCallback(() => {
-    setModalType('basic');
+    setModalType(AccountMode.Advanced);
   }, []);
 
   const handleConfirm = useCallback(() => {
     if (wallet?.ethereumMainAddress && modalType && wallet?.userId) {
-      reuqestSwtichAccountMode({
-        mode: modalType,
+      requestSwtichAccountMode({
+        mode: (
+          {
+            [AccountMode.Advanced]: 'advanced',
+            [AccountMode.Basic]: 'basic',
+            [AccountMode.Unified]: 'unified',
+          } as const
+        )[modalType],
         mainAddress: wallet?.ethereumMainAddress ?? '',
         userId: wallet?.userId ?? '',
       })
@@ -91,7 +98,7 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
           setAccountMode(modalType);
           setModalType(null);
           toast.success(
-            modalType === 'unified'
+            modalType === AccountMode.Unified
               ? t('Switched to Unified Mode')
               : t('Switched to Basic Mode'),
           );
@@ -114,12 +121,15 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   }, []);
 
   useEffect(() => {
-    setAccountMode(
-      wallet?.walletInfo?.account_info?.credit_account?.is_unified_account
-        ? 'unified'
-        : 'basic',
+    const accountMode =
+      wallet?.walletInfo?.account_info?.credit_account?.account_mode ??
+      AccountMode.Advanced;
+    setAccountMode(accountMode);
+    console.log('accountMode: ', accountMode);
+    hyperliquidService.orders.setIsUnifiedMode(
+      accountMode === AccountMode.Unified,
     );
-  }, [wallet?.walletInfo?.account_info?.credit_account?.is_unified_account]);
+  }, [wallet?.walletInfo?.account_info?.credit_account?.account_mode]);
 
   return (
     <CrossMarginContext.Provider

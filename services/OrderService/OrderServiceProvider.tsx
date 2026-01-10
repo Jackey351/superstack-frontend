@@ -24,6 +24,7 @@ import { usePlacePositionTPSLOrder } from './hooks/order/usePlacePositionTPSLOrd
 import { useMonitorBalanceChange } from './hooks/setup/useMonitorBalanceChange';
 import { TokenParams } from './hooks/useToken/types';
 import { useCrossMargin } from '@/context/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 // import { useMonitorJupiterOrderTypeChange } from './hooks/setup/useMonitorJupiterOrderTypeChange';
 
 const OrderServiceProvider: FC<{
@@ -147,7 +148,7 @@ const OrderServiceProvider: FC<{
     calculatorRef.current = calculator;
   }, [calculator]);
   useEffect(() => {
-    if (accountMode === 'basic') {
+    if (accountMode !== AccountMode.Unified) {
       setIsAutoBorrow(false);
       setIsAutoRepay(false);
     }

@@ -11,9 +11,13 @@ import { Button } from '@/components/ui/button';
 import { FC, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { AccountMode } from 'superstack-wallet-sdk';
+import { useQueryAccountByIds } from '@/app/margin/hooks/useQueryAccountByIds';
+import { useActiveWallet } from '@/context/wallet';
+import numbro from 'numbro';
 
 interface AccountModeModalProps {
-  type: 'unified' | 'basic' | null;
+  type: AccountMode | null;
   onConfirm: () => void;
   onClose: () => void;
 }
@@ -24,6 +28,12 @@ const AccountModeModal: FC<AccountModeModalProps> = ({
   onClose,
 }) => {
   const t = useTranslations();
+  const { wallet } = useActiveWallet();
+  const { data: accountData, isLoading: isLoadingAccount } =
+    useQueryAccountByIds({
+      accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
+      enabled: !!wallet?.ethereumAddress && type !== null,
+    });
   const lastTypeRef = useRef(type);
   if (type !== null) {
     lastTypeRef.current = type;
@@ -31,39 +41,50 @@ const AccountModeModal: FC<AccountModeModalProps> = ({
 
   const displayType = lastTypeRef.current;
 
+  const outstandingBorrow = accountData?.accounts?.[0]?.outstanding_borrow ?? 0;
+
   return (
     <Dialog open={type !== null} onOpenChange={onClose}>
       <DialogContent className="bg-white-100-gradient border-white-200 w-[400px] border p-5 backdrop-blur-[50px]">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {displayType === 'unified' ? t('Unified Mode') : t('Basic Mode')}
+            {displayType === AccountMode.Unified
+              ? t('Unified Mode')
+              : t('Basic Mode')}
           </DialogTitle>
         </DialogHeader>
         <DialogDescription className="text-sm leading-relaxed text-slate-300">
-          {displayType === 'basic'
-            ? t('basic_mode_description')
-            : t.rich('unified_mode_description', {
+          {displayType === AccountMode.Unified
+            ? t.rich('unified_mode_description', {
                 s: (chunks) => (
                   <Link href="#" className="text-brand-primary underline">
                     {chunks}
                   </Link>
                 ),
-              })}
+              })
+            : t('basic_mode_description')}
         </DialogDescription>
         <p className="text-sm leading-relaxed text-slate-400">
-          {displayType === 'basic'
-            ? t('switch_to_basic_mode_description')
-            : t('switch_to_unified_mode_description')}
+          {displayType === AccountMode.Unified
+            ? t('switch_to_unified_mode_description')
+            : t('switch_to_basic_mode_description')}
         </p>
-        {displayType === 'basic' && (
+        {displayType !== AccountMode.Unified && outstandingBorrow > 0 && (
           <div className="text-sm text-red-500">
             {t('unavailable_to_switch_to_basic_mode', {
-              amount: 1000,
+              amount: numbro(outstandingBorrow).format({
+                average: true,
+                mantissa: 2,
+              }),
               tokenName: 'USDC',
             })}
           </div>
         )}
-        <Button className="mt-2 h-10 w-full rounded-full" onClick={onConfirm}>
+        <Button
+          className="mt-2 h-10 w-full rounded-full"
+          onClick={onConfirm}
+          disabled={isLoadingAccount || outstandingBorrow > 0}
+        >
           {t('Switch')}
         </Button>
       </DialogContent>

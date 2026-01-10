@@ -8,7 +8,8 @@ import { BorrowActionsType } from './types';
 import { isValidNumber } from '@/lib/isValidNumber';
 import BigNumber from 'bignumber.js';
 import { USD_DECIMALS } from '@/constants';
-import { questBorrowQuote, questRepayQuote } from '@/api/crossMargin';
+import { questRepayQuote } from '@/api/crossMargin';
+import { useCrossMargin } from '@/context/crossMargin';
 
 export function useCalculator({
   form,
@@ -20,32 +21,11 @@ export function useCalculator({
   isOpen: boolean;
 }) {
   const { wallet } = useActiveWallet();
+  const { borrowQuote, isFetchingBorrowQuote, borrowQuoteError } =
+    useCrossMargin();
   const isBorrowAmountTouched = useRef(false);
   const borrowAmount = form.watch('core.receive.amountInNative');
 
-  const {
-    data: borrowQuote,
-    isFetching: isFetchingBorrowQuote,
-    error: borrowQuoteError,
-  } = useQuery({
-    queryKey: [
-      'cross-margin-quest-borrow-quote',
-      {
-        address: wallet?.ethereumAddress ?? '',
-      },
-    ],
-    queryFn: ({ queryKey: [, params] }) => {
-      return questBorrowQuote(params);
-    },
-    enabled:
-      !!wallet?.ethereumAddress && type === BorrowActionsType.Borrow && isOpen,
-    refetchInterval: (query) => {
-      const expiresAt = query.state.data?.expires_at;
-      if (!expiresAt) return 30000;
-      const diff = Math.min(Math.max(expiresAt - Date.now() - 5000, 0), 30000);
-      return diff;
-    },
-  });
   const {
     data: repayQuote,
     isFetching: isFetchingRepayQuote,

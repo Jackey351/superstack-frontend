@@ -68,17 +68,6 @@ export const PerpsTableProvider: FC<{
     leaderboardLoading,
     leaderboardError,
   } = usePerpsLeaderboardTable(source === PerpsTradingTablesSource.TradingPage);
-  // const {
-  //   tradeHistoryColumns,
-  //   tradeHistoryData,
-  //   tradeHistoryLoading,
-  //   tradeHistoryError,
-  // } = usePerpsTradeHistoryTable({
-  //   walletAddress,
-  //   vaultChildAddresses,
-  //   source,
-  //   initialEnabled: activeTab === TradingTablesTabs.TradeHistory,
-  // });
   const {
     tradeHistoryColumns,
     tradeHistoryData,

@@ -1,7 +1,6 @@
 import { UseFormReturn } from 'react-hook-form';
 import { borrowActionsSchema } from '../schema';
 import { z } from 'zod';
-import { BorrowActionsType } from './types';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -10,61 +9,64 @@ import { AxiosError } from 'axios';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
 // import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
 // import BigNumber from 'bignumber.js';
-import { QuestBorrowQuoteResponse } from '@/api/crossMargin';
+import { doLoan, doRepay, QuestBorrowQuoteResponse } from '@/api/crossMargin';
 import { QuestRepayQuoteResponse } from '@/api/crossMargin';
+import { useQueryAccountByIds } from '@/app/margin/hooks/useQueryAccountByIds';
 
 export function useSubmit({
   form,
-  // type,
-  // selectedBorrowToken,
+  selectedBorrowToken,
   setIsOpen,
   borrowQuote,
   repayQuote,
-  selectedRepayToken,
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
-  type: BorrowActionsType;
   selectedBorrowToken: AccountToken | undefined;
   setIsOpen: (isOpen: boolean) => void;
   borrowQuote: QuestBorrowQuoteResponse | undefined;
   repayQuote: QuestRepayQuoteResponse | undefined;
-  selectedRepayToken: AccountToken | undefined;
 }) {
   const { wallet } = useActiveWallet();
   const [isLoading, setIsLoading] = useState(false);
   const t = useTranslations();
+  const { refetch: refetchAccount } = useQueryAccountByIds({
+    accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
+    enabled: !!wallet?.ethereumAddress,
+  });
 
   const handleBorrow = useCallback(async () => {
-    if (!wallet?.ethereumAddress || !borrowQuote) {
+    if (!wallet?.ethereumAddress || !borrowQuote || !wallet.userId) {
       return;
     }
     let toastId: string | number | undefined = undefined;
     try {
       setIsLoading(true);
       toastId = toast.loading(t('Borrowing'));
-      // const collateralAmount = form.getValues('core.pay.amountInNative');
-      // const borrowAmount = form.getValues('core.receive.amountInNative');
-      // await wallet.borrowCrossMargin({
-      //   network: Network.Ethereum,
-      //   address: wallet.ethereumAddress,
-      //   quote_id: borrowQuote.quote_id,
-      //   collateral_assets: {
-      //     [CollateralAsset.HypercoreSpotBTC]: collateralAmount,
-      //   },
-      //   borrowed_asset: BorrowedAsset.HypercorePerpsUSDC,
-      //   borrowed_amount: borrowAmount,
-      // });
+      const borrowAmount = form.getValues('core.receive.amountInNative');
+      await doLoan({
+        user_id: wallet.userId,
+        address: wallet.ethereumAddress,
+        intent_borrow_asset: 'HyperliquidUSDC',
+        intent_borrow_value: borrowAmount,
+        destination: selectedBorrowToken?.isHyperSpotUSDC ? 'spot' : 'perps',
+      });
       dispatchEvent(new Event('corss-margin-refresh'));
       setIsOpen(false);
       form.reset();
       toast.success(t('Borrowed successfully'), {
         id: toastId,
       });
+      setTimeout(() => {
+        refetchAccount();
+      }, 1000);
     } catch (error) {
       console.log('error: ', error);
       toast.error(
         String(
-          (error as AxiosError<{ error: string }>)?.response?.data?.error ||
+          (error as AxiosError<{ error: string; message?: string }>)?.response
+            ?.data?.message ||
+            (error as AxiosError<{ error: string; message?: string }>)?.response
+              ?.data?.error ||
             (error as Error)?.message ||
             String(error),
         ),
@@ -76,16 +78,25 @@ export function useSubmit({
     } finally {
       setIsLoading(false);
     }
-  }, [borrowQuote, form, setIsOpen, t, wallet]);
+  }, [
+    borrowQuote,
+    form,
+    setIsOpen,
+    t,
+    wallet,
+    refetchAccount,
+    selectedBorrowToken,
+  ]);
 
   const handleRepay = useCallback(async () => {
     let toastId: string | number | undefined = undefined;
     try {
-      if (!wallet?.ethereumAddress || !repayQuote || !selectedRepayToken) {
+      if (!wallet?.ethereumAddress || !repayQuote || !wallet.userId) {
         return;
       }
       setIsLoading(true);
       toastId = toast.loading(t('Repaying'));
+      const repayAmount = form.getValues('core.pay.amountInNative');
       // if (selectedRepayToken?.isHyperSpotUSDC) {
       //   await collectHyperliquidBalance({
       //     walletAddress: wallet?.ethereumAddress,
@@ -95,22 +106,30 @@ export function useSubmit({
       //       .toString(),
       //   });
       // }
-      // await wallet?.repayCrossMargin({
-      //   position_id: currentPosition?.position_id ?? '',
-      //   quote_id: repayQuote?.quote_id ?? '',
-      //   repay_asset: BorrowedAsset.HypercorePerpsUSDC,
-      //   repay_amount: repayQuote?.repay_amount ?? '0',
-      // });
+      const res = await doRepay({
+        user_id: wallet.userId,
+        address: wallet.ethereumAddress,
+        usdc_to_repay: Number(repayAmount),
+      });
+      if (res.status !== 'success') {
+        throw new Error(res.message);
+      }
       dispatchEvent(new Event('corss-margin-refresh'));
       setIsOpen(false);
       form.reset();
       toast.success(t('Repayed successfully'), {
         id: toastId,
       });
+      setTimeout(() => {
+        refetchAccount();
+      }, 1000);
     } catch (error) {
       toast.error(
         String(
-          (error as AxiosError<{ error: string }>)?.response?.data?.error ||
+          (error as AxiosError<{ error: string; message?: string }>)?.response
+            ?.data?.message ||
+            (error as AxiosError<{ error: string; message?: string }>)?.response
+              ?.data?.error ||
             (error as Error)?.message ||
             String(error),
         ),
@@ -122,7 +141,7 @@ export function useSubmit({
     } finally {
       setIsLoading(false);
     }
-  }, [wallet, repayQuote, t, selectedRepayToken, setIsOpen, form]);
+  }, [wallet, repayQuote, t, setIsOpen, form, refetchAccount]);
 
   return useMemo(() => {
     return {

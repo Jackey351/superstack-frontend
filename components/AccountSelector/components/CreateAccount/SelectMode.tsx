@@ -1,11 +1,8 @@
 import React, { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
-import {
-  AccountMode,
-  CreateAccountStep,
-  useAccountSelector,
-} from '../../context';
+import { CreateAccountStep, useAccountSelector } from '../../context';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 const SelectMode = () => {
   const t = useTranslations();
@@ -25,7 +22,7 @@ const SelectMode = () => {
     <div className="flex flex-col gap-3">
       <div
         className="group border-white-200 bg-white-200 relative flex cursor-pointer flex-col gap-1 rounded-xl border px-4 py-3 transition-colors duration-200 hover:bg-white/8"
-        onClick={handleSelectMode(AccountMode.BASIC)}
+        onClick={handleSelectMode(AccountMode.Advanced)}
       >
         <div className="flex flex-col gap-2 text-sm">{t('Basic')}</div>
         <div className="flex flex-col gap-2 text-xs text-slate-500">
@@ -35,7 +32,7 @@ const SelectMode = () => {
       </div>
       <div
         className="group border-white-200 bg-white-200 relative flex cursor-pointer flex-col gap-1 rounded-xl border px-4 py-3 transition-colors duration-200 hover:bg-white/8"
-        onClick={handleSelectMode(AccountMode.UNIFIED)}
+        onClick={handleSelectMode(AccountMode.Unified)}
       >
         <div className="flex flex-col gap-2 text-sm">{t('Unified')}</div>
         <div className="flex flex-col gap-2 text-xs text-slate-500">
