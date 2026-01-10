@@ -1,4 +1,4 @@
-import { requestSignAndSendCrossMarginHyperliquidTransaction } from '@/api/crossMargin';
+import { requestSignCrossMarginHyperliquidTransaction } from '@/api/crossMargin';
 import { requestPostHyperliquidTransaction } from '@/api/signV2';
 import {
   OrderParameters,
@@ -21,7 +21,7 @@ import {
   TwapCancelParameters,
   Withdraw3Parameters,
 } from '@nktkas/hyperliquid';
-import { WalletClient } from 'superstack-wallet-sdk';
+import { ExchangeResponse, WalletClient } from 'superstack-wallet-sdk';
 
 export class OrderService {
   private isMainnet: boolean;
@@ -58,17 +58,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(params);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(params);
     } else {
-      const signatureResponse = await this.wallet.exchange(params);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(params)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   public async placeTWAPOrder(
@@ -85,17 +83,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(params);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(params);
     } else {
-      const signatureResponse = await this.wallet.exchange(params);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(params)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   public async updateLeverage(
@@ -112,17 +108,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(params);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(params);
     } else {
-      const signatureResponse = await this.wallet.exchange(params);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(params)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   public async cancelOrder(
@@ -145,17 +139,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async twapCancel(
@@ -172,17 +164,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async createSubAccount(
@@ -198,17 +188,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async subAccountModify(
@@ -224,17 +212,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async subAccountTransfer(
@@ -250,17 +236,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async subAccountSpotTransfer(
@@ -276,17 +260,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async sendAsset(
@@ -306,17 +288,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async vaultTransfer(
@@ -332,17 +312,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async cDeposit(args: CDepositParameters, options: { walletAddress: string }) {
@@ -355,17 +333,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async tokenDelegate(
@@ -381,17 +357,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async cWithdraw(
@@ -407,17 +381,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async spotSend(args: SpotSendParameters, options: { walletAddress: string }) {
@@ -430,17 +402,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async userDexAbstraction(
@@ -456,17 +426,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async createVault(
@@ -482,17 +450,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async usdSend(args: UsdSendParameters, options: { walletAddress: string }) {
@@ -505,17 +471,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async approveBuilderFee(
@@ -531,17 +495,15 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 
   async withdraw3(
@@ -557,16 +519,14 @@ export class OrderService {
       isMainnet: this.isMainnet,
       walletAddress: options.walletAddress,
     };
+    let signaturePayload: ExchangeResponse['payload'];
     if (this.isUnifiedMode) {
-      const res =
-        await requestSignAndSendCrossMarginHyperliquidTransaction(payload);
-      return res;
+      signaturePayload =
+        await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
-      const signatureResponse = await this.wallet.exchange(payload);
-      const res = await requestPostHyperliquidTransaction(
-        signatureResponse.payload,
-      );
-      return res;
+      signaturePayload = (await this.wallet.exchange(payload)).payload;
     }
+    const res = await requestPostHyperliquidTransaction(signaturePayload);
+    return res;
   }
 }
