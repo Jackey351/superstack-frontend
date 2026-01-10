@@ -1,48 +1,141 @@
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Account } from '@/api/crossMargin';
+import { getMarginStatus, MarginStatus } from '../utils';
 
-const SafeBadge = () => {
+const MarginBadge = ({ status }: { status: MarginStatus }) => {
+  if (!status) return null;
+
+  const config = {
+    safe: {
+      label: 'Safe',
+      className: 'bg-[#00D304]/10 text-[#00D304]',
+    },
+    warning: {
+      label: 'Warning',
+      className: 'bg-[#D3CC00]/10 text-[#D3CC00]',
+    },
+    'at-risk': {
+      label: 'At Risk',
+      className: 'bg-[#D33800]/10 text-[#D33800]',
+    },
+  };
+
+  const { label, className } = config[status];
+
   return (
     <span
       className={cn(
-        'flex h-4 items-center justify-center rounded-md px-1.5 text-xs leading-[10px] md:h-5',
-        'border border-green-500/4 bg-green-500/10 text-green-500',
+        'flex h-6 items-center justify-center rounded-[8px] px-2 text-xs',
+        className,
       )}
     >
-      Safe
+      {label}
     </span>
   );
 };
 
-export const AccountDetails = () => {
+const formatUsdc = (value: string | number | undefined) => {
+  if (value === undefined) return '0.00 USDC';
+  const numValue = typeof value === 'string' ? parseFloat(value) : value;
+  return `${new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue)} USDC`;
+};
+
+const formatNumber = (value: number | undefined) => {
+  if (value === undefined) return '0.00';
+  return new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+};
+
+export const AccountDetails = ({
+  account,
+  isLoading,
+}: {
+  account: Account | undefined;
+  isLoading: boolean;
+}) => {
   const t = useTranslations();
+  const availableToBorrow = formatUsdc(account?.available_to_borrow);
+  const outstandingBorrow = formatUsdc(account?.outstanding_borrow);
+  const marginLevel = formatNumber(account?.margin_level);
+  const interestPaid = formatUsdc(account?.interest_paid);
+
   const statItems = [
     {
       label: t('Available to Borrow'),
-      renderValue: () => <div className="text-xl">0 USDC</div>,
+      renderValue: () =>
+        isLoading ? (
+          <Skeleton className="h-7 w-24" />
+        ) : (
+          <div
+            className={cn(
+              'text-xl',
+              availableToBorrow === '0.00 USDC' && 'text-slate-500',
+            )}
+          >
+            {availableToBorrow}
+          </div>
+        ),
     },
     {
       label: t('Outstanding Borrow'),
-      renderValue: () => <div className="text-xl">0 USDC</div>,
+      renderValue: () =>
+        isLoading ? (
+          <Skeleton className="h-7 w-24" />
+        ) : (
+          <div
+            className={cn(
+              'text-xl',
+              outstandingBorrow === '0.00 USDC' && 'text-slate-500',
+            )}
+          >
+            {outstandingBorrow}
+          </div>
+        ),
     },
     {
       label: t('Margin Level'),
-      renderValue: () => (
-        <div className="flex items-center gap-2">
-          <div className="text-xl">0</div>
-          <SafeBadge />
-        </div>
-      ),
+      renderValue: () =>
+        isLoading ? (
+          <Skeleton className="h-7 w-24" />
+        ) : (
+          <div className="flex items-center justify-between">
+            <div
+              className={cn(
+                'text-xl',
+                marginLevel === '0.00' && 'text-slate-500',
+              )}
+            >
+              {marginLevel}
+            </div>
+            <MarginBadge status={getMarginStatus(account?.margin_level)} />
+          </div>
+        ),
     },
     {
       label: t('Interest Paid'),
-      renderValue: () => <div className="text-xl">0 USDC</div>,
+      renderValue: () =>
+        isLoading ? (
+          <Skeleton className="h-7 w-24" />
+        ) : (
+          <div
+            className={cn(
+              'text-xl',
+              interestPaid === '0.00 USDC' && 'text-slate-500',
+            )}
+          >
+            {interestPaid}
+          </div>
+        ),
     },
   ];
 
   return (
-    <div className="mt-5">
-      <h2 className="mb-4 text-lg font-medium">{t('Account Details')}</h2>
+    <div className="mt-6">
+      <h2 className="mb-3 text-lg">{t('Account Details')}</h2>
       <div className="flex flex-wrap gap-4">
         {statItems.map((item) => (
           <div
@@ -50,7 +143,7 @@ export const AccountDetails = () => {
             className={cn(
               'flex flex-col gap-1 px-4 py-3',
               'border-white-100 bg-card-gradient rounded-xl border',
-              'w-full md:w-[260px]',
+              'w-full md:flex-1',
             )}
           >
             <span className="text-sm text-slate-500">{item.label}</span>

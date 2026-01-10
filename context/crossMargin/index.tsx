@@ -1,12 +1,19 @@
 'use client';
 
-import { createContext, FC, useCallback, useContext, useState } from 'react';
+import {
+  createContext,
+  FC,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import AccountModeModal from '@/components/AccountModeModal';
 import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '../wallet';
-import { questBorrowQuote } from '@/api/crossMargin';
+import { questBorrowQuote, reuqestSwtichAccountMode } from '@/api/crossMargin';
 import { QuestBorrowQuoteResponse } from '@/api/crossMargin';
 
 export type CrossMarginAccountMode = 'basic' | 'unified';
@@ -54,7 +61,6 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
       },
     ],
     queryFn: ({ queryKey: [, params] }) => {
-      console.log(params);
       return questBorrowQuote(params);
     },
     enabled: !!wallet?.ethereumAddress && accountMode === 'unified',
@@ -75,19 +81,38 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const handleConfirm = useCallback(() => {
-    if (modalType === 'unified') {
-      setAccountMode('unified');
-      toast.success(t('Switched to Unified Mode'));
-    } else if (modalType === 'basic') {
-      setAccountMode('basic');
-      toast.success(t('Switched to Basic Mode'));
+    if (wallet?.ethereumMainAddress && modalType) {
+      reuqestSwtichAccountMode({
+        mode: modalType,
+        mainAddress: wallet?.ethereumMainAddress ?? '',
+      })
+        .then(() => {
+          setAccountMode(modalType);
+          setModalType(null);
+          toast.success(
+            modalType === 'unified'
+              ? t('Switched to Unified Mode')
+              : t('Switched to Basic Mode'),
+          );
+          wallet?.walletAPI?.getAndRefreshSession();
+        })
+        .catch((error) => {
+          toast.error(error.message);
+        });
     }
-    setModalType(null);
-  }, [modalType, t]);
+  }, [modalType, t, wallet?.ethereumMainAddress, wallet?.walletAPI]);
 
   const handleClose = useCallback(() => {
     setModalType(null);
   }, []);
+
+  useEffect(() => {
+    setAccountMode(
+      wallet?.walletInfo?.account_info?.credit_account?.is_unified_account
+        ? 'unified'
+        : 'basic',
+    );
+  }, [wallet?.walletInfo?.account_info?.credit_account?.is_unified_account]);
 
   return (
     <CrossMarginContext.Provider

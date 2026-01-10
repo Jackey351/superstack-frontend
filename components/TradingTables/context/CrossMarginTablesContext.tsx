@@ -2,7 +2,7 @@ import PerpsIcon from '@/components/PerpsIcon';
 import Tooltip from '@/components/Tooltip';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { createContext, FC, useContext, useMemo } from 'react';
+import { createContext, FC, useContext, useEffect, useMemo } from 'react';
 import {
   defaultTradingTablesContext,
   ITradingTablesContext,
@@ -10,6 +10,10 @@ import {
   TradingTablesTabs,
 } from './types';
 import { useTranslations } from 'next-intl';
+import { useCrossMarginInterestHistory } from '../tables/crossmargin/useCrossMarginInterestHistory';
+import { useCreditOrderHistory } from '../tables/crossmargin/useCrossMarginCreditOrderHistory';
+import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
+import { useActiveWallet } from '@/context/wallet';
 
 const COIN_TO_PAIR_NAME: Record<string, string> = {
   BTC: 'UBTC_USDC',
@@ -49,54 +53,6 @@ const collateralData = [
     balance: '0.00',
     value: '0.00',
     availableToWithdraw: '0.00',
-  },
-];
-
-// Hardcoded data for Order History table
-const orderHistoryData = [
-  {
-    time: '10/3/2025 11:33:00',
-    action: 'Transfer',
-    amount: '100 USDC',
-  },
-  {
-    time: '10/3/2025 11:33:00',
-    action: 'Repay',
-    amount: '100 USDC',
-  },
-  {
-    time: '10/3/2025 11:33:00',
-    action: 'Borrow',
-    amount: '100 USDC',
-  },
-  {
-    time: '10/3/2025 11:33:00',
-    action: 'Liquidation',
-    amount: '0.0014 BTC',
-  },
-];
-
-// Hardcoded data for Interest History table
-const interestHistoryData = [
-  {
-    time: '25/07/07 20:20:10',
-    coin: 'USDC',
-    interestPaid: '0.0004 USDC',
-  },
-  {
-    time: '25/07/07 20:20:10',
-    coin: 'USDC',
-    interestPaid: '0.0004 USDC',
-  },
-  {
-    time: '25/07/07 20:20:10',
-    coin: 'USDC',
-    interestPaid: '0.0004 USDC',
-  },
-  {
-    time: '25/07/07 20:20:10',
-    coin: 'USDC',
-    interestPaid: '0.0004 USDC',
   },
 ];
 
@@ -173,97 +129,63 @@ const createCollateralColumns = (
   },
 ];
 
-const createOrderHistoryColumns = (
-  t: ReturnType<typeof useTranslations>,
-): TradingTablesColumn[] => [
-  {
-    header: t('Time'),
-    headerClassName: 'w-1/3',
-    cell: (row: (typeof orderHistoryData)[0]) => <span>{row.time}</span>,
-  },
-  {
-    header: t('Action'),
-    headerClassName: 'w-1/3',
-    cell: (row: (typeof orderHistoryData)[0]) => (
-      <span className="font-sans text-sm">{row.action}</span>
-    ),
-  },
-  {
-    header: t('Amount'),
-    headerClassName: 'w-1/3',
-    cell: (row: (typeof orderHistoryData)[0]) => <span>{row.amount}</span>,
-  },
-];
-
-const createInterestHistoryColumns = (
-  t: ReturnType<typeof useTranslations>,
-): TradingTablesColumn[] => [
-  {
-    header: t('Time'),
-    headerClassName: 'w-1/3',
-    cell: (row: (typeof interestHistoryData)[0]) => <span>{row.time}</span>,
-  },
-  {
-    header: t('Coin'),
-    headerClassName: 'w-1/3',
-    cell: (row: (typeof interestHistoryData)[0]) => (
-      <div className="flex items-center gap-2">
-        <PerpsIcon className="size-5 rounded-full" coin={row.coin} />
-        <span className="font-sans text-sm">{row.coin}</span>
-      </div>
-    ),
-  },
-  {
-    header: t('Interest Paid'),
-    headerClassName: 'w-1/3',
-    cell: (row: (typeof interestHistoryData)[0]) => (
-      <span>{row.interestPaid}</span>
-    ),
-  },
-];
-
-export const CreditTablesContextV2 = createContext<
+export const CrossMarginTablesContext = createContext<
   Omit<ITradingTablesContext, 'source'>
 >(defaultTradingTablesContext);
 
-export const CreditTablesProviderV2: FC<{
+export const CrossMarginTablesProvider: FC<{
   children: React.ReactNode;
   loading: boolean;
   activeTab: TradingTablesTabs;
   setActiveTab: (tab: TradingTablesTabs) => void;
-}> = ({ children, loading, activeTab, setActiveTab }) => {
+}> = ({ children, loading: externalLoading, activeTab, setActiveTab }) => {
   const t = useTranslations();
-  const { columns, data } = useMemo(() => {
+  const { wallet } = useActiveWallet();
+  const orderHistory = useCreditOrderHistory();
+  const interestHistory = useCrossMarginInterestHistory();
+  const { data: assetsData } = useQueryAssetsByIds({
+    accountId: wallet?.ethereumAddress,
+  });
+
+  useEffect(() => {
+    console.log('assetsData', assetsData);
+  }, [assetsData]);
+
+  const { columns, data, loading } = useMemo(() => {
     switch (activeTab) {
       case TradingTablesTabs.Collateral: {
         return {
           columns: createCollateralColumns(t),
           data: collateralData,
+          loading: externalLoading,
         };
       }
       case TradingTablesTabs.OrderHistory: {
         return {
-          columns: createOrderHistoryColumns(t),
-          data: orderHistoryData,
+          columns: orderHistory.columns,
+          data: orderHistory.data,
+          loading: orderHistory.loading,
         };
       }
       case TradingTablesTabs.InterestHistory: {
         return {
-          columns: createInterestHistoryColumns(t),
-          data: interestHistoryData,
+          columns: interestHistory.columns,
+          data: interestHistory.data,
+          loading: interestHistory.loading,
         };
       }
       default: {
         return {
           columns: [],
           data: [],
+          loading: false,
         };
       }
     }
-  }, [activeTab, t]);
+  }, [activeTab, t, externalLoading, orderHistory, interestHistory]);
 
   return (
-    <CreditTablesContextV2.Provider
+    <CrossMarginTablesContext.Provider
       value={{
         walletAddress: undefined,
         tradable: true,
@@ -286,10 +208,10 @@ export const CreditTablesProviderV2: FC<{
       }}
     >
       {children}
-    </CreditTablesContextV2.Provider>
+    </CrossMarginTablesContext.Provider>
   );
 };
 
-export const useCreditTablesContextV2 = () => {
-  return useContext(CreditTablesContextV2);
+export const useCrossMarginTablesContext = () => {
+  return useContext(CrossMarginTablesContext);
 };

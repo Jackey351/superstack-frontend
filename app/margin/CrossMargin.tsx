@@ -1,26 +1,33 @@
 'use client';
 
-import { CreditTablesProviderV2 } from '@/components/TradingTables/context/CreditTablesContextV2';
+import { CrossMarginTablesProvider } from '@/components/TradingTables/context/CrossMarginTablesContext';
 import { TradingTablesTabs } from '@/components/TradingTables/context/types';
-import { CreditTablesV2 } from '@/components/TradingTables/CreditTablesV2';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { FC, useState } from 'react';
-import { AccountDetailsV2, MarginStatsV2 } from './components';
+import { AccountDetails, MarginStats } from './components';
 import BorrowActionsModal from './components/BorrowActions';
 import { BorrowActionsType } from './components/BorrowActions/context/types';
 import { useQueryCrossMarginGeneralInfo } from './hooks/useQueryCrossMarginGeneralInfo';
+import { useQueryAccountByIds } from './hooks/useQueryAccountByIds';
 import { useCrossMargin } from '@/context/crossMargin';
-// import { useQueryCrossMarginOpenPositions } from './hooks/useQueryCrossMarginOpenPositions';
+import { useActiveWallet } from '@/context/wallet';
+import { CrossMarginTables } from '@/components/TradingTables/CrossMarginTables';
 
-const MarginV2: FC = () => {
+const CrossMargin: FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<TradingTablesTabs>(
     TradingTablesTabs.Collateral,
   );
   const t = useTranslations();
+  const { wallet } = useActiveWallet();
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
+  const { data: accountData, isLoading: isLoadingAccount } =
+    useQueryAccountByIds({
+      accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
+      enabled: !!wallet?.ethereumAddress,
+    });
   const { accountMode, requestSwitchToUnified } = useCrossMargin();
 
   return (
@@ -72,23 +79,26 @@ const MarginV2: FC = () => {
         </div>
       </div>
 
-      <MarginStatsV2 data={generalInfo} isLoading={isLoadingGeneralInfo} />
-      <AccountDetailsV2 />
+      <MarginStats data={generalInfo} isLoading={isLoadingGeneralInfo} />
+      <AccountDetails
+        account={accountData?.accounts?.[0]}
+        isLoading={isLoadingAccount}
+      />
       <div className="flex flex-1 flex-col">
         <div className="flex w-full flex-1 flex-col items-center">
-          <CreditTablesProviderV2
+          <CrossMarginTablesProvider
             loading={false}
             activeTab={activeSubTab}
             setActiveTab={setActiveSubTab}
           >
-            <CreditTablesV2
+            <CrossMarginTables
               className={cn('h-full min-h-[400px]', 'mt-4 w-full flex-1')}
             />
-          </CreditTablesProviderV2>
+          </CrossMarginTablesProvider>
         </div>
       </div>
     </div>
   );
 };
 
-export default MarginV2;
+export default CrossMargin;

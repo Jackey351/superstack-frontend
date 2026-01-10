@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { UseFormReturn } from 'react-hook-form';
 import { borrowActionsSchema } from '../schema';
 import { z } from 'zod';
@@ -9,8 +8,10 @@ import { toast } from 'sonner';
 import { useActiveWallet } from '@/context/wallet';
 import { AxiosError } from 'axios';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
-import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
-import BigNumber from 'bignumber.js';
+// import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
+// import BigNumber from 'bignumber.js';
+import { QuestBorrowQuoteResponse } from '@/api/crossMargin';
+import { QuestRepayQuoteResponse } from '@/api/crossMargin';
 
 export function useSubmit({
   form,
@@ -19,16 +20,14 @@ export function useSubmit({
   setIsOpen,
   borrowQuote,
   repayQuote,
-  currentPosition, // eslint-disable-line @typescript-eslint/no-unused-vars
   selectedRepayToken,
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
   selectedBorrowToken: AccountToken | undefined;
   setIsOpen: (isOpen: boolean) => void;
-  borrowQuote: any | undefined;
-  repayQuote: any | undefined;
-  currentPosition: any | undefined;
+  borrowQuote: QuestBorrowQuoteResponse | undefined;
+  repayQuote: QuestRepayQuoteResponse | undefined;
   selectedRepayToken: AccountToken | undefined;
 }) {
   const { wallet } = useActiveWallet();
@@ -87,15 +86,15 @@ export function useSubmit({
       }
       setIsLoading(true);
       toastId = toast.loading(t('Repaying'));
-      if (selectedRepayToken?.isHyperSpotUSDC) {
-        await collectHyperliquidBalance({
-          walletAddress: wallet?.ethereumAddress,
-          direction: 'toPerps',
-          amount: BigNumber(repayQuote?.repay_amount ?? '0')
-            .dp(2, BigNumber.ROUND_UP)
-            .toString(),
-        });
-      }
+      // if (selectedRepayToken?.isHyperSpotUSDC) {
+      //   await collectHyperliquidBalance({
+      //     walletAddress: wallet?.ethereumAddress,
+      //     direction: 'toPerps',
+      //     amount: BigNumber(repayQuote?.repay_amount ?? '0')
+      //       .dp(2, BigNumber.ROUND_UP)
+      //       .toString(),
+      //   });
+      // }
       // await wallet?.repayCrossMargin({
       //   position_id: currentPosition?.position_id ?? '',
       //   quote_id: repayQuote?.quote_id ?? '',

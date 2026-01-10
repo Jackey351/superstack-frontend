@@ -1,22 +1,20 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 //import { useActiveWallet } from '@/context/wallet';
 import { UseFormReturn } from 'react-hook-form';
 import { borrowActionsSchema } from '../schema';
 import { z } from 'zod';
 import { useMemo } from 'react';
 import BigNumber from 'bignumber.js';
+import { GeneralInfoResponse } from '@/api/crossMargin';
 // import { isValidNumber } from '@/lib/isValidNumber';
 // import { useQuery } from '@tanstack/react-query';
 
 export function usePriceInfo(
   {
     // generalInfo,
-    // currentPosition,
     // form,
     // isOpen,
   }: {
-    generalInfo: any | undefined;
-    currentPosition: any | undefined;
+    generalInfo: GeneralInfoResponse | undefined;
     form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
     isOpen: boolean;
   },

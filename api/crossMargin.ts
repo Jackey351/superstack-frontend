@@ -179,22 +179,29 @@ export interface RefreshSubaccountsResponse {
 // ============================================================================
 
 export interface Account {
-  user_id: string;
   account_id: string;
+  created_at: string;
+  updated_at: string;
   account_status: 'active' | 'liquidating' | string;
-  balances: Record<string, number>;
+  do_liquidation_flag: boolean;
+  is_bankrupt: boolean;
   borrowed_usdc: string;
   accumulated_interest: string;
   interest_rate: number;
+  balances: Record<string, { asset_id: string; amount: string }>;
+  positions: Record<string, unknown>;
+  open_orders: Record<string, unknown>;
   total_collateral_value: number;
-  collateral_ratio: number;
   liquidation_strength: number;
   liquidation_threshold: number;
   margin_call_threshold: number;
-  do_liquidation_flag: boolean;
-  is_bankrupt: boolean;
-  created_at: string;
-  updated_at: string;
+  last_interest_rate_update: number;
+  liquidation_info: unknown | null;
+  usdc_to_repay: string | null;
+  available_to_borrow: number;
+  outstanding_borrow: number;
+  margin_level: number;
+  interest_paid: number;
 }
 
 export interface GetAccountByIdsRequest {
@@ -202,6 +209,7 @@ export interface GetAccountByIdsRequest {
 }
 
 export interface GetAccountByIdsResponse {
+  success: boolean;
   accounts: Account[];
   not_found_ids: string[];
   total_requested: number;
@@ -212,6 +220,54 @@ export interface GetAccountsResponse {
   success: boolean;
   count: number;
   accounts: Account[];
+}
+
+// ============================================================================
+// Assets Types
+// ============================================================================
+
+export interface GetAssetsByIdsResponse {
+  success: boolean;
+  assets: {
+    account_id: string;
+    usdc_spot_value: number;
+    usdc_perp_value: number;
+    non_usdc_collateral_value: number;
+    total_collateral_value: number;
+  }[];
+  not_found_ids: string[];
+  total_requested: number;
+  total_found: number;
+}
+
+// ============================================================================
+// History Types
+// ============================================================================
+
+export interface OperationHistoryResponse {
+  status: 'success' | 'error';
+  count: number;
+  data: {
+    id: number;
+    address: string;
+    event_type: string;
+    symbol: string;
+    amount: string;
+    created_at: number;
+  }[];
+}
+
+export interface InterestHistoryResponse {
+  status: 'success' | 'error';
+  count: number;
+  data: {
+    address: string;
+    amount: string;
+    created_at: number;
+    id: number;
+    symbol: string;
+    updated_at: number;
+  }[];
 }
 
 // ============================================================================
@@ -299,7 +355,6 @@ export interface ClearAllMockDepthsResponse {
 // ============================================================================
 
 const { crossMarginServiceBaseUrl: baseURL } = getBaseUrl();
-console.log('baseURL: ', baseURL);
 
 export function ping() {
   return request.get<string>(`${baseURL}/api/v1/ping`, {
@@ -432,6 +487,48 @@ export function getAccounts() {
   });
 }
 
+export function getAssetsByIds(data: { account_ids: string[] }) {
+  return request.post<GetAssetsByIdsResponse>(
+    `${baseURL}/api/v1/get_assets_by_ids`,
+    {
+      data,
+      rawResponse: true,
+    },
+  );
+}
+
+// ============================================================================
+// API Functions - History
+// ============================================================================
+
+export function getOperationHistory(data: {
+  address: string;
+  limit?: number;
+  offset?: number;
+}) {
+  return request.post<OperationHistoryResponse>(
+    `${baseURL}/api/v1/operation_history`,
+    {
+      data,
+      rawResponse: true,
+    },
+  );
+}
+
+export function getInterestHistory(data: {
+  address: string;
+  limit?: number;
+  offset?: number;
+}) {
+  return request.post<InterestHistoryResponse>(
+    `${baseURL}/api/v1/interest_history`,
+    {
+      data,
+      rawResponse: true,
+    },
+  );
+}
+
 // ============================================================================
 // API Functions - Internal/Debug (Mock Data)
 // ============================================================================
@@ -502,4 +599,19 @@ export function clearAllMockDepths() {
       rawResponse: true,
     },
   );
+}
+
+export function reuqestSwtichAccountMode(data: {
+  mode: 'basic' | 'unified';
+  mainAddress: string;
+  subaccountAddress?: string;
+}) {
+  return request.post<{
+    address: string;
+    mode: 'basic' | 'unified';
+    mainAddress: string;
+  }>(`${baseURL}/api/v1/account_mode`, {
+    data,
+    rawResponse: true,
+  });
 }
