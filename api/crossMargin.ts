@@ -75,16 +75,14 @@ export interface QuestBorrowQuoteRequest {
 
 export interface CollateralAssetInfo {
   amount: string;
-  contribution: number;
 }
 
 export interface QuestBorrowQuoteResponse {
-  quote_id: string;
   collateral_asset_infos: Record<string, CollateralAssetInfo>;
   total_collateral_value: number;
   borrowed_asset: string;
-  max_borrowed_amount: string;
-  max_borrowed_value: number;
+  min_borrowable_amount: string;
+  max_borrowable_amount: string;
   created_at: number;
   expires_at: number;
 }
@@ -94,13 +92,11 @@ export interface QuestBorrowQuoteResponse {
 // ============================================================================
 
 export interface DoLoanRequest {
-  borrow_request: {
-    quote_id: string;
-    borrowed_amount: string;
-    collateral_assets: Record<string, string>;
-  };
-  quoted_max_borrow_value: number;
-  collateral_receiver_address?: string;
+  user_id: string;
+  address: string;
+  intent_borrow_asset: string;
+  intent_borrow_value: string;
+  destination: 'spot' | 'perps';
 }
 
 export interface DoLoanResponse {
@@ -123,8 +119,8 @@ export interface QuestRepayQuoteResponse {
   status: 'success' | 'error';
   message?: string;
   redeem_amount?: number;
-  borrowed_value?: number;
-  borrowed_interest_cost?: number;
+  borrowed_usdc?: number;
+  accumulated_interest?: number;
 }
 
 // ============================================================================
@@ -133,7 +129,8 @@ export interface QuestRepayQuoteResponse {
 
 export interface DoRepayRequest {
   user_id: string;
-  account_id: string;
+  address: string;
+  usdc_to_repay: number;
 }
 
 export interface DoRepayResponse {
@@ -234,6 +231,13 @@ export interface GetAssetsByIdsResponse {
     usdc_perp_value: number;
     non_usdc_collateral_value: number;
     total_collateral_value: number;
+    collaterals: {
+      symbol: string;
+      balance: number;
+      price: number;
+      value: number;
+      available_to_withdraw: number;
+    }[];
   }[];
   not_found_ids: string[];
   total_requested: number;
@@ -409,13 +413,10 @@ export function questBorrowQuote(data: QuestBorrowQuoteRequest) {
   );
 }
 
-export function doLoan(data: DoLoanRequest, userId: string) {
+export function doLoan(data: DoLoanRequest) {
   return request.post<DoLoanResponse>(`${baseURL}/api/v1/do_loan`, {
     data,
     rawResponse: true,
-    headers: {
-      'X-User-Id': userId,
-    },
   });
 }
 
@@ -601,17 +602,42 @@ export function clearAllMockDepths() {
   );
 }
 
-export function reuqestSwtichAccountMode(data: {
-  mode: 'basic' | 'unified';
+export function requestSwtichAccountMode(data: {
+  mode: 'basic' | 'advanced' | 'unified';
   mainAddress: string;
   subaccountAddress?: string;
+  userId: string;
 }) {
   return request.post<{
     address: string;
-    mode: 'basic' | 'unified';
+    mode: 'basic' | 'advanced' | 'unified';
     mainAddress: string;
   }>(`${baseURL}/api/v1/account_mode`, {
     data,
+    rawResponse: true,
+  });
+}
+
+export function requestSignAndSendCrossMarginHyperliquidTransaction(
+  params: unknown,
+) {
+  return request.post<
+    | {
+        status: 'err';
+        response: string;
+      }
+    | {
+        status: 'ok';
+        response: {
+          type: string;
+          data: {
+            statuses: unknown[];
+            status?: { error: string };
+          };
+        };
+      }
+  >(`${baseURL}/api/v1/exchange`, {
+    data: params,
     rawResponse: true,
   });
 }

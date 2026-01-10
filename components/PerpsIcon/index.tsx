@@ -37,9 +37,6 @@ export const getPerpsIconUrl = (coin: string, useProxy = false): string[] => {
 
   const tokenImages = getDefaultStore().get(tokenImageAtom);
   const imageUrl = tokenImages[coin] || tokenImages[formattedCoin];
-  if (!imageUrl) {
-    console.log('no image for', coin, formattedCoin);
-  }
 
   const urls = [
     imageUrl,

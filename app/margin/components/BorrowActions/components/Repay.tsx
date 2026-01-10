@@ -8,16 +8,13 @@ import { useBorrowActionsContext } from '../context';
 import { Button } from '@/components/ui/button';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import { isAxiosError } from 'axios';
+import BigNumber from 'bignumber.js';
 
 const Repay = () => {
   const t = useTranslations();
-  const {
-    buttonStatus,
-    handlers,
-    isLoadingGeneralInfo,
-    priceInfo,
-    calculator,
-  } = useBorrowActionsContext();
+  const { buttonStatus, handlers, isLoadingGeneralInfo, calculator, form } =
+    useBorrowActionsContext();
+  const repayAmount = form.watch('core.pay.amountInNative');
 
   const rows = useMemo<
     Array<{
@@ -30,25 +27,25 @@ const Repay = () => {
       isLoading?: boolean;
     }>
   >(() => {
+    const totalDebt = BigNumber(calculator.repayQuote?.redeem_amount ?? 0);
+    const remainingDebt = BigNumber.max(totalDebt.minus(repayAmount || 0), 0);
     return [
       {
         label: t('Total Debt'),
         value:
-          numbro(priceInfo.marginCallLtv.toNumber()).format({
-            mantissa: 2,
+          numbro(totalDebt.toNumber()).format({
             thousandSeparated: true,
           }) + ' USDC',
       },
       {
         label: t('Remaining Debt'),
         value:
-          numbro(priceInfo.liquidationLtv.toNumber()).format({
-            mantissa: 2,
+          numbro(remainingDebt.toNumber()).format({
             thousandSeparated: true,
           }) + ' USDC',
       },
     ];
-  }, [priceInfo, t]);
+  }, [calculator.repayQuote?.redeem_amount, repayAmount, t]);
 
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -79,12 +76,16 @@ const Repay = () => {
           </div>
         ))}
       </div>
-      {isAxiosError<{ error: string }>(calculator.borrowQuoteError) &&
-        calculator.borrowQuoteError.response?.data?.error && (
+      {isAxiosError<{ error: string; message?: string }>(
+        calculator.repayQuoteError,
+      ) &&
+        (calculator.repayQuoteError.response?.data?.error ||
+          calculator.repayQuoteError.response?.data?.message) && (
           <div className="flex items-center gap-1">
             <Info className="size-3 flex-shrink-0 flex-grow-0 text-red-500" />
             <span className="text-xs text-red-500">
-              {calculator.borrowQuoteError.response?.data?.error}
+              {calculator.repayQuoteError.response?.data?.message ||
+                calculator.repayQuoteError.response?.data?.error}
             </span>
           </div>
         )}

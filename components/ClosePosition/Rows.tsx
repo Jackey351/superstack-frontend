@@ -7,6 +7,7 @@ import { Checkbox } from '../ui/checkbox';
 import BigNumber from 'bignumber.js';
 import { useCrossMargin } from '@/context/crossMargin';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
   entryPriceInUSD,
@@ -86,7 +87,7 @@ const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
     ];
   }, [estimatedClosedPnL, isAutoRepay, payAmountInNative, setIsAutoRepay, t]);
 
-  if (accountMode === 'basic') {
+  if (accountMode !== AccountMode.Unified) {
     return null;
   }
 

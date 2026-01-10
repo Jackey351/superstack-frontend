@@ -4,13 +4,14 @@ import { useTranslations } from 'next-intl';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import { cn } from '@/lib/utils';
 import { useCrossMargin } from '@/context/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 const CrossMarginInfo = () => {
   const t = useTranslations();
   const { isAutoBorrow, isAutoRepay, isOpenPosition } = useOrderService();
   const { accountMode } = useCrossMargin();
 
-  if (accountMode === 'basic') {
+  if (accountMode !== AccountMode.Unified) {
     return null;
   }
   if (isOpenPosition && isAutoBorrow) {

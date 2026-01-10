@@ -16,8 +16,6 @@ export enum BorrowActionsType {
 export interface BorrowActionsContextType {
   generalInfo: GeneralInfoResponse | undefined;
   isLoadingGeneralInfo: boolean;
-  selectedRepayToken: AccountToken | undefined;
-  setSelectedRepayTokenId: (tokenId: string | null) => void;
   type: BorrowActionsType;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
@@ -34,8 +32,6 @@ export interface BorrowActionsContextType {
 export const defaultContextValues: BorrowActionsContextType = {
   generalInfo: undefined,
   isLoadingGeneralInfo: false,
-  selectedRepayToken: undefined,
-  setSelectedRepayTokenId: () => {},
   type: BorrowActionsType.Borrow,
   isOpen: false,
   setIsOpen: () => {},

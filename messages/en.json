@@ -1101,7 +1101,7 @@
   "Warning": "Warning",
   "At Risk": "At Risk",
   "Exceeds Max Borrowable Amount": "Exceeds Max Borrowable Amount",
-  "minimum_borrow_amount": "Minimum collateral amount is ${minBorrowAmount}",
+  "minimum_borrow_amount": "Minimum borrow amount is ${minBorrowAmount}",
   "Expected amount you would like to borrow via portfolio margin:": "Expected amount you would like to borrow via portfolio margin:",
   "Select Coin": "Select Coin",
   "Liquidation": "Liquidation",

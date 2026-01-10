@@ -2,7 +2,7 @@ import PerpsIcon from '@/components/PerpsIcon';
 import Tooltip from '@/components/Tooltip';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { createContext, FC, useContext, useEffect, useMemo } from 'react';
+import { createContext, FC, useContext, useMemo } from 'react';
 import {
   defaultTradingTablesContext,
   ITradingTablesContext,
@@ -14,47 +14,27 @@ import { useCrossMarginInterestHistory } from '../tables/crossmargin/useCrossMar
 import { useCreditOrderHistory } from '../tables/crossmargin/useCrossMarginCreditOrderHistory';
 import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
 import { useActiveWallet } from '@/context/wallet';
+import { GetAssetsByIdsResponse } from '@/api/crossMargin';
+import numbro from 'numbro';
 
-const COIN_TO_PAIR_NAME: Record<string, string> = {
-  BTC: 'UBTC_USDC',
-  ETH: 'UETH_USDC',
-  SOL: 'USOL_USDC',
+const SYMBOL_TO_PAIR_NAME: Record<string, string> = {
+  UBTC: 'UBTC_USDC',
+  UETH: 'UETH_USDC',
+  USOL: 'USOL_USDC',
   HYPE: 'HYPE_USDC',
 };
 
-// Hardcoded data for Collateral table
-const collateralData = [
-  {
-    coin: 'USDC',
-    balance: '200.31',
-    value: '200.31',
-    availableToWithdraw: '200.31',
-  },
-  {
-    coin: 'BTC',
-    balance: '0.01',
-    value: '10,200.11',
-    availableToWithdraw: '0.006',
-  },
-  {
-    coin: 'ETH',
-    balance: '3.61',
-    value: '9,819.33',
-    availableToWithdraw: '2.32',
-  },
-  {
-    coin: 'SOL',
-    balance: '0.00',
-    value: '0.00',
-    availableToWithdraw: '0.00',
-  },
-  {
-    coin: 'HYPE',
-    balance: '0.00',
-    value: '0.00',
-    availableToWithdraw: '0.00',
-  },
-];
+const SYMBOL_DISPLAY_NAME: Record<string, string> = {
+  UBTC: 'BTC',
+  UETH: 'ETH',
+  USOL: 'SOL',
+};
+
+type CollateralRow =
+  GetAssetsByIdsResponse['assets'][number]['collaterals'][number];
+
+const formatNumber = (value: number, mantissa = 2) =>
+  numbro(value).format({ thousandSeparated: true, mantissa });
 
 const createCollateralColumns = (
   t: ReturnType<typeof useTranslations>,
@@ -62,12 +42,13 @@ const createCollateralColumns = (
   {
     header: t('Coin'),
     headerClassName: 'w-1/4',
-    cell: (row: (typeof collateralData)[0]) => {
-      const pairName = COIN_TO_PAIR_NAME[row.coin];
+    cell: (row: CollateralRow) => {
+      const pairName = SYMBOL_TO_PAIR_NAME[row.symbol];
+      const displayName = SYMBOL_DISPLAY_NAME[row.symbol] ?? row.symbol;
       const content = (
         <div className="inline-flex items-center gap-2">
-          <PerpsIcon className="size-5 rounded-full" coin={row.coin} />
-          <span className="font-sans text-sm">{row.coin}</span>
+          <PerpsIcon className="size-5 rounded-full" coin={displayName} />
+          <span className="font-sans text-sm">{displayName}</span>
         </div>
       );
       if (pairName) {
@@ -87,18 +68,18 @@ const createCollateralColumns = (
   {
     header: t('Balance'),
     headerClassName: 'w-1/4',
-    cell: (row: (typeof collateralData)[0]) => (
-      <span className={cn(!Number(row.balance) && 'text-slate-500')}>
-        {row.balance}
+    cell: (row: CollateralRow) => (
+      <span className={cn(!row.balance && 'text-slate-500')}>
+        {numbro(row.balance).format({ thousandSeparated: true })}
       </span>
     ),
   },
   {
     header: t('Value'),
     headerClassName: 'w-1/4',
-    cell: (row: (typeof collateralData)[0]) => (
-      <span className={cn(row.value === '0.00' && 'text-slate-500')}>
-        ${row.value}
+    cell: (row: CollateralRow) => (
+      <span className={cn(!row.value && 'text-slate-500')}>
+        ${formatNumber(row.value)}
       </span>
     ),
   },
@@ -119,11 +100,12 @@ const createCollateralColumns = (
       </div>
     ),
     headerClassName: 'w-1/4',
-    cell: (row: (typeof collateralData)[0]) => (
-      <span
-        className={cn(!Number(row.availableToWithdraw) && 'text-slate-500')}
-      >
-        {row.availableToWithdraw}
+    cell: (row: CollateralRow) => (
+      <span className={cn(!row.available_to_withdraw && 'text-slate-500')}>
+        {new Intl.NumberFormat('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 10,
+        }).format(row.available_to_withdraw)}
       </span>
     ),
   },
@@ -138,26 +120,24 @@ export const CrossMarginTablesProvider: FC<{
   loading: boolean;
   activeTab: TradingTablesTabs;
   setActiveTab: (tab: TradingTablesTabs) => void;
-}> = ({ children, loading: externalLoading, activeTab, setActiveTab }) => {
+}> = ({ children, activeTab, setActiveTab }) => {
   const t = useTranslations();
   const { wallet } = useActiveWallet();
   const orderHistory = useCreditOrderHistory();
   const interestHistory = useCrossMarginInterestHistory();
-  const { data: assetsData } = useQueryAssetsByIds({
+  const { data: assetsData, isLoading: isLoadingAssets } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
   });
 
-  useEffect(() => {
-    console.log('assetsData', assetsData);
-  }, [assetsData]);
+  const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
 
   const { columns, data, loading } = useMemo(() => {
     switch (activeTab) {
       case TradingTablesTabs.Collateral: {
         return {
           columns: createCollateralColumns(t),
-          data: collateralData,
-          loading: externalLoading,
+          data: collaterals,
+          loading: isLoadingAssets,
         };
       }
       case TradingTablesTabs.OrderHistory: {
@@ -182,7 +162,14 @@ export const CrossMarginTablesProvider: FC<{
         };
       }
     }
-  }, [activeTab, t, externalLoading, orderHistory, interestHistory]);
+  }, [
+    activeTab,
+    t,
+    collaterals,
+    isLoadingAssets,
+    orderHistory,
+    interestHistory,
+  ]);
 
   return (
     <CrossMarginTablesContext.Provider

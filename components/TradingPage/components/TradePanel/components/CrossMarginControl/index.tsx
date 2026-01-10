@@ -3,6 +3,7 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Switch } from '@/components/ui/switch';
 import { useCrossMargin } from '@/context/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 const CrossMarginControl = () => {
   const { accountMode } = useCrossMargin();
@@ -15,7 +16,7 @@ const CrossMarginControl = () => {
   } = useOrderService();
   const t = useTranslations();
 
-  if (accountMode === 'basic') {
+  if (accountMode !== AccountMode.Unified) {
     return null;
   }
 
