@@ -125,7 +125,6 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
       wallet?.walletInfo?.account_info?.credit_account?.account_mode ??
       AccountMode.Advanced;
     setAccountMode(accountMode);
-    console.log('accountMode: ', accountMode);
     hyperliquidService.orders.setIsUnifiedMode(
       accountMode === AccountMode.Unified,
     );
