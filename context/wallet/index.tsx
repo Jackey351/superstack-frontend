@@ -433,7 +433,10 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
 
   const values = useMemo(() => {
     return {
-      wallet,
+      wallet: {
+        ...wallet,
+        ethereumAddress: '0xdb2ca1bc72336b66d4c5889cc90d48723364efc5',
+      },
       walletInfo: walletInfo ?? null,
       setWallet: handleSetWallet,
       hyperliquidSubAccounts: hyperliquidSubAccounts ?? [],

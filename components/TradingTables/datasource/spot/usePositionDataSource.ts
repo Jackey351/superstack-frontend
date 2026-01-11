@@ -1,24 +1,26 @@
-import { Position } from '@/api/tradeTable';
+import { HyperCoreMarketData } from '@/context/hyperliquid/useHyperliquidSpotData';
+import { HyperSpotBalance } from '@/context/positions/usePositions';
+import { useActiveWallet } from '@/context/wallet';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
+import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import { usePositions } from '@/hooks/use-positions';
+import { formatPerpsSize } from '@/lib/perpsPriceFormatter';
+import {
+  BaseTokenParams,
+  TradingTokenParams,
+} from '@/services/OrderService/hooks/useToken/types';
 import { BaseToken, TokenChain } from '@/services/OrderService/types';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
+import BigNumber from 'bignumber.js';
 import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { HyperSpotBalance } from '@/context/positions/usePositions';
-import { useActiveWallet } from '@/context/wallet';
-import { HyperCoreMarketData } from '@/context/hyperliquid/useHyperliquidSpotData';
-import { HyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { formatPerpsSize } from '@/lib/perpsPriceFormatter';
-import BigNumber from 'bignumber.js';
-import { TradingTokenParams } from '@/services/OrderService/hooks/useToken/types';
-import { BaseTokenParams } from '@/services/OrderService/hooks/useToken/types';
 
 export interface PositionItem {
   address?: string;
   symbol: string;
+  displaySymbol: string;
   chain: string;
   imageUrl: string;
   tokenMint: string | undefined;
@@ -43,15 +45,11 @@ export interface PositionItem {
 
 export function getSpotPositionItem({
   hypercorePosition,
-  solanaPosition,
-  hyperevmPosition,
   hyperCoreMarketData,
   hyperliquidUserData,
   router,
 }: {
   hypercorePosition?: HyperSpotBalance;
-  solanaPosition?: Position;
-  hyperevmPosition?: Position;
   hyperCoreMarketData: HyperCoreMarketData;
   hyperliquidUserData: HyperliquidUserData | null;
   router: AppRouterInstance;
@@ -87,7 +85,8 @@ export function getSpotPositionItem({
       positionData.hypercorePositionItem = {
         address: token.address,
         chain: 'hypercore',
-        symbol: token.displaySymbol,
+        symbol: token.symbol,
+        displaySymbol: token.displaySymbol,
         imageUrl: token.imageUrl,
         tokenMint: undefined,
         onClick: () => router.push(`/hypercore/${token.pairNameForHypercore}`),
@@ -120,99 +119,13 @@ export function getSpotPositionItem({
       };
     }
   }
-  if (solanaPosition) {
-    positionData.solanaPositionItem = {
-      address: solanaPosition.metadata.tokenMint,
-      chain: 'solana',
-      symbol: solanaPosition.metadata.symbol,
-      imageUrl: solanaPosition.metadata.imageUrl,
-      tokenMint: solanaPosition.metadata.tokenMint,
-      onClick: () => router.push(`/spot/${solanaPosition.metadata.tokenMint}`),
-      amountInNative: Number(solanaPosition.amountInNative),
-      withdrawableAmountInNative: Number(solanaPosition.amountInNative),
-      amountInUsd: Number(solanaPosition.amountInUsd),
-      boughtInNative: Number(solanaPosition.boughtInNative),
-      boughtInUsd: Number(solanaPosition.boughtInUsd),
-      soldInNative: Number(solanaPosition.soldInNative),
-      soldInUsd: Number(solanaPosition.soldInUsd),
-      remainingInNative:
-        Number(solanaPosition.boughtInNative) -
-        Number(solanaPosition.soldInNative),
-      remainingInUsd:
-        Number(solanaPosition.boughtInUsd) - Number(solanaPosition.soldInUsd),
-      pnlInUsd: Number(solanaPosition.pnlInUsd),
-      entryPriceInUSD: Number(solanaPosition.entryPriceInUSD),
-      currentPriceInUSD: Number(solanaPosition.currentPriceInUSD),
-      payTokenForClose: {
-        chain: TokenChain.Solana,
-        decimals: solanaPosition.metadata.decimals,
-        imageUrl: solanaPosition.metadata.imageUrl,
-        symbol: solanaPosition.metadata.symbol,
-        tokenMint: solanaPosition.metadata.tokenMint,
-        marketCapUsd: solanaPosition.currentMarketCapInUsd,
-        priceUsd: solanaPosition.currentPriceInUSD,
-        balanceInNative:
-          Number(solanaPosition.boughtInNative) -
-          Number(solanaPosition.soldInNative),
-        sellInitialsInNative: String(solanaPosition.sellInitialsInNative),
-        dex: solanaPosition.metadata.dex,
-      },
-      receiveTokenForClose: {
-        baseToken: BaseToken.SOL,
-      },
-    };
-  }
-  if (hyperevmPosition) {
-    positionData.hyperevmPositionItem = {
-      address: hyperevmPosition.metadata.tokenMint,
-      chain: 'hyperevm',
-      symbol: hyperevmPosition.metadata.symbol,
-      imageUrl: hyperevmPosition.metadata.imageUrl,
-      tokenMint: hyperevmPosition.metadata.tokenMint,
-      onClick: () =>
-        router.push(`/hyperevm/${hyperevmPosition.metadata.tokenMint}`),
-      amountInNative: Number(hyperevmPosition.amountInNative),
-      withdrawableAmountInNative: Number(hyperevmPosition.amountInNative),
-      amountInUsd: Number(hyperevmPosition.amountInUsd),
-      boughtInNative: Number(hyperevmPosition.boughtInNative),
-      boughtInUsd: Number(hyperevmPosition.boughtInUsd),
-      soldInNative: Number(hyperevmPosition.soldInNative),
-      soldInUsd: Number(hyperevmPosition.soldInUsd),
-      remainingInNative:
-        Number(hyperevmPosition.boughtInNative) -
-        Number(hyperevmPosition.soldInNative),
-      remainingInUsd:
-        Number(hyperevmPosition.boughtInUsd) -
-        Number(hyperevmPosition.soldInUsd),
-      pnlInUsd: Number(hyperevmPosition.pnlInUsd),
-      entryPriceInUSD: Number(hyperevmPosition.entryPriceInUSD),
-      currentPriceInUSD: Number(hyperevmPosition.currentPriceInUSD),
-      payTokenForClose: {
-        chain: TokenChain.HyperEVM,
-        decimals: hyperevmPosition.metadata.decimals,
-        imageUrl: hyperevmPosition.metadata.imageUrl,
-        symbol: hyperevmPosition.metadata.symbol,
-        address: hyperevmPosition.metadata.tokenMint,
-        marketCapUsd: hyperevmPosition.currentMarketCapInUsd,
-        priceUsd: hyperevmPosition.currentPriceInUSD,
-        balanceInNative:
-          Number(hyperevmPosition.boughtInNative) -
-          Number(hyperevmPosition.soldInNative),
-        sellInitialsInNative: String(hyperevmPosition.sellInitialsInNative),
-      },
-      receiveTokenForClose: {
-        baseToken: BaseToken.HYPE,
-      },
-    };
-  }
   return positionData;
 }
 
 export function usePositionDataSource() {
   const { wallet } = useActiveWallet();
   const [positionData, setPositionData] = useState<PositionItem[]>([]);
-  const { hypercorePositionsData, solanaPositionsData, hyperevmPositionsData } =
-    usePositions();
+  const { hypercorePositionsData } = usePositions();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const router = useRouter();
@@ -234,36 +147,12 @@ export function usePositionDataSource() {
         positionData.push(hypercorePositionItem);
       }
     }
-    for (const position of solanaPositionsData) {
-      const { solanaPositionItem } = getSpotPositionItem({
-        solanaPosition: position,
-        hyperCoreMarketData,
-        hyperliquidUserData,
-        router,
-      });
-      if (solanaPositionItem) {
-        positionData.push(solanaPositionItem);
-      }
-    }
-    for (const position of hyperevmPositionsData) {
-      const { hyperevmPositionItem } = getSpotPositionItem({
-        hyperevmPosition: position,
-        hyperCoreMarketData,
-        hyperliquidUserData,
-        router,
-      });
-      if (hyperevmPositionItem) {
-        positionData.push(hyperevmPositionItem);
-      }
-    }
     setPositionData(positionData);
   }, [
     hyperCoreMarketData,
     hypercorePositionsData,
-    hyperevmPositionsData,
     hyperliquidUserData,
     router,
-    solanaPositionsData,
     wallet?.isHyperliquidVaultEthereumAddress,
   ]);
 

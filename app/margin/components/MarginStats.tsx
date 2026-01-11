@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 import { useQueryCrossMarginGeneralInfo } from '../hooks/useQueryCrossMarginGeneralInfo';
 import { useTranslations } from 'next-intl';
-import { Skeleton } from '@/components/ui/skeleton';
+import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 
 export const MarginStats = ({
   data,
@@ -25,7 +25,7 @@ export const MarginStats = ({
       label: t('Borrow Interest (Hourly)'),
       renderValue: () =>
         isLoading ? (
-          <Skeleton className="h-7 w-24" />
+          <DefaultSkeleton className="h-6" />
         ) : (
           <div className="text-xl">
             {formatPercent(data?.interest_rate_hourly)}
@@ -36,7 +36,7 @@ export const MarginStats = ({
       label: t('Borrow Interest (Annualized)'),
       renderValue: () =>
         isLoading ? (
-          <Skeleton className="h-7 w-24" />
+          <DefaultSkeleton className="h-6" />
         ) : (
           <div className="text-xl">
             {formatPercent(data?.interest_rate_annual)}

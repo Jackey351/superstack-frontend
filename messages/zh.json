@@ -1175,6 +1175,7 @@
   "Deployer": "部署者",
   "Available to Withdraw/Trade": "可提取 / 可交易金额",
   "Amount available to trade for non-eligible margin assets or withdraw externally": "用于非保证金可用资产交易或外部提取的可用金额",
+  "available_to_withdraw_tooltip": "{amount} {symbol} available to trade for non-eligible margin assets or withdraw externally",
   "order_type_unavailable_in_unified_mode": "Not supported in Unified Mode yet",
   "repay_order": "Repayments are applied in the following order: USDC (Spot), USDC (Perps), then collateral assets",
   "Collaterals": "抵押资产",
