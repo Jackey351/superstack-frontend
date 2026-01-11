@@ -27,6 +27,7 @@ export interface BorrowActionsContextType {
   buttonStatus: ReturnType<typeof useButtonStatus>;
   priceInfo: ReturnType<typeof usePriceInfo>;
   borrowableTokens: AccountToken[];
+  collateralsTokens: AccountToken[];
 }
 
 export const defaultContextValues: BorrowActionsContextType = {
@@ -48,4 +49,5 @@ export const defaultContextValues: BorrowActionsContextType = {
   },
   priceInfo: {} as ReturnType<typeof usePriceInfo>,
   borrowableTokens: [],
+  collateralsTokens: [],
 };

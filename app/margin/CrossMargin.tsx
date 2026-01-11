@@ -50,33 +50,38 @@ const CrossMargin: FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          {accountMode !== AccountMode.Unified ? (
-            <Button
-              className="h-9 px-4 font-medium"
-              onClick={requestSwitchToUnified}
-            >
-              {t('Switch to Unified Mode to Borrow')}
-            </Button>
-          ) : (
-            <>
-              <BorrowActionsModal
-                type={BorrowActionsType.Borrow}
-                trigger={
-                  <Button className="h-9 px-4 font-medium">
-                    {t('Borrow')}
-                  </Button>
-                }
-              />
-              <BorrowActionsModal
-                type={BorrowActionsType.Repay}
-                trigger={
-                  <Button variant="secondary" className="h-9 px-4 font-medium">
-                    {t('Repay')}
-                  </Button>
-                }
-              />
-            </>
-          )}
+          {wallet?.isSuperstackRootEthereumAddress ? (
+            accountMode !== AccountMode.Unified ? (
+              <Button
+                className="h-9 px-4 font-medium"
+                onClick={requestSwitchToUnified}
+              >
+                {t('Switch to Unified Mode to Borrow')}
+              </Button>
+            ) : (
+              <>
+                <BorrowActionsModal
+                  type={BorrowActionsType.Borrow}
+                  trigger={
+                    <Button className="h-9 px-4 font-medium">
+                      {t('Borrow')}
+                    </Button>
+                  }
+                />
+                <BorrowActionsModal
+                  type={BorrowActionsType.Repay}
+                  trigger={
+                    <Button
+                      variant="secondary"
+                      className="h-9 px-4 font-medium"
+                    >
+                      {t('Repay')}
+                    </Button>
+                  }
+                />
+              </>
+            )
+          ) : null}
         </div>
       </div>
 

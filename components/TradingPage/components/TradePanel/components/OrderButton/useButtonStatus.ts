@@ -7,11 +7,19 @@ import { calcPerpsScaleTradeOrders } from '@/services/OrderService/utils/calcSca
 import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
 import { useReduceOnlyCap } from '../ReduceOnly/useReduceOnlyCap';
+import { useCrossMargin } from '@/context/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 export function useButtonStatus() {
   const { wallet } = useActiveWallet();
-  const { form, tradingToken, isOpenPosition, orderType, isLongOrder } =
-    useOrderService();
+  const {
+    form,
+    tradingToken,
+    isOpenPosition,
+    orderType,
+    isLongOrder,
+    tradeAction,
+  } = useOrderService();
   const t = useTranslations();
   const leverage = tradingToken.leverage;
   const payAmountInNative = form.watch('core.pay.amountInNative');
@@ -32,6 +40,7 @@ export function useButtonStatus() {
   const twapValues = form.watch('hyperliquid.twap');
   const reduceOnly = form.watch('hyperliquid.reduceOnly');
   const { capInUSD, hasOppositePosition } = useReduceOnlyCap(reduceOnly);
+  const { accountMode } = useCrossMargin();
 
   const finalPayAmountInNative =
     tradingToken.chain === TokenChain.HyperPerps
@@ -58,6 +67,14 @@ export function useButtonStatus() {
   }
 
   if (
+    accountMode === AccountMode.Unified &&
+    !tradingToken.availableUnifiedModeOrderTypes[tradeAction.intent].includes(
+      orderType,
+    )
+  ) {
+    disabled = true;
+    buttonText = t('order_type_unavailable_in_unified_mode');
+  } else if (
     !isValidNumber(finalPayAmountInNative) ||
     !isValidNumber(receiveAmountInNative)
   ) {

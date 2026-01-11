@@ -208,6 +208,10 @@ export function getHyperliquidCoinInfo(
               OrderType.TWAP,
             ],
           },
+          availableUnifiedModeOrderTypes: {
+            [TradeIntent.Open]: [OrderType.MARKET],
+            [TradeIntent.Close]: [OrderType.MARKET],
+          },
           availablePricingMethods: [PricingMethod.Price],
           sellInitialsInNative: '',
           dex: '',
@@ -348,6 +352,10 @@ export function getHyperliquidCoinInfo(
               OrderType.TWAP,
             ],
             [TradeIntent.Close]: [OrderType.MARKET, OrderType.LIMIT],
+          },
+          availableUnifiedModeOrderTypes: {
+            [TradeIntent.Open]: [OrderType.MARKET],
+            [TradeIntent.Close]: [OrderType.MARKET],
           },
           availablePricingMethods: [PricingMethod.Price],
           sellInitialsInNative: '',
