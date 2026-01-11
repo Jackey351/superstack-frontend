@@ -61,11 +61,15 @@ const hyperUsdcPositionsAtom = atom((get) => {
   ];
 });
 
-const useHyperUsdcPositionsData = () => {
+const useHyperUsdcPositionsData = (
+  availableToWithdrawMap: Record<string, number>,
+) => {
   const hyperUsdcPositions = useAtomValue(hyperUsdcPositionsAtom);
   const t = useTranslations();
 
   return useMemo(() => {
+    const usdcAvailableToWithdraw = availableToWithdrawMap['USDC'];
+
     return hyperUsdcPositions?.map((item) => ({
       ...item,
       amountInNative: (
@@ -77,11 +81,36 @@ const useHyperUsdcPositionsData = () => {
       ),
       availableAmountInNative:
         item.type === 'spot' ? (
-          <BasicNumberCell
-            amount={Number(item.availableAmountInNative ?? 0)}
-            decimalsCount="all"
-            align="left"
-          />
+          usdcAvailableToWithdraw !== undefined ? (
+            <Tooltip
+              trigger={
+                <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
+                  <DisplayNumber
+                    amount={item.availableAmountInNative ?? 0}
+                    className={cn(
+                      'flex w-full items-center gap-1 text-right text-xs',
+                      'justify-start',
+                    )}
+                  />
+                </div>
+              }
+            >
+              <div>
+                {t('available_to_withdraw_tooltip', {
+                  amount: new Intl.NumberFormat('en-US').format(
+                    usdcAvailableToWithdraw,
+                  ),
+                  symbol: 'USDC',
+                })}
+              </div>
+            </Tooltip>
+          ) : (
+            <BasicNumberCell
+              amount={Number(item.availableAmountInNative ?? 0)}
+              decimalsCount="all"
+              align="left"
+            />
+          )
         ) : (
           <div>
             <Tooltip
@@ -116,28 +145,17 @@ const useHyperUsdcPositionsData = () => {
       pnl: <div className="text-slate-500">-</div>,
       actions: null,
     })) as PositionItem[];
-  }, [hyperUsdcPositions, t]);
+  }, [hyperUsdcPositions, t, availableToWithdrawMap]);
 };
 
-const useSpotPositionsData = () => {
+const useSpotPositionsData = (
+  availableToWithdrawMap: Record<string, number>,
+) => {
   const t = useTranslations();
-  const { wallet } = useActiveWallet();
   const {
     positionData: spotPositionData,
     positionLoading: spotPositionsLoading,
   } = usePositionDataSource();
-  const { data: assetsData } = useQueryAssetsByIds({
-    accountId: wallet?.ethereumAddress,
-  });
-
-  const availableToWithdrawMap = useMemo(() => {
-    const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
-    const map: Record<string, number> = {};
-    for (const c of collaterals) {
-      map[c.symbol] = c.available_to_withdraw;
-    }
-    return map;
-  }, [assetsData]);
 
   const data = useMemo(() => {
     return spotPositionData.map((position) => {
@@ -313,9 +331,25 @@ const useVaultPositionsData = () => {
 };
 
 export const useBalanceTableData = () => {
-  const spotBalanceData = useSpotPositionsData();
+  const { wallet } = useActiveWallet();
+  const { data: assetsData } = useQueryAssetsByIds({
+    accountId: wallet?.ethereumAddress,
+  });
+
+  const availableToWithdrawMap = useMemo(() => {
+    const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
+    const map: Record<string, number> = {};
+    for (const c of collaterals) {
+      map[c.symbol] = c.available_to_withdraw;
+    }
+    return map;
+  }, [assetsData]);
+
+  const spotBalanceData = useSpotPositionsData(availableToWithdrawMap);
   const vaultPositionsData = useVaultPositionsData();
-  const hyperUsdcPositionsData = useHyperUsdcPositionsData();
+  const hyperUsdcPositionsData = useHyperUsdcPositionsData(
+    availableToWithdrawMap,
+  );
 
   const combinedBalanceData = useMemo(() => {
     return [
