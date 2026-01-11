@@ -179,7 +179,7 @@ const ActivityList = () => {
               );
             }
             if (
-              ['borrow', 'repay', 'add_margin', 'liquidation'].includes(
+              ['borrow', 'repay', 'add_margin', 'liquidate'].includes(
                 item.activity_type,
               )
             ) {

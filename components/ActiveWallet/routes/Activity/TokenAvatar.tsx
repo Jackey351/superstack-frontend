@@ -21,7 +21,7 @@ const TokenAvatar = ({
   return (
     <div className="relative">
       <div className={mainSize}>
-        {['borrow', 'repay', 'add_margin', 'liquidation'].includes(
+        {['borrow', 'repay', 'add_margin', 'liquidate'].includes(
           activity.activity_type,
         ) ? (
           <div className="flex items-center justify-center rounded-full bg-white/5">

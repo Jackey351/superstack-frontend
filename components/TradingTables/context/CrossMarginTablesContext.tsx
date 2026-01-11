@@ -129,7 +129,10 @@ export const CrossMarginTablesProvider: FC<{
     accountId: wallet?.ethereumAddress,
   });
 
-  const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
+  const collaterals = useMemo(
+    () => assetsData?.assets?.[0]?.collaterals ?? [],
+    [assetsData],
+  );
 
   const { columns, data, loading } = useMemo(() => {
     switch (activeTab) {
