@@ -103,6 +103,10 @@ export interface TokenView {
     [TradeIntent.Open]: OrderType[];
     [TradeIntent.Close]: OrderType[];
   };
+  availableUnifiedModeOrderTypes: {
+    [TradeIntent.Open]: OrderType[];
+    [TradeIntent.Close]: OrderType[];
+  };
   availablePricingMethods: PricingMethod[];
   sellInitialsInNative: string;
   dex: string;

@@ -38,7 +38,7 @@ const BorrowAmountInput = () => {
         key="core.receive.amountInNative"
         subtitle={
           <div className="flex flex-row items-center gap-2">
-            {calculator.borrowQuote?.max_borrowed_amount ?? '0'}
+            {calculator.borrowQuote?.max_borrowable_amount ?? '0'}
             <Button
               variant="blue"
               size="sm"
@@ -47,7 +47,7 @@ const BorrowAmountInput = () => {
                 e.stopPropagation();
                 e.preventDefault();
                 calculator.handleBorrowBorrowAmountInNativeChange(
-                  calculator.borrowQuote?.max_borrowed_amount ?? '0',
+                  calculator.borrowQuote?.max_borrowable_amount ?? '0',
                 );
               }}
             >

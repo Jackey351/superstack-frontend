@@ -8,17 +8,26 @@ import { useBorrowActionsContext } from '../context';
 import { Button } from '@/components/ui/button';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import { isAxiosError } from 'axios';
+import { useCrossMargin } from '@/context/crossMargin';
+import { useQueryAccountByIds } from '@/app/margin/hooks/useQueryAccountByIds';
+import { useActiveWallet } from '@/context/wallet';
 
 const Borrow = () => {
   const t = useTranslations();
+  const { wallet } = useActiveWallet();
   const {
     buttonStatus,
     handlers,
     generalInfo,
     isLoadingGeneralInfo,
-    priceInfo,
     calculator,
   } = useBorrowActionsContext();
+  const { borrowQuote, isFetchingBorrowQuote } = useCrossMargin();
+  const { data: accountData, isLoading: isLoadingAccount } =
+    useQueryAccountByIds({
+      accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
+      enabled: !!wallet?.ethereumAddress,
+    });
 
   const rows = useMemo<
     Array<{
@@ -35,45 +44,48 @@ const Borrow = () => {
       {
         label: t('Borrowed'),
         value:
-          numbro(priceInfo.marginCallLtv.toNumber()).format({
+          numbro(accountData?.accounts?.[0]?.borrowed_usdc ?? 0).format({
             mantissa: 2,
             thousandSeparated: true,
           }) + ' USDC',
+        isLoading: isLoadingAccount,
       },
       {
         label: t('Available to Borrow'),
         value:
-          numbro(priceInfo.liquidationLtv.toNumber()).format({
+          numbro(borrowQuote?.max_borrowable_amount ?? '0').format({
             mantissa: 2,
             thousandSeparated: true,
           }) + ' USDC',
+        isLoading: isFetchingBorrowQuote,
       },
       {
         label: t('Hourly Interest Rate'),
-        value: numbro(
-          generalInfo?.borrowed_info.HypercorePerpsUSDC.interest_rate_annual ??
-            0,
-        ).format({
+        value: numbro(generalInfo?.interest_rate_hourly ?? 0).format({
           mantissa: 3,
           thousandSeparated: true,
           output: 'percent',
         }),
+        isLoading: isLoadingGeneralInfo,
       },
       {
         label: t('Annualized Interest Rate'),
-        value: numbro(
-          generalInfo?.borrowed_info.HypercorePerpsUSDC.interest_rate_annual ??
-            0,
-        ).format({
+        value: numbro(generalInfo?.interest_rate_annual ?? 0).format({
           mantissa: 3,
           thousandSeparated: true,
           output: 'percent',
         }),
+        isLoading: isLoadingGeneralInfo,
       },
     ];
   }, [
-    generalInfo?.borrowed_info.HypercorePerpsUSDC.interest_rate_annual,
-    priceInfo,
+    accountData?.accounts,
+    borrowQuote?.max_borrowable_amount,
+    generalInfo?.interest_rate_annual,
+    generalInfo?.interest_rate_hourly,
+    isFetchingBorrowQuote,
+    isLoadingAccount,
+    isLoadingGeneralInfo,
     t,
   ]);
 
@@ -82,7 +94,7 @@ const Borrow = () => {
       <div className="flex flex-col gap-2">
         <BorrowAmountInput />
       </div>
-      <div className="flex items-center gap-1">
+      {/* <div className="flex items-center gap-1">
         <Info className="size-3 flex-shrink-0 flex-grow-0 text-slate-500" />
         <span className="text-xs text-slate-500">
           {t('borrow_beta_note', {
@@ -91,7 +103,7 @@ const Borrow = () => {
                 .max_borrowable_amount ?? 100,
           })}
         </span>
-      </div>
+      </div> */}
       <div className="flex flex-col gap-3">
         {rows.map((row) => (
           <div key={row.label} className="flex flex-col gap-2">
@@ -116,12 +128,15 @@ const Borrow = () => {
           </div>
         ))}
       </div>
-      {isAxiosError<{ error: string }>(calculator.borrowQuoteError) &&
+      {isAxiosError<{ error?: string; message?: string }>(
+        calculator.borrowQuoteError,
+      ) &&
         calculator.borrowQuoteError.response?.data?.error && (
           <div className="flex items-center gap-1">
             <Info className="size-3 flex-shrink-0 flex-grow-0 text-red-500" />
             <span className="text-xs text-red-500">
-              {calculator.borrowQuoteError.response?.data?.error}
+              {calculator.borrowQuoteError.response?.data?.message ||
+                calculator.borrowQuoteError.response?.data?.error}
             </span>
           </div>
         )}

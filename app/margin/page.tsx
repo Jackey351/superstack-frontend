@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { metadata as rootMetadata } from '../layout';
-import MarginPageContent from './MarginPageContent';
+import CrossMargin from './CrossMargin';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -21,5 +21,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function MarginPage() {
-  return <MarginPageContent />;
+  return <CrossMargin />;
 }

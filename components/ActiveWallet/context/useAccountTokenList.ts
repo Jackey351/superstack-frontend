@@ -177,7 +177,6 @@ export function useAccountTokenList() {
     hyperliquidAccountInfo?.marginSummary?.accountValue ?? '0',
   )
     .minus(hyperliquidAccountInfo?.marginSummary?.totalMarginUsed ?? '0')
-    .decimalPlaces(2, BigNumber.ROUND_DOWN)
     .toString();
 
   const { solBalance, hypeBalance, refetchSolBalance } = useBalance();
@@ -246,19 +245,16 @@ export function useAccountTokenList() {
       }));
       return;
     }
-    const amount = BigNumber(usdc.originalTotal)
-      .minus(usdc.hold)
-      .decimalPlaces(2, BigNumber.ROUND_DOWN)
-      .toString();
+    const amount = BigNumber(usdc.originalTotal).minus(usdc.hold);
     setHyperSpotUsdcToken((prev) => ({
       ...prev,
-      displayAmount: amount,
-      amountUSD: amount,
-      amount: BigNumber(amount)
-        .times(10 ** 6)
+      displayAmount: amount.toString(),
+      amountUSD: amount.toString(),
+      amount: amount.times(10 ** 6).toString(),
+      withdrawable: amount.decimalPlaces(2, BigNumber.ROUND_DOWN).toString(),
+      displayWithdrawableAmount: amount
+        .decimalPlaces(2, BigNumber.ROUND_DOWN)
         .toString(),
-      withdrawable: amount,
-      displayWithdrawableAmount: amount,
       tokenId:
         hyperEVMTokenAddressMap[
           prev.symbol as keyof typeof hyperEVMTokenAddressMap

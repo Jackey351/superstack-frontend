@@ -2,19 +2,12 @@ import AmountInput from '@/components/AmountInput';
 import React from 'react';
 import { useBorrowActionsContext } from '../context';
 import { useTranslations } from 'next-intl';
-import TokenSelect from './TokenSelect';
-import WalletIcon from '@/public/wallet.svg';
 import { Button } from '@/components/ui/button';
 import BigNumber from 'bignumber.js';
+import USDCIcon from '@/components/USDCIcon';
 
 const RepayAmountInput = () => {
-  const {
-    form,
-    calculator,
-    selectedRepayToken,
-    setSelectedRepayTokenId,
-    borrowableTokens,
-  } = useBorrowActionsContext();
+  const { form, calculator } = useBorrowActionsContext();
   const t = useTranslations();
 
   return (
@@ -28,18 +21,11 @@ const RepayAmountInput = () => {
         onChange={calculator.handleRepayAmountInNativeChange}
         name="core.pay.amountInNative"
         key="core.pay.amountInNative"
-        subtitle={
-          <div className="flex flex-row items-center gap-2">
-            <WalletIcon className="-mr-1 size-3" />
-            {selectedRepayToken?.withdrawable}
-          </div>
-        }
         suffix={
-          <TokenSelect
-            availableTokens={borrowableTokens}
-            selectedToken={selectedRepayToken}
-            setSelectedToken={setSelectedRepayTokenId}
-          />
+          <span className="flex items-center justify-end gap-1 text-lg">
+            <USDCIcon className="size-4" />
+            USDC
+          </span>
         }
         inputClassName="text-base"
         placeholder="0.0"
@@ -56,7 +42,7 @@ const RepayAmountInput = () => {
               e.preventDefault();
               e.stopPropagation();
               calculator.handleRepayAmountInNativeChange(
-                BigNumber(selectedRepayToken?.withdrawable ?? '0')
+                BigNumber(calculator.repayQuote?.redeem_amount ?? '0')
                   .times(percentage / 100)
                   .toString(),
               );

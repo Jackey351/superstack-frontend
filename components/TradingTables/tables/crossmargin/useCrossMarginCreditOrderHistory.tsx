@@ -1,45 +1,33 @@
-import { useQueryCrossMarginHistory } from '@/app/margin/hooks/useQueryCrossMarginHistory';
+import { useQueryOperationHistory } from '@/app/margin/hooks/useQueryOperationHistory';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
 import numbro from 'numbro';
+import { OperationHistoryResponse } from '@/api/crossMargin';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type TableRow = any;
-
-const operationTypeMap: Record<string, string> = {
-  AddMargin: 'Add Margin',
-  RemoveMargin: 'Remove Collateral',
-  Borrow: 'Borrow',
-  Repay: 'Repay',
-};
+type TableRow = OperationHistoryResponse['data'][number];
 
 export function useCreditOrderHistory() {
   const t = useTranslations();
-  const { data: _crossMarginHistory, isLoading } = useQueryCrossMarginHistory();
-  const operations = useMemo(
-    // () => crossMarginHistory?.operations ?? [],
-    () => [],
-    [],
-  );
+  const { data, isLoading } = useQueryOperationHistory();
+
+  const records = useMemo(() => data?.data ?? [], [data]);
 
   const columns = useMemo(() => {
     return [
       {
         header: <BasicTextHeader title={t('Time')} align="left" />,
         cell: (row: TableRow) => {
-          return (
-            <DateTimeCell unixTimestamp={row.created_at / 1000} align="left" />
-          );
+          return <DateTimeCell unixTimestamp={row.created_at} align="left" />;
         },
       },
       {
         header: <BasicTextHeader title={t('Action')} align="left" />,
         cell: (row: TableRow) => {
           return (
-            <span className="font-sans text-sm">
-              {operationTypeMap[row.operation_type] || row.operation_type}
+            <span className="font-sans text-sm capitalize">
+              {row.event_type}
             </span>
           );
         },
@@ -62,7 +50,7 @@ export function useCreditOrderHistory() {
 
   return {
     columns,
-    data: operations,
+    data: records,
     loading: isLoading,
   };
 }

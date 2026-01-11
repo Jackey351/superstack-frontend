@@ -28,6 +28,7 @@ import { useAtomValue } from 'jotai';
 import { marketsPathAtom } from '@/app/markets/crypto';
 import { UNIFIED_BANNER_HEIGHT } from '@/components/UnifiedModeBanner';
 import { useCrossMargin } from '@/context/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 const HeaderContainer = () => {
   const query = useSearchParams();
@@ -58,7 +59,8 @@ const HeaderContainer = () => {
     return null;
   }
 
-  const headerTopOffset = accountMode === 'unified' ? UNIFIED_BANNER_HEIGHT : 0;
+  const headerTopOffset =
+    accountMode === AccountMode.Unified ? UNIFIED_BANNER_HEIGHT : 0;
 
   return (
     <>

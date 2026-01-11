@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCalculator } from './useCalculator';
 import { useButtonStatus } from './useButtonStatus';
 import { UseFormReturn } from 'react-hook-form';
@@ -7,6 +6,7 @@ import { z } from 'zod';
 import { useSubmit } from './useSubmit';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
 import { usePriceInfo } from './usePriceInfo';
+import { GeneralInfoResponse } from '@/api/crossMargin';
 
 export enum BorrowActionsType {
   Borrow = 'Borrow',
@@ -14,13 +14,8 @@ export enum BorrowActionsType {
 }
 
 export interface BorrowActionsContextType {
-  generalInfo: any | undefined;
+  generalInfo: GeneralInfoResponse | undefined;
   isLoadingGeneralInfo: boolean;
-  openPositionsResponse: any | undefined;
-  isLoadingOpenPositions: boolean;
-  currentPosition: any | undefined;
-  selectedRepayToken: AccountToken | undefined;
-  setSelectedRepayTokenId: (tokenId: string | null) => void;
   type: BorrowActionsType;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
@@ -32,16 +27,12 @@ export interface BorrowActionsContextType {
   buttonStatus: ReturnType<typeof useButtonStatus>;
   priceInfo: ReturnType<typeof usePriceInfo>;
   borrowableTokens: AccountToken[];
+  collateralsTokens: AccountToken[];
 }
 
 export const defaultContextValues: BorrowActionsContextType = {
   generalInfo: undefined,
   isLoadingGeneralInfo: false,
-  openPositionsResponse: undefined,
-  isLoadingOpenPositions: false,
-  currentPosition: undefined,
-  selectedRepayToken: undefined,
-  setSelectedRepayTokenId: () => {},
   type: BorrowActionsType.Borrow,
   isOpen: false,
   setIsOpen: () => {},
@@ -58,4 +49,5 @@ export const defaultContextValues: BorrowActionsContextType = {
   },
   priceInfo: {} as ReturnType<typeof usePriceInfo>,
   borrowableTokens: [],
+  collateralsTokens: [],
 };

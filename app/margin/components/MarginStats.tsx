@@ -1,27 +1,47 @@
 import { cn } from '@/lib/utils';
 import { useQueryCrossMarginGeneralInfo } from '../hooks/useQueryCrossMarginGeneralInfo';
 import { useTranslations } from 'next-intl';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export const CreditStats = ({
-  data: _data,
-  isLoading: _isLoading,
+export const MarginStats = ({
+  data,
+  isLoading,
 }: {
   data: Awaited<ReturnType<typeof useQueryCrossMarginGeneralInfo>>['data'];
   isLoading: boolean;
 }) => {
   const t = useTranslations();
+
+  const formatPercent = (value: number | undefined) => {
+    if (value === undefined) return '-';
+    return new Intl.NumberFormat(undefined, {
+      style: 'percent',
+      maximumFractionDigits: 6,
+    }).format(value);
+  };
+
   const statItems = [
     {
-      label: t('TVL'),
-      renderValue: () => <div className="text-xl">0 USDC</div>,
-    },
-    {
       label: t('Borrow Interest (Hourly)'),
-      renderValue: () => <div className="text-xl">0%</div>,
+      renderValue: () =>
+        isLoading ? (
+          <Skeleton className="h-7 w-24" />
+        ) : (
+          <div className="text-xl">
+            {formatPercent(data?.interest_rate_hourly)}
+          </div>
+        ),
     },
     {
       label: t('Borrow Interest (Annualized)'),
-      renderValue: () => <div className="text-xl">0%</div>,
+      renderValue: () =>
+        isLoading ? (
+          <Skeleton className="h-7 w-24" />
+        ) : (
+          <div className="text-xl">
+            {formatPercent(data?.interest_rate_annual)}
+          </div>
+        ),
     },
   ];
 
@@ -33,7 +53,7 @@ export const CreditStats = ({
           className={cn(
             'flex flex-col gap-1 px-4 py-3',
             'border-white-100 bg-card-gradient rounded-xl border',
-            'w-full md:w-[260px]',
+            'w-full md:w-[calc(25%-12px)]',
           )}
         >
           <span className="text-sm text-slate-500">{item.label}</span>

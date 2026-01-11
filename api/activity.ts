@@ -31,7 +31,7 @@ export interface ActivityItem {
     | 'borrow'
     | 'repay'
     | 'add_margin'
-    | 'liquidation';
+    | 'liquidate';
   margin_mode?: string;
   token_mint?: string;
   token_name?: string;
@@ -147,6 +147,11 @@ export interface ActivityItem {
     // added_collateral_assets?: Record<CollateralAsset, string>;
     // borrowed_amount?: string;
     // borrowed_asset?: BorrowedAsset;
+
+    // cross margin
+    address?: string;
+    amount?: string;
+    symbol?: string;
   };
 }
 export function fetchActivity(params: {

@@ -1,5 +1,6 @@
 import { request } from '@/lib/request';
 import { getBaseUrl } from '@/constants';
+import type { ExchangeResponse } from 'superstack-wallet-sdk';
 // ============================================================================
 // Common Types
 // ============================================================================
@@ -47,22 +48,7 @@ export interface AssetInfo {
 export interface GeneralInfoResponse {
   interest_rate_hourly: number;
   interest_rate_annual: number;
-  assets: Record<string, AssetInfo>;
-}
-
-// ============================================================================
-// Exchange Types
-// ============================================================================
-
-export interface ExchangeRequest {
-  action: unknown;
-  expires_after?: number;
-  is_mainnet?: boolean;
-  wallet_address: string;
-}
-
-export interface ExchangeResponse {
-  payload: unknown;
+  supported_collaterals: string[];
 }
 
 // ============================================================================
@@ -75,16 +61,14 @@ export interface QuestBorrowQuoteRequest {
 
 export interface CollateralAssetInfo {
   amount: string;
-  contribution: number;
 }
 
 export interface QuestBorrowQuoteResponse {
-  quote_id: string;
   collateral_asset_infos: Record<string, CollateralAssetInfo>;
   total_collateral_value: number;
   borrowed_asset: string;
-  max_borrowed_amount: string;
-  max_borrowed_value: number;
+  min_borrowable_amount: string;
+  max_borrowable_amount: string;
   created_at: number;
   expires_at: number;
 }
@@ -94,17 +78,15 @@ export interface QuestBorrowQuoteResponse {
 // ============================================================================
 
 export interface DoLoanRequest {
-  borrow_request: {
-    quote_id: string;
-    borrowed_amount: string;
-    collateral_assets: Record<string, string>;
-  };
-  quoted_max_borrow_value: number;
-  collateral_receiver_address?: string;
+  user_id: string;
+  address: string;
+  intent_borrow_asset: string;
+  intent_borrow_value: string;
+  destination: 'spot' | 'perps';
 }
 
 export interface DoLoanResponse {
-  account_id: string;
+  address: string;
   borrowed_amount: string;
   borrowed_asset: string;
   current_ltv: number;
@@ -123,8 +105,8 @@ export interface QuestRepayQuoteResponse {
   status: 'success' | 'error';
   message?: string;
   redeem_amount?: number;
-  borrowed_value?: number;
-  borrowed_interest_cost?: number;
+  borrowed_usdc?: number;
+  accumulated_interest?: number;
 }
 
 // ============================================================================
@@ -133,7 +115,8 @@ export interface QuestRepayQuoteResponse {
 
 export interface DoRepayRequest {
   user_id: string;
-  account_id: string;
+  address: string;
+  usdc_to_repay: number;
 }
 
 export interface DoRepayResponse {
@@ -179,22 +162,29 @@ export interface RefreshSubaccountsResponse {
 // ============================================================================
 
 export interface Account {
-  user_id: string;
   account_id: string;
+  created_at: string;
+  updated_at: string;
   account_status: 'active' | 'liquidating' | string;
-  balances: Record<string, number>;
+  do_liquidation_flag: boolean;
+  is_bankrupt: boolean;
   borrowed_usdc: string;
   accumulated_interest: string;
   interest_rate: number;
+  balances: Record<string, { asset_id: string; amount: string }>;
+  positions: Record<string, unknown>;
+  open_orders: Record<string, unknown>;
   total_collateral_value: number;
-  collateral_ratio: number;
   liquidation_strength: number;
   liquidation_threshold: number;
   margin_call_threshold: number;
-  do_liquidation_flag: boolean;
-  is_bankrupt: boolean;
-  created_at: string;
-  updated_at: string;
+  last_interest_rate_update: number;
+  liquidation_info: unknown | null;
+  usdc_to_repay: string | null;
+  available_to_borrow: number;
+  outstanding_borrow: number;
+  margin_level: number;
+  interest_paid: number;
 }
 
 export interface GetAccountByIdsRequest {
@@ -202,6 +192,7 @@ export interface GetAccountByIdsRequest {
 }
 
 export interface GetAccountByIdsResponse {
+  success: boolean;
   accounts: Account[];
   not_found_ids: string[];
   total_requested: number;
@@ -212,6 +203,61 @@ export interface GetAccountsResponse {
   success: boolean;
   count: number;
   accounts: Account[];
+}
+
+// ============================================================================
+// Assets Types
+// ============================================================================
+
+export interface GetAssetsByIdsResponse {
+  success: boolean;
+  assets: {
+    account_id: string;
+    usdc_spot_value: number;
+    usdc_perp_value: number;
+    non_usdc_collateral_value: number;
+    total_collateral_value: number;
+    collaterals: {
+      symbol: string;
+      balance: number;
+      price: number;
+      value: number;
+      available_to_withdraw: number;
+    }[];
+  }[];
+  not_found_ids: string[];
+  total_requested: number;
+  total_found: number;
+}
+
+// ============================================================================
+// History Types
+// ============================================================================
+
+export interface OperationHistoryResponse {
+  status: 'success' | 'error';
+  count: number;
+  data: {
+    id: number;
+    address: string;
+    event_type: string;
+    symbol: string;
+    amount: string;
+    created_at: number;
+  }[];
+}
+
+export interface InterestHistoryResponse {
+  status: 'success' | 'error';
+  count: number;
+  data: {
+    address: string;
+    amount: string;
+    created_at: number;
+    id: number;
+    symbol: string;
+    updated_at: number;
+  }[];
 }
 
 // ============================================================================
@@ -299,7 +345,6 @@ export interface ClearAllMockDepthsResponse {
 // ============================================================================
 
 const { crossMarginServiceBaseUrl: baseURL } = getBaseUrl();
-console.log('baseURL: ', baseURL);
 
 export function ping() {
   return request.get<string>(`${baseURL}/api/v1/ping`, {
@@ -330,17 +375,6 @@ export function getGeneralInfo() {
 }
 
 // ============================================================================
-// API Functions - Exchange
-// ============================================================================
-
-export function postExchange(data: ExchangeRequest) {
-  return request.post<ExchangeResponse>(`${baseURL}/api/v1/exchange`, {
-    data,
-    rawResponse: true,
-  });
-}
-
-// ============================================================================
 // API Functions - Borrowing
 // ============================================================================
 
@@ -354,13 +388,10 @@ export function questBorrowQuote(data: QuestBorrowQuoteRequest) {
   );
 }
 
-export function doLoan(data: DoLoanRequest, userId: string) {
+export function doLoan(data: DoLoanRequest) {
   return request.post<DoLoanResponse>(`${baseURL}/api/v1/do_loan`, {
     data,
     rawResponse: true,
-    headers: {
-      'X-User-Id': userId,
-    },
   });
 }
 
@@ -430,6 +461,48 @@ export function getAccounts() {
   return request.post<GetAccountsResponse>(`${baseURL}/api/v1/get_accounts`, {
     rawResponse: true,
   });
+}
+
+export function getAssetsByIds(data: { account_ids: string[] }) {
+  return request.post<GetAssetsByIdsResponse>(
+    `${baseURL}/api/v1/get_assets_by_ids`,
+    {
+      data,
+      rawResponse: true,
+    },
+  );
+}
+
+// ============================================================================
+// API Functions - History
+// ============================================================================
+
+export function getOperationHistory(data: {
+  address: string;
+  limit?: number;
+  offset?: number;
+}) {
+  return request.post<OperationHistoryResponse>(
+    `${baseURL}/api/v1/operation_history`,
+    {
+      data,
+      rawResponse: true,
+    },
+  );
+}
+
+export function getInterestHistory(data: {
+  address: string;
+  limit?: number;
+  offset?: number;
+}) {
+  return request.post<InterestHistoryResponse>(
+    `${baseURL}/api/v1/interest_history`,
+    {
+      data,
+      rawResponse: true,
+    },
+  );
 }
 
 // ============================================================================
@@ -502,4 +575,27 @@ export function clearAllMockDepths() {
       rawResponse: true,
     },
   );
+}
+
+export function requestSwtichAccountMode(data: {
+  mode: 'basic' | 'advanced' | 'unified';
+  mainAddress: string;
+  subaccountAddress?: string;
+  userId: string;
+}) {
+  return request.post<{
+    address: string;
+    mode: 'basic' | 'advanced' | 'unified';
+    mainAddress: string;
+  }>(`${baseURL}/api/v1/account_mode`, {
+    data,
+    rawResponse: true,
+  });
+}
+
+export function requestSignCrossMarginHyperliquidTransaction(params: unknown) {
+  return request.post<ExchangeResponse>(`${baseURL}/api/v1/exchange`, {
+    data: params,
+    rawResponse: true,
+  });
 }

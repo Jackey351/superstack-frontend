@@ -1,6 +1,7 @@
 import { useCrossMargin } from '@/context/crossMargin';
 import { cn } from '@/lib/utils';
 import { FC } from 'react';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 const AccountModeToggle: FC = () => {
   const { accountMode, requestSwitchToBasic, requestSwitchToUnified } =
@@ -11,12 +12,12 @@ const AccountModeToggle: FC = () => {
       <button
         className={cn(
           'cursor-pointer rounded-md border border-transparent px-2 py-0.5 text-xs transition-colors',
-          accountMode === 'basic'
+          accountMode !== AccountMode.Unified
             ? 'bg-brand-primary/10 text-brand-primary border-brand-primary/4'
             : 'text-slate-500',
         )}
         onClick={
-          accountMode === 'basic'
+          accountMode !== AccountMode.Unified
             ? requestSwitchToUnified
             : requestSwitchToBasic
         }
@@ -26,12 +27,12 @@ const AccountModeToggle: FC = () => {
       <button
         className={cn(
           'cursor-pointer rounded-md border border-transparent px-2 py-0.5 text-xs transition-colors',
-          accountMode === 'unified'
+          accountMode === AccountMode.Unified
             ? 'bg-brand-primary/10 text-brand-primary border-brand-primary/4'
             : 'text-slate-500',
         )}
         onClick={
-          accountMode === 'unified'
+          accountMode === AccountMode.Unified
             ? requestSwitchToBasic
             : requestSwitchToUnified
         }

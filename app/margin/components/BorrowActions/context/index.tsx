@@ -20,12 +20,10 @@ import { useButtonStatus } from './useButtonStatus';
 import { useCalculator } from './useCalculator';
 import { useSubmit } from './useSubmit';
 import { useQueryCrossMarginGeneralInfo } from '@/app/margin/hooks/useQueryCrossMarginGeneralInfo';
-import { useQueryCrossMarginOpenPositions } from '@/app/margin/hooks/useQueryCrossMarginOpenPositions';
 import { useAtomValue } from 'jotai';
 import { tokenListAtom } from '@/components/ActiveWallet/atoms';
 import { usePriceInfo } from './usePriceInfo';
-
-export const MIN_BORROW_AMOUNT = 20;
+import { AccountTokenChain } from '@/components/ActiveWallet/context/tokenPresets';
 
 export const BorrowActionsContext =
   createContext<BorrowActionsContextType>(defaultContextValues);
@@ -38,30 +36,34 @@ export const BorrowActionsProvider: FC<{
 }> = ({ children, isOpen, type, setIsOpen }) => {
   const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
     useQueryCrossMarginGeneralInfo();
-  const { data: openPositionsResponse, isLoading: isLoadingOpenPositions } =
-    useQueryCrossMarginOpenPositions();
-  const currentPosition = useMemo(() => {
-    return undefined;
-    // return openPositionsResponse?.positions?.[0];
-  }, []);
   const tokenList = useAtomValue(tokenListAtom);
   const borrowableTokens = useMemo(() => {
     return tokenList.filter(
       (token) => token.isHyperPerpsUSDC || token.isHyperSpotUSDC,
     );
   }, [tokenList]);
-  const [selectedRepayTokenId, setSelectedRepayTokenId] = useState<
-    string | null
-  >(null);
-  const selectedRepayToken = useMemo(() => {
-    return tokenList.find((token) => token.id === selectedRepayTokenId);
-  }, [selectedRepayTokenId, tokenList]);
   const [selectedBorrowTokenId, setSelectedBorrowTokenId] = useState<
     string | null
   >(null);
   const selectedBorrowToken = useMemo(() => {
     return tokenList.find((token) => token.id === selectedBorrowTokenId);
   }, [selectedBorrowTokenId, tokenList]);
+  const collateralsTokens = useMemo(() => {
+    return tokenList.filter((token) => {
+      if (token.isHyperPerpsUSDC || token.isHyperSpotUSDC) {
+        return true;
+      }
+      if (
+        generalInfo?.supported_collaterals.includes(
+          token.displaySymbol ?? token.symbol,
+        ) &&
+        token.chain === AccountTokenChain.HYPERCORE
+      ) {
+        return true;
+      }
+      return false;
+    });
+  }, [generalInfo?.supported_collaterals, tokenList]);
   const form = useForm<z.infer<typeof borrowActionsSchema>>({
     resolver: zodResolver(borrowActionsSchema),
     defaultValues: defaultValues,
@@ -73,30 +75,27 @@ export const BorrowActionsProvider: FC<{
   });
   const handlers = useSubmit({
     form,
-    type,
     selectedBorrowToken,
     setIsOpen,
     borrowQuote: calculator.borrowQuote,
     repayQuote: calculator.repayQuote,
-    currentPosition,
-    selectedRepayToken,
   });
   const priceInfo = usePriceInfo({
     generalInfo,
-    currentPosition,
     form,
     isOpen,
   });
   const buttonStatus = useButtonStatus({
     form,
     type,
+    repayQuote: calculator.repayQuote,
+    collateralsTokens,
   });
 
   useEffect(() => {
     const token = borrowableTokens.find((t) => t.isHyperPerpsUSDC);
     if (token) {
       setSelectedBorrowTokenId((prev) => prev ?? token.id);
-      setSelectedRepayTokenId((prev) => prev ?? token.id);
     }
   }, [borrowableTokens]);
 
@@ -112,14 +111,10 @@ export const BorrowActionsProvider: FC<{
       selectedBorrowToken,
       generalInfo,
       isLoadingGeneralInfo,
-      openPositionsResponse,
-      isLoadingOpenPositions,
-      currentPosition,
-      selectedRepayToken,
-      setSelectedRepayTokenId,
       priceInfo,
       setSelectedBorrowTokenId,
       borrowableTokens,
+      collateralsTokens,
     };
   }, [
     type,
@@ -132,13 +127,9 @@ export const BorrowActionsProvider: FC<{
     selectedBorrowToken,
     generalInfo,
     isLoadingGeneralInfo,
-    openPositionsResponse,
-    isLoadingOpenPositions,
-    currentPosition,
-    selectedRepayToken,
-    setSelectedRepayTokenId,
     priceInfo,
     borrowableTokens,
+    collateralsTokens,
   ]);
 
   return (

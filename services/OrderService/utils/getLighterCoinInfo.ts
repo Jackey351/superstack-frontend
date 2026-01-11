@@ -129,6 +129,10 @@ export function getLighterCoinInfo(
             ],
             [TradeIntent.Close]: [OrderType.MARKET, OrderType.LIMIT],
           },
+          availableUnifiedModeOrderTypes: {
+            [TradeIntent.Open]: [],
+            [TradeIntent.Close]: [],
+          },
           availablePricingMethods: [PricingMethod.Price],
           sellInitialsInNative: '',
           dex,

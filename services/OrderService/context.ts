@@ -54,6 +54,10 @@ const token: TokenView = {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },
+  availableUnifiedModeOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
   availablePricingMethods: [],
   sellInitialsInNative: '',
   dex: '',
