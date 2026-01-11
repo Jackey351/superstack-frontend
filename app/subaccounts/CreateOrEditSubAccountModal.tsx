@@ -94,7 +94,6 @@ const CreateOrEditSubAccountModal: FC<{
             walletAddress: wallet?.ethereumAddress ?? '',
           },
         );
-        await refetchHyperliquidSubAccounts();
         processHyperliquidError(res);
         toast.success(t('sub_account_updated_successfully'), {
           id: loadingToast,
@@ -139,14 +138,15 @@ const CreateOrEditSubAccountModal: FC<{
       );
     } finally {
       setIsLoading(false);
+      await refetchHyperliquidSubAccounts();
     }
   }, [
+    name,
+    refetchHyperliquidSubAccounts,
     subAccountAddress,
     t,
-    refetchHyperliquidSubAccounts,
-    name,
-    createLighterSubaccount,
     wallet?.ethereumAddress,
+    createLighterSubaccount,
   ]);
 
   useEffect(() => {

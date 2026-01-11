@@ -245,16 +245,16 @@ export function useAccountTokenList() {
       }));
       return;
     }
-    const amount = BigNumber(usdc.originalTotal).minus(usdc.hold).toString();
+    const amount = BigNumber(usdc.originalTotal).minus(usdc.hold);
     setHyperSpotUsdcToken((prev) => ({
       ...prev,
-      displayAmount: amount,
-      amountUSD: amount,
-      amount: BigNumber(amount)
-        .times(10 ** 6)
+      displayAmount: amount.toString(),
+      amountUSD: amount.toString(),
+      amount: amount.times(10 ** 6).toString(),
+      withdrawable: amount.decimalPlaces(2, BigNumber.ROUND_DOWN).toString(),
+      displayWithdrawableAmount: amount
+        .decimalPlaces(2, BigNumber.ROUND_DOWN)
         .toString(),
-      withdrawable: amount,
-      displayWithdrawableAmount: amount,
       tokenId:
         hyperEVMTokenAddressMap[
           prev.symbol as keyof typeof hyperEVMTokenAddressMap
