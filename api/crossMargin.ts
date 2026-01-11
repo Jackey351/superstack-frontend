@@ -594,11 +594,8 @@ export function requestSwtichAccountMode(data: {
 }
 
 export function requestSignCrossMarginHyperliquidTransaction(params: unknown) {
-  return request.post<ExchangeResponse['payload']>(
-    `${baseURL}/api/v1/exchange`,
-    {
-      data: params,
-      rawResponse: true,
-    },
-  );
+  return request.post<ExchangeResponse>(`${baseURL}/api/v1/exchange`, {
+    data: params,
+    rawResponse: true,
+  });
 }
