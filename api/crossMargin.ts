@@ -48,7 +48,7 @@ export interface AssetInfo {
 export interface GeneralInfoResponse {
   interest_rate_hourly: number;
   interest_rate_annual: number;
-  assets: Record<string, AssetInfo>;
+  supported_collaterals: string[];
 }
 
 // ============================================================================
@@ -86,7 +86,7 @@ export interface DoLoanRequest {
 }
 
 export interface DoLoanResponse {
-  account_id: string;
+  address: string;
   borrowed_amount: string;
   borrowed_asset: string;
   current_ltv: number;

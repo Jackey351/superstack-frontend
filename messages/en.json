@@ -1175,5 +1175,9 @@
   "FX": "FX",
   "Deployer": "Deployer",
   "Available to Withdraw/Trade": "Available to Withdraw/Trade",
-  "Amount available to trade for non-eligible margin assets or withdraw externally": "Amount available to trade for non-eligible margin assets or withdraw externally"
+  "Amount available to trade for non-eligible margin assets or withdraw externally": "Amount available to trade for non-eligible margin assets or withdraw externally",
+  "order_type_unavailable_in_unified_mode": "Not supported in Unified Mode yet",
+  "repay_order": "Repayments are applied in the following order: USDC (Spot), USDC (Perps), then collateral assets",
+  "Collaterals": "Collaterals",
+  "Insufficient funds": "Insufficient funds"
 }

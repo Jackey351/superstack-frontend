@@ -8,15 +8,18 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useCrossMargin } from '@/context/crossMargin';
 import { QuestRepayQuoteResponse } from '@/api/crossMargin';
+import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
 
 export const useButtonStatus = ({
   form,
   type,
   repayQuote,
+  collateralsTokens,
 }: {
   form: UseFormReturn<z.infer<typeof borrowActionsSchema>>;
   type: BorrowActionsType;
   repayQuote: QuestRepayQuoteResponse | undefined;
+  collateralsTokens: AccountToken[];
 }) => {
   const { borrowQuote } = useCrossMargin();
   const t = useTranslations();
@@ -69,9 +72,18 @@ export const useButtonStatus = ({
           isEmptyNumber(repayAmount)
         ) {
           disabled = true;
-        } else if (false) {
+        } else if (
+          BigNumber(repayAmount).isGreaterThan(
+            BigNumber(
+              collateralsTokens.reduce(
+                (acc, token) => acc + Number(token.amountUSD),
+                0,
+              ),
+            ),
+          )
+        ) {
           disabled = true;
-          buttonText = t('Amount Exceeds Loan');
+          buttonText = t('Insufficient funds');
           payInputHasError = true;
         }
         break;
@@ -86,5 +98,13 @@ export const useButtonStatus = ({
       payInputHasError,
       receiveInputHasError,
     };
-  }, [type, t, borrowQuote, receiveAmountInNative, repayQuote, repayAmount]);
+  }, [
+    type,
+    t,
+    borrowQuote,
+    receiveAmountInNative,
+    repayQuote,
+    repayAmount,
+    collateralsTokens,
+  ]);
 };

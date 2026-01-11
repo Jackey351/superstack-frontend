@@ -23,6 +23,7 @@ import { useQueryCrossMarginGeneralInfo } from '@/app/margin/hooks/useQueryCross
 import { useAtomValue } from 'jotai';
 import { tokenListAtom } from '@/components/ActiveWallet/atoms';
 import { usePriceInfo } from './usePriceInfo';
+import { AccountTokenChain } from '@/components/ActiveWallet/context/tokenPresets';
 
 export const BorrowActionsContext =
   createContext<BorrowActionsContextType>(defaultContextValues);
@@ -47,6 +48,22 @@ export const BorrowActionsProvider: FC<{
   const selectedBorrowToken = useMemo(() => {
     return tokenList.find((token) => token.id === selectedBorrowTokenId);
   }, [selectedBorrowTokenId, tokenList]);
+  const collateralsTokens = useMemo(() => {
+    return tokenList.filter((token) => {
+      if (token.isHyperPerpsUSDC || token.isHyperSpotUSDC) {
+        return true;
+      }
+      if (
+        generalInfo?.supported_collaterals.includes(
+          token.displaySymbol ?? token.symbol,
+        ) &&
+        token.chain === AccountTokenChain.HYPERCORE
+      ) {
+        return true;
+      }
+      return false;
+    });
+  }, [generalInfo?.supported_collaterals, tokenList]);
   const form = useForm<z.infer<typeof borrowActionsSchema>>({
     resolver: zodResolver(borrowActionsSchema),
     defaultValues: defaultValues,
@@ -72,6 +89,7 @@ export const BorrowActionsProvider: FC<{
     form,
     type,
     repayQuote: calculator.repayQuote,
+    collateralsTokens,
   });
 
   useEffect(() => {
@@ -96,6 +114,7 @@ export const BorrowActionsProvider: FC<{
       priceInfo,
       setSelectedBorrowTokenId,
       borrowableTokens,
+      collateralsTokens,
     };
   }, [
     type,
@@ -110,6 +129,7 @@ export const BorrowActionsProvider: FC<{
     isLoadingGeneralInfo,
     priceInfo,
     borrowableTokens,
+    collateralsTokens,
   ]);
 
   return (

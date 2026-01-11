@@ -302,6 +302,8 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     }
     localStorage.setItem('userId', walletInfo.id);
     const superstackWalletEthereumAddress = currentMainAccount;
+    // const superstackWalletEthereumAddress =
+    // '0xdb2ca1bc72336b66d4c5889cc90d48723364efc5';
     const ethereumRootAccount = walletInfo?.wallets.find(
       (w) =>
         w.account_index === 0 &&
@@ -340,8 +342,7 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
         (w.wallet_set.startsWith('Forward-') ||
           w.wallet_set.startsWith('SecondaryForward-')),
     )?.address;
-    // const superstackWalletEthereumAddress =
-    //   '0x75ccc6a7c12704c050b19fb79da0bbd7a00cc3d3';
+
     const newWallet: ActiveWalletInfo = {
       userId: walletInfo.id,
       rootEthereumAddress: ethereumRootAccount?.address as `0x${string}`,

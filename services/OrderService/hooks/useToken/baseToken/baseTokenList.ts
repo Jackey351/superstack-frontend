@@ -56,6 +56,10 @@ export const BASE_TOKEN_SOL: TokenView = {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },
+  availableUnifiedModeOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
   availablePricingMethods: [],
   sellInitialsInNative: '0',
   dex: '',
@@ -111,6 +115,10 @@ export const BASE_TOKEN_HYPER_PERPS_USDC: TokenView = {
   leverageType: LeverageType.ISOLATED,
   availableLeverageTypes: [],
   availableOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
+  availableUnifiedModeOrderTypes: {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },
@@ -172,6 +180,10 @@ export const BASE_TOKEN_HYPER_SPOT_USDC: TokenView = {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },
+  availableUnifiedModeOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
   availablePricingMethods: [],
   sellInitialsInNative: '0',
   dex: '',
@@ -227,6 +239,10 @@ export const BASE_TOKEN_HYPER_SPOT_USDE: TokenView = {
   leverageType: LeverageType.ISOLATED,
   availableLeverageTypes: [],
   availableOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
+  availableUnifiedModeOrderTypes: {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },
@@ -288,6 +304,10 @@ export const BASE_TOKEN_HYPER_SPOT_USDH: TokenView = {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },
+  availableUnifiedModeOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
   availablePricingMethods: [],
   sellInitialsInNative: '0',
   dex: '',
@@ -343,6 +363,10 @@ export const BASE_TOKEN_SOLANA_USDC: TokenView = {
   leverageType: LeverageType.ISOLATED,
   availableLeverageTypes: [],
   availableOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
+  availableUnifiedModeOrderTypes: {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },
@@ -404,6 +428,10 @@ export const BASE_TOKEN_HYPE: TokenView = {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },
+  availableUnifiedModeOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
   availablePricingMethods: [],
   sellInitialsInNative: '0',
   dex: '',
@@ -462,6 +490,10 @@ export const BASE_TOKEN_LIGHTER_PERPS_USDC: TokenView = {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },
+  availableUnifiedModeOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
   availablePricingMethods: [],
   sellInitialsInNative: '0',
   dex: '',
@@ -517,6 +549,10 @@ export const BASE_TOKEN_PLACEHOLDER: TokenView = {
   leverageType: LeverageType.ISOLATED,
   availableLeverageTypes: [],
   availableOrderTypes: {
+    [TradeIntent.Open]: [],
+    [TradeIntent.Close]: [],
+  },
+  availableUnifiedModeOrderTypes: {
     [TradeIntent.Open]: [],
     [TradeIntent.Close]: [],
   },

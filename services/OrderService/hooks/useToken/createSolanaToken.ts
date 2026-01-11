@@ -60,6 +60,10 @@ export function createSolanaToken(params: SolanaTokenParams) {
       [TradeIntent.Open]: [OrderType.MARKET, OrderType.LIMIT],
       [TradeIntent.Close]: [OrderType.MARKET, OrderType.LIMIT],
     },
+    availableUnifiedModeOrderTypes: {
+      [TradeIntent.Open]: [],
+      [TradeIntent.Close]: [],
+    },
     availablePricingMethods: [PricingMethod.Price, PricingMethod.MarketCap],
     sellInitialsInNative: params.sellInitialsInNative ?? '',
     dex: params.dex ?? '',

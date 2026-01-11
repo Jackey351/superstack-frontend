@@ -60,6 +60,10 @@ export function createHyperEVMToken(params: HyperEVMTokenParams) {
       [TradeIntent.Open]: [OrderType.MARKET],
       [TradeIntent.Close]: [OrderType.MARKET],
     },
+    availableUnifiedModeOrderTypes: {
+      [TradeIntent.Open]: [],
+      [TradeIntent.Close]: [],
+    },
     availablePricingMethods: [PricingMethod.Price, PricingMethod.MarketCap],
     sellInitialsInNative: params.sellInitialsInNative ?? '',
     dex: '',

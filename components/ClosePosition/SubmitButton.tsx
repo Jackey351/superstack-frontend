@@ -7,13 +7,18 @@ import { OrderType, TokenChain } from '@/services/OrderService/types';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { usePositions } from '@/hooks/use-positions';
+import { useCrossMargin } from '@/context/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 const SubmitButton: FC<{
   onClose: () => void;
 }> = ({ onClose }) => {
   const t = useTranslations();
   const [isLoading, setIsLoading] = useState(false);
-  const { form, closePosition, tradingToken, orderType } = useOrderService();
+  const { form, closePosition, tradingToken, orderType, tradeAction } =
+    useOrderService();
+  const { accountMode } = useCrossMargin();
+  const isUnifiedMode = accountMode === AccountMode.Unified;
   const { perpsPositionsData } = usePositions();
   const payAmountInPercentOfBalance = form.watch(
     'core.pay.amountInPercentageOfBalance',
@@ -108,6 +113,15 @@ const SubmitButton: FC<{
   let text = t('Confirm');
   if (payPriceInUSD.isNaN() || payPriceInUSD.isLessThanOrEqualTo(0)) {
     disabled = true;
+  }
+  if (
+    isUnifiedMode &&
+    !tradingToken.availableUnifiedModeOrderTypes[tradeAction.intent].includes(
+      orderType,
+    )
+  ) {
+    disabled = true;
+    text = t('order_type_unavailable_in_unified_mode');
   }
   if (
     receiveAmountInNative.isNaN() ||
