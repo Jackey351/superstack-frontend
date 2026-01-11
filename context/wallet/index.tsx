@@ -198,7 +198,7 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
       setTimeout(async () => {
         const res = await refetchHyperliquidSubAccounts();
         resolve(res);
-      }, 2000);
+      }, 1500);
     });
   }, [refetchHyperliquidSubAccounts]);
 
