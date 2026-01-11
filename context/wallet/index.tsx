@@ -36,6 +36,8 @@ export interface ActiveWalletInfo {
   forwardEthereumAddress: string | null;
   ethereumAddress: `0x${string}`;
   ethereumMainAddress: `0x${string}`;
+  isSuperstackRootEthereumAddress: boolean;
+  isSuperstackSubAccountEthereumAddress: boolean;
   isHyperliquidVaultEthereumAddress: boolean;
   isHyperliquidSubAccountEthereumAddress: boolean;
   isHyperliquidMainEthereumAddress: boolean;
@@ -304,12 +306,19 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     const superstackWalletEthereumAddress = currentMainAccount;
     // const superstackWalletEthereumAddress =
     // '0xdb2ca1bc72336b66d4c5889cc90d48723364efc5';
-    const ethereumRootAccount = walletInfo?.wallets.find(
+    const superstackEthereumRootAccount = walletInfo?.wallets.find(
       (w) =>
         w.account_index === 0 &&
         w.network === Network.Ethereum &&
         w.wallet_set === 'Main',
     );
+    const superstackEthereumSubAccountList =
+      walletInfo?.wallets.filter(
+        (w) =>
+          w.account_index !== 0 &&
+          w.network === Network.Ethereum &&
+          w.wallet_set.startsWith('Secondary-'),
+      ) ?? [];
     const solanaRootAccount = walletInfo?.wallets.find(
       (w) =>
         w.account_index === 0 &&
@@ -345,13 +354,16 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
 
     const newWallet: ActiveWalletInfo = {
       userId: walletInfo.id,
-      rootEthereumAddress: ethereumRootAccount?.address as `0x${string}`,
+      rootEthereumAddress:
+        superstackEthereumRootAccount?.address as `0x${string}`,
       rootSolanaAddress: solanaRootAccount?.address ?? '',
       solanaAddress: solanaMainAccount.address,
       forwardSolanaAddress: forwardSolanaAddress ?? '',
       forwardEthereumAddress: forwardEthereumAddress ?? '',
       ethereumAddress: '' as `0x${string}`,
       ethereumMainAddress: '' as `0x${string}`,
+      isSuperstackRootEthereumAddress: false,
+      isSuperstackSubAccountEthereumAddress: false,
       isHyperliquidVaultEthereumAddress: false,
       isHyperliquidSubAccountEthereumAddress: false,
       isHyperliquidMainEthereumAddress: true,
@@ -398,6 +410,12 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
       newWallet.isHyperliquidSubAccountEthereumAddress = false;
       newWallet.isHyperliquidMainEthereumAddress = true;
     }
+    newWallet.isSuperstackRootEthereumAddress =
+      superstackEthereumRootAccount?.address === newWallet.ethereumAddress;
+    newWallet.isSuperstackSubAccountEthereumAddress =
+      superstackEthereumSubAccountList.some(
+        (w) => w.address === newWallet.ethereumAddress,
+      );
     setWallet(newWallet);
   }, [
     currentMainAccount,

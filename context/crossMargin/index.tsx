@@ -124,11 +124,17 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
     const accountMode =
       wallet?.walletInfo?.account_info?.credit_account?.account_mode ??
       AccountMode.Advanced;
-    setAccountMode(accountMode);
+    const realAccountMode = wallet?.isSuperstackRootEthereumAddress
+      ? accountMode
+      : AccountMode.Advanced;
+    setAccountMode(realAccountMode);
     hyperliquidService.orders.setIsUnifiedMode(
-      accountMode === AccountMode.Unified,
+      realAccountMode === AccountMode.Unified,
     );
-  }, [wallet?.walletInfo?.account_info?.credit_account?.account_mode]);
+  }, [
+    wallet?.isSuperstackRootEthereumAddress,
+    wallet?.walletInfo?.account_info?.credit_account?.account_mode,
+  ]);
 
   return (
     <CrossMarginContext.Provider
