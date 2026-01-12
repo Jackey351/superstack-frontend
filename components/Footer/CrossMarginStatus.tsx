@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import numbro from 'numbro';
 import Tooltip from '../Tooltip';
 
-const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
+export const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
   if (!status) return null;
   if (status === 'safe')
     return (

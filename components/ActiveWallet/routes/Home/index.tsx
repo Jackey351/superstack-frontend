@@ -3,8 +3,12 @@ import Header from './Header';
 import Statistics from './Statistics';
 import BigNumber from 'bignumber.js';
 
+import { useQueryAccountByIds } from '@/app/margin/hooks/useQueryAccountByIds';
 import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
+import { getMarginStatus } from '@/app/margin/utils';
 import DisplayNumber from '@/components/DisplayNumber';
+import { MarginStatusIcon } from '@/components/Footer/CrossMarginStatus';
+import { useCrossMargin } from '@/context/crossMargin';
 import { useActiveWallet } from '@/context/wallet';
 import PerpsIcon from '@/components/PerpsIcon';
 import {
@@ -167,9 +171,17 @@ const Home = () => {
   const lighterPerpsUsdcToken = useAtomValue(lighterPerpsUsdcAtom);
 
   const { wallet } = useActiveWallet();
+  const { accountMode } = useCrossMargin();
   const { data: assetsData } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
   });
+  const { data: accountData } = useQueryAccountByIds({
+    accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
+    enabled: !!wallet?.ethereumAddress && accountMode === 'unified',
+  });
+  const marginStatus = getMarginStatus(
+    accountData?.accounts?.[0]?.margin_level,
+  );
 
   const availableToWithdrawMap = useMemo(() => {
     const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
@@ -374,9 +386,12 @@ const Home = () => {
             (hyperSpotUsdcToken &&
               Number(hyperSpotUsdcToken.displayAmount) >= 0)) && (
             <div className="mt-4 mb-2 w-full">
-              <p className="mb-1 px-4 text-sm text-slate-500">
-                {t('spot_crypto')}
-              </p>
+              <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
+                <span>{t('spot_crypto')}</span>
+                {accountMode === 'unified' && (
+                  <MarginStatusIcon status={marginStatus} />
+                )}
+              </div>
               <div className="flex flex-col items-center gap-0">
                 {(
                   [
