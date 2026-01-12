@@ -59,14 +59,14 @@ const TradingTable: FC<
                 <button
                   key={tab}
                   className={`relative h-10 cursor-pointer px-4 text-sm whitespace-nowrap transition-colors duration-200 hover:text-slate-50 ${
-                    activeTab === tab ? 'text-white' : 'text-slate-400'
+                    activeTab === tab ? 'text-slate-50' : 'text-slate-400'
                   }`}
                   onClick={() => setActiveTab(tab)}
                 >
                   {renderTabContent ? renderTabContent(tab) : t(tab)}
                   {activeTab === tab && (
                     <motion.div
-                      className="absolute right-0 bottom-0 left-0 h-px bg-white"
+                      className="absolute right-0 bottom-0 left-0 h-px bg-slate-50"
                       layoutId="activeTradingTableTabLine"
                       style={{
                         originY: '0px',

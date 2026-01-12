@@ -55,7 +55,7 @@ const SwapModalContent: FC<{ trigger: ReactNode }> = ({ trigger }) => {
               key={currentStep}
               initial={
                 isInitialRender.current && currentStep === SwapModalStep.Swap
-                  ? { opacity: 1, height: 'auto' }
+                  ? false
                   : { opacity: 0, height: 0 }
               }
               animate={{ opacity: 1, height: 'auto' }}

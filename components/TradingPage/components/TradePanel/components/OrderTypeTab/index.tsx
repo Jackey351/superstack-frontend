@@ -67,7 +67,7 @@ const OrderTypeTab = () => {
             {type ? t(type) : type}
             {orderType === type && (
               <motion.div
-                className="absolute right-0 bottom-0 left-0 h-px bg-white"
+                className="absolute right-0 bottom-0 left-0 h-px bg-slate-50"
                 layoutId="activeOrderTypeTabLine"
                 style={{
                   originY: '0px',
@@ -127,7 +127,7 @@ const OrderTypeTab = () => {
           </Select>
           {availableRestOrderTypes.includes(orderType) && (
             <motion.div
-              className="absolute right-0 bottom-0 left-0 h-px bg-white"
+              className="absolute right-0 bottom-0 left-0 h-px bg-slate-50"
               layoutId="activeOrderTypeTabLine"
               style={{
                 originY: '0px',

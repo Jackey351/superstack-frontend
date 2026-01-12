@@ -64,7 +64,7 @@ const ConnectEmail = () => {
         <div className="m-auto w-[calc(100%-32px)] py-4">
           <Button
             variant="secondary"
-            className="group focus-visible:border-white-200 4 relative flex h-12 w-full flex-[0_0_48px] cursor-pointer items-center justify-start gap-3 rounded-lg px-4 py-0! text-base focus-visible:ring-0"
+            className="group focus-visible:border-white-200 4 relative flex h-12 w-full flex-[0_0_48px] cursor-pointer items-center justify-start gap-3 rounded-xl px-4 py-0! text-base focus-visible:ring-0"
             onClick={handleGoogleLogin}
           >
             <Image src={GoogleIcon} alt="Google" width={20} height={20} />
@@ -77,7 +77,7 @@ const ConnectEmail = () => {
                 control={form.control}
                 name="emailOrPhone"
                 render={({ field }) => (
-                  <FormItem className="border-white-300 focus-within:border-dark-500 w-full rounded-lg border bg-black/40 px-3 transition-colors duration-200">
+                  <FormItem className="border-white-300 focus-within:border-dark-500 w-full rounded-xl border bg-black/40 px-3 transition-colors duration-200">
                     <FormControl>
                       <div className="flex items-center gap-3.5">
                         <Mail className="size-5 shrink-0 text-slate-500" />

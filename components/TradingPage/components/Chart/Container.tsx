@@ -83,7 +83,7 @@ const Container: FC<{
   }
 
   return (
-    <div className="border-white-200 flex h-full w-full flex-col overflow-hidden rounded-xl border bg-[hsl(230,15%,9%)]">
+    <div className="border-white-200 flex h-full w-full flex-col overflow-hidden rounded-xl border bg-[hsl(230,15%,8%)]">
       {showHeader && (
         <div className="flex w-full flex-[0_0_36px] items-center justify-between overflow-hidden">
           <div className="relative flex flex-1 items-center overflow-x-auto px-3">
@@ -91,14 +91,14 @@ const Container: FC<{
               <button
                 key={tab.key}
                 className={`relative h-9 cursor-pointer px-3 text-sm whitespace-nowrap transition-colors duration-200 hover:text-slate-50 ${
-                  currentTab === tab.key ? 'text-white' : 'text-slate-400'
+                  currentTab === tab.key ? 'text-slate-50' : 'text-slate-400'
                 }`}
                 onClick={() => setCurrentTab(tab.key)}
               >
                 {tab.label}
                 {currentTab === tab.key && (
                   <motion.div
-                    className="absolute right-0 bottom-0 left-0 h-px bg-white"
+                    className="absolute right-0 bottom-0 left-0 h-px bg-slate-50"
                     layoutId="activeChartTabLine"
                     style={{
                       originY: '0px',

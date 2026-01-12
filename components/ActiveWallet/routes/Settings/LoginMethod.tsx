@@ -143,14 +143,14 @@ const LoginMethod = () => {
 
   return (
     <div>
-      <div className="flex h-14 items-center justify-between px-4">
+      <div
+        className="hover:bg-white-200 flex h-14 cursor-pointer items-center justify-between px-4 transition-colors duration-200"
+        onClick={() => {
+          navigate('/wallet-list');
+        }}
+      >
         <span className="text-[15px] text-slate-50">{t('Wallet')}</span>
-        <div
-          className="flex cursor-pointer items-center gap-1 text-[15px] text-slate-500"
-          onClick={() => {
-            navigate('/wallet-list');
-          }}
-        >
+        <div className="flex items-center gap-1 text-[15px] text-slate-500">
           <span>
             {socialInfo} {walletCount}
           </span>
@@ -168,7 +168,7 @@ const LoginMethod = () => {
                 setIsOpen(true);
                 setConnectType(ConnectType.Email);
               }}
-              className="cursor-pointer rounded-[100px] border border-[#0092FF0A] bg-[#0092FF1A] px-3 py-1 text-[#0092FF]"
+              className="border-brand-primary/4 bg-brand-primary/10 hover:bg-brand-primary/15 text-brand-primary cursor-pointer rounded-[100px] border px-3 py-1 text-sm transition-colors duration-200"
             >
               {t('Connect')}
             </div>
@@ -194,7 +194,7 @@ const LoginMethod = () => {
                 setIsOpen(true);
                 setConnectType(ConnectType.Phone);
               }}
-              className="cursor-pointer rounded-[100px] border border-[#0092FF0A] bg-[#0092FF1A] px-3 py-1 text-[#0092FF]"
+              className="border-brand-primary/4 bg-brand-primary/10 hover:bg-brand-primary/15 text-brand-primary cursor-pointer rounded-[100px] border px-3 py-1 text-sm transition-colors duration-200"
             >
               {t('Connect')}
             </div>
