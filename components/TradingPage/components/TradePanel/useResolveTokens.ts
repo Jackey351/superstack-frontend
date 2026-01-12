@@ -1,9 +1,7 @@
 import { BaseToken, TokenChain } from '@/services/OrderService/types';
 import { useTradingPageContext } from '../../context';
-import { useTokenMint } from '@/hooks/use-token-mint';
 import { usePathname } from 'next/navigation';
 import { useSpotMetaData } from '../../store/spot';
-import { usePositions } from '@/hooks/use-positions';
 import { TokenParams } from '@/services/OrderService/hooks/useToken/types';
 import { useMemo } from 'react';
 import { useParsePerpsId } from '@/app/perps/hooks/useParsePerpsId';
@@ -14,10 +12,8 @@ export const useResolveTokens = () => {
   const { currentBaseTokenForOpenPosition, currentBaseTokenForClosePosition } =
     useTradingPageContext();
   const { tokenId } = useParsePerpsId();
-  const { tokenMint } = useTokenMint();
   const pathname = usePathname();
   const { spotMetaData, selectedPoolData } = useSpotMetaData();
-  const { solanaPositionsData } = usePositions();
   const { isLastVisitedMarketPerps } = useOpenOnMarketsPage();
   const { selectedMarket } = useSelectedMarket();
 
@@ -45,24 +41,6 @@ export const useResolveTokens = () => {
       };
     } else {
       switch (spotMetaData?.chain) {
-        case 'solana': {
-          const position = solanaPositionsData.find(
-            (position) => position.metadata.tokenMint === tokenMint,
-          );
-          token = {
-            tokenMint,
-            chain: TokenChain.Solana,
-            decimals: spotMetaData?.decimals ?? 0,
-            imageUrl: spotMetaData?.imageUrl ?? '',
-            symbol: spotMetaData?.symbol ?? '',
-            marketCapUsd: selectedPoolData?.marketCapUsd ?? 0,
-            priceUsd: selectedPoolData?.priceUsd ?? 0,
-            balanceInNative: position?.amountInNative ?? 0,
-            sellInitialsInNative: String(position?.sellInitialsInNative ?? 0),
-            dex: selectedPoolData?.dex ?? '',
-          };
-          break;
-        }
         case 'hypercore': {
           token = {
             pairName: tokenId,
@@ -108,11 +86,8 @@ export const useResolveTokens = () => {
     spotMetaData?.imageUrl,
     spotMetaData?.symbol,
     spotMetaData?.tokenMint,
-    solanaPositionsData,
-    tokenMint,
     selectedPoolData?.marketCapUsd,
     selectedPoolData?.priceUsd,
-    selectedPoolData?.dex,
     selectedMarket,
   ]);
 

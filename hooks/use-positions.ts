@@ -10,12 +10,6 @@ export function usePositions() {
     perpsPositionsData,
     lighterPerpsPositionsData,
     hypercorePositionsData,
-    solanaPositionsData,
-    hyperevmPositionsData,
-    solanaPositionsLoading,
-    hyperevmPositionsLoading,
-    solanaPositionsError,
-    hyperevmPositionsError,
   } = useContext(PositionsContext);
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
@@ -58,55 +52,23 @@ export function usePositions() {
     },
     [hypercorePositionsData, hyperCoreMarketData, hyperliquidUserData],
   );
-  const getSolanaPosition = useCallback(
-    ({ tokenMint }: { tokenMint: string }) => {
-      return solanaPositionsData.find(
-        (i) => i.metadata.tokenMint === tokenMint,
-      );
-    },
-    [solanaPositionsData],
-  );
-  const getHyperEVMPosition = useCallback(
-    ({ tokenMint }: { tokenMint: string }) => {
-      return hyperevmPositionsData.find(
-        (i) => i.metadata.tokenMint === tokenMint,
-      );
-    },
-    [hyperevmPositionsData],
-  );
 
   const values = useMemo(() => {
     return {
       perpsPositionsData,
       lighterPerpsPositionsData,
       hypercorePositionsData,
-      solanaPositionsData,
-      hyperevmPositionsData,
-      solanaPositionsLoading,
-      hyperevmPositionsLoading,
-      solanaPositionsError,
-      hyperevmPositionsError,
       getPerpsPosition,
       getLighterPerpsPosition,
       getHyperCorePosition,
-      getSolanaPosition,
-      getHyperEVMPosition,
     };
   }, [
     perpsPositionsData,
     lighterPerpsPositionsData,
     hypercorePositionsData,
-    solanaPositionsData,
-    hyperevmPositionsData,
-    solanaPositionsLoading,
-    hyperevmPositionsLoading,
-    solanaPositionsError,
-    hyperevmPositionsError,
     getPerpsPosition,
     getLighterPerpsPosition,
     getHyperCorePosition,
-    getSolanaPosition,
-    getHyperEVMPosition,
   ]);
 
   return values;
