@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Account } from '@/api/crossMargin';
 import { getMarginStatus, MarginStatus } from '../utils';
 import { useCrossMargin } from '@/context/crossMargin';
+import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 
 const MarginBadge = ({ status }: { status: MarginStatus }) => {
   if (!status) return null;
@@ -70,7 +70,7 @@ export const AccountDetails = ({
       label: t('Available to Borrow'),
       renderValue: () =>
         isLoading ? (
-          <Skeleton className="h-7 w-24" />
+          <DefaultSkeleton className="h-6" />
         ) : (
           <div
             className={cn(
@@ -86,7 +86,7 @@ export const AccountDetails = ({
       label: t('Outstanding Borrow'),
       renderValue: () =>
         isLoading ? (
-          <Skeleton className="h-7 w-24" />
+          <DefaultSkeleton className="h-6" />
         ) : (
           <div
             className={cn(
@@ -102,7 +102,7 @@ export const AccountDetails = ({
       label: t('Margin Level'),
       renderValue: () =>
         isLoading ? (
-          <Skeleton className="h-7 w-24" />
+          <DefaultSkeleton className="h-6" />
         ) : (
           <div className="flex items-center justify-between">
             <div
@@ -121,7 +121,7 @@ export const AccountDetails = ({
       label: t('Interest Paid'),
       renderValue: () =>
         isLoading ? (
-          <Skeleton className="h-7 w-24" />
+          <DefaultSkeleton className="h-6" />
         ) : (
           <div
             className={cn(

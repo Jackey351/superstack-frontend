@@ -1165,6 +1165,7 @@
   "Deployer": "배포자",
   "Available to Withdraw/Trade": "출금/거래 가능 금액",
   "Amount available to trade for non-eligible margin assets or withdraw externally": "마진으로 사용할 수 없는 자산에 대해 거래하거나 외부로 출금할 수 있는 금액",
+  "available_to_withdraw_tooltip": "{amount} {symbol} available to trade for non-eligible margin assets or withdraw externally",
   "order_type_unavailable_in_unified_mode": "Not supported in Unified Mode yet",
   "repay_order": "Repayments are applied in the following order: USDC (Spot), USDC (Perps), then collateral assets",
   "Collaterals": "담보",
