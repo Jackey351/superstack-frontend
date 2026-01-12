@@ -10,11 +10,11 @@ import { Input } from '@/components/ui/input';
 import { useActiveWallet } from '@/context/wallet';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { hyperliquidService } from '@/services/hyperliquid';
-import {
-  getAccountList,
-  initializeAccountInfo,
-  lighterService,
-} from '@/services/lighter';
+// import {
+//   getAccountList,
+//   initializeAccountInfo,
+//   lighterService,
+// } from '@/services/lighter';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { FC, useCallback, useEffect, useState } from 'react';
@@ -30,49 +30,49 @@ const CreateOrEditSubAccountModal: FC<{
   const [name, setName] = useState(initialName ?? '');
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const lighterAccountList = getAccountList();
+  // const lighterAccountList = getAccountList();
 
-  const createLighterSubaccount = useCallback(
-    async (metadata: { name: string; description: string }) => {
-      try {
-        const accountIndex = lighterAccountList[0].account_index;
-        const nonce = await lighterService.nextNonce({
-          account_index: accountIndex,
-          api_key_index: 0,
-        });
-        const res = await wallet?.walletAPI?.lighterBuildTransaction({
-          type: 'CreateSubAccount',
-          data: {
-            from_account_index: accountIndex,
-            api_key_index: 0,
-            expired_at: Date.now() + 10 * 60 * 1000,
-            nonce,
-            account_index: accountIndex,
-          },
-        });
-        await lighterService.sendTx({
-          tx_type: res?.tx_type ?? 0,
-          tx_info: res?.tx_info ?? '',
-        });
-        const accountList = await initializeAccountInfo(
-          wallet?.ethereumAddress ?? '',
-        );
-        const target_account_index =
-          accountList?.slice(-1)[0].account_index ?? 0;
+  // const createLighterSubaccount = useCallback(
+  //   async (metadata: { name: string; description: string }) => {
+  //     try {
+  //       const accountIndex = lighterAccountList[0].account_index;
+  //       const nonce = await lighterService.nextNonce({
+  //         account_index: accountIndex,
+  //         api_key_index: 0,
+  //       });
+  //       const res = await wallet?.walletAPI?.lighterBuildTransaction({
+  //         type: 'CreateSubAccount',
+  //         data: {
+  //           from_account_index: accountIndex,
+  //           api_key_index: 0,
+  //           expired_at: Date.now() + 10 * 60 * 1000,
+  //           nonce,
+  //           account_index: accountIndex,
+  //         },
+  //       });
+  //       await lighterService.sendTx({
+  //         tx_type: res?.tx_type ?? 0,
+  //         tx_info: res?.tx_info ?? '',
+  //       });
+  //       const accountList = await initializeAccountInfo(
+  //         wallet?.ethereumAddress ?? '',
+  //       );
+  //       const target_account_index =
+  //         accountList?.slice(-1)[0].account_index ?? 0;
 
-        await lighterService.setAccountMetadata({
-          master_account_index: accountIndex,
-          target_account_index,
-          api_key_index: 0,
-          metadata,
-        });
-        initializeAccountInfo(wallet?.ethereumAddress ?? '');
-      } catch (_error) {
-        toast.error(t('lighter_sub_account_created_failed'));
-      }
-    },
-    [lighterAccountList, t, wallet?.ethereumAddress, wallet?.walletAPI],
-  );
+  //       await lighterService.setAccountMetadata({
+  //         master_account_index: accountIndex,
+  //         target_account_index,
+  //         api_key_index: 0,
+  //         metadata,
+  //       });
+  //       initializeAccountInfo(wallet?.ethereumAddress ?? '');
+  //     } catch (_error) {
+  //       toast.error(t('lighter_sub_account_created_failed'));
+  //     }
+  //   },
+  //   [lighterAccountList, t, wallet?.ethereumAddress, wallet?.walletAPI],
+  // );
 
   const handleSubmit = useCallback(async () => {
     setIsLoading(true);
@@ -146,7 +146,6 @@ const CreateOrEditSubAccountModal: FC<{
     subAccountAddress,
     t,
     wallet?.ethereumAddress,
-    createLighterSubaccount,
   ]);
 
   useEffect(() => {
