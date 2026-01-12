@@ -54,32 +54,35 @@ const SearchHistory = () => {
   return (
     <div className="flex flex-col">
       <div className="flex h-full flex-col">
-        <div className="flex items-center px-4 pt-1 pb-2">
-          <div className="hide-scrollbar flex flex-1 gap-2 overflow-x-auto">
-            {history
-              .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
-              .map((item, index) => (
-                <Link
-                  href={item.url}
-                  key={index}
-                  onClick={onClose}
-                  className="border-white-100 flex h-7 items-center gap-2 rounded-full border bg-white/8 px-3 transition-colors duration-200 hover:bg-white/10"
-                >
-                  {renderAvatar(item)}
-                  <div className="flex items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap">
-                    <span className="text-sm">
-                      {item.type === 'perps' && item.title.includes(':')
-                        ? item.title.split(':')[1]
-                        : item.title}
-                    </span>
-                    {item.subTitle && (
-                      <span className="text-sm text-[#FFBF00]">
-                        {item.subTitle}
+        <div className="flex items-center gap-2 px-4 pt-1 pb-2">
+          <div className="relative min-w-0 flex-1">
+            <div className="hide-scrollbar flex gap-2 overflow-x-auto pr-2">
+              {history
+                .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
+                .map((item, index) => (
+                  <Link
+                    href={item.url}
+                    key={index}
+                    onClick={onClose}
+                    className="border-white-100 flex h-7 items-center gap-2 rounded-full border bg-white/8 px-3 transition-colors duration-200 hover:bg-white/10"
+                  >
+                    {renderAvatar(item)}
+                    <div className="flex items-center gap-1 overflow-hidden text-ellipsis whitespace-nowrap">
+                      <span className="text-sm">
+                        {item.type === 'perps' && item.title.includes(':')
+                          ? item.title.split(':')[1]
+                          : item.title}
                       </span>
-                    )}
-                  </div>
-                </Link>
-              ))}
+                      {item.subTitle && (
+                        <span className="text-sm text-[#FFBF00]">
+                          {item.subTitle}
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                ))}
+            </div>
+            <div className="pointer-events-none absolute top-0 right-0 h-full w-16 bg-gradient-to-l from-[#1a1a1a] to-transparent" />
           </div>
           <Button
             variant="blue"
