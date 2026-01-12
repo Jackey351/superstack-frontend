@@ -146,7 +146,7 @@ const CreateOrEditSubAccountModal: FC<{
     subAccountAddress,
     t,
     wallet?.ethereumAddress,
-    createLighterSubaccount,
+    // createLighterSubaccount,
   ]);
 
   useEffect(() => {
