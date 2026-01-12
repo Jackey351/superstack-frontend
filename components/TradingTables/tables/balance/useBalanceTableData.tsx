@@ -1,27 +1,28 @@
+import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
 import {
   hyperPerpsUsdcAtom,
   hyperSpotUsdcAtom,
 } from '@/components/ActiveWallet/atoms';
+import DisplayNumber from '@/components/DisplayNumber';
+import Tooltip from '@/components/Tooltip';
 import { useAllVaultPositions } from '@/context/vault/useAllVaultPositions';
+import { useActiveWallet } from '@/context/wallet';
+import { cn } from '@/lib/utils';
 import StakingIcon from '@/public/validator.svg';
 import VaultIcon from '@/public/vault.svg';
+import dayjs from 'dayjs';
 import { atom, useAtomValue } from 'jotai';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { BasicNumberCell } from '../../cells/BasicNumber';
 import { BasicTextCell } from '../../cells/BasicText';
 import { TokenNameCell } from '../../cells/TokenName';
 import { usePositionDataSource } from '../../datasource/spot/usePositionDataSource';
-import Tooltip from '@/components/Tooltip';
-import DisplayNumber from '@/components/DisplayNumber';
-import { cn } from '@/lib/utils';
-import { useTranslations } from 'next-intl';
-import { SpotPnlCell } from './SpotPnlCell';
 import { SpotActionCell } from './SpotActionCell';
-import { VaultActionCell } from './VaultActionCell';
-import { useActiveWallet } from '@/context/wallet';
+import { SpotPnlCell } from './SpotPnlCell';
 import { PositionItem } from './useBalanceTable';
-import dayjs from 'dayjs';
+import { VaultActionCell } from './VaultActionCell';
 
 const hyperUsdcPositionsAtom = atom((get) => {
   const usdcSpotToken = get(hyperSpotUsdcAtom);
@@ -60,11 +61,15 @@ const hyperUsdcPositionsAtom = atom((get) => {
   ];
 });
 
-const useHyperUsdcPositionsData = () => {
+const useHyperUsdcPositionsData = (
+  availableToWithdrawMap: Record<string, number>,
+) => {
   const hyperUsdcPositions = useAtomValue(hyperUsdcPositionsAtom);
   const t = useTranslations();
 
   return useMemo(() => {
+    const usdcAvailableToWithdraw = availableToWithdrawMap['USDC'];
+
     return hyperUsdcPositions?.map((item) => ({
       ...item,
       amountInNative: (
@@ -76,11 +81,36 @@ const useHyperUsdcPositionsData = () => {
       ),
       availableAmountInNative:
         item.type === 'spot' ? (
-          <BasicNumberCell
-            amount={Number(item.availableAmountInNative ?? 0)}
-            decimalsCount="all"
-            align="left"
-          />
+          usdcAvailableToWithdraw !== undefined ? (
+            <Tooltip
+              trigger={
+                <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
+                  <DisplayNumber
+                    amount={item.availableAmountInNative ?? 0}
+                    className={cn(
+                      'flex w-full items-center gap-1 text-right text-xs',
+                      'justify-start',
+                    )}
+                  />
+                </div>
+              }
+            >
+              <div>
+                {t('available_to_withdraw_tooltip', {
+                  amount: new Intl.NumberFormat('en-US').format(
+                    usdcAvailableToWithdraw,
+                  ),
+                  symbol: 'USDC',
+                })}
+              </div>
+            </Tooltip>
+          ) : (
+            <BasicNumberCell
+              amount={Number(item.availableAmountInNative ?? 0)}
+              decimalsCount="all"
+              align="left"
+            />
+          )
         ) : (
           <div>
             <Tooltip
@@ -115,51 +145,82 @@ const useHyperUsdcPositionsData = () => {
       pnl: <div className="text-slate-500">-</div>,
       actions: null,
     })) as PositionItem[];
-  }, [hyperUsdcPositions, t]);
+  }, [hyperUsdcPositions, t, availableToWithdrawMap]);
 };
 
-const useSpotPositionsData = () => {
+const useSpotPositionsData = (
+  availableToWithdrawMap: Record<string, number>,
+) => {
+  const t = useTranslations();
   const {
     positionData: spotPositionData,
     positionLoading: spotPositionsLoading,
   } = usePositionDataSource();
 
   const data = useMemo(() => {
-    return spotPositionData.map((position) => ({
-      coin: (
-        <TokenNameCell
-          symbol={position.symbol}
-          chain={position.chain}
-          onClick={position.onClick}
-          imageUrl={position.imageUrl}
-        />
-      ),
-      amountInNative: (
-        <BasicNumberCell
-          amount={position.amountInNative ?? 0}
-          decimalsCount="all"
-          align="left"
-        />
-      ),
-      availableAmountInNative: (
-        <BasicNumberCell
-          amount={position.withdrawableAmountInNative ?? 0}
-          decimalsCount="all"
-          align="left"
-        />
-      ),
-      amountInUsd: (
-        <BasicNumberCell
-          amount={position.amountInUsd ?? 0}
-          prefix="$"
-          decimalsCount={2}
-          align="left"
-        />
-      ),
-      pnl: <SpotPnlCell row={position} />,
-      actions: <SpotActionCell row={position} />,
-    }));
-  }, [spotPositionData]);
+    return spotPositionData.map((position) => {
+      const availableToWithdraw = availableToWithdrawMap[position.symbol];
+      const hasAvailableToWithdraw = availableToWithdraw !== undefined;
+
+      return {
+        coin: (
+          <TokenNameCell
+            symbol={position.displaySymbol}
+            chain={position.chain}
+            onClick={position.onClick}
+            imageUrl={position.imageUrl}
+          />
+        ),
+        amountInNative: (
+          <BasicNumberCell
+            amount={position.amountInNative ?? 0}
+            decimalsCount="all"
+            align="left"
+          />
+        ),
+        availableAmountInNative: hasAvailableToWithdraw ? (
+          <Tooltip
+            trigger={
+              <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
+                <DisplayNumber
+                  amount={position.withdrawableAmountInNative ?? 0}
+                  className={cn(
+                    'flex w-full items-center gap-1 text-right text-xs',
+                    'justify-start',
+                  )}
+                />
+              </div>
+            }
+          >
+            <div>
+              {t('available_to_withdraw_tooltip', {
+                amount: new Intl.NumberFormat('en-US').format(
+                  availableToWithdraw,
+                ),
+                symbol: position.displaySymbol,
+              })}
+            </div>
+          </Tooltip>
+        ) : (
+          <BasicNumberCell
+            amount={position.withdrawableAmountInNative ?? 0}
+            decimalsCount="all"
+            align="left"
+          />
+        ),
+        amountInUsd: (
+          <BasicNumberCell
+            amount={position.amountInUsd ?? 0}
+            prefix="$"
+            decimalsCount={2}
+            align="left"
+          />
+        ),
+        pnl: <SpotPnlCell row={position} />,
+        actions: <SpotActionCell row={position} />,
+      };
+    });
+  }, [spotPositionData, availableToWithdrawMap, t]);
 
   return useMemo(() => {
     return {
@@ -270,9 +331,25 @@ const useVaultPositionsData = () => {
 };
 
 export const useBalanceTableData = () => {
-  const spotBalanceData = useSpotPositionsData();
+  const { wallet } = useActiveWallet();
+  const { data: assetsData } = useQueryAssetsByIds({
+    accountId: wallet?.ethereumAddress,
+  });
+
+  const availableToWithdrawMap = useMemo(() => {
+    const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
+    const map: Record<string, number> = {};
+    for (const c of collaterals) {
+      map[c.symbol] = c.available_to_withdraw;
+    }
+    return map;
+  }, [assetsData]);
+
+  const spotBalanceData = useSpotPositionsData(availableToWithdrawMap);
   const vaultPositionsData = useVaultPositionsData();
-  const hyperUsdcPositionsData = useHyperUsdcPositionsData();
+  const hyperUsdcPositionsData = useHyperUsdcPositionsData(
+    availableToWithdrawMap,
+  );
 
   const combinedBalanceData = useMemo(() => {
     return [

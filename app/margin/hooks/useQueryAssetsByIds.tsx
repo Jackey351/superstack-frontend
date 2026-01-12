@@ -14,10 +14,6 @@ export const useQueryAssetsByIds = ({
       { account_ids: [accountId ?? ''] },
     ],
     queryFn: () => getAssetsByIds({ account_ids: [accountId!] }),
-    // queryFn: () =>
-    //   getAssetsByIds({
-    //     account_ids: ['0xcd40de60c8f216d1fc8feb87453875fb8d8280e9'],
-    //   }),
     enabled: enabled && !!accountId,
   });
 };

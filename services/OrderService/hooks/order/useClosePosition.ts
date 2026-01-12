@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { LeverageType, TokenChain, TradeIntent, TradeSide } from '../../types';
+import { LeverageType, TokenChain } from '../../types';
 import { useSettings } from '@/hooks/use-settings';
 import { closeHyperPerpsPosition } from './closeHyperPerpsPosition';
 import { closeHyperCorePosition } from './closeHyperCorePosition';
@@ -10,11 +10,7 @@ import { usePositions } from '@/hooks/use-positions';
 import { useTranslations } from 'next-intl';
 import BigNumber from 'bignumber.js';
 import { formatPerpsSize } from '@/lib/perpsPriceFormatter';
-import { makeJupiterMarketOrder } from './makeJupiterMarketOrder';
-import { makeJupiterLimitOrder } from './makeJupiterLimitOrder';
 import { useIsExported } from '@/context/exported';
-import { createSolanaToken } from '../useToken/createSolanaToken';
-import { useBaseTokenList } from '../useToken/baseToken';
 import { useActiveWallet } from '@/context/wallet';
 import { useLighterAccount } from '@/services/lighter';
 import { useLighter } from '@/services/lighter';
@@ -55,20 +51,12 @@ export function useClosePosition() {
   const lighterState = useLighter();
   const { wallet } = useActiveWallet();
   const lighterAccountInfo = useLighterAccount();
-  const baseTokenList = useBaseTokenList(
-    {
-      symbol: '',
-      chain: TokenChain.Solana,
-    },
-    TradeSide.Long,
-  );
-  const solanaUSDCToken = baseTokenList.find((t) => t.isSolanaUSDC)!;
+
   const { hyperliquidUserData, perpsFee, spotFee } =
     useHyperliquidAccountInfo();
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
   const { spotSettings } = useSettings();
-  const { perpsPositionsData, lighterPerpsPositionsData, solanaPositionsData } =
-    usePositions();
+  const { perpsPositionsData, lighterPerpsPositionsData } = usePositions();
   const currentPreset = spotSettings[spotSettings.currentPreset].fields.Sell;
 
   const closePosition = useCallback(
@@ -201,88 +189,12 @@ export function useClosePosition() {
           dispatchEvent(new Event('trade-success'));
           return res;
         }
-        case TokenChain.Solana: {
-          const position = solanaPositionsData.find(
-            (row) => row.metadata.tokenMint === params.tokenMint,
-          );
-          if (!position) {
-            throw new Error(t('Position not found'));
-          }
-          const payToken = createSolanaToken({
-            chain: TokenChain.Solana,
-            decimals: position.metadata.decimals,
-            imageUrl: position.metadata.imageUrl,
-            symbol: position.metadata.symbol,
-            tokenMint: position.metadata.tokenMint,
-            marketCapUsd: 0,
-            priceUsd: position.currentPriceInUSD,
-            balanceInNative: position.amountInNative,
-            sellInitialsInNative: String(position.sellInitialsInNative),
-            dex: position.metadata.dex,
-          });
-          switch (params.type) {
-            case 'market': {
-              const res = await makeJupiterMarketOrder({
-                payToken,
-                receiveToken: solanaUSDCToken,
-                values: {
-                  payAmountInNative: BigNumber(position.amountInNative)
-                    .times(Number(params.percent) / 100)
-                    .decimalPlaces(
-                      position.metadata.decimals,
-                      BigNumber.ROUND_DOWN,
-                    )
-                    .toString(),
-                },
-                tradeAction: {
-                  side: TradeSide.Long,
-                  intent: TradeIntent.Close,
-                },
-                wallet: wallet.walletAPI,
-                solanaAddress: wallet.solanaAddress,
-                userId: wallet.userId ?? '',
-                dynamicSlippage: false,
-                slippagePercent: Number(currentPreset.spotSlippage),
-                priority: currentPreset.priority,
-              });
-              dispatchEvent(new Event('trade-success'));
-              return res;
-            }
-            case 'limit': {
-              const payAmountInNative = BigNumber(
-                position.amountInNative,
-              ).times(Number(params.percent) / 100);
-              const receiveAmountInNative = payAmountInNative
-                .times(params.limitPriceInUSD)
-                .div(1);
-              const res = await makeJupiterLimitOrder({
-                payToken,
-                receiveToken: solanaUSDCToken,
-                values: {
-                  payAmountInNativeDecimals: payAmountInNative
-                    .times(10 ** position.metadata.decimals)
-                    .decimalPlaces(0, BigNumber.ROUND_DOWN)
-                    .toString(),
-                  receiveAmountInNativeDecimals: receiveAmountInNative
-                    .times(10 ** solanaUSDCToken.sizeDecimals)
-                    .decimalPlaces(0, BigNumber.ROUND_DOWN)
-                    .toString(),
-                },
-                solanaAddress: wallet.solanaAddress,
-                wallet: wallet.walletAPI!,
-              });
-              dispatchEvent(new Event('trade-success'));
-              return res;
-            }
-          }
-        }
         default:
           throw new Error('Unsupported order method');
       }
     },
     [
       currentPreset.perpsSlippage,
-      currentPreset.priority,
       currentPreset.spotSlippage,
       hyperCoreMarketData,
       hyperliquidUserData,
@@ -292,8 +204,6 @@ export function useClosePosition() {
       perpsMarketData,
       perpsPositionsData,
       lighterPerpsPositionsData,
-      solanaPositionsData,
-      solanaUSDCToken,
       spotFee.maker,
       spotFee.taker,
       t,

@@ -3,7 +3,9 @@ import Header from './Header';
 import Statistics from './Statistics';
 import BigNumber from 'bignumber.js';
 
+import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
 import DisplayNumber from '@/components/DisplayNumber';
+import { useActiveWallet } from '@/context/wallet';
 import PerpsIcon from '@/components/PerpsIcon';
 import {
   HYPERLIQUID_EXTRA_DEX_MAP,
@@ -163,6 +165,20 @@ const Home = () => {
   const hyperSpotUsdcToken = useAtomValue(hyperSpotUsdcAtom);
   const hyperPerpsUsdcToken = useAtomValue(hyperPerpsUsdcAtom);
   const lighterPerpsUsdcToken = useAtomValue(lighterPerpsUsdcAtom);
+
+  const { wallet } = useActiveWallet();
+  const { data: assetsData } = useQueryAssetsByIds({
+    accountId: wallet?.ethereumAddress,
+  });
+
+  const availableToWithdrawMap = useMemo(() => {
+    const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
+    const map: Record<string, number> = {};
+    for (const c of collaterals) {
+      map[c.symbol] = c.available_to_withdraw;
+    }
+    return map;
+  }, [assetsData]);
 
   // const creditTokenList = useCollateralTokenList();
   const lighterState = useLighter();
@@ -369,21 +385,35 @@ const Home = () => {
                   ] as AccountTokenWithChange[]
                 )
                   .filter(truthy)
-                  .map((token) => (
-                    <TokenCard
-                      key={token.address}
-                      token={token}
-                      className={
-                        token.address === SOLANA_MINT ||
-                        token.address === HYPERLIQUID_USDC_MINT ||
-                        token.address === HYPERLIQUID_SPOT_USDC_MINT
-                          ? 'cursor-default'
-                          : 'cursor-pointer'
-                      }
-                      dayChange={token?.dayChange}
-                      onClick={() => handleTokenClick(token)}
-                    />
-                  ))}
+                  .map((token) => {
+                    const availableToWithdraw =
+                      availableToWithdrawMap[token.symbol];
+                    return (
+                      <TokenCard
+                        key={token.address}
+                        token={token}
+                        className={
+                          token.address === SOLANA_MINT ||
+                          token.address === HYPERLIQUID_USDC_MINT ||
+                          token.address === HYPERLIQUID_SPOT_USDC_MINT
+                            ? 'cursor-default'
+                            : 'cursor-pointer'
+                        }
+                        dayChange={token?.dayChange}
+                        onClick={() => handleTokenClick(token)}
+                        amountTooltip={
+                          availableToWithdraw !== undefined
+                            ? t('available_to_withdraw_tooltip', {
+                                amount: new Intl.NumberFormat('en-US').format(
+                                  availableToWithdraw,
+                                ),
+                                symbol: token.displaySymbol || token.symbol,
+                              })
+                            : undefined
+                        }
+                      />
+                    );
+                  })}
               </div>
             </div>
           )}
