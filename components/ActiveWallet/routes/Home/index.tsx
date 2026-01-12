@@ -45,6 +45,7 @@ import VaultList from './VaultList';
 import LighterPoints from './LighterPoints';
 import { getAccountInfo, useLighter } from '@/services/lighter';
 import { TokenChain, TradeSide } from '@/services/OrderService/types';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 type AssetPositionWithChange =
   WebData2Response['clearinghouseState']['assetPositions'][number] & {
@@ -177,7 +178,7 @@ const Home = () => {
   });
   const { data: accountData } = useQueryAccountByIds({
     accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
-    enabled: !!wallet?.ethereumAddress && accountMode === 'unified',
+    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
   });
   const marginStatus = getMarginStatus(
     accountData?.accounts?.[0]?.margin_level,
@@ -388,7 +389,7 @@ const Home = () => {
             <div className="mt-4 mb-2 w-full">
               <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
                 <span>{t('spot_crypto')}</span>
-                {accountMode === 'unified' && (
+                {accountMode === AccountMode.Unified && (
                   <MarginStatusIcon status={marginStatus} />
                 )}
               </div>
