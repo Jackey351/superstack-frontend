@@ -17,21 +17,13 @@ const Content: FC<{
   const t = useTranslations();
   const { tokenWatchlist, perpsWatchlist } = useWatchlist();
 
-  const {
-    perpsPositionsData,
-    hypercorePositionsData,
-    solanaPositionsData,
-    hyperevmPositionsData,
-  } = usePositions();
+  const { perpsPositionsData, hypercorePositionsData } = usePositions();
   const { perpsOpenOrdersData, hypercoreOpenOrdersData, spotOpenOrdersData } =
     useOpenOrders();
 
   const watchingCount = tokenWatchlist.length + perpsWatchlist.length;
   const positionCount =
-    perpsPositionsData.length +
-    hypercorePositionsData.length +
-    solanaPositionsData.length +
-    hyperevmPositionsData.length;
+    perpsPositionsData.length + hypercorePositionsData.length;
   const openOrderCount =
     perpsOpenOrdersData.length +
     hypercoreOpenOrdersData.length +
