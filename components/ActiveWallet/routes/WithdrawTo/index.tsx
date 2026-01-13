@@ -95,8 +95,8 @@ export const WithdrawTo = () => {
           >
             {option.icon}
             <div className="flex flex-col items-start gap-0.5">
-              <span className="text-[15px] text-white">{option.name}</span>
-              <span className="text-[13px] text-white/50">
+              <span className="text-[15px] text-slate-50">{option.name}</span>
+              <span className="text-[13px] text-slate-500">
                 {option.description}
               </span>
             </div>

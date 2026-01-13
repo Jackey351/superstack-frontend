@@ -101,7 +101,7 @@ export const SelectChain = () => {
         <SelectTrigger className="border-white-100 bg-white-300 h-14! flex-1 items-center! hover:bg-white/8">
           <SelectValue>
             <div className="flex h-full flex-col items-start justify-center gap-0.5">
-              <span className="text-[13px] text-white/50">From:</span>
+              <span className="text-[13px] text-slate-500">From:</span>
               {selectedChain && (
                 <div className="flex items-center gap-1.5 text-[15px]">
                   {selectedFromChain?.icon}
@@ -136,7 +136,7 @@ export const SelectChain = () => {
         <SelectTrigger className="border-white-100 bg-white-300 h-14! flex-1 items-center! hover:bg-white/8">
           <SelectValue>
             <div className="flex h-full flex-col items-start justify-center">
-              <span className="text-[13px] text-white/50">To:</span>
+              <span className="text-[13px] text-slate-500">To:</span>
               {targetChain && (
                 <div className="flex items-center gap-1.5 text-[15px]">
                   {selectedToChain?.icon}

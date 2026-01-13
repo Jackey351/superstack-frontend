@@ -31,6 +31,7 @@ const TokenCard = () => {
 
   return (
     <SpotTokenCard
+      showDropdownIcon={true}
       imageUrl={spotMetaData.imageUrl}
       name={spotMetaData.name}
       symbol={spotMetaData.symbol}
@@ -41,6 +42,7 @@ const TokenCard = () => {
       tokenMint={spotMetaData.tokenMint}
       chain={spotMetaData.chain}
       showStarIcon={true}
+      showCopyIcon={false}
       poolAddress={selectedPool ? selectedPoolData?.address : undefined}
       infoLayout={isMobile ? 'verticalTokenPage' : 'horizontal'}
       showSocial={false}

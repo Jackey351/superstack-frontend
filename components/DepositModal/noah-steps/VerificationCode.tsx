@@ -73,11 +73,13 @@ export default function VerificationCode() {
     return (
       <div className="flex flex-col items-center justify-center gap-6 p-8 text-center">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-500">
-          <CheckCircle className="h-10 w-10 text-white" />
+          <CheckCircle className="h-10 w-10 text-slate-50" />
         </div>
 
         <div className="flex flex-col gap-2">
-          <h2 className="text-xl font-semibold text-white">KYC Successful!</h2>
+          <h2 className="text-xl font-semibold text-slate-50">
+            KYC Successful!
+          </h2>
           <p className="text-slate-400">
             Proceed to view virtual account details
           </p>

@@ -7,8 +7,9 @@ import { cn, getDisplaySymbolAndName } from '@/lib/utils';
 import CopyIcon from '../CopyIcon';
 import { WatchListType } from '@/api/watchList';
 import { useWatchlist } from '@/hooks/use-watchlist';
-import Tooltip from '../Tooltip';
+// import Tooltip from '../Tooltip';
 import { IS_SIT_ENV } from '@/constants';
+import { ChevronDown } from 'lucide-react';
 
 const SpotTokenCard: FC<{
   imageUrl: string;
@@ -26,6 +27,7 @@ const SpotTokenCard: FC<{
   showCopyIcon?: boolean;
   showStarIcon?: boolean;
   showSocial?: boolean;
+  showDropdownIcon?: boolean;
   hideSubAvatar?: boolean;
   onClick?: () => void;
 }> = ({
@@ -43,6 +45,7 @@ const SpotTokenCard: FC<{
   showCopyIcon = true,
   showStarIcon = true,
   showSocial = true,
+  showDropdownIcon = false,
   hideSubAvatar = !IS_SIT_ENV,
   onClick,
 }) => {
@@ -144,8 +147,8 @@ const SpotTokenCard: FC<{
                   />
                 )}
               </div>
-              <div className="flex max-w-[200px] items-center gap-2">
-                <Tooltip
+              <div className="group/name flex max-w-[200px] items-center gap-1">
+                {/* <Tooltip
                   trigger={
                     <div className="min-w-0 overflow-hidden">
                       <span className="block truncate text-sm text-slate-500">
@@ -153,9 +156,14 @@ const SpotTokenCard: FC<{
                       </span>
                     </div>
                   }
-                >
+                > */}
+                <span className="block truncate text-xs text-slate-500 md:text-base">
                   {finalName}
-                </Tooltip>
+                </span>
+                {showDropdownIcon && (
+                  <ChevronDown className="size-4 shrink-0 text-slate-500 transition-colors duration-200 group-hover/name:text-slate-50" />
+                )}
+                {/* </Tooltip> */}
               </div>
             </>
           ) : infoLayout === 'verticalTokenPage' ? (
@@ -171,8 +179,8 @@ const SpotTokenCard: FC<{
                   />
                 )}
               </div>
-              <div className="flex max-w-[200px] items-center gap-2">
-                <Tooltip
+              <div className="group/name flex max-w-[200px] items-center gap-1">
+                {/* <Tooltip
                   trigger={
                     <div className="min-w-0 overflow-hidden">
                       <span className="block truncate text-xs text-slate-500">
@@ -180,18 +188,23 @@ const SpotTokenCard: FC<{
                       </span>
                     </div>
                   }
-                >
+                > */}
+                <span className="block truncate text-xs text-slate-500 md:text-base">
                   {finalName}
-                </Tooltip>
+                </span>
+                {showDropdownIcon && (
+                  <ChevronDown className="size-4 shrink-0 text-slate-500 transition-colors duration-200 group-hover/name:text-slate-50" />
+                )}
+                {/* </Tooltip> */}
               </div>
             </>
           ) : (
             <>
-              <div className="flex max-w-[200px] items-center gap-2">
+              <div className="group/name flex max-w-[200px] items-center gap-2">
                 <span className="flex-shrink-0 text-base text-slate-50">
                   {finalSymbol}
                 </span>
-                <Tooltip
+                {/* <Tooltip
                   trigger={
                     <div className="min-w-0 flex-1 overflow-hidden">
                       <span className="block truncate text-base text-slate-500">
@@ -199,9 +212,14 @@ const SpotTokenCard: FC<{
                       </span>
                     </div>
                   }
-                >
+                > */}
+                <span className="block truncate text-xs text-slate-500 md:text-base">
                   {finalName}
-                </Tooltip>
+                </span>
+                {showDropdownIcon && (
+                  <ChevronDown className="size-4 shrink-0 text-slate-500 transition-colors duration-200 group-hover/name:text-slate-50" />
+                )}
+                {/* </Tooltip> */}
               </div>
               <div className="flex items-center gap-2">
                 {showCopyIcon && (

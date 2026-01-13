@@ -23,7 +23,7 @@ const SearchBar: FC = () => {
         <input
           type="text"
           placeholder={t('Search token or address')}
-          className="w-full flex-1 bg-transparent text-base outline-none"
+          className="w-full flex-1 bg-transparent text-base outline-none placeholder:text-slate-500"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

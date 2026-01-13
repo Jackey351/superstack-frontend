@@ -245,7 +245,7 @@ const AmountInput = <TFieldValues extends FieldValues = FieldValues>({
                           return true;
                         }}
                         className={cn(
-                          'flex h-full w-full flex-row items-center justify-start bg-transparent font-mono text-white placeholder:!font-mono placeholder:text-slate-500 focus:outline-none',
+                          'flex h-full w-full flex-row items-center justify-start bg-transparent font-mono text-slate-50 placeholder:!font-mono placeholder:text-slate-500 focus:outline-none',
                           {
                             'text-base': size === 'md',
                             'text-xs': size === 'sm',
@@ -264,7 +264,7 @@ const AmountInput = <TFieldValues extends FieldValues = FieldValues>({
                       {shouldShowAnimation && !isFocused && (
                         <div
                           className={cn(
-                            'absolute inset-0 flex h-full w-full cursor-text flex-row items-center justify-start bg-transparent font-mono text-white',
+                            'absolute inset-0 flex h-full w-full cursor-text flex-row items-center justify-start bg-transparent font-mono text-slate-50',
                             {
                               'text-base': size === 'md',
                               'text-xs': size === 'sm',

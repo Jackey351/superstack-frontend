@@ -453,7 +453,7 @@ export default function RewardsPage() {
                     className="!size-auto p-3"
                     iconClassName={cn(
                       '!size-[18px]',
-                      isEdit ? 'text-slate-500' : 'text-white',
+                      isEdit ? 'text-slate-500' : 'text-slate-50',
                     )}
                   />
                 </div>

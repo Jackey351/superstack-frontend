@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import { FC, useContext, useMemo } from 'react';
 import { PerpsContext } from '../../store/perps';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { motion } from 'framer-motion';
 
 const LongShortRatioBar: FC<{
   longPercentage: number;
@@ -179,7 +180,7 @@ export const Statistics: FC = () => {
   return (
     <div
       className={cn(
-        'hide-scrollbar mt-1 flex h-full flex-col overflow-x-hidden py-2 text-xs',
+        'hide-scrollbar flex h-full flex-col overflow-x-hidden py-2 text-xs',
         isMobile &&
           'border-white-200 bg-card-gradient flex h-full w-full flex-col rounded-lg border',
       )}
@@ -187,29 +188,60 @@ export const Statistics: FC = () => {
       <div className="flex flex-col gap-2 px-3 pb-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-medium text-slate-50">Overview</h3>
-          <div className="flex gap-1">
+          <div className="flex">
             <Button
-              variant={activeTab === 'All' ? 'blue' : 'ghost'}
+              variant="blue"
               size="sm"
               onClick={() => setActiveTab('All')}
               className={cn(
-                'h-6 rounded-md px-2 text-xs',
-                activeTab !== 'All' && 'text-slate-500 hover:text-slate-500',
+                'relative h-6 rounded-md border-transparent bg-transparent px-2 text-xs hover:border-transparent hover:bg-transparent',
+                activeTab === 'All'
+                  ? 'text-brand-primary'
+                  : 'text-slate-500 hover:text-slate-500',
               )}
             >
-              {t('all_users')}
+              {activeTab === 'All' && (
+                <motion.div
+                  layoutId="statistics-tab"
+                  className="bg-brand-primary/15 border-brand-primary/5 absolute inset-0 rounded-md border"
+                  initial={false}
+                  style={{ originY: '0px' }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 400,
+                    damping: 30,
+                    mass: 0.5,
+                  }}
+                />
+              )}
+              <span className="relative z-10">{t('all_users')}</span>
             </Button>
             <Button
-              variant={activeTab === 'Leaderboard' ? 'blue' : 'ghost'}
+              variant="blue"
               size="sm"
               onClick={() => setActiveTab('Leaderboard')}
               className={cn(
-                'h-6 rounded-md px-2 text-xs',
-                activeTab !== 'Leaderboard' &&
-                  'text-slate-500 hover:text-slate-500',
+                'relative h-6 rounded-md border-transparent bg-transparent px-2 text-xs hover:border-transparent hover:bg-transparent',
+                activeTab === 'Leaderboard'
+                  ? 'text-brand-primary'
+                  : 'text-slate-500 hover:text-slate-500',
               )}
             >
-              {t('Whales')}
+              {activeTab === 'Leaderboard' && (
+                <motion.div
+                  layoutId="statistics-tab"
+                  className="bg-brand-primary/15 border-brand-primary/5 absolute inset-0 rounded-md border"
+                  initial={false}
+                  style={{ originY: '0px' }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 400,
+                    damping: 30,
+                    mass: 0.5,
+                  }}
+                />
+              )}
+              <span className="relative z-10">{t('Whales')}</span>
             </Button>
           </div>
         </div>

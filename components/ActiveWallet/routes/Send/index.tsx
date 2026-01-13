@@ -812,7 +812,7 @@ const Send = ({
                     <SelectTrigger className="border-white-100 bg-white-300 h-14! w-full flex-1 items-center! hover:bg-white/8">
                       <SelectValue>
                         <div className="flex h-full items-center justify-center gap-2">
-                          <span className="flex items-center justify-center rounded-full bg-white/5 text-sm text-white/50">
+                          <span className="flex items-center justify-center rounded-full bg-white/5 text-sm text-slate-500">
                             <IconBank className="size-7" />
                           </span>
                           {selectedExternalAccountId ? (
@@ -849,7 +849,7 @@ const Send = ({
                           className="hover:bg-white-100 flex h-14! items-center!"
                         >
                           <div className="flex h-full items-center justify-center gap-2">
-                            <span className="flex items-center justify-center rounded-full bg-white/5 text-sm text-white/50">
+                            <span className="flex items-center justify-center rounded-full bg-white/5 text-sm text-slate-500">
                               <IconBank className="size-7" />
                             </span>
                             <div className="flex flex-col gap-0.5">

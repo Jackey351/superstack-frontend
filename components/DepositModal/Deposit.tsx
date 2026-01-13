@@ -198,7 +198,7 @@ const Deposit: FC = () => {
           <div className="border-white-100 flex h-12 items-center gap-2 rounded-lg border bg-black/40 p-3">
             {fromChain?.icon}
             <div className="flex-1">
-              <span className="text-sm text-white">
+              <span className="text-sm text-slate-50">
                 <span>{fromChain?.name}</span>
               </span>
             </div>
@@ -217,7 +217,7 @@ const Deposit: FC = () => {
           <div className="border-white-100 flex h-12 items-center gap-2 rounded-lg border bg-black/40 p-3">
             {getWalletIcon()}
             <div className="flex-1">
-              <span className="text-sm text-white">
+              <span className="text-sm text-slate-50">
                 {formatAddress(activeWalletAddress)}
               </span>
             </div>
@@ -275,7 +275,7 @@ const Deposit: FC = () => {
           </div>
           <div className="border-white-100 flex h-12 items-center gap-3 rounded-lg border bg-black/40 p-3">
             <div className="flex-1">
-              <span className="flex items-center gap-1 gap-2 text-sm text-white">
+              <span className="flex items-center gap-1 gap-2 text-sm text-slate-50">
                 <WalletAvatar className="size-5" />
                 {formatAddress(
                   targetChain === ChainType.HYPERCORE ||
@@ -343,7 +343,7 @@ const Deposit: FC = () => {
       <Button
         onClick={handleDeposit}
         disabled={depositButtonDisabled || isLoading}
-        className="bg-brand-primary/80 hover:bg-brand-primary h-10 w-full rounded-full text-white disabled:opacity-50"
+        className="bg-brand-primary/80 hover:bg-brand-primary h-10 w-full rounded-full text-slate-50 disabled:opacity-50"
       >
         {buttonText}
       </Button>
