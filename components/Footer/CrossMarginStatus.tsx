@@ -8,7 +8,7 @@ import numbro from 'numbro';
 import Tooltip from '../Tooltip';
 import { AccountMode } from 'superstack-wallet-sdk';
 
-const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
+export const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
   if (!status) return null;
   if (status === 'safe')
     return (
@@ -98,7 +98,7 @@ const CrossMarginStatus = () => {
   });
   const account = accountData?.accounts?.[0];
 
-  // if (accountMode !== AccountMode.Unified) return null;
+  if (!AccountMode.Unified) return null;
 
   return (
     <Tooltip
@@ -107,7 +107,7 @@ const CrossMarginStatus = () => {
           <VaultIcon className="size-4" />
           {formatUsd(account?.available_to_borrow)}/
           {formatUsd(account?.outstanding_borrow)}
-          <MarginStatusIcon status={getMarginStatus(1.2)} />
+          <MarginStatusIcon status={getMarginStatus(account?.margin_level)} />
         </div>
       }
     >
