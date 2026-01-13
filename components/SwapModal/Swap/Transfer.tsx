@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { SwapModalStep, useSwapContext } from '../context';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
@@ -34,14 +34,12 @@ const Transfer = () => {
     handlePayQuickAmountClick,
     swapableTokenList,
     setSelectedPayToken,
+    payMethod,
+    handleSwitchPayMethod,
   } = useSwapContext();
   const { currentStep } = useSwapContext();
 
   const t = useTranslations();
-
-  const [currentEditing, setCurrentEditing] = useState<'usd' | 'native'>(
-    'native',
-  );
 
   // Track if sourceChain update is from token selection (to prevent infinite loop)
   const isUpdatingFromTokenRef = useRef(false);
@@ -78,10 +76,6 @@ const Transfer = () => {
   const selectedToChain = ChainOptions.find(
     (option) => option.id === targetChain,
   );
-
-  const handleSwitchEditing = useCallback(() => {
-    setCurrentEditing((prev) => (prev === 'usd' ? 'native' : 'usd'));
-  }, []);
 
   const handleSwitchChain = useCallback(() => {
     // Swap sourceChain and targetChain
@@ -152,8 +146,8 @@ const Transfer = () => {
             handlePayInputChange(value);
           }}
           handleClickMax={(e) => handlePayQuickAmountClick(e, 'max')}
-          currentEditing={currentEditing}
-          handleSwitchEditing={handleSwitchEditing}
+          currentEditing={payMethod}
+          handleSwitchEditing={handleSwitchPayMethod}
           tokenSymbol={
             (selectedPayToken?.displaySymbol || selectedPayToken?.symbol) ?? ''
           }
