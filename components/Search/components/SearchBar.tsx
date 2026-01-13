@@ -67,7 +67,7 @@ const SearchBar: FC = () => {
                       {t(item)}
                       {mode === item && (
                         <motion.div
-                          className="absolute right-0 bottom-0 left-0 h-px bg-white"
+                          className="absolute right-0 bottom-0 left-0 h-px bg-slate-50"
                           layoutId="activeSearchBarTabLine"
                           style={{
                             originY: '0px',

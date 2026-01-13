@@ -130,7 +130,7 @@ const AnnouncementNotification = () => {
             {announcement.tag.title}
           </div>
           <CloseIcon
-            className="cursor-pointer"
+            className="cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50"
             onClick={(e: { stopPropagation: () => void }) => {
               e.stopPropagation();
               setExtra((e) => ({

@@ -37,7 +37,7 @@ const WalletList = () => {
 
   return (
     <div>
-      <div className="relative mb-2 flex h-15 w-full items-center justify-center gap-2">
+      <div className="border-white-200 relative flex h-14 w-full items-center justify-center gap-2 border-b">
         <div onClick={() => handleBack()} className="absolute left-5">
           <ArrowLeft className="size-4 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
         </div>
@@ -88,7 +88,7 @@ const WalletItem = ({
             onClick={async () => {
               handleWalletConnect(option.name as LoginType);
             }}
-            className="cursor-pointer rounded-[100px] border border-[#0092FF0A] bg-[#0092FF1A] px-3 py-1 text-[#0092FF]"
+            className="border-brand-primary/4 bg-brand-primary/10 hover:bg-brand-primary/15 text-brand-primary cursor-pointer rounded-[100px] border px-3 py-1 text-sm transition-colors duration-200"
           >
             {t('Connect')}
           </div>

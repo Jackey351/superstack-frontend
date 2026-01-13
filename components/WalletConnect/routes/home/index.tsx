@@ -92,7 +92,7 @@ const Home = () => {
         {recentLoginWalletOption && (
           <Button
             variant="secondary"
-            className="group focus-visible:border-white-200 relative flex flex-[0_0_48px] items-center justify-start gap-3 rounded-lg px-4 py-0! text-base focus-visible:ring-0"
+            className="group focus-visible:border-white-200 relative flex flex-[0_0_48px] items-center justify-start gap-3 rounded-xl px-4 py-0! text-base focus-visible:ring-0"
             onClick={() =>
               handleWalletConnect(recentLoginWalletOption.name as LoginType)
             }
@@ -129,7 +129,7 @@ const Home = () => {
           </Button> */}
         <Button
           variant="secondary"
-          className="group focus-visible:border-white-200 relative flex flex-[0_0_48px] items-center justify-start gap-3 rounded-lg px-4 py-0! text-base focus-visible:ring-0"
+          className="group focus-visible:border-white-200 relative flex flex-[0_0_48px] items-center justify-start gap-3 rounded-xl px-4 py-0! text-base focus-visible:ring-0"
           onClick={() => {
             navigate('/crypto-wallets');
           }}
@@ -141,7 +141,7 @@ const Home = () => {
 
         <Button
           variant="secondary"
-          className="group focus-visible:border-white-200 relative flex flex-[0_0_48px] items-center justify-start gap-3 rounded-lg px-4 py-0! text-base focus-visible:ring-0"
+          className="group focus-visible:border-white-200 relative flex flex-[0_0_48px] items-center justify-start gap-3 rounded-xl px-4 py-0! text-base focus-visible:ring-0"
           onClick={handleGoogleLogin}
         >
           <Image src={GoogleIcon} alt="Google" width={20} height={20} />
@@ -155,7 +155,7 @@ const Home = () => {
             control={form.control}
             name="emailOrPhone"
             render={({ field }) => (
-              <FormItem className="border-white-300 focus-within:border-dark-500 w-full rounded-lg border bg-black/40 px-3 transition-colors duration-200">
+              <FormItem className="border-white-300 focus-within:border-dark-500 w-full rounded-xl border bg-black/40 px-3 transition-colors duration-200">
                 <FormControl>
                   <div className="flex items-center gap-3.5">
                     <Mail className="size-5 shrink-0 text-slate-500" />
@@ -195,7 +195,7 @@ const Home = () => {
               name="countryCode"
               render={({ field }) => (
                 <FormControl>
-                  <div className="border-white-300 focus-within:border-dark-500 flex items-center rounded-lg border bg-black/40 pl-3 transition-colors duration-200">
+                  <div className="border-white-300 focus-within:border-dark-500 flex items-center rounded-xl border bg-black/40 pl-3 transition-colors duration-200">
                     <span className="text-slate-400">+</span>
                     <input
                       {...field}
@@ -214,7 +214,7 @@ const Home = () => {
                 </FormControl>
               )}
             />
-            <div className="border-dark-800 focus-within:border-dark-500 flex min-w-0 flex-1 items-center gap-3 rounded-lg border bg-black/40 px-3 transition-colors duration-200">
+            <div className="border-dark-800 focus-within:border-dark-500 flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-black/40 px-3 transition-colors duration-200">
               <Phone className="size-4 shrink-0 text-slate-500" />
               <FormField
                 control={form.control}

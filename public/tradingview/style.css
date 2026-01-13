@@ -1,7 +1,7 @@
 .theme-dark:root {
-  --tv-color-platform-background: #14151B !important;
-  --tv-color-pane-background: #14151B !important;
-  --tv-color-pane-background-secondary: #14151B !important;
+  --tv-color-platform-background: #111217 !important;
+  --tv-color-pane-background: #111217 !important;
+  --tv-color-pane-background-secondary: #111217 !important;
   --tv-color-toolbar-toggle-button-background-active: #0092FF !important;
   --tv-color-toolbar-toggle-button-background-active-hover: #0092FF !important;
   --tv-color-toolbar-button-text-active: #0092FF !important;

@@ -36,10 +36,10 @@ export const baseWidgetOptions: Pick<
   settings_overrides: settingsOverrides as Overrides,
   studies_overrides: studiesOverrides as Overrides,
   loading_screen: {
-    backgroundColor: '#14151B',
+    backgroundColor: '#111217',
     foregroundColor: '#007BFF',
   },
-  toolbar_bg: '#14151B',
+  toolbar_bg: '#111217',
   favorites: {
     intervals: [] as ResolutionString[],
     chartTypes: ['Line', 'Candles'],

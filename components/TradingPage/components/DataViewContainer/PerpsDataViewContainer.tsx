@@ -82,7 +82,7 @@ export const PerpsDataViewContainer = () => {
                 <button
                   key={tab}
                   className={`relative h-9 cursor-pointer px-3 text-sm whitespace-nowrap transition-colors duration-200 hover:text-slate-50 ${
-                    orderBookTab === tab ? 'text-white' : 'text-slate-400'
+                    orderBookTab === tab ? 'text-slate-50' : 'text-slate-400'
                   }`}
                   onClick={() => setOrderBookTab(tab)}
                 >
@@ -92,7 +92,7 @@ export const PerpsDataViewContainer = () => {
                       ? t('Statistics')
                       : undefined}
                   {orderBookTab === tab && (
-                    <div className="absolute right-0 bottom-0 left-0 h-px bg-white" />
+                    <div className="absolute right-0 bottom-0 left-0 h-px bg-slate-50" />
                   )}
                 </button>
               ))}
@@ -189,7 +189,7 @@ export const PerpsDataViewContainer = () => {
               <button
                 key={tab}
                 className={`relative h-9 cursor-pointer px-3 text-sm whitespace-nowrap transition-colors duration-200 hover:text-slate-50 ${
-                  orderBookTab === tab ? 'text-white' : 'text-slate-400'
+                  orderBookTab === tab ? 'text-slate-50' : 'text-slate-400'
                 }`}
                 onClick={() => setOrderBookTab(tab)}
               >
@@ -200,7 +200,7 @@ export const PerpsDataViewContainer = () => {
                     : undefined}
                 {orderBookTab === tab && (
                   <motion.div
-                    className="absolute right-0 bottom-0 left-0 h-px bg-white"
+                    className="absolute right-0 bottom-0 left-0 h-px bg-slate-50"
                     layoutId="activePerpsDataViewTabLine"
                     style={{
                       originY: '0px',

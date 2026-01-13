@@ -37,9 +37,9 @@ export const settingsOverrides: Partial<WidgetOverrides> = {
   'paneProperties.topMargin': 30,
 
   // Background
-  'paneProperties.background': '#14151B',
-  'paneProperties.backgroundGradientStartColor': '#14151B',
-  'paneProperties.backgroundGradientEndColor': '#14151B',
+  'paneProperties.background': '#111217',
+  'paneProperties.backgroundGradientStartColor': '#111217',
+  'paneProperties.backgroundGradientEndColor': '#111217',
 
   // Separator
   'paneProperties.separatorColor': '#3B4250',
