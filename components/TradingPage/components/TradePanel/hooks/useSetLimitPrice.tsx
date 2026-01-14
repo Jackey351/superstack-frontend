@@ -6,6 +6,8 @@ import {
 } from '@/services/OrderService/types';
 import { atom, useAtom } from 'jotai';
 import { useEffect, useRef } from 'react';
+import { useCrossMargin } from '@/context/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 export const limitPriceAtom = atom<string | false>(false);
 
@@ -15,6 +17,8 @@ export const useSetLimitPrice = (
   setOrderType: (orderType: OrderType) => void,
   calculator: IOrderServiceContext['calculator'],
 ) => {
+  const { accountMode } = useCrossMargin();
+  const isUnifiedMode = accountMode === AccountMode.Unified;
   const [limitPrice, setLimitPrice] = useAtom(limitPriceAtom);
 
   const handleReceivePriceInUSDChangeRef = useRef(
@@ -66,7 +70,7 @@ export const useSetLimitPrice = (
   }, [setLimitPrice]);
 
   useEffect(() => {
-    if (limitPrice) {
+    if (limitPrice && !isUnifiedMode) {
       if (orderTypeRef.current === OrderType.STOP_MARKET) {
         setOrderType(OrderType.STOP_LIMIT);
       } else if (orderTypeRef.current === OrderType.TAKE_PROFIT_MARKET) {
@@ -92,5 +96,5 @@ export const useSetLimitPrice = (
         }
       });
     }
-  }, [limitPrice, setOrderType, tradeAction.intent]);
+  }, [limitPrice, setOrderType, tradeAction.intent, isUnifiedMode]);
 };

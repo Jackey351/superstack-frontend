@@ -5,6 +5,8 @@ import numbro from 'numbro';
 import { FC, memo } from 'react';
 import { limitPriceAtom } from '../../TradePanel/hooks/useSetLimitPrice';
 import { Level } from './Container';
+import { useCrossMargin } from '@/context/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 interface OrderBookRowProps {
   book: Level;
@@ -36,6 +38,8 @@ const OrderBookRow: FC<OrderBookRowProps> = memo(
     sortedBooks,
     formatPrice,
   }) => {
+    const { accountMode } = useCrossMargin();
+    const isUnifiedMode = accountMode === AccountMode.Unified;
     const currentSize = sortedBooks
       .slice(0, sortedBooks.findIndex((b) => b.px === book.px) + 1)
       .reduce((sum, b) => sum + Number(b.sz), 0);
@@ -49,9 +53,13 @@ const OrderBookRow: FC<OrderBookRowProps> = memo(
     return (
       <div
         className={cn(
-          'hover:bg-white-100 relative -mx-2 grid shrink-0 cursor-pointer grid-cols-5 bg-gradient-to-r px-2 font-mono text-xs',
+          'hover:bg-white-100 relative -mx-2 grid shrink-0 grid-cols-5 bg-gradient-to-r px-2 font-mono text-xs',
+          !isUnifiedMode && 'cursor-pointer',
         )}
         onClick={() => {
+          if (isUnifiedMode) {
+            return;
+          }
           const price = formatPrice(book.px, false);
           setLimitPrice(Number(price).toString() ?? false);
         }}

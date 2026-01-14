@@ -52,11 +52,15 @@ const OrderTypeTab = () => {
         const button = (
           <button
             key={index}
-            className={`relative h-8 cursor-pointer items-center justify-center px-3 text-sm whitespace-nowrap transition-colors duration-200 hover:text-slate-50 ${
+            className={cn(
+              `relative h-8 items-center justify-center px-3 text-sm whitespace-nowrap transition-colors duration-200 hover:text-slate-50`,
               orderType === type && !isOrderTypeDisabled(type)
                 ? 'text-slate-50'
-                : 'text-slate-400'
-            }`}
+                : 'text-slate-400',
+              !isOrderTypeDisabled(type)
+                ? 'cursor-pointer'
+                : 'cursor-not-allowed',
+            )}
             onClick={() => handleSetOrderType(type)}
             disabled={isOrderTypeDisabled(type)}
           >
@@ -100,6 +104,9 @@ const OrderTypeTab = () => {
                     restOrderTypes.includes(orderType)
                       ? 'text-slate-50'
                       : 'text-slate-400',
+                    !restOrderTypes.every(isOrderTypeDisabled)
+                      ? 'cursor-pointer'
+                      : 'cursor-not-allowed',
                   )}
                 >
                   <SelectValue>
@@ -118,20 +125,22 @@ const OrderTypeTab = () => {
               }
               return trigger;
             })()}
-            <SelectContent>
-              {restOrderTypes.map((type) => {
-                const item = (
-                  <SelectItem
-                    key={type}
-                    value={type}
-                    disabled={isOrderTypeDisabled(type)}
-                  >
-                    {type ? t(type) : type}
-                  </SelectItem>
-                );
-                return item;
-              })}
-            </SelectContent>
+            {!restOrderTypes.every(isOrderTypeDisabled) && (
+              <SelectContent>
+                {restOrderTypes.map((type) => {
+                  const item = (
+                    <SelectItem
+                      key={type}
+                      value={type}
+                      disabled={isOrderTypeDisabled(type)}
+                    >
+                      {type ? t(type) : type}
+                    </SelectItem>
+                  );
+                  return item;
+                })}
+              </SelectContent>
+            )}
           </Select>
           {restOrderTypes.includes(orderType) && (
             <motion.div
