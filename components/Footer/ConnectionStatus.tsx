@@ -31,7 +31,7 @@ const ConnectionStatus = () => {
           ].map((i) => (
             <div className="flex flex-col gap-1" key={i.name}>
               <div className="flex items-center justify-between gap-1">
-                <div className="text-sm text-white">{i.name}</div>
+                <div className="text-sm text-slate-50">{i.name}</div>
                 <div className="text-brand-green">{i.status}</div>
               </div>
               <div className="flex w-full items-center">
@@ -43,7 +43,7 @@ const ConnectionStatus = () => {
                   />
                 ))}
               </div>
-              <div className="flex items-center justify-between text-white/60">
+              <div className="flex items-center justify-between text-slate-500">
                 <div>{t('90 days ago')}</div>
                 <div>
                   {i.uptime} {t('uptime')}

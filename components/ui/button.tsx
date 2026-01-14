@@ -25,7 +25,7 @@ const buttonVariants = cva(
         outline:
           'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 disabled:cursor-not-allowed',
         secondary:
-          'bg-white-300 border border-white-100 text-secondary-foreground shadow-xs hover:bg-white/8 hover:border-white-100 disabled:cursor-not-allowed',
+          'bg-white-300 border border-white-200 text-secondary-foreground shadow-xs hover:bg-white/8 hover:border-white-200 disabled:cursor-not-allowed',
         ghost:
           'border border-transparent hover:bg-white-100 hover:text-accent-foreground dark:hover:bg-white-100 disabled:cursor-not-allowed',
         link: 'text-primary underline-offset-4 hover:underline disabled:cursor-not-allowed',

@@ -1,39 +1,32 @@
-import React, { FC } from 'react';
-import { ChevronDown } from 'lucide-react';
-import TokenIcon from '../../ActiveWallet/components/TokenIcon';
-import { SwapModalStep, useSwapContext } from '../context';
+import React from 'react';
+import { ChevronRight } from 'lucide-react';
+import { SwapModalStep, useSwapContext } from '@/components/SwapModal/context';
 
-const TokenSelectTrigger: FC<{
-  side: 'pay' | 'receive';
-}> = ({ side }) => {
-  const {
-    selectedPayToken,
-    selectedReceiveToken,
-    setCurrentStep,
-    setTokenSelectSide,
-    swapableTokenList,
-  } = useSwapContext();
+const TokenSelectTrigger = () => {
+  const { setCurrentStep, selectedToken } = useSwapContext();
+
+  const handleClick = () => {
+    setCurrentStep(SwapModalStep.SelectToken);
+  };
 
   return (
-    <div
-      className="flex cursor-pointer flex-row items-center gap-1"
-      onClick={() => {
-        if (swapableTokenList.length > 2) {
-          setTokenSelectSide(side);
-          setCurrentStep(SwapModalStep.SelectToken);
-        }
-      }}
-    >
-      <TokenIcon
-        token={side === 'pay' ? selectedPayToken : selectedReceiveToken}
-        size={16}
-      />
-      <span className="overflow-hidden text-lg text-ellipsis whitespace-nowrap text-slate-50">
-        {side === 'pay' ? selectedPayToken?.name : selectedReceiveToken?.name}
-      </span>
-      {swapableTokenList.length > 2 && (
-        <ChevronDown className="size-4 text-slate-500" />
-      )}
+    <div className="mt-8" onClick={handleClick}>
+      <div className="w-fill bg-white-100-gradient border-white-100 hover:bg-white-200 flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 backdrop-blur-[50px] transition-all duration-200">
+        <img
+          src={selectedToken?.imageUrl}
+          alt={selectedToken?.name}
+          className="size-7 shrink-0 grow-0 basis-7"
+        />
+        {selectedToken && (
+          <div className="flex h-full flex-col justify-between">
+            <span className="text-sm">{selectedToken?.name}</span>
+            <span className="text-xs text-slate-500">
+              {selectedToken?.amountInNative} {selectedToken?.symbol} available
+            </span>
+          </div>
+        )}
+        <ChevronRight className="ml-auto size-4 text-slate-500" />
+      </div>
     </div>
   );
 };

@@ -81,7 +81,7 @@ const QuickInput: FC<{
                       }}
                       prefix="$"
                       thousandSeparator
-                      className="placeholder:font-regular flex h-7 w-full flex-row items-center justify-center bg-transparent px-2 text-center font-mono text-xs leading-4 placeholder:text-xs placeholder:leading-4 placeholder:text-white/40 focus:outline-none"
+                      className="placeholder:font-regular flex h-7 w-full flex-row items-center justify-center bg-transparent px-2 text-center font-mono text-xs leading-4 placeholder:text-xs placeholder:leading-4 placeholder:text-slate-500 focus:outline-none"
                       placeholder="0.0"
                       onKeyDown={handleKeyDown}
                     />

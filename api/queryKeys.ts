@@ -15,7 +15,6 @@ import {
   fetchSpotsTrendData,
   searchSpotsData,
 } from './markets';
-import { batchFetchTokenMetadata } from './metadata';
 import type {
   fetchPerps,
   fetchTokenPrice as fetchPerpsTokenPrice,
@@ -31,9 +30,7 @@ import { PointsQueryParams } from './referral';
 import { fetchSettings } from './settings';
 import {
   fetchDepthData,
-  fetchMemeTokenScanInfo,
   fetchTokenPrice as fetchSpotTokenPrice,
-  fetchTokenHolders,
   fetchTokenMetadata,
   fetchTokenPnLShareInfo,
   fetchTradeAverageLine,
@@ -96,10 +93,7 @@ declare module '@tanstack/react-query' {
       | ['sol-price']
       | ['hype-balance', string]
       | ['solana-token-accounts', string | undefined | null]
-      | ['token-metadata-list', Parameters<typeof batchFetchTokenMetadata>[0]]
       | ['token-metadata', Parameters<typeof fetchTokenMetadata>[0]]
-      | ['token-holders', Parameters<typeof fetchTokenHolders>[0]]
-      | ['meme-token-scan-info', Parameters<typeof fetchMemeTokenScanInfo>[0]]
       | ['positions', Parameters<typeof fetchPositions>[0]]
       | ['spot-order-history', Parameters<typeof fetchOrderHistory>[0]]
       | ['spot-trade-history', Parameters<typeof fetchTradeHistory>[0]]
@@ -305,7 +299,10 @@ declare module '@tanstack/react-query' {
           Parameters<typeof getOperationHistory>[0],
         ]
       | ['fetchMyWaitlist', string]
-      // lighter
+      | [
+          'hyperliquid-webdata2',
+          Parameters<typeof hyperliquidService.infoClient.webData2>[0],
+        ]
       | ['lighter-perps-search']
       | [
           'lighter-perps-order-history',

@@ -14,15 +14,13 @@ import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info'
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { TokenChain } from '@/services/OrderService/types';
 import { useTradeFilter } from '../../hooks/useTradeFilter';
-import { useTokenMint } from '@/hooks/use-token-mint';
 
 export function useTradesDataSource({
   enabled = true,
 }: { enabled?: boolean } = {}) {
   const pathname = usePathname();
   // const { id } = useParams<{ id: string }>();
-  const { tokenMint: id } = useTokenMint();
-  const { selectedPoolData, spotMetaData } = useSpotMetaData();
+  const { selectedPoolData, spotMetaData, tokenId } = useSpotMetaData();
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const { filterData } = useTradeFilter();
@@ -38,7 +36,7 @@ export function useTradesDataSource({
 
   const { hypercoreUniverseName, displaySymbol } = useMemo(() => {
     const tokenInfo = getHyperliquidCoinInfo({
-      pairName: id,
+      pairName: tokenId,
       chain: TokenChain.HyperCore,
       hyperCoreMarketData: hyperCoreMarketData,
       spotBalances: hyperliquidUserData?.spotBalances ?? [],
@@ -47,7 +45,7 @@ export function useTradesDataSource({
       hypercoreUniverseName: tokenInfo?.universeName,
       displaySymbol: tokenInfo?.displaySymbol,
     };
-  }, [id, hyperCoreMarketData, hyperliquidUserData?.spotBalances]);
+  }, [tokenId, hyperCoreMarketData, hyperliquidUserData?.spotBalances]);
 
   const filteredTradesData = useMemo(() => {
     return tradesData.filter((trade) => {
@@ -90,13 +88,13 @@ export function useTradesDataSource({
     queryKey: [
       'spot-trades',
       {
-        tokenMint: id,
+        tokenMint: tokenId,
         pool_address: selectedPoolData?.address ?? '',
       },
     ],
     queryFn: ({ queryKey: [, params] }) => fetchTrades(params),
     enabled:
-      !!id && !!selectedPoolData?.address && !!filterData && !isHyperCore,
+      !!tokenId && !!selectedPoolData?.address && !!filterData && !isHyperCore,
   });
 
   useEffect(() => {

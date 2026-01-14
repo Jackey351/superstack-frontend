@@ -20,7 +20,7 @@ const AmountInput: FC<{
   handleChangeAmount: (value: string) => void;
   handleClickMax: (e: React.MouseEvent<HTMLButtonElement>) => void;
   currentEditing: 'usd' | 'native';
-  handleSwitchEditing: () => void;
+  handleSwitchEditing: (e: React.MouseEvent) => void;
   tokenSymbol: string;
   tokenDecimals?: number;
   showSencondLine?: boolean;

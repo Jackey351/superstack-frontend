@@ -97,9 +97,9 @@ const useHyperUsdcPositionsData = (
             >
               <div>
                 {t('available_to_withdraw_tooltip', {
-                  amount: new Intl.NumberFormat('en-US').format(
-                    usdcAvailableToWithdraw,
-                  ),
+                  amount: new Intl.NumberFormat('en-US', {
+                    maximumFractionDigits: 10,
+                  }).format(usdcAvailableToWithdraw),
                   symbol: 'USDC',
                 })}
               </div>
@@ -194,9 +194,9 @@ const useSpotPositionsData = (
           >
             <div>
               {t('available_to_withdraw_tooltip', {
-                amount: new Intl.NumberFormat('en-US').format(
-                  availableToWithdraw,
-                ),
+                amount: new Intl.NumberFormat('en-US', {
+                  maximumFractionDigits: 10,
+                }).format(availableToWithdraw),
                 symbol: position.displaySymbol,
               })}
             </div>

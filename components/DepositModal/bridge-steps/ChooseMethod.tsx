@@ -57,7 +57,7 @@ export default function ChooseMethod({
             {item.flag}
           </div>
           <div className="space-y-0.5">
-            <div className="text-sm text-white">{item.paymentRail}</div>
+            <div className="text-sm text-slate-50">{item.paymentRail}</div>
             <div className="text-xs text-slate-500">
               {t(item.processingTime)}
             </div>

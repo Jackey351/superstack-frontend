@@ -8,11 +8,13 @@ import BigNumber from 'bignumber.js';
 import { useCrossMargin } from '@/context/crossMargin';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AccountMode } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
 
 const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
   entryPriceInUSD,
 }) => {
   const { accountMode } = useCrossMargin();
+  const { wallet } = useActiveWallet();
   const isInitialRender = useRef(true);
   const t = useTranslations();
   const { form, isLongOrder, isAutoRepay, setIsAutoRepay } = useOrderService();
@@ -87,9 +89,14 @@ const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
     ];
   }, [estimatedClosedPnL, isAutoRepay, payAmountInNative, setIsAutoRepay, t]);
 
-  if (accountMode !== AccountMode.Unified) {
+  if (
+    accountMode !== AccountMode.Unified ||
+    !wallet?.isSuperstackRootEthereumAddress
+  ) {
     return null;
   }
+
+  return null;
 
   return (
     <motion.div

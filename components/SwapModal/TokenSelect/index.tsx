@@ -2,37 +2,41 @@ import React, { FC, useCallback } from 'react';
 import TokenCard from '../../ActiveWallet/components/TokenCard';
 // import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { AccountToken } from '../../ActiveWallet/context/useAccountTokenList';
-import { SwapModalStep, useSwapContext } from '../context';
-import { useTranslations } from 'next-intl';
+import { SwapModalStep, useSwapContext } from '@/components/SwapModal/context';
+import { TransferableToken } from '../context/useTokenList';
+import { TokenChain } from '@/services/OrderService/types';
 
 const TokenSelect: FC = () => {
   // const [search, setSearch] = useState('');
-  const t = useTranslations();
   const {
-    swapableTokenList,
-    setSelectedPayToken,
-    setSelectedReceiveToken,
+    transferableTokenList,
+    setSelectedToken,
     setCurrentStep,
-    tokenSelectSide,
+    sourceChain,
+    targetChain,
   } = useSwapContext();
 
   const handleTokenClick = useCallback(
-    (token: AccountToken) => () => {
-      if (tokenSelectSide === 'pay') {
-        setSelectedPayToken(token);
-      } else {
-        setSelectedReceiveToken(token);
-      }
+    (token: TransferableToken) => () => {
+      setSelectedToken(token);
       setCurrentStep(SwapModalStep.Swap);
     },
-    [
-      setSelectedPayToken,
-      setSelectedReceiveToken,
-      tokenSelectSide,
-      setCurrentStep,
-    ],
+    [setSelectedToken, setCurrentStep],
   );
+
+  let source = '';
+  let target = '';
+  if (sourceChain === TokenChain.HyperPerps) {
+    source = 'Perps';
+    target = 'Spot/Perps';
+  } else if (sourceChain === TokenChain.HyperCore) {
+    source = 'Spot';
+    if (targetChain === TokenChain.HyperPerps) {
+      target = 'Perps';
+    } else if (targetChain === TokenChain.HyperCore) {
+      target = 'Spot';
+    }
+  }
 
   return (
     <div
@@ -55,19 +59,44 @@ const TokenSelect: FC = () => {
       onChange={(e) => setSearch(e.target.value)}
     /> */}
         <div className="-mx-3 flex flex-col items-center gap-0 overflow-y-auto">
-          {swapableTokenList.length === 0 ? (
-            <div className="mt-10 text-sm text-slate-500">
-              {t('No results found')}
-            </div>
-          ) : (
-            swapableTokenList.map((token) => (
-              <TokenCard
-                forWithdraw={true}
-                key={token.id}
-                token={token}
-                onClick={handleTokenClick(token)}
-              />
-            ))
+          {transferableTokenList.enabled.map((token) => (
+            <TokenCard
+              key={token.id}
+              token={{
+                chain: token.chain,
+                address: token.id,
+                name: token.name,
+                symbol: token.symbol,
+                displayAmount: token.amountInNative,
+                amountUSD: token.amountInUSD,
+                imageUrl: token.imageUrl,
+              }}
+              onClick={handleTokenClick(token)}
+            />
+          ))}
+          {transferableTokenList.disabled.length > 0 && (
+            <>
+              <div className="w-full pl-4">
+                <div className="my-2 text-left text-xs text-slate-500">
+                  Tokens below are unavailable for {source} to {target} transfer
+                </div>
+              </div>
+              {transferableTokenList.disabled.map((token) => (
+                <TokenCard
+                  className="opacity-50"
+                  key={token.id}
+                  token={{
+                    chain: token.chain,
+                    address: token.id,
+                    name: token.name,
+                    symbol: token.symbol,
+                    displayAmount: token.amountInNative,
+                    amountUSD: token.amountInUSD,
+                    imageUrl: token.imageUrl,
+                  }}
+                />
+              ))}
+            </>
           )}
         </div>
       </div>

@@ -3,8 +3,12 @@ import Header from './Header';
 import Statistics from './Statistics';
 import BigNumber from 'bignumber.js';
 
+import { useQueryAccountByIds } from '@/app/margin/hooks/useQueryAccountByIds';
 import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
+import { getMarginStatus } from '@/app/margin/utils';
 import DisplayNumber from '@/components/DisplayNumber';
+import { MarginStatusIcon } from '@/components/Footer/CrossMarginStatus';
+import { useCrossMargin } from '@/context/crossMargin';
 import { useActiveWallet } from '@/context/wallet';
 import PerpsIcon from '@/components/PerpsIcon';
 import {
@@ -41,6 +45,7 @@ import VaultList from './VaultList';
 import LighterPoints from './LighterPoints';
 import { getAccountInfo, useLighter } from '@/services/lighter';
 import { TokenChain, TradeSide } from '@/services/OrderService/types';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 type AssetPositionWithChange =
   WebData2Response['clearinghouseState']['assetPositions'][number] & {
@@ -167,9 +172,17 @@ const Home = () => {
   const lighterPerpsUsdcToken = useAtomValue(lighterPerpsUsdcAtom);
 
   const { wallet } = useActiveWallet();
+  const { accountMode } = useCrossMargin();
   const { data: assetsData } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
   });
+  const { data: accountData } = useQueryAccountByIds({
+    accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
+    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
+  });
+  const marginStatus = getMarginStatus(
+    accountData?.accounts?.[0]?.margin_level,
+  );
 
   const availableToWithdrawMap = useMemo(() => {
     const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
@@ -180,7 +193,6 @@ const Home = () => {
     return map;
   }, [assetsData]);
 
-  // const creditTokenList = useCollateralTokenList();
   const lighterState = useLighter();
 
   const accountInfo = getAccountInfo();
@@ -374,9 +386,12 @@ const Home = () => {
             (hyperSpotUsdcToken &&
               Number(hyperSpotUsdcToken.displayAmount) >= 0)) && (
             <div className="mt-4 mb-2 w-full">
-              <p className="mb-1 px-4 text-sm text-slate-500">
-                {t('spot_crypto')}
-              </p>
+              <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
+                <span>{t('spot_crypto')}</span>
+                {accountMode === AccountMode.Unified && (
+                  <MarginStatusIcon status={marginStatus} />
+                )}
+              </div>
               <div className="flex flex-col items-center gap-0">
                 {(
                   [
@@ -417,24 +432,6 @@ const Home = () => {
               </div>
             </div>
           )}
-          {/* {creditTokenList.length > 0 && (
-            <div className="mt-4 mb-2 w-full">
-              <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
-                <span>{t('Credit')}</span>
-                <CreditStatus />
-              </div>
-              <div className="flex flex-col items-center gap-0">
-                {creditTokenList.map((item) => (
-                  <TokenCard
-                    key={item.id}
-                    token={item}
-                    dayChange={item?.dayChange}
-                    onClick={() => handleCreditPositionClick()}
-                  />
-                ))}
-              </div>
-            </div>
-          )} */}
           <VaultList />
           {!IS_PROD_ENV && <LighterPoints />}
         </div>

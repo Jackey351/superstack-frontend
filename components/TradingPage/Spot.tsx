@@ -2,7 +2,6 @@
 
 import SpotChart from './components/Chart/spot';
 import SpotTokenInfo from './components/TokenInfo/spot';
-// import SpotChangesInfo from './components/ChangesInfo/SpotChangesInfo';
 import BottomTab from '../BottomTab';
 import SpotDetails from './components/DetailsInfo/SpotDetails';
 import TradePanel from './components/TradePanel';
@@ -118,7 +117,6 @@ const SpotTradingPageInner = () => {
       mobileTokenCard={<SpotTokenInfo />}
       mobileInfo={
         <>
-          {/* <SpotChangesInfo /> */}
           {/* {isWalletConnected && <PositionInfo />} */}
           <SpotDetails />
         </>
@@ -135,7 +133,6 @@ const SpotTradingPageInner = () => {
       rightContent={
         <>
           <TradePanel />
-          {/* <SpotChangesInfo /> */}
           <SpotDetails />
         </>
       }

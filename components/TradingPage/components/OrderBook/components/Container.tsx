@@ -6,13 +6,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
+import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { FC, ReactNode } from 'react';
 import OrderBook from '../components/OrderBook';
+import { motion } from 'framer-motion';
 
 export const priceTypeAtom = atomWithStorage<'native' | 'usd'>(
   'orderbook-price-type',
@@ -95,33 +96,61 @@ const Container: FC<{
           ) : (
             <div />
           )}
-          <div className="flex items-center gap-2 text-sm">
-            <button
-              className={cn(
-                'cursor-pointer',
-                priceType === 'native'
-                  ? 'text-slate-50'
-                  : 'text-slate-500 transition-colors duration-200 hover:text-slate-50',
-              )}
+          <div className="flex items-center">
+            <Button
+              variant="blue"
+              size="sm"
               onClick={() => setPriceType('native')}
-            >
-              {displayName || symbol}
-            </button>
-            <Separator
-              orientation="vertical"
-              className="!h-3 bg-slate-500/25"
-            />
-            <button
               className={cn(
-                'cursor-pointer',
-                priceType === 'usd'
-                  ? 'text-slate-50'
-                  : 'text-slate-500 transition-colors duration-200 hover:text-slate-50',
+                'relative h-6 rounded-md border-transparent bg-transparent px-2 text-xs hover:border-transparent hover:bg-transparent',
+                priceType === 'native'
+                  ? 'text-brand-primary'
+                  : 'text-slate-500 hover:text-slate-500',
               )}
-              onClick={() => setPriceType('usd')}
             >
-              USD
-            </button>
+              {priceType === 'native' && (
+                <motion.div
+                  layoutId="orderbook-price-type-tab"
+                  className="bg-brand-primary/15 border-brand-primary/5 absolute inset-0 rounded-md border"
+                  initial={false}
+                  style={{ originY: '0px' }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 400,
+                    damping: 30,
+                    mass: 0.5,
+                  }}
+                />
+              )}
+              <span className="relative z-10">{displayName || symbol}</span>
+            </Button>
+            <Button
+              variant="blue"
+              size="sm"
+              onClick={() => setPriceType('usd')}
+              className={cn(
+                'relative h-6 rounded-md border-transparent bg-transparent px-2 text-xs hover:border-transparent hover:bg-transparent',
+                priceType === 'usd'
+                  ? 'text-brand-primary'
+                  : 'text-slate-500 hover:text-slate-500',
+              )}
+            >
+              {priceType === 'usd' && (
+                <motion.div
+                  layoutId="orderbook-price-type-tab"
+                  className="bg-brand-primary/15 border-brand-primary/5 absolute inset-0 rounded-md border"
+                  initial={false}
+                  style={{ originY: '0px' }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 400,
+                    damping: 30,
+                    mass: 0.5,
+                  }}
+                />
+              )}
+              <span className="relative z-10">USD</span>
+            </Button>
           </div>
         </div>
       </div>

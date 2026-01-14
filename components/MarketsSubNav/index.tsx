@@ -36,7 +36,7 @@ export default function MarketsSubNav() {
                   <TooltipTrigger asChild>
                     <span
                       className={cn(
-                        'cursor-not-allowed py-4 opacity-50 transition-colors duration-200',
+                        'cursor-not-allowed py-4 transition-colors duration-200',
                         'text-slate-500',
                       )}
                     >

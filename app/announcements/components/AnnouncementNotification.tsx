@@ -123,7 +123,7 @@ const AnnouncementNotification = () => {
           <div
             className="rounded-[100px] px-2 py-1 text-xs text-slate-50"
             style={{
-              color: announcement.tag.color,
+              color: `#${announcement.tag.color}`,
               background: hexToRgba(announcement.tag.color, 0.1),
             }}
           >
@@ -170,7 +170,7 @@ const AnnouncementNotification = () => {
                     'rounded-md px-3 py-2 text-xs',
                     index === 0
                       ? 'bg-brand-primary/75 hover:bg-brand-primary/90'
-                      : 'bg-white-300 border-white-100 hover:border-white-100 border text-white transition-all duration-200 hover:bg-white/8',
+                      : 'bg-white-300 border-white-100 hover:border-white-100 border text-slate-50 transition-all duration-200 hover:bg-white/8',
                   )}
                   onClick={(e) => e.stopPropagation()}
                 >

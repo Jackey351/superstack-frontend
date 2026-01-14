@@ -60,7 +60,7 @@ const TradeFilterModal: FC<{
         <div className="bg-white-300 border-white-100 flex cursor-pointer items-center gap-1 rounded-md border p-1 hover:bg-white/8">
           <ListFilter className="h-3.5 w-3.5 text-slate-200 transition-colors duration-200 hover:text-slate-50" />
           {badgeNumber > 0 ? (
-            <div className="flex h-4 w-4 items-center justify-center rounded-xs bg-[#0092FF]/80 text-xs text-white">
+            <div className="flex h-4 w-4 items-center justify-center rounded-xs bg-[#0092FF]/80 text-xs text-slate-50">
               {badgeNumber}
             </div>
           ) : null}

@@ -1,5 +1,5 @@
 import React, { FC, ReactNode } from 'react';
-import { SwapModalProvider } from './context';
+import { SwapModalProvider } from '@/components/SwapModal/context';
 import SwapModalContent from './Content';
 
 const SwapModal: FC<{ trigger: ReactNode }> = ({ trigger }) => {

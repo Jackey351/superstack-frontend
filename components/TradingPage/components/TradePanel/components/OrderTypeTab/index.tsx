@@ -42,10 +42,6 @@ const OrderTypeTab = () => {
     [isUnifiedMode, availableUnifiedModeOrderTypes],
   );
 
-  const availableRestOrderTypes = restOrderTypes.filter(
-    (type) => !isOrderTypeDisabled(type),
-  );
-
   if (!active) {
     return null;
   }
@@ -91,27 +87,39 @@ const OrderTypeTab = () => {
         }
         return button;
       })}
-      {availableRestOrderTypes.length !== 0 && (
+      {restOrderTypes.length !== 0 && (
         <div className="relative">
           <Select value={orderType} onValueChange={handleSetOrderType}>
-            <SelectTrigger
-              className={cn(
-                'h-8! bg-transparent! py-0! pr-2! pl-3!',
-                'rounded-none! border-x-0! border-t-0! border-b-0!',
-                'focus-within:ring-0!',
-                availableRestOrderTypes.includes(orderType)
-                  ? 'text-slate-50'
-                  : 'text-slate-400',
-              )}
-            >
-              <SelectValue>
-                {availableRestOrderTypes.includes(orderType)
-                  ? t(orderType)
-                  : t('Pro')}
-              </SelectValue>
-            </SelectTrigger>
+            {(() => {
+              const trigger = (
+                <SelectTrigger
+                  className={cn(
+                    'h-8! bg-transparent! py-0! pr-2! pl-3!',
+                    'rounded-none! border-x-0! border-t-0! border-b-0!',
+                    'focus-within:ring-0!',
+                    restOrderTypes.includes(orderType)
+                      ? 'text-slate-50'
+                      : 'text-slate-400',
+                  )}
+                >
+                  <SelectValue>
+                    {restOrderTypes.includes(orderType)
+                      ? t(orderType)
+                      : t('Pro')}
+                  </SelectValue>
+                </SelectTrigger>
+              );
+              if (isUnifiedMode) {
+                return (
+                  <Tooltip trigger={trigger}>
+                    {t('order_type_unavailable_in_unified_mode')}
+                  </Tooltip>
+                );
+              }
+              return trigger;
+            })()}
             <SelectContent>
-              {availableRestOrderTypes.map((type) => {
+              {restOrderTypes.map((type) => {
                 const item = (
                   <SelectItem
                     key={type}
@@ -125,7 +133,7 @@ const OrderTypeTab = () => {
               })}
             </SelectContent>
           </Select>
-          {availableRestOrderTypes.includes(orderType) && (
+          {restOrderTypes.includes(orderType) && (
             <motion.div
               className="absolute right-0 bottom-0 left-0 h-px bg-slate-50"
               layoutId="activeOrderTypeTabLine"

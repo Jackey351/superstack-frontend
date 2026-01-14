@@ -7,6 +7,7 @@ import { FC, useCallback } from 'react';
 import { MarketIcon } from '@/components/MarketIcon/MarketIcon';
 import LighterIcon from '@/components/LighterIcon';
 import { IS_PROD_ENV } from '@/constants';
+import { ChevronDown } from 'lucide-react';
 
 const TokenCard: FC<{
   name?: string;
@@ -16,6 +17,7 @@ const TokenCard: FC<{
   marketName?: string;
   imageUrl?: string;
   showAddToWatchlist?: boolean;
+  showDropdownIcon?: boolean;
 }> = ({
   chain,
   name,
@@ -24,6 +26,7 @@ const TokenCard: FC<{
   marketName,
   imageUrl,
   showAddToWatchlist = true,
+  showDropdownIcon = false,
 }) => {
   const { updateWatchlist, perpsWatchlist } = useWatchlist();
 
@@ -70,10 +73,13 @@ const TokenCard: FC<{
           className="size-8 shrink-0 rounded-full"
         />
         <div className="flex flex-col">
-          <div className="flex max-w-[240px] items-center gap-2">
+          <div className="group/symbol flex max-w-[240px] items-center gap-2">
             <span className="text-base text-slate-50">{displaySymbol}</span>
             {maxLeverage !== undefined && (
               <span className="text-sm text-[#FFBF00]">{maxLeverage}x</span>
+            )}
+            {showDropdownIcon && (
+              <ChevronDown className="size-4 shrink-0 text-slate-500 transition-colors duration-200 group-hover/symbol:text-slate-50" />
             )}
           </div>
           {marketName && (

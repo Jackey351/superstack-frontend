@@ -58,7 +58,7 @@ export const SelectChain = () => {
   return (
     <div className="flex w-full items-center gap-2">
       <div className="flex flex-1 flex-col gap-1">
-        <span className="text-[13px] text-white/50">
+        <span className="text-[13px] text-slate-500">
           {t('Sender Network')}:
         </span>
         <Select
@@ -99,7 +99,7 @@ export const SelectChain = () => {
         </Select>
       </div>
       <div className="flex flex-1 flex-col gap-1">
-        <span className="text-[13px] text-white/50">{t('Token')}:</span>
+        <span className="text-[13px] text-slate-500">{t('Token')}:</span>
         <Select
           value={finalSelectedToken?.id}
           onValueChange={(value) => {

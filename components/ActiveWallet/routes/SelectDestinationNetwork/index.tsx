@@ -276,7 +276,7 @@ export const SelectDestinationNetwork = ({
   return (
     <div className="flex h-full min-h-[300px] w-full flex-1 flex-col overflow-hidden">
       <div className="flex flex-col gap-2 p-4">
-        <span className="text-[13px] text-white/50">
+        <span className="text-[13px] text-slate-500">
           {t('Receiver Network:')}
         </span>
         <Select

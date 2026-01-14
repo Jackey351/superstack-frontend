@@ -108,7 +108,7 @@ export const WalletAddressInput = ({ walletType, address }: IProps) => {
         <div className="border-white-100 flex h-12 items-center gap-2 rounded-lg border bg-black/40 p-3">
           {selectedChain?.icon}
           <div className="flex-1">
-            <span className="text-sm text-white">
+            <span className="text-sm text-slate-50">
               <span>{selectedChain?.name}</span>
             </span>
           </div>
@@ -127,7 +127,7 @@ export const WalletAddressInput = ({ walletType, address }: IProps) => {
         <div className="border-white-100 flex h-12 items-center gap-2 rounded-lg border bg-black/40 p-3">
           {walletIcon}
           <div className="flex-1">
-            <span className="text-sm text-white">
+            <span className="text-sm text-slate-50">
               {address.slice(0, 5)}...{address.slice(-5)}
             </span>
           </div>

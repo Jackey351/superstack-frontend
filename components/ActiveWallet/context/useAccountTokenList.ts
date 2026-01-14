@@ -1,32 +1,18 @@
-import { batchFetchTokenMetadata } from '@/api/metadata';
-import {
-  HYPE_DECIMALS,
-  IS_PROD_ENV,
-  IS_UAT_ENV,
-  SOLANA_USDC_MINT,
-} from '@/constants';
+import { HYPE_DECIMALS, IS_PROD_ENV, IS_UAT_ENV } from '@/constants';
 import { useActiveWallet } from '@/context/wallet';
 import { useBalance } from '@/hooks/use-balance';
 import { useCoinPrice } from '@/hooks/use-coin-price';
 import { useHyperliquidAccountInfo } from '@/hooks/use-hyperliquid-account-info';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { usePositions } from '@/hooks/use-positions';
-import USDCIcon from '@/public/usdc.png';
+import { getAccountInfo } from '@/services/lighter';
 import { TokenChain } from '@/services/OrderService/types';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
-import { TOKEN_PROGRAM_ID } from '@solana/spl-token';
-import {
-  AccountInfo,
-  Connection,
-  ParsedAccountData,
-  PublicKey,
-} from '@solana/web3.js';
-import { useQuery } from '@tanstack/react-query';
 import BigNumber from 'bignumber.js';
 import { useSetAtom } from 'jotai';
+import isEqual from 'lodash-es/isEqual';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { tokenListAtom } from '../atoms';
-import isEqual from 'lodash-es/isEqual';
 import {
   AccountToken,
   AccountTokenChain,
@@ -36,9 +22,7 @@ import {
   hyperEVMTokenAddressMap,
   LIGHTER_PERPS_USDC,
   SOL_TOKEN,
-  SOL_USDC_TOKEN,
 } from './tokenPresets';
-import { getAccountInfo } from '@/services/lighter';
 
 export interface ParsedTokenAccount {
   info: {
@@ -58,7 +42,6 @@ export interface ParsedTokenAccount {
 
 export function useAccountTokenList() {
   const { wallet } = useActiveWallet();
-  const solanaAddress = wallet?.solanaAddress;
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const { hypercorePositionsData } = usePositions();
@@ -128,43 +111,6 @@ export function useAccountTokenList() {
     hyperliquidUserData?.spotBalances,
   ]);
 
-  const { data: tokenAccounts = [], refetch: refetchSolTokenAccounts } =
-    useQuery({
-      queryKey: ['custom-solana-token-accounts', solanaAddress ?? ''],
-      initialData: [] as Array<{
-        pubkey: PublicKey;
-        account: AccountInfo<ParsedAccountData>;
-      }>,
-      queryFn: ({ queryKey: [, solanaAddress] }) => {
-        if (!solanaAddress) return [];
-        const connection = new Connection(
-          process.env.NEXT_PUBLIC_SOLANA_RPC_URL!,
-          'confirmed',
-        );
-        const owner = new PublicKey(solanaAddress);
-        return connection
-          .getParsedTokenAccountsByOwner(owner, {
-            programId: TOKEN_PROGRAM_ID,
-          })
-          .then((res) => res.value);
-      },
-      enabled: !!solanaAddress && false,
-      // refetchInterval: 10000,
-    });
-  const { data: tokenInfoList = [] } = useQuery({
-    queryKey: [
-      'token-metadata-list',
-      tokenAccounts.map(
-        (tokenAccount) => tokenAccount.account.data.parsed.info.mint,
-      ),
-    ],
-    queryFn: ({ queryKey: [, mintList] }) => {
-      if (!mintList) return [];
-      return batchFetchTokenMetadata(mintList);
-    },
-    enabled: tokenAccounts.length > 0,
-  });
-
   const { solToUsdc, hypeToUsdc } = useCoinPrice();
   const { hyperliquidAccountInfo } = useHyperliquidAccountInfo();
   const accountInfo = getAccountInfo();
@@ -180,12 +126,9 @@ export function useAccountTokenList() {
     .toString();
 
   const { solBalance, hypeBalance, refetchSolBalance } = useBalance();
-  const [tokenList, setTokenList] = useState<AccountToken[]>([]);
   const setFinalTokenList = useSetAtom(tokenListAtom);
   const lastTokenListRef = useRef<AccountToken[] | null>(null);
   const [solToken, setSolToken] = useState<AccountToken>(SOL_TOKEN);
-  const [solUsdcToken, setSolUsdcToken] =
-    useState<AccountToken>(SOL_USDC_TOKEN);
   const [hyperPerpsUsdcToken, setHyperPerpsUsdcToken] =
     useState<AccountToken>(HYPER_PERPS_USDC);
   const [hyperSpotUsdcToken, setHyperSpotUsdcToken] =
@@ -281,69 +224,7 @@ export function useAccountTokenList() {
       usdPrice: parseFloat(hypeToUsdc),
     }));
   }, [hypeBalance, hypeToUsdc]);
-  useEffect(() => {
-    if (tokenInfoList.length === 0) return;
-    const solUsdcToken = tokenAccounts.find(
-      (tokenAccount) =>
-        tokenAccount.account.data.parsed.info.mint === SOLANA_USDC_MINT,
-    );
-    if (solUsdcToken) {
-      setSolUsdcToken((prev) => ({
-        ...prev,
-        address: SOLANA_USDC_MINT,
-        name: 'USDC',
-        symbol: 'USDC',
-        decimals: 6,
-        displayAmount:
-          solUsdcToken.account.data.parsed.info.tokenAmount.uiAmountString,
-        amountUSD:
-          solUsdcToken.account.data.parsed.info.tokenAmount.uiAmountString,
-        imageUrl: USDCIcon.src,
-        amount: solUsdcToken.account.data.parsed.info.tokenAmount.amount,
-        usdPrice: 1,
-        chain: AccountTokenChain.SOLANA,
-      }));
-    }
-    setTokenList(
-      tokenAccounts
-        .filter((tokenAccount) => {
-          if (tokenAccount.account.data.parsed.info.mint === SOLANA_USDC_MINT) {
-            return false;
-          }
-          const parsedTokenAccount = tokenAccount.account.data
-            .parsed as ParsedTokenAccount;
-          return parsedTokenAccount.info.tokenAmount.amount !== '0';
-        })
-        .map((tokenAccount) => {
-          const parsedTokenAccount = tokenAccount.account.data
-            .parsed as ParsedTokenAccount;
-          const tokenInfo = tokenInfoList.find(
-            (tokenInfo) => tokenInfo.mint === parsedTokenAccount.info.mint,
-          );
-          const usdAmount = BigNumber(tokenInfo?.usd_price ?? 0)
-            .times(parsedTokenAccount.info.tokenAmount.uiAmount)
-            .toString();
-          return {
-            id: `solana-${parsedTokenAccount.info.mint}`,
-            address: parsedTokenAccount.info.mint,
-            name: tokenInfo?.name ?? parsedTokenAccount.info.mint,
-            symbol: tokenInfo?.symbol ?? parsedTokenAccount.info.mint,
-            decimals: parsedTokenAccount.info.tokenAmount.decimals,
-            displayAmount: parsedTokenAccount.info.tokenAmount.uiAmountString,
-            amountUSD: usdAmount === 'NaN' ? '0' : usdAmount,
-            imageUrl: tokenInfo?.image ?? '',
-            amount: parsedTokenAccount.info.tokenAmount.amount,
-            usdPrice: tokenInfo?.usd_price ?? 1,
-            chain: AccountTokenChain.SOLANA,
-            isHyperPerpsUSDC: false,
-            isHyperSpotUSDC: false,
-            isSolanaUSDC: false,
-            isSOL: false,
-            isHYPE: false,
-          };
-        }),
-    );
-  }, [tokenAccounts, tokenInfoList]);
+
   useEffect(() => {
     setSolToken((prev) => ({
       ...prev,
@@ -362,20 +243,18 @@ export function useAccountTokenList() {
       !IS_PROD_ENV &&
         !IS_UAT_ENV &&
         !wallet?.isHyperliquidVaultEthereumAddress &&
-        !wallet?.isHyperliquidSubAccountEthereumAddress &&
-        solUsdcToken,
+        !wallet?.isHyperliquidSubAccountEthereumAddress,
       !IS_PROD_ENV &&
         !IS_UAT_ENV &&
         !wallet?.isHyperliquidVaultEthereumAddress &&
         !wallet?.isHyperliquidSubAccountEthereumAddress &&
         solToken,
-      ...(wallet?.isHyperliquidVaultEthereumAddress ? [] : tokenList),
       ...hypercoreSpotBalances,
     ].filter(Boolean) as AccountToken[];
     return list.sort(
       (a, b) =>
         Number(b.amountUSD) - Number(a.amountUSD) ||
-        a.name.localeCompare(b.name),
+        (a?.name?.localeCompare?.(b?.name ?? '') ?? 0),
     );
   }, [
     hypercoreSpotBalances,
@@ -383,22 +262,19 @@ export function useAccountTokenList() {
     hyperSpotUsdcToken,
     lighterPerpsUsdcToken,
     solToken,
-    solUsdcToken,
-    tokenList,
     wallet?.isHyperliquidVaultEthereumAddress,
     wallet?.isHyperliquidSubAccountEthereumAddress,
   ]);
 
   useEffect(() => {
     const refetch = () => {
-      refetchSolTokenAccounts();
       refetchSolBalance();
     };
     window.addEventListener('refetch-sol-token-accounts', refetch);
     return () => {
       window.removeEventListener('refetch-sol-token-accounts', refetch);
     };
-  }, [refetchSolTokenAccounts, refetchSolBalance]);
+  }, [refetchSolBalance]);
 
   useEffect(() => {
     if (
@@ -413,7 +289,6 @@ export function useAccountTokenList() {
 
   return {
     tokenList: _finalTokenList,
-    refetchSolTokenAccounts,
   };
 }
 

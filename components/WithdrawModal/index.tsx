@@ -114,13 +114,13 @@ const WithdrawModal: FC<{ trigger: ReactNode }> = ({ trigger }) => {
           <div className="mb-4 flex items-center justify-between">
             <div className="flex h-8 flex-1 items-center rounded border border-white/10 px-2">
               <Sol className="mr-2 h-5 w-5" />
-              <span className="text-white">Solana</span>
+              <span className="text-slate-50">Solana</span>
             </div>
             <div className="ml-2 flex h-8 flex-1 items-center justify-between rounded border border-white/10 px-2">
               <span className="text-[#787A8B]">Balance : </span>
               <DisplayNumber
                 amount={solBalance}
-                className="text-right text-white"
+                className="text-right text-slate-50"
                 suffix=" SOL"
               />
             </div>
@@ -149,11 +149,11 @@ const WithdrawModal: FC<{ trigger: ReactNode }> = ({ trigger }) => {
                       : true;
                   }}
                   onChange={handleSolInputChange}
-                  className="w-full bg-transparent text-xl text-white focus:outline-none"
+                  className="w-full bg-transparent text-xl text-slate-50 focus:outline-none"
                 />
                 <div className="flex flex-[0_0_100px] items-center justify-end">
                   <Sol className="mr-2 h-5 w-5" />
-                  <span className="text-lg text-white">SOL</span>
+                  <span className="text-lg text-slate-50">SOL</span>
                 </div>
               </div>
             </div>
@@ -168,14 +168,14 @@ const WithdrawModal: FC<{ trigger: ReactNode }> = ({ trigger }) => {
 
           <div className="my-4 flex justify-center">
             <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#25272F]">
-              <ArrowDown className="h-5 w-5 text-white" />
+              <ArrowDown className="h-5 w-5 text-slate-50" />
             </div>
           </div>
 
           <div className="flex flex-col gap-4">
             <div className="flex h-8 items-center rounded border border-white/10 px-2">
               <Sol className="mr-2 h-5 w-5" />
-              <span className="text-white">Solana</span>
+              <span className="text-slate-50">Solana</span>
             </div>
             <div className="flex h-8 items-center justify-between rounded border border-white/10 px-2">
               <span className="mr-2 text-white/80">Address</span>
@@ -183,7 +183,7 @@ const WithdrawModal: FC<{ trigger: ReactNode }> = ({ trigger }) => {
                 placeholder="Address of destination wallet"
                 value={targetAddress}
                 onChange={handleTargetAddressChange}
-                className="w-full bg-transparent text-xs text-white focus:outline-none"
+                className="w-full bg-transparent text-xs text-slate-50 focus:outline-none"
               />
               {targetAddress && (
                 <Link
@@ -208,11 +208,11 @@ const WithdrawModal: FC<{ trigger: ReactNode }> = ({ trigger }) => {
                       : true;
                   }}
                   onChange={handleSolInputChange}
-                  className="w-full bg-transparent text-xl text-white focus:outline-none"
+                  className="w-full bg-transparent text-xl text-slate-50 focus:outline-none"
                 />
                 <div className="flex flex-[0_0_100px] items-center justify-end">
                   <Sol className="mr-2 h-5 w-5" />
-                  <span className="text-lg text-white">SOL</span>
+                  <span className="text-lg text-slate-50">SOL</span>
                 </div>
               </div>
             </div>
