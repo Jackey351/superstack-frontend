@@ -6,7 +6,7 @@ import { useActiveWallet } from '@/context/wallet';
 import { cn, getCollateralDisplaySymbol } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { BasicNumberCell } from '../../cells/BasicNumber';
 import DisplayNumber from '@/components/DisplayNumber';
 
@@ -23,7 +23,11 @@ type CollateralRow =
 export const useCrossMarginCollateral = () => {
   const t = useTranslations();
   const { wallet } = useActiveWallet();
-  const { data: assetsData, isLoading } = useQueryAssetsByIds({
+  const {
+    data: assetsData,
+    isLoading,
+    refetch,
+  } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
   });
 
@@ -116,6 +120,18 @@ export const useCrossMarginCollateral = () => {
     ],
     [t],
   );
+
+  useEffect(() => {
+    const listener = () => {
+      setTimeout(() => {
+        refetch();
+      }, 1000);
+    };
+    window.addEventListener('corss-margin-refresh', listener);
+    return () => {
+      window.removeEventListener('corss-margin-refresh', listener);
+    };
+  }, [refetch]);
 
   return {
     columns,

@@ -195,7 +195,9 @@ export function useButtonStatus() {
       }
       case TokenChain.HyperCore: {
         const orderSizeInUSD = isOpenPosition
-          ? BigNumber(payAmountInUSD)
+          ? BigNumber(receiveAmountInNative).times(
+              tradingToken.currentPriceInUSD,
+            )
           : BigNumber(payAmountInNative).times(tradingToken.currentPriceInUSD);
 
         if (

@@ -1,7 +1,7 @@
 import { InterestHistoryResponse } from '@/api/crossMargin';
 import { useQueryInterestHistory } from '@/app/margin/hooks/useQueryInterestHistory';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
 import { TokenNameCell } from '../../cells/TokenName';
@@ -10,7 +10,7 @@ type TableRow = InterestHistoryResponse['data'][number];
 
 export function useCrossMarginInterestHistory() {
   const t = useTranslations();
-  const { data, isLoading } = useQueryInterestHistory();
+  const { data, isLoading, refetch } = useQueryInterestHistory();
 
   const records = useMemo(() => data?.data ?? [], [data]);
 
@@ -49,6 +49,18 @@ export function useCrossMarginInterestHistory() {
       },
     ];
   }, [t]);
+
+  useEffect(() => {
+    const listener = () => {
+      setTimeout(() => {
+        refetch();
+      }, 1000);
+    };
+    window.addEventListener('corss-margin-refresh', listener);
+    return () => {
+      window.removeEventListener('corss-margin-refresh', listener);
+    };
+  }, [refetch]);
 
   return {
     columns,

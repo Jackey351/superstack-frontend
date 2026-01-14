@@ -1,7 +1,7 @@
 import { OperationHistoryResponse } from '@/api/crossMargin';
 import { useQueryOperationHistory } from '@/app/margin/hooks/useQueryOperationHistory';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
 import { getCollateralDisplaySymbol } from '@/lib/utils';
@@ -10,7 +10,7 @@ type TableRow = OperationHistoryResponse['data'][number];
 
 export function useCrossMarginOrderHistory() {
   const t = useTranslations();
-  const { data, isLoading } = useQueryOperationHistory();
+  const { data, isLoading, refetch } = useQueryOperationHistory();
 
   const records = useMemo(() => data?.data ?? [], [data]);
 
@@ -47,6 +47,18 @@ export function useCrossMarginOrderHistory() {
       },
     ];
   }, [t]);
+
+  useEffect(() => {
+    const listener = () => {
+      setTimeout(() => {
+        refetch();
+      }, 1000);
+    };
+    window.addEventListener('corss-margin-refresh', listener);
+    return () => {
+      window.removeEventListener('corss-margin-refresh', listener);
+    };
+  }, [refetch]);
 
   return {
     columns,
