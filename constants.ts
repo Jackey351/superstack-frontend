@@ -193,3 +193,7 @@ export const HYPERLIQUID_NO_FEE_USER_ID_LIST = [
   'fb6676f2-46aa-4347-80f7-0a8e81fcc81f',
   '08848376-a32a-4afb-96f7-5fea286c3242',
 ];
+
+export const HYPERLIQUID_SPOT_USDC_SYSTEM_ADDRESS = isHyperliquidTestnet()
+  ? 'USDC:0xeb62eee3685fc4c43992febcd9e75443'
+  : 'USDC:0x6d1e7cde53ba9467b783cb7c530ce054';
