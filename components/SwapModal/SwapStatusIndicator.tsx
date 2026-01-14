@@ -29,6 +29,7 @@ const SwapStatusIndicator = () => {
           amount: swapStatus.amount ?? '',
           payToken: swapStatus.payToken ?? '',
           receiveToken: swapStatus.receiveToken ?? '',
+          targetAccountName: swapStatus.targetAccountName ?? '',
         });
       case SwapStatus.ERROR:
         return t('Transfer_failed');

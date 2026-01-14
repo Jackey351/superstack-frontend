@@ -299,7 +299,10 @@ declare module '@tanstack/react-query' {
           Parameters<typeof getOperationHistory>[0],
         ]
       | ['fetchMyWaitlist', string]
-      // lighter
+      | [
+          'hyperliquid-webdata2',
+          Parameters<typeof hyperliquidService.infoClient.webData2>[0],
+        ]
       | ['lighter-perps-search']
       | [
           'lighter-perps-order-history',

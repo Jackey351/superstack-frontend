@@ -90,8 +90,8 @@ const OrderTypeTab = () => {
       {restOrderTypes.length !== 0 && (
         <div className="relative">
           <Select value={orderType} onValueChange={handleSetOrderType}>
-            <Tooltip
-              trigger={
+            {(() => {
+              const trigger = (
                 <SelectTrigger
                   className={cn(
                     'h-8! bg-transparent! py-0! pr-2! pl-3!',
@@ -108,10 +108,16 @@ const OrderTypeTab = () => {
                       : t('Pro')}
                   </SelectValue>
                 </SelectTrigger>
+              );
+              if (isUnifiedMode) {
+                return (
+                  <Tooltip trigger={trigger}>
+                    {t('order_type_unavailable_in_unified_mode')}
+                  </Tooltip>
+                );
               }
-            >
-              {t('order_type_unavailable_in_unified_mode')}
-            </Tooltip>
+              return trigger;
+            })()}
             <SelectContent>
               {restOrderTypes.map((type) => {
                 const item = (

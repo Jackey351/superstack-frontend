@@ -13,6 +13,7 @@ export interface SwapStatusInfo {
   amount?: string;
   payToken?: string;
   receiveToken?: string;
+  targetAccountName?: string;
 }
 
 export const swapStatusAtom = atom<SwapStatusInfo>({
@@ -21,6 +22,7 @@ export const swapStatusAtom = atom<SwapStatusInfo>({
   amount: '',
   payToken: '',
   receiveToken: '',
+  targetAccountName: '',
 });
 
 export const useSwapStatus = () => useAtom(swapStatusAtom);

@@ -846,7 +846,7 @@
   "Transferring": "转移",
   "Transferring_to": "转账至 {receiveToken}",
   "Transferring_with_dots": "转移...",
-  "Transfer_completed": "金额 {payToken} 已转至 {receiveToken}",
+  "Transfer_completed": "{amount} {payToken} 已转至 {targetAccountName} {receiveToken}",
   "Transfer_failed": "转账失败，请重试。",
   "Transfer (initiate transfer of funds)": "转账（发起资金转账）",
   "Transfer_From_Bank": "从您的银行转入资金",
