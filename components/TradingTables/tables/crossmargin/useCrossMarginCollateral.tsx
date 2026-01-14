@@ -1,14 +1,19 @@
 import { GetAssetsByIdsResponse } from '@/api/crossMargin';
 import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
+import { useQueryCrossMarginGeneralInfo } from '@/app/margin/hooks/useQueryCrossMarginGeneralInfo';
+import DisplayNumber from '@/components/DisplayNumber';
 import PerpsIcon from '@/components/PerpsIcon';
 import Tooltip from '@/components/Tooltip';
 import { useActiveWallet } from '@/context/wallet';
-import { cn, getCollateralDisplaySymbol } from '@/lib/utils';
+import {
+  cn,
+  getCollateralDisplaySymbol,
+  getCollateralSymbol,
+} from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { BasicNumberCell } from '../../cells/BasicNumber';
-import DisplayNumber from '@/components/DisplayNumber';
 
 const SYMBOL_TO_PAIR_NAME: Record<string, string> = {
   UBTC: 'UBTC_USDC',
@@ -26,13 +31,42 @@ export const useCrossMarginCollateral = () => {
   const { data: assetsData, isLoading } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
   });
+  const { data: generalInfo, isLoading: isLoadingGeneralInfo } =
+    useQueryCrossMarginGeneralInfo();
 
-  const collaterals = useMemo(
-    () =>
-      assetsData?.assets?.[0]?.collaterals.sort((a, b) => b.value - a.value) ??
-      [],
-    [assetsData],
-  );
+  const collaterals = useMemo(() => {
+    if (isLoading || isLoadingGeneralInfo || !assetsData) return [];
+
+    const supportedCollaterals = generalInfo?.supported_collaterals ?? [];
+    const existingCollaterals = assetsData?.assets?.[0]?.collaterals ?? [];
+
+    const collateralMap = new Map(
+      existingCollaterals.map((c) => [c.symbol, c]),
+    );
+
+    const allCollaterals = supportedCollaterals.map((displaySymbol) => {
+      const symbol = getCollateralSymbol(displaySymbol);
+      const existing =
+        collateralMap.get(displaySymbol) ?? collateralMap.get(symbol);
+      if (existing) {
+        return existing;
+      }
+      return {
+        symbol,
+        balance: 0,
+        price: 0,
+        value: 0,
+        available_to_withdraw: 0,
+      };
+    });
+
+    return allCollaterals.sort((a, b) => b.value - a.value);
+  }, [
+    assetsData,
+    generalInfo?.supported_collaterals,
+    isLoading,
+    isLoadingGeneralInfo,
+  ]);
 
   const columns = useMemo(
     () => [
@@ -120,6 +154,6 @@ export const useCrossMarginCollateral = () => {
   return {
     columns,
     data: collaterals,
-    loading: isLoading,
+    loading: isLoading || isLoadingGeneralInfo || !assetsData,
   };
 };
