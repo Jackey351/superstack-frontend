@@ -1,5 +1,11 @@
 import { Button } from '@/components/ui/button';
-import React, { useCallback, useContext } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  useEffect,
+} from 'react';
 import { useSearchHistory } from '../../context/useSearchHistory';
 import Link from 'next/link';
 import PerpsIcon from '@/components/PerpsIcon';
@@ -16,6 +22,29 @@ const SearchHistory = () => {
   const { history, clearHistory } = useSearchHistory();
   const { onClose } = useContext(SearchContext);
   const t = useTranslations();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [showFade, setShowFade] = useState(false);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const checkFade = () => {
+      const hasMoreToScroll =
+        container.scrollLeft + container.clientWidth <
+        container.scrollWidth - 2;
+      setShowFade(hasMoreToScroll);
+    };
+
+    checkFade();
+    container.addEventListener('scroll', checkFade);
+    window.addEventListener('resize', checkFade);
+    return () => {
+      container.removeEventListener('scroll', checkFade);
+      window.removeEventListener('resize', checkFade);
+    };
+  }, [history]);
+
   const renderAvatar = useCallback((item: SearchHistoryItem) => {
     if (item.perpsIconName) {
       return (
@@ -56,7 +85,10 @@ const SearchHistory = () => {
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-2 px-4 pt-1 pb-2">
           <div className="relative min-w-0 flex-1">
-            <div className="hide-scrollbar flex gap-2 overflow-x-auto pr-2">
+            <div
+              ref={scrollContainerRef}
+              className="hide-scrollbar flex gap-2 overflow-x-auto pr-2"
+            >
               {history
                 .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
                 .map((item, index) => (
@@ -82,7 +114,9 @@ const SearchHistory = () => {
                   </Link>
                 ))}
             </div>
-            <div className="pointer-events-none absolute top-0 right-0 h-full w-16 bg-gradient-to-l from-[#1a1a1a] to-transparent" />
+            <div
+              className={`pointer-events-none absolute top-0 right-0 h-full w-16 bg-gradient-to-l from-[#1a1a1a] to-transparent transition-opacity duration-125 ${showFade ? 'opacity-100' : 'opacity-0'}`}
+            />
           </div>
           <Button
             variant="blue"
