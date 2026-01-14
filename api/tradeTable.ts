@@ -308,19 +308,6 @@ export interface Holder {
   remainingPercentage: number;
   pnlUsd: number;
 }
-export interface HolderData {
-  totalHolders: number;
-  holders: Holder[];
-}
-export function fetchHolders(params: { token_address: string }) {
-  return request.get<HolderData>(`/api/token/holders/${params.token_address}`);
-}
-
-export function fetchTopTraders(params: { token_address: string }) {
-  return request.get<Holder[]>(
-    `/api/token/top-traders/${params.token_address}`,
-  );
-}
 
 export interface PerpsLeaderboard {
   account_value: number;

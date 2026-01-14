@@ -1,16 +1,12 @@
 import { isSearchOpenAtom } from '@/components/Search';
 import { MarketSkeleton } from '@/components/Skeleton/MarketSkeleton';
 import SpotTokenCard from '@/components/SpotTokenCard';
-import {
-  useSelectedPool,
-  useSpotMetaData,
-} from '@/components/TradingPage/store/spot';
+import { useSpotMetaData } from '@/components/TradingPage/store/spot';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSetAtom } from 'jotai';
 
 const TokenCard = () => {
-  const { spotMetaData, selectedPoolData } = useSpotMetaData();
-  const { selectedPool } = useSelectedPool();
+  const { spotMetaData } = useSpotMetaData();
   const isMobile = useIsMobile();
   const setIsSearchOpen = useSetAtom(isSearchOpenAtom);
 
@@ -43,7 +39,6 @@ const TokenCard = () => {
       chain={spotMetaData.chain}
       showStarIcon={true}
       showCopyIcon={false}
-      poolAddress={selectedPool ? selectedPoolData?.address : undefined}
       infoLayout={isMobile ? 'verticalTokenPage' : 'horizontal'}
       showSocial={false}
       onClick={() => setIsSearchOpen(true)}

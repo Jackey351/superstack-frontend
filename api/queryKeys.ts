@@ -30,9 +30,7 @@ import { PointsQueryParams } from './referral';
 import { fetchSettings } from './settings';
 import {
   fetchDepthData,
-  fetchMemeTokenScanInfo,
   fetchTokenPrice as fetchSpotTokenPrice,
-  fetchTokenHolders,
   fetchTokenMetadata,
   fetchTokenPnLShareInfo,
   fetchTradeAverageLine,
@@ -96,8 +94,6 @@ declare module '@tanstack/react-query' {
       | ['hype-balance', string]
       | ['solana-token-accounts', string | undefined | null]
       | ['token-metadata', Parameters<typeof fetchTokenMetadata>[0]]
-      | ['token-holders', Parameters<typeof fetchTokenHolders>[0]]
-      | ['meme-token-scan-info', Parameters<typeof fetchMemeTokenScanInfo>[0]]
       | ['positions', Parameters<typeof fetchPositions>[0]]
       | ['spot-order-history', Parameters<typeof fetchOrderHistory>[0]]
       | ['spot-trade-history', Parameters<typeof fetchTradeHistory>[0]]

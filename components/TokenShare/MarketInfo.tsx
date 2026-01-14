@@ -22,9 +22,6 @@ const MarketInfo: FC<{ tradeType: TradeType }> = ({ tradeType }) => {
                 amount: selectedPoolData?.priceUsd ?? 0,
                 decimalsCount: 4,
               }),
-            // numeral(selectedPoolData?.priceUsd)
-            //   .format('0.0000a')
-            //   .toUpperCase(),
           },
           {
             label: t('24H Vol'),
@@ -51,12 +48,6 @@ const MarketInfo: FC<{ tradeType: TradeType }> = ({ tradeType }) => {
                 amount: selectedPoolData?.marketCapUsd ?? 0,
               }),
           },
-          // {
-          //   label: t('FDV'),
-          //   value:
-          //     '$' +
-          //     numeral(selectedPoolData?.fdvUsd).format('0.00a').toUpperCase(),
-          // },
         ]
       : [
           {

@@ -76,35 +76,6 @@ export function fetchTokenMetadata({
   });
 }
 
-export interface TokenHolders {
-  totalHolders: number;
-}
-
-export function fetchTokenHolders(tokenMint: string) {
-  return request.get<TokenHolders>(
-    `https://api.rugcheck.xyz/v1/tokens/${tokenMint}/report`,
-  );
-}
-
-export interface MemeTokenScanInfo {
-  tokenMint: string;
-  holders: number;
-  insiders: number;
-  snipers: number;
-  bot: number;
-  devHolding: number;
-  top10Holding: number;
-  insiderHolding: number;
-  sniperHolding: number;
-  isFreezable: boolean;
-  isMintable: boolean;
-  isMutable: boolean;
-  lpBurned: number;
-}
-export function fetchMemeTokenScanInfo(tokenMint: string) {
-  return request.get<MemeTokenScanInfo>(`/api/token/meme-scan/${tokenMint}`);
-}
-
 interface Price {
   delta: number;
   usd_price: number;
