@@ -10,8 +10,16 @@ export function getWsTransport() {
     wsTransport?.socket.reconnectAbortController.signal.aborted
   ) {
     console.log('creating new ws transport');
+    const baseUrl = process.env.NEXT_PUBLIC_WS_API_BASE_URL!;
+    const token =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('embedded_wallet_access_token')
+        : null;
+    const url = token
+      ? `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}token=${token}`
+      : baseUrl;
     wsTransport = new WebSocketTransport({
-      url: process.env.NEXT_PUBLIC_WS_API_BASE_URL!,
+      url,
     });
   }
   return wsTransport;
