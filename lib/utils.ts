@@ -461,3 +461,13 @@ export const hexToRgba = (hex: string, alpha: number) => {
   const { r, g, b } = hexToRgb(hex);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
+
+const COLLATERAL_SYMBOL_DISPLAY_NAME: Record<string, string> = {
+  UBTC: 'BTC',
+  UETH: 'ETH',
+  USOL: 'SOL',
+};
+
+export const getCollateralDisplaySymbol = (symbol: string) => {
+  return COLLATERAL_SYMBOL_DISPLAY_NAME[symbol] ?? symbol;
+};

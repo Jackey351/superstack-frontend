@@ -193,7 +193,6 @@ const Home = () => {
     return map;
   }, [assetsData]);
 
-  // const creditTokenList = useCollateralTokenList();
   const lighterState = useLighter();
 
   const accountInfo = getAccountInfo();
@@ -433,24 +432,6 @@ const Home = () => {
               </div>
             </div>
           )}
-          {/* {creditTokenList.length > 0 && (
-            <div className="mt-4 mb-2 w-full">
-              <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
-                <span>{t('Credit')}</span>
-                <CreditStatus />
-              </div>
-              <div className="flex flex-col items-center gap-0">
-                {creditTokenList.map((item) => (
-                  <TokenCard
-                    key={item.id}
-                    token={item}
-                    dayChange={item?.dayChange}
-                    onClick={() => handleCreditPositionClick()}
-                  />
-                ))}
-              </div>
-            </div>
-          )} */}
           <VaultList />
           {!IS_PROD_ENV && <LighterPoints />}
         </div>

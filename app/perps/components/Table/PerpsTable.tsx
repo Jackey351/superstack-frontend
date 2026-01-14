@@ -40,7 +40,7 @@ export const PerpsTable = ({
   const { perpsData, perpsLoading } = usePerpsTableData({
     category,
     timeframe,
-    refetchInterval: 1000 * 5,
+    refetchInterval: 1000 * 20,
     initialData,
     filterPerps: filter,
     exchange: selectedChain,

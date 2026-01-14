@@ -152,6 +152,8 @@ export interface ActivityItem {
     address?: string;
     amount?: string;
     symbol?: string;
+
+    debt_after?: string;
   };
 }
 export function fetchActivity(params: {

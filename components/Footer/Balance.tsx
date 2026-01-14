@@ -13,7 +13,6 @@ import {
   // creditPositionsAtom,
   totalAccountValueAtom,
 } from '../ActiveWallet/atoms';
-// import { CreditStatusIcon } from '../ActiveWallet/routes/Home/CreditStatus';
 import Tooltip from '../Tooltip';
 import CrossMarginStatus from './CrossMarginStatus';
 

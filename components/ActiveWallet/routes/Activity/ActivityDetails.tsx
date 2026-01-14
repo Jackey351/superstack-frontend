@@ -591,18 +591,23 @@ const ActivityDetails = () => {
                 }).format(new Date(activity.timestamp * 1000))}
               </span>
             </div>
-            {/* {['borrow'].includes(activity.activity_type) && (
+            {['borrow', 'repay', 'liquidate'].includes(
+              activity.activity_type,
+            ) && (
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-500">{t('LTV')}</span>
+                <span className="text-sm text-slate-500">
+                  {activity.activity_type === 'borrow'
+                    ? t('Total Debt')
+                    : t('Remaning Debt')}
+                </span>
                 <span className="text-sm text-slate-50">
-                  {numbro(activity.metadata?.current_ltv ?? 0).format({
-                    mantissa: 2,
-                    thousandSeparated: true,
-                    output: 'percent',
-                  })}
+                  {new Intl.NumberFormat('en-US', {
+                    maximumFractionDigits: 8,
+                  }).format(Number(activity.metadata?.debt_after ?? 0))}{' '}
+                  {activity.metadata?.symbol}
                 </span>
               </div>
-            )} */}
+            )}
             {/* {['add_margin'].includes(activity.activity_type) && (
               <>
                 <div className="flex items-center justify-between">

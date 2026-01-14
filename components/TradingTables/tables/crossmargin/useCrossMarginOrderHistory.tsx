@@ -1,14 +1,14 @@
+import { OperationHistoryResponse } from '@/api/crossMargin';
 import { useQueryOperationHistory } from '@/app/margin/hooks/useQueryOperationHistory';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
-import numbro from 'numbro';
-import { OperationHistoryResponse } from '@/api/crossMargin';
+import { getCollateralDisplaySymbol } from '@/lib/utils';
 
 type TableRow = OperationHistoryResponse['data'][number];
 
-export function useCreditOrderHistory() {
+export function useCrossMarginOrderHistory() {
   const t = useTranslations();
   const { data, isLoading } = useQueryOperationHistory();
 
@@ -37,10 +37,10 @@ export function useCreditOrderHistory() {
         cell: (row: TableRow) => {
           return (
             <span>
-              {numbro(row.amount).format({
-                thousandSeparated: true,
-              })}{' '}
-              {row.symbol}
+              {new Intl.NumberFormat('en-US', {
+                maximumFractionDigits: 8,
+              }).format(Number(row.amount))}{' '}
+              {getCollateralDisplaySymbol(row.symbol)}
             </span>
           );
         },
