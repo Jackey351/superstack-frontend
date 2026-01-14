@@ -72,7 +72,7 @@ const FilterContent: FC<{
                 </span>
               )}
               <DrawerClose asChild>
-                <X className="ml-auto size-4 cursor-pointer text-white/50" />
+                <X className="ml-auto size-4 cursor-pointer text-slate-500" />
               </DrawerClose>
             </div>
           </DrawerTitle>

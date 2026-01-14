@@ -172,7 +172,7 @@ const OrderButton: FC<{
           onClick={handleClick}
           variant="default"
           className={cn(
-            'h-12 w-full py-0 text-base font-medium text-white md:h-9 md:text-sm',
+            'h-12 w-full py-0 text-base font-medium text-slate-50 md:h-9 md:text-sm',
             className,
           )}
         >

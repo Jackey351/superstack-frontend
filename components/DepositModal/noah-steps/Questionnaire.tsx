@@ -71,7 +71,7 @@ export default function Questionnaire() {
           value={formData.country}
           onValueChange={(value) => handleInputChange('country', value)}
         >
-          <SelectTrigger className="bg-dark-800 border-dark-700 h-12 w-full text-white">
+          <SelectTrigger className="bg-dark-800 border-dark-700 h-12 w-full text-slate-50">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="bg-dark-800 border-dark-700">
@@ -98,7 +98,7 @@ export default function Questionnaire() {
               className={`flex h-12 items-center rounded-lg border px-4 text-left transition-colors ${
                 formData.incomeSource === option.value
                   ? 'border-brand-primary bg-brand-primary/20 text-brand-primary-hover'
-                  : 'bg-dark-800 border-dark-700 hover:bg-dark-700 text-white'
+                  : 'bg-dark-800 border-dark-700 hover:bg-dark-700 text-slate-50'
               }`}
               onClick={() => handleInputChange('incomeSource', option.value)}
             >
@@ -122,7 +122,7 @@ export default function Questionnaire() {
               className={`flex h-12 items-center rounded-lg border px-4 text-left transition-colors ${
                 formData.employmentStatus === option.value
                   ? 'border-brand-primary bg-brand-primary/20 text-brand-primary-hover'
-                  : 'bg-dark-800 border-dark-700 hover:bg-dark-700 text-white'
+                  : 'bg-dark-800 border-dark-700 hover:bg-dark-700 text-slate-50'
               }`}
               onClick={() =>
                 handleInputChange('employmentStatus', option.value)

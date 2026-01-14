@@ -117,7 +117,7 @@ const ActivityDetails = () => {
   const toAddressName = getAddressName(activity.to_address ?? '');
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-sm px-[14px] py-[23px] text-white">
+    <div className="mx-auto min-h-screen w-full max-w-sm px-[14px] py-[23px] text-slate-50">
       <div className="flex justify-between">
         <div className="cursor-pointer p-1" onClick={() => navigate(-1)}>
           <ArrowBackIcon />
@@ -279,7 +279,7 @@ const ActivityDetails = () => {
                 </div>
               ) : activity.activity_type === 'send' ||
                 activity.category === 'withdraw' ? (
-                <div className="text-white">
+                <div className="text-slate-50">
                   -
                   {formatNumber({
                     amount:
@@ -496,7 +496,7 @@ const ActivityDetails = () => {
                   {activity.base_mint}
                 </div>
               ) : activity.category === 'transfer' ? (
-                <div className="flex items-center justify-center gap-2 text-white">
+                <div className="flex items-center justify-center gap-2 text-slate-50">
                   {formatNumber({
                     amount:
                       numeral(activity.token_ui_amount ?? 0)
@@ -591,18 +591,23 @@ const ActivityDetails = () => {
                 }).format(new Date(activity.timestamp * 1000))}
               </span>
             </div>
-            {/* {['borrow'].includes(activity.activity_type) && (
+            {['borrow', 'repay', 'liquidate'].includes(
+              activity.activity_type,
+            ) && (
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-500">{t('LTV')}</span>
+                <span className="text-sm text-slate-500">
+                  {activity.activity_type === 'borrow'
+                    ? t('Total Debt')
+                    : t('Remaning Debt')}
+                </span>
                 <span className="text-sm text-slate-50">
-                  {numbro(activity.metadata?.current_ltv ?? 0).format({
-                    mantissa: 2,
-                    thousandSeparated: true,
-                    output: 'percent',
-                  })}
+                  {new Intl.NumberFormat('en-US', {
+                    maximumFractionDigits: 8,
+                  }).format(Number(activity.metadata?.debt_after ?? 0))}{' '}
+                  {activity.metadata?.symbol}
                 </span>
               </div>
-            )} */}
+            )}
             {/* {['add_margin'].includes(activity.activity_type) && (
               <>
                 <div className="flex items-center justify-between">
@@ -1343,7 +1348,7 @@ const ActivityDetails = () => {
               >
                 <Button
                   variant="secondary"
-                  className="flex cursor-pointer items-center gap-1.5 rounded-[100px] border px-4! py-2 text-sm text-white"
+                  className="flex cursor-pointer items-center gap-1.5 rounded-[100px] border px-4! py-2 text-sm text-slate-50"
                 >
                   {t('View Transaction')}
                   <ExternalLinkIcon className="size-3" />

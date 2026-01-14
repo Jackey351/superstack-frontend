@@ -10,7 +10,7 @@ const AnnouncementDetailDialog = () => {
   return (
     <Dialog open={isOpen} onOpenChange={() => handleClose()}>
       <DialogContent
-        className="flex h-[582px] w-120 flex-col gap-0 overflow-auto rounded-xl border-white/5 bg-white/5 p-0 px-6 py-6 backdrop-blur-[50px]"
+        className="flex h-[582px] w-120 flex-col gap-0 overflow-auto rounded-xl border-white/5 bg-white/2 p-0 px-6 py-6 backdrop-blur-[50px]"
         overlayclassname="bg-black/25 backdrop-blur-[2px]"
         closeclassname="top-7 right-6"
       >
@@ -32,7 +32,7 @@ const AnnouncementDetailDialog = () => {
                   'rounded-md px-3 py-2 text-xs',
                   index === 0
                     ? 'bg-brand-primary/75 hover:bg-brand-primary/90'
-                    : 'bg-white-300 border-white-100 hover:border-white-100 border text-white transition-all duration-200 hover:bg-white/8',
+                    : 'bg-white-300 border-white-100 hover:border-white-100 border text-slate-50 transition-all duration-200 hover:bg-white/8',
                 )}
               >
                 {button.title}

@@ -206,7 +206,7 @@ export default function ExportPrivateKeyModal({
                 </div>
 
                 <div className="mt-3 flex items-center gap-4 rounded-lg bg-black/40 px-5 py-4">
-                  <div className="flex-1 text-sm break-all text-white">
+                  <div className="flex-1 text-sm break-all text-slate-50">
                     {item.privateKey}
                   </div>
                   <CopyIcon

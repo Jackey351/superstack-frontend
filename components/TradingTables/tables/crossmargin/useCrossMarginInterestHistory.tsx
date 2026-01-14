@@ -1,10 +1,9 @@
+import { InterestHistoryResponse } from '@/api/crossMargin';
 import { useQueryInterestHistory } from '@/app/margin/hooks/useQueryInterestHistory';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { BasicTextHeader } from '../../cells/BasicText';
 import { DateTimeCell } from '../../cells/DateTime';
-import numbro from 'numbro';
-import { InterestHistoryResponse } from '@/api/crossMargin';
 import { TokenNameCell } from '../../cells/TokenName';
 
 type TableRow = InterestHistoryResponse['data'][number];
@@ -40,9 +39,9 @@ export function useCrossMarginInterestHistory() {
         cell: (row: TableRow) => {
           return (
             <span>
-              {numbro(row.amount).format({
-                thousandSeparated: true,
-              })}{' '}
+              {new Intl.NumberFormat('en-US', {
+                maximumFractionDigits: 8,
+              }).format(Number(row.amount))}{' '}
               {row.symbol}
             </span>
           );

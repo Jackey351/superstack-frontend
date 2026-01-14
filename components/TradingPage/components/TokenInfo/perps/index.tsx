@@ -46,6 +46,7 @@ const PerpsTokenInfo = () => {
         {universe?.name && universe.maxLeverage !== undefined ? (
           <div>
             <PerpsTokenCard
+              showDropdownIcon={true}
               name={universe.name}
               displaySymbol={universe.displaySymbol}
               maxLeverage={universe.maxLeverage}

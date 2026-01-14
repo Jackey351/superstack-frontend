@@ -43,7 +43,7 @@ export const CategorySelector = ({
     >
       <SelectTrigger
         className={cn(
-          'bg-white-200 border-white-200 data-[state=open]:bg-white-300 focus-visible:bg-white-300 !h-8 rounded-lg outline-none hover:bg-white/8 focus:ring-0 focus-visible:ring-0',
+          'bg-white-300 border-white-200 data-[state=open]:bg-white-300 focus-visible:bg-white-300 !h-8 rounded-lg outline-none hover:bg-white/8 focus:ring-0 focus-visible:ring-0',
           className,
         )}
       >

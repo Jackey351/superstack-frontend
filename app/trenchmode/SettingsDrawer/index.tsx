@@ -50,7 +50,7 @@ const SettingsDrawer = ({ className }: Props) => {
                 <Settings className="size-4 flex-shrink-0" />
                 <span className="mt-0.5 font-medium">Settings</span>
                 <DrawerClose asChild>
-                  <X className="ml-auto size-4 cursor-pointer text-white/50" />
+                  <X className="ml-auto size-4 cursor-pointer text-slate-500" />
                 </DrawerClose>
               </div>
             </DrawerTitle>

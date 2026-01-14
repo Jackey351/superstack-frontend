@@ -49,7 +49,7 @@ export const SpotTable = ({
       {
         offset: offset,
         initialData,
-        refetchInterval: 5 * 1000,
+        refetchInterval: 20 * 1000,
       },
     );
   const { columns } = useSpotTableColumns({

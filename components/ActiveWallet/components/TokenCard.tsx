@@ -1,6 +1,5 @@
 import Tooltip from '@/components/Tooltip';
 import { cn } from '@/lib/utils';
-import numbro from 'numbro';
 import { FC, ReactNode } from 'react';
 import { AccountTokenChain } from '../context/useAccountTokenList';
 import TokenIcon from './TokenIcon';
@@ -68,15 +67,18 @@ const TokenCard: FC<{
             {token.displaySymbol || token.name}
           </div>
           <span className="overflow-hidden text-sm text-ellipsis whitespace-nowrap text-slate-500">
-            {numbro(
-              forWithdraw && token.withdrawable
-                ? token.withdrawable
-                : token.displayAmount,
-            ).format({
-              trimMantissa: true,
-              thousandSeparated: true,
-            })}{' '}
-            {token.displaySymbol || token.symbol}
+            <DisplayNumber
+              amount={
+                forWithdraw && token.withdrawable
+                  ? token.withdrawable
+                  : (token.displayAmount ?? 0)
+              }
+              className={cn(
+                'flex w-full items-center gap-1 text-right text-xs',
+                'justify-start',
+              )}
+              suffix={` ${token.displaySymbol || token.symbol}`}
+            />
           </span>
         </div>
       </div>

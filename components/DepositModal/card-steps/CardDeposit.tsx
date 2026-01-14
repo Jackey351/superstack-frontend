@@ -417,7 +417,7 @@ const CardDeposit: FC = () => {
           </div>
           <div className="border-white-100 flex h-12 items-center gap-3 rounded-lg border bg-black/40 p-3">
             <div className="flex-1">
-              <span className="flex items-center gap-1 gap-2 text-sm text-white">
+              <span className="flex items-center gap-1 gap-2 text-sm text-slate-50">
                 <WalletAvatar className="size-5" />
                 {formatAddress(
                   targetChain === ChainType.HYPERCORE ||
@@ -442,9 +442,9 @@ const CardDeposit: FC = () => {
               ? Number(depositAmount) < 20 || Number(depositAmount) > 30000
               : true
         }
-        className="bg-brand-primary/80 hover:bg-brand-primary flex h-10 w-full items-center rounded-full text-white disabled:opacity-50"
+        className="bg-brand-primary/80 hover:bg-brand-primary flex h-10 w-full items-center rounded-full text-slate-50 disabled:opacity-50"
       >
-        {isLoading && <Loader2 className="size-4 animate-spin text-white" />}
+        {isLoading && <Loader2 className="size-4 animate-spin text-slate-50" />}
         {t(
           Number(depositAmount) > 0 && Number(depositAmount) < 20
             ? 'Amount too small'

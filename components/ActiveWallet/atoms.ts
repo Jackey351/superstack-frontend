@@ -218,26 +218,6 @@ export const creditAccountValueAtom = atom((get) => {
 
   if (positions.positions.length === 0) return 0;
 
-  // const borrowedAmount = positions.positions.reduce(
-  //   (r, c) => r + Number(c.borrowed_amount),
-  //   0,
-  // );
-
-  // const collateralAmount = positions.positions.reduce(
-  //   (r, c) =>
-  //     r + Number(c.collateral_assets[CollateralAsset.HypercoreSpotBTC].amount),
-  //   0,
-  // );
-
-  // const interestAmount = positions.positions.reduce(
-  //   (r, c) => r + Number(c.interest_cost),
-  //   0,
-  // );
-
-  // return (
-  //   collateralAmount * Number(btcAsset.midPx) -
-  //   (interestAmount + borrowedAmount)
-  // );
   return 0;
 });
 

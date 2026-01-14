@@ -11,6 +11,7 @@ const PerpsTokenCard: FC<{
   classname?: string;
   imageUrl?: string;
   showAddToWatchlist?: boolean;
+  showDropdownIcon?: boolean;
 }> = ({
   name,
   displaySymbol,
@@ -21,6 +22,7 @@ const PerpsTokenCard: FC<{
   classname,
   imageUrl,
   showAddToWatchlist = true,
+  showDropdownIcon = false,
 }) => {
   return (
     <div
@@ -35,6 +37,7 @@ const PerpsTokenCard: FC<{
         maxLeverage={maxLeverage}
         marketName={marketName}
         imageUrl={imageUrl}
+        showDropdownIcon={showDropdownIcon}
       />
     </div>
   );

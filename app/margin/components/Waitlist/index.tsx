@@ -306,7 +306,7 @@ export default function Waitlist() {
                         }
                         className="checked:border-brand-primary checked:bg-brand-primary size-3 appearance-none rounded-full border border-white/20"
                       />
-                      <span className="text-base text-white">{label}</span>
+                      <span className="text-base text-slate-50">{label}</span>
                     </label>
                   ))}
                 </div>
@@ -340,7 +340,7 @@ export default function Waitlist() {
                           }
                           className="checked:border-brand-primary checked:bg-brand-primary size-3 appearance-none rounded-full border border-white/20"
                         />
-                        <span className="text-base text-white">{label}</span>
+                        <span className="text-base text-slate-50">{label}</span>
                       </label>
                     ),
                   )}
@@ -458,7 +458,7 @@ export default function Waitlist() {
               >
                 <IconCelebration />
                 <div className="pt-4">
-                  <h3 className="text-lg text-white">
+                  <h3 className="text-lg text-slate-50">
                     {t('You’re on the waitlist!')}
                   </h3>
                   <p className="mt-1 text-sm text-slate-400">
@@ -521,7 +521,7 @@ export default function Waitlist() {
                       ) : (
                         <CopyIcon
                           value={`${referralUrlPrefix}${referralUrlSuffix}`}
-                          className="text-white [&_svg]:size-[18px]"
+                          className="text-slate-50 [&_svg]:size-[18px]"
                         />
                       )}
                     </div>

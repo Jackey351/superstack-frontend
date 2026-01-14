@@ -123,7 +123,7 @@ const PerpsIcon: FC<{
           src={imgUrl}
           alt={coin}
           fill
-          className={cn(className, whiteIcons.includes(coin) && 'bg-white')}
+          className={cn(className, whiteIcons.includes(coin) && 'bg-[#FFFFFF]')}
           style={{ aspectRatio: '1/1' }}
         />
       )}
