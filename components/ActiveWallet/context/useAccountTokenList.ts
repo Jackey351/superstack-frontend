@@ -254,7 +254,7 @@ export function useAccountTokenList() {
     return list.sort(
       (a, b) =>
         Number(b.amountUSD) - Number(a.amountUSD) ||
-        a.name.localeCompare(b.name),
+        (a?.name?.localeCompare?.(b?.name ?? '') ?? 0),
     );
   }, [
     hypercoreSpotBalances,
