@@ -123,7 +123,7 @@ const AnnouncementNotification = () => {
           <div
             className="rounded-[100px] px-2 py-1 text-xs text-slate-50"
             style={{
-              color: announcement.tag.color,
+              color: `#${announcement.tag.color}`,
               background: hexToRgba(announcement.tag.color, 0.1),
             }}
           >
