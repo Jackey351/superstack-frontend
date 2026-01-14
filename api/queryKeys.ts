@@ -15,7 +15,6 @@ import {
   fetchSpotsTrendData,
   searchSpotsData,
 } from './markets';
-import { batchFetchTokenMetadata } from './metadata';
 import type {
   fetchPerps,
   fetchTokenPrice as fetchPerpsTokenPrice,
@@ -96,7 +95,6 @@ declare module '@tanstack/react-query' {
       | ['sol-price']
       | ['hype-balance', string]
       | ['solana-token-accounts', string | undefined | null]
-      | ['token-metadata-list', Parameters<typeof batchFetchTokenMetadata>[0]]
       | ['token-metadata', Parameters<typeof fetchTokenMetadata>[0]]
       | ['token-holders', Parameters<typeof fetchTokenHolders>[0]]
       | ['meme-token-scan-info', Parameters<typeof fetchMemeTokenScanInfo>[0]]
