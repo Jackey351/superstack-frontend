@@ -41,22 +41,54 @@ export function usePerpsPositionDataSource({
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
   const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
 
+  // The Hyperliquidity Provider (HLP) vault currently requires the use of webdata2 data.
+  const assetPositions = useMemo(() => {
+    if (
+      !hyperliquidUserData?.clearinghouseState?.assetPositions ||
+      hyperliquidUserData?.clearinghouseState?.assetPositions.length === 0
+    ) {
+      if (
+        hyperliquidUserData?.webdata2?.clearinghouseState?.assetPositions
+          .length > 0
+      ) {
+        return hyperliquidUserData?.webdata2?.clearinghouseState.assetPositions;
+      }
+    }
+    return hyperliquidUserData?.clearinghouseState?.assetPositions;
+  }, [hyperliquidUserData]);
+
+  const openOrders = useMemo(() => {
+    if (
+      !hyperliquidUserData?.openOrders ||
+      hyperliquidUserData.openOrders.length === 0
+    ) {
+      if (
+        hyperliquidUserData?.webdata2?.openOrders &&
+        hyperliquidUserData?.webdata2?.openOrders.length > 0
+      ) {
+        return hyperliquidUserData?.webdata2.openOrders;
+      }
+    }
+    return hyperliquidUserData?.openOrders;
+  }, [
+    hyperliquidUserData?.openOrders,
+    hyperliquidUserData?.webdata2?.openOrders,
+  ]);
+
   useEffect(() => {
     setPerpsPositionsData((prev) => {
-      if (
-        isEqual(prev, hyperliquidUserData?.clearinghouseState?.assetPositions)
-      ) {
+      if (isEqual(prev, assetPositions)) {
         return prev;
       }
-      return hyperliquidUserData?.clearinghouseState?.assetPositions ?? [];
+      return assetPositions ?? [];
     });
     setPerpsOpenOrdersData((prev) => {
-      const perpsOpenOrders = hyperliquidUserData?.openOrders?.filter(
+      const perpsOpenOrders = openOrders?.filter(
         (i: FrontendOpenOrdersResponse[number]) => {
           const tokenInfo = getHyperliquidCoinInfo({
             symbol: i.coin,
             chain: TokenChain.HyperPerps,
-            perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
+            perpsPositions: assetPositions,
             perpsMarketDataList: perpsMarketData,
             hyperCoreMarketData,
             activeAssetData: undefined,
@@ -69,7 +101,7 @@ export function usePerpsPositionDataSource({
       }
       return perpsOpenOrders ?? [];
     });
-  }, [hyperliquidUserData, perpsMarketData, hyperCoreMarketData]);
+  }, [assetPositions, perpsMarketData, hyperCoreMarketData, openOrders]);
 
   return useMemo(() => {
     const positionData: PositionItem[] = [];

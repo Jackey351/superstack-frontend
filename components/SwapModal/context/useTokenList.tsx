@@ -24,6 +24,7 @@ export interface TransferableToken {
   decimals: number;
   hyperliquidSystemAddress: string;
   hyperliquidCoinIndex: number;
+  universeName?: string;
 }
 
 export function useTokenList({
@@ -166,6 +167,7 @@ export function useTokenList({
         decimals: tokenInfo.hyperliquidWeiDecimals,
         hyperliquidSystemAddress: `${tokenInfo.symbol}:${tokenInfo.address}`,
         hyperliquidCoinIndex: tokenInfo.hyperliquidCoinIndex,
+        universeName: tokenInfo.universeName,
       });
     }
     if (fromChain === TokenChain.HyperPerps) {

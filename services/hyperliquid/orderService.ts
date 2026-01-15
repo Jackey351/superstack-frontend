@@ -1,4 +1,7 @@
-import { requestSignCrossMarginHyperliquidTransaction } from '@/api/crossMargin';
+import {
+  fetchHyperliquidWithdrawAllowance,
+  requestSignCrossMarginHyperliquidTransaction,
+} from '@/api/crossMargin';
 import { requestPostHyperliquidTransaction } from '@/api/signV2';
 import {
   OrderParameters,
@@ -21,7 +24,8 @@ import {
   TwapCancelParameters,
   Withdraw3Parameters,
 } from '@nktkas/hyperliquid';
-import { ExchangeResponse, WalletClient } from 'superstack-wallet-sdk';
+import { ExchangeResponse, Network, WalletClient } from 'superstack-wallet-sdk';
+import BigNumber from 'bignumber.js';
 
 export class OrderService {
   private isMainnet: boolean;
@@ -290,12 +294,19 @@ export class OrderService {
   }
 
   async sendAsset(
-    args: SendAssetParameters,
+    args: SendAssetParameters & { asset: string },
     options: { walletAddress: string },
   ) {
     if (!this.wallet) {
       return;
     }
+
+    await this.checkHyperliquidWithdrawAllowance({
+      asset: args.asset,
+      amount: args.amount,
+      isSpot: args.sourceDex === 'spot',
+    });
+
     const payload = {
       action: {
         ...args,
@@ -420,10 +431,20 @@ export class OrderService {
     return res;
   }
 
-  async spotSend(args: SpotSendParameters, options: { walletAddress: string }) {
+  async spotSend(
+    args: SpotSendParameters & { asset: string },
+    options: { walletAddress: string },
+  ) {
     if (!this.wallet) {
       return;
     }
+
+    await this.checkHyperliquidWithdrawAllowance({
+      asset: args.asset,
+      amount: args.amount,
+      isSpot: true,
+    });
+
     const payload = {
       action: { ...args, type: 'spotSend' },
       userId: this.wallet.walletInfo?.id,
@@ -499,6 +520,13 @@ export class OrderService {
     if (!this.wallet) {
       return;
     }
+
+    await this.checkHyperliquidWithdrawAllowance({
+      asset: 'USDC',
+      amount: args.amount,
+      isSpot: false,
+    });
+
     const payload = {
       action: { ...args, type: 'usdSend' },
       userId: this.wallet.walletInfo?.id,
@@ -568,5 +596,36 @@ export class OrderService {
       signaturePayload.payload,
     );
     return res;
+  }
+
+  async checkHyperliquidWithdrawAllowance({
+    asset,
+    amount,
+    isSpot,
+  }: {
+    asset: string;
+    amount: string | number;
+    isSpot: boolean;
+  }) {
+    if (!this.wallet || !this.isUnifiedMode) {
+      return;
+    }
+
+    const allowanceRes = await fetchHyperliquidWithdrawAllowance({
+      userId: this.wallet.walletInfo?.id ?? '',
+      address:
+        this.wallet.walletInfo?.wallets.find(
+          (item) =>
+            item.network === Network.Ethereum &&
+            item.wallet_set === 'Main' &&
+            item.is_enabled,
+        )?.address ?? '',
+      asset,
+      is_spot: isSpot,
+    });
+
+    if (BigNumber(amount).isGreaterThan(allowanceRes?.allowance)) {
+      throw new Error('Exceed Maximum Limit');
+    }
   }
 }

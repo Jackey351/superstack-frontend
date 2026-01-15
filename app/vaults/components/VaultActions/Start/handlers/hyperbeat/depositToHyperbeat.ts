@@ -101,11 +101,11 @@ export async function depositToHyperbeat({
 
   const evmBalance = await getEvmBalance(selectedToken, walletAddress);
   const amountInNativeToSend = BigNumber(amountInNative).minus(evmBalance);
-
   if (amountInNativeToSend.isGreaterThan(0)) {
     try {
       const res = await hyperliquidService.orders?.sendAsset(
         {
+          asset: '0',
           amount: amountInNativeToSend.toString(),
           destination: getHyperEVMSystemAddress(selectedToken),
           token: `${selectedToken.symbol}:${selectedToken.hypercoreAddress}`,

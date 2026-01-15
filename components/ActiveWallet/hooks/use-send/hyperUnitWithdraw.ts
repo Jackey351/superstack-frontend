@@ -12,6 +12,7 @@ export async function hyperUnitWithdraw({
   toAddress,
   tokenSymbol,
   tokenAddress,
+  tokenAsset,
   payAmountInNative,
   walletAddress,
 }: {
@@ -19,6 +20,7 @@ export async function hyperUnitWithdraw({
   toAddress: string;
   tokenSymbol: string;
   tokenAddress: string;
+  tokenAsset: string;
   payAmountInNative: string;
   walletAddress: string;
 }) {
@@ -48,6 +50,7 @@ export async function hyperUnitWithdraw({
 
     const res = await hyperliquidService.orders?.spotSend(
       {
+        asset: tokenAsset,
         amount: payAmountInNative,
         destination: genAddress.address as Hex,
         token: `${tokenSymbol}:${tokenAddress as Hex}`,

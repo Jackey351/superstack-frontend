@@ -616,7 +616,7 @@ export function fetchHyperliquidTradeAllowance(params: {
   });
 }
 
-export function fetchHyperliquidSpotWithdrawAllowance(params: {
+export function fetchHyperliquidWithdrawAllowance(params: {
   userId: string;
   address: string;
   isSpot: boolean;

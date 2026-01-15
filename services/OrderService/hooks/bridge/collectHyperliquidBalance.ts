@@ -15,6 +15,7 @@ export async function collectHyperliquidBalance({
   if (direction === 'toPerps') {
     return hyperliquidService.orders?.sendAsset(
       {
+        asset: '0',
         destination: walletAddress,
         sourceDex: 'spot',
         destinationDex: '',
@@ -29,6 +30,7 @@ export async function collectHyperliquidBalance({
   } else {
     return hyperliquidService.orders?.sendAsset(
       {
+        asset: '0',
         destination: walletAddress,
         sourceDex: '',
         destinationDex: 'spot',

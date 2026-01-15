@@ -211,6 +211,7 @@ export const useDepositHyperEvmToken = () => {
               amount: payAmountInNative,
               destination: activeWalletAddress as Address,
               token: `${spotUSDC.symbol}:${spotUSDC.address as Address}`,
+              asset: '0',
             },
             {
               walletAddress: activeWalletAddress,
