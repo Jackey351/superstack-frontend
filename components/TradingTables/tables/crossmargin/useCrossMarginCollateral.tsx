@@ -20,6 +20,9 @@ const SYMBOL_TO_PAIR_NAME: Record<string, string> = {
   UETH: 'UETH_USDC',
   USOL: 'USOL_USDC',
   HYPE: 'HYPE_USDC',
+  USDE: 'USDE_USDC',
+  USDH: 'USDH_USDC',
+  USDT0: 'USDT0_USDC',
 };
 
 type CollateralRow =
@@ -90,7 +93,7 @@ export const useCrossMarginCollateral = () => {
             return (
               <Link
                 href={`/hypercore/${pairName}`}
-                className="inline-flex"
+                className="inline-flex w-full cursor-pointer"
                 onClick={(e) => e.stopPropagation()}
               >
                 {content}
