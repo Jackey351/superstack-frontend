@@ -621,7 +621,7 @@ export class OrderService {
             item.is_enabled,
         )?.address ?? '',
       asset,
-      is_spot: isSpot,
+      isSpot,
     });
 
     if (BigNumber(amount).isGreaterThan(allowanceRes?.allowance)) {

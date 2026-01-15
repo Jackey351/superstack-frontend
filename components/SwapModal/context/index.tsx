@@ -26,7 +26,7 @@ import { swapSchema, defaultValues } from './schema';
 import { z } from 'zod';
 import { AccountMode } from 'superstack-wallet-sdk';
 import { useQuery } from '@tanstack/react-query';
-import { fetchHyperliquidSpotWithdrawAllowance } from '@/api/crossMargin';
+import { fetchHyperliquidWithdrawAllowance } from '@/api/crossMargin';
 import { useCrossMargin } from '@/context/crossMargin';
 import BigNumber from 'bignumber.js';
 
@@ -165,7 +165,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
 
   const { data: hyperliquidSpotWithdrawAllowance } = useQuery({
     queryKey: [
-      'cross-margin-hyperliquid-spot-withdraw-allowance',
+      'cross-margin-hyperliquid-withdraw-allowance',
       {
         userId: wallet?.userId ?? '',
         address: wallet?.ethereumAddress ?? '',
@@ -176,7 +176,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
       },
     ],
     queryFn: ({ queryKey: [, params] }) =>
-      fetchHyperliquidSpotWithdrawAllowance(params),
+      fetchHyperliquidWithdrawAllowance(params),
     enabled:
       accountMode === AccountMode.Unified &&
       !!wallet?.userId &&

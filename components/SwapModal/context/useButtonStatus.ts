@@ -48,7 +48,7 @@ export function useButtonStatus({
         asset:
           selectedToken?.universeName?.replace('@', '') ??
           (selectedToken?.symbol === 'USDC' ? '0' : ''),
-        is_spot:
+        isSpot:
           selectedToken?.symbol === 'USDC'
             ? selectedToken.id === 'hyper-perps-usdc'
               ? false
