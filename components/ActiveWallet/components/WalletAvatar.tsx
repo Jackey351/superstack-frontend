@@ -5,12 +5,16 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { useActiveWallet } from '@/context/wallet';
 
-const WalletAvatar: FC<{ className?: string }> = ({ className }) => {
+const WalletAvatar: FC<{ className?: string; address?: string }> = ({
+  className,
+  address,
+}) => {
   const { wallet } = useActiveWallet();
+  const avatarAddress = address ?? wallet?.ethereumAddress;
 
   return (
     <Image
-      src={blo(wallet?.ethereumAddress as Address)}
+      src={blo(avatarAddress as Address)}
       alt="account"
       width={30}
       height={30}

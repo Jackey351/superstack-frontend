@@ -68,7 +68,12 @@ export function useAccountList({
         isSuperstackRootAccount: true,
         isSuperstackSubAccount: false,
         isHyperliquidSubAccount: false,
-        avatar: <WalletAvatar className="size-4 shrink-0 grow-0 basis-4" />,
+        avatar: (
+          <WalletAvatar
+            className="size-4 shrink-0 grow-0 basis-4"
+            address={rootAccount?.address}
+          />
+        ),
         supportedTokenSource: [
           HyperliquidPerpsTokenSource,
           HyperliquidSpotTokenSource,
@@ -92,7 +97,12 @@ export function useAccountList({
           isSuperstackRootAccount: false,
           isSuperstackSubAccount: true,
           isHyperliquidSubAccount: false,
-          avatar: <WalletAvatar className="size-4 shrink-0 grow-0 basis-4" />,
+          avatar: (
+            <WalletAvatar
+              className="size-4 shrink-0 grow-0 basis-4"
+              address={subAccount.address}
+            />
+          ),
           supportedTokenSource: [
             HyperliquidPerpsTokenSource,
             HyperliquidSpotTokenSource,
