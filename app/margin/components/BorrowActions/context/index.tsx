@@ -93,7 +93,7 @@ export const BorrowActionsProvider: FC<{
   });
 
   useEffect(() => {
-    const token = borrowableTokens.find((t) => t.isHyperPerpsUSDC);
+    const token = borrowableTokens.find((t) => t.isHyperSpotUSDC);
     if (token) {
       setSelectedBorrowTokenId((prev) => prev ?? token.id);
     }

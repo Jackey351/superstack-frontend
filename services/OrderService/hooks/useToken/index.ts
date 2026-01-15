@@ -11,11 +11,7 @@ import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperli
 import { initialOrderServiceContext } from '@/services/OrderService/context';
 import { createSolanaToken } from './createSolanaToken';
 import { createHyperEVMToken } from './createHyperEVMToken';
-import {
-  HyperPerpsTokenParams,
-  LighterPerpsTokenParams,
-  TokenParams,
-} from './types';
+import { HyperPerpsTokenParams, TokenParams } from './types';
 import { useMonitorActiveAssetData } from '../setup/useMonitorActiveAssetData';
 import { useBaseTokenList } from './baseToken';
 import { useLighter } from '@/services/lighter';
@@ -32,36 +28,7 @@ export function useToken(params: {
   const [receiveToken, setReceiveToken] = useState<TokenView>(
     initialOrderServiceContext.receiveToken,
   );
-  const baseTokenList = useBaseTokenList(
-    (() => {
-      if (
-        !('baseToken' in params.payToken) &&
-        [TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
-          params.payToken.chain,
-        )
-      ) {
-        return params.payToken as
-          | HyperPerpsTokenParams
-          | LighterPerpsTokenParams;
-      }
-      if (
-        !('baseToken' in params.receiveToken) &&
-        [TokenChain.HyperPerps, TokenChain.LighterPerps].includes(
-          params.receiveToken.chain,
-        )
-      ) {
-        return params.receiveToken as
-          | HyperPerpsTokenParams
-          | LighterPerpsTokenParams;
-      }
-      return {
-        symbol: '',
-        chain: TokenChain.Solana,
-      };
-    })(),
-
-    params.tradeSide,
-  );
+  const baseTokenList = useBaseTokenList(params);
 
   const { hyperliquidUserData } = useHyperliquidAccountInfo();
   const { hyperCoreMarketData, perpsMarketData: perpsMarketDataList } =

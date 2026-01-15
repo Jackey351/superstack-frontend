@@ -73,7 +73,6 @@ export function useButtonStatus() {
     )
   ) {
     disabled = true;
-    buttonText = t('order_type_unavailable_in_unified_mode');
   } else if (
     !isValidNumber(finalPayAmountInNative) ||
     !isValidNumber(receiveAmountInNative)

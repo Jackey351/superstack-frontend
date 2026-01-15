@@ -607,6 +607,8 @@ export function fetchHyperliquidTradeAllowance(params: {
   asset: string;
 }) {
   return request.post<{
+    asset: string;
+    /* in USDC Amount */
     allowance: number;
   }>(`${baseURL}/api/v1/trade_allowance`, {
     data: params,
@@ -617,9 +619,12 @@ export function fetchHyperliquidTradeAllowance(params: {
 export function fetchHyperliquidSpotWithdrawAllowance(params: {
   userId: string;
   address: string;
-  asset: number;
+  isSpot: boolean;
+  asset: string;
 }) {
   return request.post<{
+    asset: string;
+    /* in asset amount */
     allowance: number;
   }>(`${baseURL}/api/v1/withdraw_allowance`, {
     data: params,

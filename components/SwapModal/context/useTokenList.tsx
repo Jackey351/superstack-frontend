@@ -23,6 +23,7 @@ export interface TransferableToken {
   isLighterPerpsUSDC: boolean;
   decimals: number;
   hyperliquidSystemAddress: string;
+  hyperliquidCoinIndex: number;
 }
 
 export function useTokenList({
@@ -93,6 +94,7 @@ export function useTokenList({
       isLighterPerpsUSDC: false,
       decimals: 2,
       hyperliquidSystemAddress: HYPERLIQUID_SPOT_USDC_SYSTEM_ADDRESS,
+      hyperliquidCoinIndex: -1,
     };
     const hyperSpotUSDC: TransferableToken = {
       id: 'hyper-spot-usdc',
@@ -109,6 +111,7 @@ export function useTokenList({
       isLighterPerpsUSDC: false,
       decimals: 2,
       hyperliquidSystemAddress: HYPERLIQUID_SPOT_USDC_SYSTEM_ADDRESS,
+      hyperliquidCoinIndex: 0,
     };
     const hyperSpotTokens: TransferableToken[] = [];
     // const lighterPerpsUSDC: TransferableToken = {
@@ -162,6 +165,7 @@ export function useTokenList({
         isLighterPerpsUSDC: false,
         decimals: tokenInfo.hyperliquidWeiDecimals,
         hyperliquidSystemAddress: `${tokenInfo.symbol}:${tokenInfo.address}`,
+        hyperliquidCoinIndex: tokenInfo.hyperliquidCoinIndex,
       });
     }
     if (fromChain === TokenChain.HyperPerps) {

@@ -26,20 +26,20 @@ import { usePositions } from '@/hooks/use-positions';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { truthy } from '@/lib/utils';
+import { useHyperSpot } from './useHyperSpot';
+import { TokenParams } from '../types';
 
-export function useBaseTokenList(
-  token: {
-    symbol: string;
-    chain: TokenChain;
-  },
-  tradeSide: TradeSide,
-) {
+export function useBaseTokenList(params: {
+  payToken: TokenParams;
+  receiveToken: TokenParams;
+  tradeSide: TradeSide;
+}) {
   const { solToUsdc, hypeToUsdc } = useCoinPrice();
-  const { solBalance, hypeBalance, solanaUsdcBalance, hyperSpotBalance } =
-    useBalance();
+  const { solBalance, hypeBalance, solanaUsdcBalance } = useBalance();
   const { hypercorePositionsData } = usePositions();
-  const hyperPerps = useHyperPerps(token, tradeSide);
-  const lighterPerps = useLighterPerps(token, tradeSide);
+  const hyperPerps = useHyperPerps(params);
+  const hyperSpot = useHyperSpot(params);
+  const lighterPerps = useLighterPerps(params);
   const { hyperCoreMarketData } = useHyperliquidMarketData();
 
   const baseTokenList = useMemo<TokenView[]>(() => {
@@ -69,11 +69,7 @@ export function useBaseTokenList(
       { ...BASE_TOKEN_HYPER_PERPS_USDC, ...hyperPerps },
       {
         ...BASE_TOKEN_HYPER_SPOT_USDC,
-        isTruelyResolved: true,
-        balanceInNative: hyperSpotBalance,
-        balanceInUSD: hyperSpotBalance,
-        currentPriceInUSD: '1',
-        hasPosition: BigNumber(hyperSpotBalance).isGreaterThan(0),
+        ...hyperSpot,
       },
       {
         ...BASE_TOKEN_HYPER_SPOT_USDE,
@@ -114,7 +110,7 @@ export function useBaseTokenList(
     hypeToUsdc,
     hyperCoreMarketData,
     hyperPerps,
-    hyperSpotBalance,
+    hyperSpot,
     hypercorePositionsData,
     lighterPerps,
     solBalance,

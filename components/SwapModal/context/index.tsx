@@ -24,6 +24,11 @@ import { TransferableToken, useTokenList } from './useTokenList';
 import { useActiveWallet } from '@/context/wallet';
 import { swapSchema, defaultValues } from './schema';
 import { z } from 'zod';
+import { AccountMode } from 'superstack-wallet-sdk';
+import { useQuery } from '@tanstack/react-query';
+import { fetchHyperliquidSpotWithdrawAllowance } from '@/api/crossMargin';
+import { useCrossMargin } from '@/context/crossMargin';
+import BigNumber from 'bignumber.js';
 
 export enum SwapModalStep {
   Swap = 'Swap',
@@ -101,6 +106,7 @@ export const SwapModalContext = createContext<
 export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   children,
 }) => {
+  const { accountMode } = useCrossMargin();
   const { wallet } = useActiveWallet();
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -156,6 +162,50 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   }, [form, selectedToken]);
   const calculator = useTradeCalculator(useTradeCalculatorParams);
   const calculatorRef = useRef(calculator);
+
+  const { data: hyperliquidSpotWithdrawAllowance } = useQuery({
+    queryKey: [
+      'cross-margin-hyperliquid-spot-withdraw-allowance',
+      {
+        userId: wallet?.userId ?? '',
+        address: wallet?.ethereumAddress ?? '',
+        asset: selectedToken?.isHyperPerpsUSDC
+          ? 'USDC'
+          : String(selectedToken?.hyperliquidCoinIndex ?? 0),
+        isSpot: selectedToken?.chain === TokenChain.HyperCore,
+      },
+    ],
+    queryFn: ({ queryKey: [, params] }) =>
+      fetchHyperliquidSpotWithdrawAllowance(params),
+    enabled:
+      accountMode === AccountMode.Unified &&
+      !!wallet?.userId &&
+      !!wallet?.ethereumAddress &&
+      !!selectedToken &&
+      isOpen,
+    refetchInterval: 30000,
+  });
+
+  const finalSelectedToken = useMemo(() => {
+    if (selectedToken) {
+      const amountInNative =
+        hyperliquidSpotWithdrawAllowance === undefined
+          ? selectedToken.amountInNative
+          : BigNumber.min(
+              selectedToken.amountInNative,
+              hyperliquidSpotWithdrawAllowance?.allowance ?? '0',
+            ).toString();
+      const amountInUSD = BigNumber(amountInNative)
+        .times(selectedToken.priceInUSD)
+        .toString();
+      return {
+        ...selectedToken,
+        amountInNative,
+        amountInUSD,
+      };
+    }
+    return selectedToken;
+  }, [selectedToken, hyperliquidSpotWithdrawAllowance]);
 
   const handleSwitchPayReceive = useCallback(
     (e?: React.MouseEvent) => {
@@ -332,7 +382,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
         setSourceChain: handleSelectSourceChain,
         targetChain,
         setTargetChain: handleSelectTargetChain,
-        selectedToken,
+        selectedToken: finalSelectedToken,
         setSelectedToken: handleSetSelectedToken,
         handleSwitchPayReceive,
         transferableTokenList,

@@ -12,17 +12,17 @@ const RepayBalance = () => {
 
   const rows = useMemo(() => {
     return [
-      {
-        label: 'USDC (Perps)',
-        icon: <USDCIcon className="size-4 flex-shrink-0 flex-grow-0 basis-4" />,
-        value: numbro(
-          collateralsTokens.find((token) => token.isHyperPerpsUSDC)
-            ?.amountUSD ?? '0',
-        ).format({
-          thousandSeparated: true,
-          output: 'currency',
-        }),
-      },
+      // {
+      //   label: 'USDC (Perps)',
+      //   icon: <USDCIcon className="size-4 flex-shrink-0 flex-grow-0 basis-4" />,
+      //   value: numbro(
+      //     collateralsTokens.find((token) => token.isHyperPerpsUSDC)
+      //       ?.amountUSD ?? '0',
+      //   ).format({
+      //     thousandSeparated: true,
+      //     output: 'currency',
+      //   }),
+      // },
       {
         label: 'USDC (Spot)',
         icon: <USDCIcon className="size-4 flex-shrink-0 flex-grow-0 basis-4" />,

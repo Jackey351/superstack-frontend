@@ -6,8 +6,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '@/context/wallet';
 import { BorrowActionsType } from './types';
 import { isValidNumber } from '@/lib/isValidNumber';
-import BigNumber from 'bignumber.js';
-import { USD_DECIMALS } from '@/constants';
 import { questRepayQuote } from '@/api/crossMargin';
 import { useCrossMargin } from '@/context/crossMargin';
 
@@ -71,20 +69,6 @@ export function useCalculator({
       form.setValue('core.receive.amountInNative', '');
     }
   }, [borrowAmount, form]);
-  useEffect(() => {
-    if (
-      borrowQuote?.max_borrowable_amount &&
-      !borrowQuoteError &&
-      !isBorrowAmountTouched.current
-    ) {
-      form.setValue(
-        'core.receive.amountInNative',
-        BigNumber(borrowQuote?.max_borrowable_amount ?? '0')
-          .dp(USD_DECIMALS, BigNumber.ROUND_DOWN)
-          .toString(),
-      );
-    }
-  }, [borrowQuote?.max_borrowable_amount, borrowQuoteError, form]);
 
   return useMemo(() => {
     return {

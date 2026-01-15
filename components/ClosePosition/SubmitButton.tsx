@@ -121,7 +121,6 @@ const SubmitButton: FC<{
     )
   ) {
     disabled = true;
-    text = t('order_type_unavailable_in_unified_mode');
   }
   if (
     receiveAmountInNative.isNaN() ||

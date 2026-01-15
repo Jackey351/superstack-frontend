@@ -5,6 +5,10 @@ import { VaultActionsProvider } from './context';
 import { VaultActionsType } from './context/types';
 import VaultActionsContent from './VaultActionsContent';
 import { useActiveWallet } from '@/context/wallet';
+import { useCrossMargin } from '@/context/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
+import Tooltip from '@/components/Tooltip';
+import { useTranslations } from 'next-intl';
 
 const VaultActionsModal: FC<{
   trigger?: React.ReactNode;
@@ -21,8 +25,10 @@ const VaultActionsModal: FC<{
   initialVaultAddress,
   initialValidatorAddress,
 }) => {
+  const t = useTranslations();
   const { wallet, connect } = useActiveWallet();
   const [isOpen, setIsOpen] = useState(open || false);
+  const { accountMode } = useCrossMargin();
 
   const handleOpenChange = (isOpen: boolean) => {
     if (isOpen && !wallet?.ethereumAddress) {
@@ -36,6 +42,21 @@ const VaultActionsModal: FC<{
   useEffect(() => {
     setIsOpen(open || false);
   }, [open]);
+
+  if (
+    accountMode === AccountMode.Unified &&
+    [
+      VaultActionsType.Deposit,
+      VaultActionsType.HyperbeatDeposit,
+      VaultActionsType.Stake,
+    ].includes(type)
+  ) {
+    return (
+      <Tooltip trigger={trigger}>
+        {t('order_type_unavailable_in_unified_mode')}
+      </Tooltip>
+    );
+  }
 
   return (
     <VaultActionsProvider
