@@ -1163,11 +1163,11 @@
   "FX": "외환",
   "Deployer": "배포자",
   "Available to Withdraw/Trade": "출금/거래 가능 금액",
-  "Amount available to trade for non-eligible margin assets or withdraw externally": "마진으로 사용할 수 없는 자산에 대해 거래하거나 외부로 출금할 수 있는 금액",
-  "available_to_withdraw_tooltip": "{amount} {symbol} available to trade for non-eligible margin assets or withdraw externally",
-  "order_type_unavailable_in_unified_mode": "Not supported in Unified Mode yet",
+  "Amount available to trade for non-eligible margin assets or withdraw externally": "비담보 자산 거래 또는 외부 출금에 사용 가능한 금액",
+  "available_to_withdraw_tooltip": "{amount} {symbol} 비담보 자산 거래 또는 외부 출금 가능",
+  "order_type_unavailable_in_unified_mode": "통합 모드에서는 아직 지원되지 않습니다",
   "repay_order": "상환은 USDC(현물)을 먼저 사용하며, 이후 다른 담보 자산이 사용됩니다.",
   "Other collaterals": "기타 담보",
   "Insufficient funds": "잔액 부족",
-  "Exceed Maximum Limit": "Exceed Maximum Limit"
+  "Exceed Maximum Limit": "최대 한도를 초과했습니다"
 }

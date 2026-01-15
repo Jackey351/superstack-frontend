@@ -37,10 +37,13 @@ const MarginBadge = ({ status }: { status: MarginStatus }) => {
   );
 };
 
-const formatUsdc = (value: string | number | undefined) => {
+const formatUsdc = (
+  value: string | number | undefined,
+  maxDecimals: number = 2,
+) => {
   if (value === undefined) return '0.00 USDC';
   const numValue = typeof value === 'string' ? parseFloat(value) : value;
-  return `${new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue)} USDC`;
+  return `${new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: maxDecimals }).format(numValue)} USDC`;
 };
 
 const formatNumber = (value: number | undefined) => {
@@ -63,7 +66,7 @@ export const AccountDetails = ({
   const availableToBorrow = formatUsdc(borrowQuote?.max_borrowable_amount);
   const outstandingBorrow = formatUsdc(account?.outstanding_borrow);
   const marginLevel = formatNumber(account?.margin_level);
-  const interestPaid = formatUsdc(account?.interest_paid);
+  const interestPaid = formatUsdc(account?.interest_paid, 6);
 
   const statItems = [
     {
@@ -126,7 +129,7 @@ export const AccountDetails = ({
           <div
             className={cn(
               'text-xl',
-              interestPaid === '0.00 USDC' && 'text-slate-500',
+              Number(account?.interest_paid ?? 0) === 0 && 'text-slate-500',
             )}
           >
             {interestPaid}

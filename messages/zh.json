@@ -1173,11 +1173,11 @@
   "FX": "外汇",
   "Deployer": "部署者",
   "Available to Withdraw/Trade": "可提取 / 可交易金额",
-  "Amount available to trade for non-eligible margin assets or withdraw externally": "用于非保证金可用资产交易或外部提取的可用金额",
-  "available_to_withdraw_tooltip": "{amount} {symbol} available to trade for non-eligible margin assets or withdraw externally",
-  "order_type_unavailable_in_unified_mode": "Not supported in Unified Mode yet",
+  "Amount available to trade for non-eligible margin assets or withdraw externally": "可用于非抵押资产交易或外部提现的金额",
+  "available_to_withdraw_tooltip": "{amount} {symbol} 可用于非抵押资产交易或外部提现",
+  "order_type_unavailable_in_unified_mode": "统一模式暂不支持",
   "repay_order": "还款将优先使用 USDC（现货），然后使用其他抵押资产。",
   "Other collaterals": "其他抵押资产",
   "Insufficient funds": "余额不足",
-  "Exceed Maximum Limit": "Exceed Maximum Limit"
+  "Exceed Maximum Limit": "超过最大限额"
 }
