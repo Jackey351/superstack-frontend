@@ -66,7 +66,7 @@ const TradeFilterModal: FC<{
           ) : null}
         </div>
       </DialogTrigger>
-      <DialogContent className="bg-white-100-gradient border-white-200 w-full max-w-[400px]! gap-0 border-none p-0 backdrop-blur-[50px]">
+      <DialogContent className="bg-white-100-gradient border-white-200 w-full max-w-[400px]! gap-0 border border-none p-0 backdrop-blur-[50px]">
         <DialogHeader className="border-white-200 flex h-[52px] justify-center border-b">
           <DialogTitle className="ml-4">
             <div className="flex items-center gap-2">

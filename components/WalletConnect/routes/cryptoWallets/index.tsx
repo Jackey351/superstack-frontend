@@ -14,16 +14,14 @@ const CryptoWallets = ({ isConnectWallet }: { isConnectWallet?: boolean }) => {
   const navigate = useNavigate();
   const t = useTranslations();
   return (
-    <div
-      className={cn('flex w-full flex-col items-center overflow-y-auto p-4')}
-    >
-      <div className="relative mb-5 flex w-full items-center justify-center gap-2">
-        <div onClick={() => navigate('/')} className="absolute left-0">
+    <div className={cn('flex w-full flex-col items-center overflow-y-auto')}>
+      <div className="border-white-200 relative mb-4 flex h-13 w-full items-center justify-center gap-2 border-b">
+        <div onClick={() => navigate('/')} className="absolute left-4">
           <ArrowLeft className="size-4 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
         </div>
         <span>Crypto Wallets</span>
       </div>
-      <div className="flex w-full flex-col gap-2">
+      <div className="flex w-full flex-col gap-2 px-4 pb-4">
         {walletOptions.map((option) => (
           <Button
             key={option.name}

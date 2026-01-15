@@ -155,7 +155,7 @@ const Home = () => {
             control={form.control}
             name="emailOrPhone"
             render={({ field }) => (
-              <FormItem className="border-white-300 focus-within:border-dark-500 w-full rounded-xl border bg-black/40 px-3 transition-colors duration-200">
+              <FormItem className="border-white-400 focus-within:border-brand-primary/75 w-full rounded-xl border bg-black/40 px-3 transition-colors duration-200">
                 <FormControl>
                   <div className="flex items-center gap-3.5">
                     <Mail className="size-5 shrink-0 text-slate-500" />
@@ -170,7 +170,7 @@ const Home = () => {
                         }
                       }}
                       placeholder={t('Email')}
-                      className="h-12 w-full bg-transparent outline-none focus-within:ring-0 focus:outline-none"
+                      className="h-12 w-full bg-transparent outline-none placeholder:text-slate-500 focus-within:ring-0 focus:outline-none"
                     />
                     <Button
                       variant="icon"
@@ -195,7 +195,7 @@ const Home = () => {
               name="countryCode"
               render={({ field }) => (
                 <FormControl>
-                  <div className="border-white-300 focus-within:border-dark-500 flex items-center rounded-xl border bg-black/40 pl-3 transition-colors duration-200">
+                  <div className="border-white-400 focus-within:border-brand-primary/75 flex items-center rounded-xl border bg-black/40 pl-3 transition-colors duration-200">
                     <span className="text-slate-400">+</span>
                     <input
                       {...field}
@@ -214,7 +214,7 @@ const Home = () => {
                 </FormControl>
               )}
             />
-            <div className="border-dark-800 focus-within:border-dark-500 flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-black/40 px-3 transition-colors duration-200">
+            <div className="border-white-400 focus-within:border-brand-primary/75 flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-black/40 px-3 transition-colors duration-200">
               <Phone className="size-4 shrink-0 text-slate-500" />
               <FormField
                 control={form.control}
@@ -240,7 +240,7 @@ const Home = () => {
                         }
                       }}
                       placeholder={t('Phone Number')}
-                      className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none focus-within:ring-0 focus:outline-none"
+                      className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-500 focus-within:ring-0 focus:outline-none"
                     />
                   </FormControl>
                 )}

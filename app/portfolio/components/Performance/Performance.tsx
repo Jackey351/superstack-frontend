@@ -45,7 +45,6 @@ const PerpsRows = ({
         }
         value={data?.volumeViews?.[activeTimeRange].volume ?? 0}
         isLoading={isLoading}
-        colored
       />
       <FeeDescriptionRow type="perps" />
       <DateRow
@@ -96,7 +95,6 @@ const SpotRows = ({
         }
         value={data?.volumeViews?.[activeTimeRange].volume ?? 0}
         isLoading={isLoading}
-        colored
       />
       <FeeDescriptionRow type="spot" />
       <DateRow

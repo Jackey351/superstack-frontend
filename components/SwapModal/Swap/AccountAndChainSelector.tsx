@@ -89,7 +89,7 @@ const AccountAndChainSelector = () => {
       <SelectItem
         key={account.address}
         value={account.address}
-        className="py-3"
+        className="rounded-lg py-3"
       >
         <div className="flex items-center gap-2">
           {account.avatar}
@@ -129,7 +129,7 @@ const AccountAndChainSelector = () => {
             value={selectedFromAccountAddress}
             onValueChange={setSelectedFromAccountAddress}
           >
-            <SelectTrigger className="flex-1">
+            <SelectTrigger className="bg-white-300 border-white-200 hover:bg-white-400 flex-1">
               <SelectValue>
                 <div className="flex items-center gap-2">
                   {fromAccount?.avatar}
@@ -137,7 +137,7 @@ const AccountAndChainSelector = () => {
                 </div>
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent side="bottom" className="max-h-[200px]">
               {fromAccountList.map((account) => {
                 const mainAccount = renderAccountItem(account);
                 const subAccounts = (account.hyperliquidSubAccounts ?? [])?.map(
@@ -164,7 +164,7 @@ const AccountAndChainSelector = () => {
             value={sourceChain}
             onValueChange={(value) => setSourceChain(value as TokenChain)}
           >
-            <SelectTrigger className="flex-1">
+            <SelectTrigger className="bg-white-300 border-white-200 hover:bg-white-400 flex-1">
               <SelectValue>
                 <div className="flex items-center gap-2">
                   {fromChain?.avatar}
@@ -172,10 +172,10 @@ const AccountAndChainSelector = () => {
                 </div>
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent side="bottom" className="max-h-[200px]">
               {fromAccount?.supportedTokenSource.map((source) => (
                 <SelectItem key={source.chain} value={source.chain}>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 rounded-lg py-1">
                     {source.avatar}
                     <span>{source.name}</span>
                   </div>
@@ -187,7 +187,7 @@ const AccountAndChainSelector = () => {
       </div>
       <div className="mt-4 flex items-center justify-center">
         <ArrowUpDown
-          className="text-primary size-4 shrink-0 grow-0 basis-4 cursor-pointer"
+          className="text-brand-primary/90 hover:text-brand-primary size-4 shrink-0 grow-0 basis-4 cursor-pointer transition-colors duration-200"
           onClick={handleSwitchPayReceive}
         />
       </div>
@@ -198,7 +198,7 @@ const AccountAndChainSelector = () => {
             value={selectedToAccountAddress}
             onValueChange={setSelectedToAccountAddress}
           >
-            <SelectTrigger className="flex-1">
+            <SelectTrigger className="bg-white-300 border-white-200 hover:bg-white-400 flex-1">
               <SelectValue>
                 <div className="flex items-center gap-2">
                   {toAccount?.avatar}
@@ -206,7 +206,7 @@ const AccountAndChainSelector = () => {
                 </div>
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent side="bottom" className="max-h-[200px]">
               {toAccountList.map((account) => {
                 const mainAccount = renderAccountItem(account);
                 const subAccounts = (account.hyperliquidSubAccounts ?? [])?.map(
@@ -233,7 +233,7 @@ const AccountAndChainSelector = () => {
             value={targetChain}
             onValueChange={(value) => setTargetChain(value as TokenChain)}
           >
-            <SelectTrigger className="flex-1">
+            <SelectTrigger className="bg-white-300 border-white-200 hover:bg-white-400 flex-1">
               <SelectValue>
                 <div className="flex items-center gap-2">
                   {toChain?.avatar}
@@ -241,10 +241,10 @@ const AccountAndChainSelector = () => {
                 </div>
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent side="bottom" className="max-h-[200px]">
               {toAccount?.supportedTokenSource.map((source) => (
                 <SelectItem key={source.chain} value={source.chain}>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 rounded-lg py-1">
                     {source.avatar}
                     <span>{source.name}</span>
                   </div>

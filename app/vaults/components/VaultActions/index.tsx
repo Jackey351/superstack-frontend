@@ -52,7 +52,7 @@ const VaultActionsModal: FC<{
     ].includes(type)
   ) {
     return (
-      <Tooltip trigger={trigger}>
+      <Tooltip trigger={trigger} side="bottom">
         {t('order_type_unavailable_in_unified_mode')}
       </Tooltip>
     );

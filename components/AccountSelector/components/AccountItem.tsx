@@ -6,6 +6,7 @@ import { Check } from 'lucide-react';
 import { useAccountSelector } from '../context';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
+import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
 
 const AccountItem: FC<{
   address: string;
@@ -40,6 +41,7 @@ const AccountItem: FC<{
       onClick={handleSelect(address, accountName)}
     >
       <div className="flex items-center gap-2">
+        <WalletAvatar className="size-4 shrink-0" address={address} />
         {accountName}
         {wallet?.ethereumAddress === address && showCheck && (
           <Check className="text-brand-primary size-3.5" />

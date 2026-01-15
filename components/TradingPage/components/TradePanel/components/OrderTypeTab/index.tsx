@@ -84,7 +84,7 @@ const OrderTypeTab = () => {
         );
         if (isOrderTypeDisabled(type)) {
           return (
-            <Tooltip key={index} trigger={button}>
+            <Tooltip key={index} trigger={button} side="bottom">
               {t('order_type_unavailable_in_unified_mode')}
             </Tooltip>
           );
@@ -118,7 +118,7 @@ const OrderTypeTab = () => {
               );
               if (isUnifiedMode) {
                 return (
-                  <Tooltip trigger={trigger}>
+                  <Tooltip trigger={trigger} side="bottom">
                     {t('order_type_unavailable_in_unified_mode')}
                   </Tooltip>
                 );

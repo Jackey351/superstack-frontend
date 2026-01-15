@@ -10,6 +10,7 @@ import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import { isAxiosError } from 'axios';
 import BigNumber from 'bignumber.js';
 import RepayBalance from './RepayBalance';
+import { Separator } from '@/components/ui/separator';
 
 const Repay = () => {
   const t = useTranslations();
@@ -77,6 +78,7 @@ const Repay = () => {
           </div>
         ))}
       </div>
+      <Separator />
       <RepayBalance />
       {isAxiosError<{ error: string; message?: string }>(
         calculator.repayQuoteError,

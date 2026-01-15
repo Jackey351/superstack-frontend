@@ -74,7 +74,7 @@ const TokenCard: FC<{
                   : (token.displayAmount ?? 0)
               }
               className={cn(
-                'flex w-full items-center gap-1 text-right text-xs',
+                'flex w-full items-center gap-1 text-right text-sm',
                 'justify-start',
               )}
               suffix={` ${token.displaySymbol || token.symbol}`}
