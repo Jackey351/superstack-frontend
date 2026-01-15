@@ -74,7 +74,7 @@ const ConnectPhoneNumber = () => {
                     </FormControl>
                   )}
                 />
-                <div className="border-dark-800 focus-within:border-dark-500 flex min-w-0 flex-1 items-center gap-3 rounded-lg border bg-black/40 px-3 transition-colors duration-200">
+                <div className="border-white-400 focus-within:border-brand-primary/75 flex min-w-0 flex-1 items-center gap-3 rounded-lg border bg-black/40 px-3 transition-colors duration-200">
                   <Phone className="size-4 shrink-0 text-slate-500" />
                   <FormField
                     control={form.control}
@@ -100,7 +100,7 @@ const ConnectPhoneNumber = () => {
                             }
                           }}
                           placeholder={t('Phone Number')}
-                          className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none focus-within:ring-0 focus:outline-none"
+                          className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-500 focus-within:ring-0 focus:outline-none"
                         />
                       </FormControl>
                     )}

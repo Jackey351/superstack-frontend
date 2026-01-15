@@ -116,7 +116,7 @@ const VaultBaseCard: FC<{
                 ].includes(action.type)
               ) {
                 return (
-                  <Tooltip key={action.type} trigger={trigger}>
+                  <Tooltip key={action.type} trigger={trigger} side="bottom">
                     {t('order_type_unavailable_in_unified_mode')}
                   </Tooltip>
                 );
