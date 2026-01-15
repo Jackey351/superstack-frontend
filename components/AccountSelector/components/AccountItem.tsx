@@ -35,16 +35,16 @@ const AccountItem: FC<{
   return (
     <div
       className={cn(
-        'flex cursor-pointer items-center justify-between p-3 hover:bg-white/4',
+        'flex cursor-pointer items-center justify-between gap-4 p-3 hover:bg-white/4',
         className,
       )}
       onClick={handleSelect(address, accountName)}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <WalletAvatar className="size-4 shrink-0" address={address} />
-        {accountName}
+        <span className="max-w-[120px] truncate">{accountName}</span>
         {wallet?.ethereumAddress === address && showCheck && (
-          <Check className="text-brand-primary size-3.5" />
+          <Check className="text-brand-primary size-3.5 shrink-0" />
         )}
       </div>
       <div className="flex items-center justify-end gap-2">
