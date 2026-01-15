@@ -66,16 +66,24 @@ export function useFormat({
       return {
         payMarginInNative: customFormatter?.['core.pay.marginInNative']
           ? customFormatter['core.pay.marginInNative'](payMarginInNative)
-          : payMarginInNative.decimalPlaces(payDecimals).toString(),
+          : payMarginInNative
+              .decimalPlaces(payDecimals, BigNumber.ROUND_DOWN)
+              .toString(),
         payMarginInUSD: customFormatter?.['core.pay.marginInUSD']
           ? customFormatter['core.pay.marginInUSD'](payMarginInUSD)
-          : payMarginInUSD.decimalPlaces(USD_DECIMALS).toString(),
+          : payMarginInUSD
+              .decimalPlaces(USD_DECIMALS, BigNumber.ROUND_DOWN)
+              .toString(),
         payAmountInUSD: customFormatter?.['core.pay.amountInUSD']
           ? customFormatter['core.pay.amountInUSD'](payAmountInUSD)
-          : payAmountInUSD.decimalPlaces(USD_DECIMALS).toString(),
+          : payAmountInUSD
+              .decimalPlaces(USD_DECIMALS, BigNumber.ROUND_DOWN)
+              .toString(),
         payAmountInNative: customFormatter?.['core.pay.amountInNative']
           ? customFormatter['core.pay.amountInNative'](payAmountInNative)
-          : payAmountInNative.decimalPlaces(payDecimals).toString(),
+          : payAmountInNative
+              .decimalPlaces(payDecimals, BigNumber.ROUND_DOWN)
+              .toString(),
         payAmountInNativeDecimals: customFormatter?.[
           'core.pay.amountInNativeDecimals'
         ]

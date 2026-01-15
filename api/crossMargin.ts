@@ -599,3 +599,30 @@ export function requestSignCrossMarginHyperliquidTransaction(params: unknown) {
     rawResponse: true,
   });
 }
+
+export function fetchHyperliquidTradeAllowance(params: {
+  userId: string;
+  address: string;
+  isSpot: boolean;
+  asset: string;
+}) {
+  return request.post<{
+    allowance: number;
+  }>(`${baseURL}/api/v1/trade_allowance`, {
+    data: params,
+    rawResponse: true,
+  });
+}
+
+export function fetchHyperliquidSpotWithdrawAllowance(params: {
+  userId: string;
+  address: string;
+  asset: number;
+}) {
+  return request.post<{
+    allowance: number;
+  }>(`${baseURL}/api/v1/withdraw_allowance`, {
+    data: params,
+    rawResponse: true,
+  });
+}
