@@ -50,7 +50,7 @@ export function useCollectHyperliquidBalance({
               processHyperliquidError(res, CollectBalanceError);
             },
             toastMessage: t('converting_to', {
-              receiveToken: BaseToken.HyperSpotUSDC,
+              receiveToken: 'USDC(Spot)',
             }),
           };
         }
@@ -76,7 +76,7 @@ export function useCollectHyperliquidBalance({
               processHyperliquidError(res, CollectBalanceError);
             },
             toastMessage: t('converting_to', {
-              receiveToken: BaseToken.HyperPerpsUSDC,
+              receiveToken: 'USDC(Perps)',
             }),
           };
         }
