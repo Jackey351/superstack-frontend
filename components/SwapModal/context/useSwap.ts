@@ -88,6 +88,7 @@ export function useSwap({
     }: HyperInternalSendParams) => {
       const res = await hyperliquidService.orders?.sendAsset(
         {
+          asset: '0',
           destination: toAddress,
           sourceDex: fromChain === TokenChain.HyperCore ? 'spot' : '',
           destinationDex: toChain === TokenChain.HyperCore ? 'spot' : '',

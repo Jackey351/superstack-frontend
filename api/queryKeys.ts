@@ -59,7 +59,7 @@ import {
   questBorrowQuote,
   questRepayQuote,
   fetchHyperliquidTradeAllowance,
-  fetchHyperliquidSpotWithdrawAllowance,
+  fetchHyperliquidWithdrawAllowance,
 } from './crossMargin';
 
 declare module '@tanstack/react-query' {
@@ -305,8 +305,8 @@ declare module '@tanstack/react-query' {
           Parameters<typeof fetchHyperliquidTradeAllowance>[0],
         ]
       | [
-          'cross-margin-hyperliquid-spot-withdraw-allowance',
-          Parameters<typeof fetchHyperliquidSpotWithdrawAllowance>[0],
+          'cross-margin-hyperliquid-withdraw-allowance',
+          Parameters<typeof fetchHyperliquidWithdrawAllowance>[0],
         ]
       | ['fetchMyWaitlist', string]
       | [

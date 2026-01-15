@@ -23,6 +23,7 @@ export interface TransferableToken {
   isLighterPerpsUSDC: boolean;
   decimals: number;
   hyperliquidSystemAddress: string;
+  universeName?: string;
 }
 
 export function useTokenList({
@@ -162,6 +163,7 @@ export function useTokenList({
         isLighterPerpsUSDC: false,
         decimals: tokenInfo.hyperliquidWeiDecimals,
         hyperliquidSystemAddress: `${tokenInfo.symbol}:${tokenInfo.address}`,
+        universeName: tokenInfo.universeName,
       });
     }
     if (fromChain === TokenChain.HyperPerps) {

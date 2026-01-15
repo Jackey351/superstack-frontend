@@ -1180,5 +1180,6 @@
   "order_type_unavailable_in_unified_mode": "Not supported in Unified Mode yet",
   "repay_order": "Repayments are applied in the following order: USDC (Spot), USDC (Perps), then collateral assets",
   "Collaterals": "Collaterals",
-  "Insufficient funds": "Insufficient funds"
+  "Insufficient funds": "Insufficient funds",
+  "Exceed Maximum Limit": "Exceed Maximum Limit"
 }

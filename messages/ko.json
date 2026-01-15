@@ -1169,5 +1169,6 @@
   "order_type_unavailable_in_unified_mode": "Not supported in Unified Mode yet",
   "repay_order": "Repayments are applied in the following order: USDC (Spot), USDC (Perps), then collateral assets",
   "Collaterals": "담보",
-  "Insufficient funds": "잔액 부족"
+  "Insufficient funds": "잔액 부족",
+  "Exceed Maximum Limit": "Exceed Maximum Limit"
 }

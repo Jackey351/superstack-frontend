@@ -315,6 +315,9 @@ export function useSend(withdrawToType: WithdrawToType) {
             toAddress,
             tokenSymbol: selectedToken.symbol,
             tokenAddress: selectedToken.address,
+            tokenAsset:
+              selectedToken?.universeName?.replace('@', '') ??
+              (selectedToken?.symbol === 'USDC' ? '0' : ''),
             payAmountInNative: value.core.pay.amountInNative,
           });
           chain = 'hyperliquid';

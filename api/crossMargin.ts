@@ -614,10 +614,11 @@ export function fetchHyperliquidTradeAllowance(params: {
   });
 }
 
-export function fetchHyperliquidSpotWithdrawAllowance(params: {
+export function fetchHyperliquidWithdrawAllowance(params: {
   userId: string;
   address: string;
-  asset: number;
+  asset: string;
+  is_spot: boolean;
 }) {
   return request.post<{
     allowance: number;
