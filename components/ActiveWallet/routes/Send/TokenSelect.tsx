@@ -17,7 +17,8 @@ import {
 const TokenSelect: FC<{
   selectedToken: AccountToken | null;
   forWithdraw?: boolean;
-}> = ({ selectedToken, forWithdraw }) => {
+  hyperliquidWithdrawAllowance?: number;
+}> = ({ selectedToken, forWithdraw, hyperliquidWithdrawAllowance }) => {
   const { setStep } = useWithdrawStep();
   const [withdrawToType] = useWithdrawToType();
   const [, setSelectTokenView] = useSelectTokenView();
@@ -62,9 +63,21 @@ const TokenSelect: FC<{
               {selectedToken?.displaySymbol || selectedToken?.name}
             </span>
             <span className="text-xs text-slate-500">
-              {forWithdraw && selectedToken?.withdrawable
+              {hyperliquidWithdrawAllowance !== undefined &&
+              (forWithdraw && selectedToken?.withdrawable
                 ? selectedToken?.withdrawable
-                : selectedToken?.displayAmount}{' '}
+                : selectedToken?.displayAmount)
+                ? Math.min(
+                    hyperliquidWithdrawAllowance,
+                    Number(
+                      forWithdraw && selectedToken?.withdrawable
+                        ? selectedToken?.withdrawable
+                        : selectedToken?.displayAmount,
+                    ),
+                  )
+                : forWithdraw && selectedToken?.withdrawable
+                  ? selectedToken?.withdrawable
+                  : selectedToken?.displayAmount}{' '}
               {symbol} available
             </span>
           </div>

@@ -24,10 +24,6 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { useQueryEvmTokenBalance } from '@/components/DepositModal/use-deposit/useQueryEvmTokenBalance';
 import { useGetSolUsdcBalance } from '@/components/DepositModal/use-deposit/getSolUsdcBalance';
 import { AccountToken } from '../../context/tokenPresets';
-import { fetchHyperliquidWithdrawAllowance } from '@/api/crossMargin';
-import { useCrossMargin } from '@/context/crossMargin';
-import { AccountMode } from 'superstack-wallet-sdk';
-import { useActiveWallet } from '@/context/wallet';
 
 export function useButtonStatus({
   type,
@@ -37,6 +33,7 @@ export function useButtonStatus({
   loadingText,
   loading,
   payBalanceAmount,
+  hyperliquidWithdrawAllowance,
 }: {
   type: 'deposit' | 'withdraw';
   selectedToken?: AccountToken | null;
@@ -45,6 +42,7 @@ export function useButtonStatus({
   loadingText: string;
   loading: boolean;
   payBalanceAmount: string;
+  hyperliquidWithdrawAllowance?: number;
 }) {
   const payAmountInNative = form.watch('core.pay.amountInNative');
   const receiveAmountInNative = form.watch('core.receive.amountInNative');
@@ -57,42 +55,11 @@ export function useButtonStatus({
   const [selectedChain] = useSelectedChain(); // deposit
   const [networkType] = useSelectNetworkType(); // withdraw
   const [depositStatus] = useDepositStatus();
-  const { accountMode } = useCrossMargin();
-  const { wallet } = useActiveWallet();
 
   const { data: bridgeInfo } = useQuery({
     queryKey: ['bridge-info'],
     queryFn: () => fetchBridgeInfo(),
     enabled: type === 'deposit' || type === 'withdraw',
-  });
-
-  const { data: hyperliquidWithdrawAllowance } = useQuery({
-    queryKey: [
-      'cross-margin-hyperliquid-withdraw-allowance',
-      {
-        userId: wallet?.userId ?? '',
-        address: wallet?.ethereumAddress ?? '',
-        asset:
-          selectedToken?.universeName?.replace('@', '') ??
-          (selectedToken?.symbol === 'USDC' ? '0' : ''),
-        isSpot:
-          selectedToken?.symbol === 'USDC'
-            ? selectedToken.id === 'hyper-perps-usdc'
-              ? false
-              : true
-            : true,
-      },
-    ],
-    queryFn: ({ queryKey: [, params] }) =>
-      fetchHyperliquidWithdrawAllowance(params),
-    enabled:
-      accountMode === AccountMode.Unified &&
-      !!wallet?.userId &&
-      !!wallet?.ethereumAddress &&
-      !!(
-        selectedToken?.universeName?.replace('@', '') ??
-        (selectedToken?.symbol === 'USDC' ? '0' : '')
-      ),
   });
 
   const isWithdrawToSolana =
@@ -264,7 +231,9 @@ export function useButtonStatus({
       receiveErrorMessage = t('Invalid Amount');
       buttonText = defaultButtonText;
     } else if (
-      finalPayAmountInNative.isGreaterThan(new BigNumber(payBalanceAmount))
+      finalPayAmountInNative.isGreaterThan(new BigNumber(payBalanceAmount)) ||
+      (hyperliquidWithdrawAllowance !== undefined &&
+        finalPayAmountInNative.isGreaterThan(hyperliquidWithdrawAllowance))
     ) {
       disabled = true;
       payErrorMessage = t('Insufficient balance');
@@ -285,16 +254,15 @@ export function useButtonStatus({
       disabled = true;
       payErrorMessage = t('Amount Too Large');
       buttonText = t('Amount Too Large');
-    } else if (
-      hyperliquidWithdrawAllowance?.allowance &&
-      finalPayAmountInNative.isGreaterThan(
-        hyperliquidWithdrawAllowance?.allowance,
-      )
-    ) {
-      disabled = true;
-      payErrorMessage = t('Exceed Maximum Limit');
-      buttonText = t('Exceed Maximum Limit');
     }
+    // else if (
+    //   hyperliquidWithdrawAllowance &&
+    //   finalPayAmountInNative.isGreaterThan(hyperliquidWithdrawAllowance)
+    // ) {
+    //   disabled = true;
+    //   payErrorMessage = t('Exceed Maximum Limit');
+    //   buttonText = t('Exceed Maximum Limit');
+    // }
     // else if (isBridgeBalanceInsufficient) {
     //   disabled = true;
     //   payErrorMessage = t('Currently Unavailable');
@@ -320,7 +288,7 @@ export function useButtonStatus({
     isDepositFromHyperEVM,
     isWithdrawToSolana,
     isWithdrawToEVM,
-    hyperliquidWithdrawAllowance?.allowance,
+    hyperliquidWithdrawAllowance,
     loadingText,
     t,
   ]);

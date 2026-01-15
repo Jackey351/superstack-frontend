@@ -104,6 +104,7 @@ const Send = ({
     isUnitSupportedToken,
     sendButtonDisabledStatus,
     resetBankWithdrawStatusTimeoutRef,
+    hyperliquidWithdrawAllowance,
   } = useSend(withdrawToType);
 
   const t = useTranslations();
@@ -759,7 +760,11 @@ const Send = ({
             }
             tokenDecimals={selectedToken?.decimals ?? 0}
           />
-          <TokenSelect selectedToken={selectedToken} forWithdraw={true} />
+          <TokenSelect
+            selectedToken={selectedToken}
+            forWithdraw={true}
+            hyperliquidWithdrawAllowance={hyperliquidWithdrawAllowance}
+          />
           {withdrawToType !== WithdrawToType.FIAT &&
             walletAddressType === WalletAddressType.INPUT && (
               <WalletAddressInput address={address} />

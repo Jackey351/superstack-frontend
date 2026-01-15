@@ -62,6 +62,10 @@ import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { usePublicClient } from 'wagmi';
 import { getEvmUsdcContractAddress } from '@/components/DepositModal/use-deposit/utils';
 import { ChainType } from '@/components/DepositModal/store';
+import { useCrossMargin } from '@/context/crossMargin';
+import { useQuery } from '@tanstack/react-query';
+import { fetchHyperliquidWithdrawAllowance } from '@/api/crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 let timeout: NodeJS.Timeout | undefined;
 
@@ -201,6 +205,45 @@ export function useSend(withdrawToType: WithdrawToType) {
     selectedToken?.usdPrice,
   ]);
   const calculator = useTradeCalculator(useTradeCalculatorParams);
+
+  const { accountMode } = useCrossMargin();
+  const { data: hyperliquidWithdrawAllowance } = useQuery({
+    queryKey: [
+      'cross-margin-hyperliquid-withdraw-allowance',
+      {
+        userId: wallet?.userId ?? '',
+        address: wallet?.ethereumAddress ?? '',
+        asset:
+          selectedToken?.universeName?.replace('@', '') ??
+          (selectedToken?.symbol === 'USDC'
+            ? selectedToken?.isHyperPerpsUSDC
+              ? 'USDC'
+              : '0'
+            : ''),
+        isSpot:
+          selectedToken?.symbol === 'USDC'
+            ? selectedToken?.isHyperPerpsUSDC
+              ? false
+              : true
+            : true,
+      },
+    ],
+    queryFn: ({ queryKey: [, params] }) =>
+      fetchHyperliquidWithdrawAllowance(params),
+    enabled:
+      accountMode === AccountMode.Unified &&
+      !!wallet?.userId &&
+      !!wallet?.ethereumAddress &&
+      !!(
+        selectedToken?.universeName?.replace('@', '') ??
+        (selectedToken?.symbol === 'USDC'
+          ? selectedToken?.isHyperPerpsUSDC
+            ? 'USDC'
+            : '0'
+          : '')
+      ),
+  });
+
   const { disabled: sendButtonDisabled, buttonText } = useButtonStatus({
     type: 'withdraw',
     selectedToken,
@@ -209,6 +252,7 @@ export function useSend(withdrawToType: WithdrawToType) {
     loadingText: t('Sending_with_dots'),
     loading: isLoading,
     payBalanceAmount: payBalance,
+    hyperliquidWithdrawAllowance: hyperliquidWithdrawAllowance?.allowance,
   });
   // const { handleDeposit } = useSolToHyperliquidUsdcExchange();
 
@@ -317,7 +361,11 @@ export function useSend(withdrawToType: WithdrawToType) {
             tokenAddress: selectedToken.address,
             tokenAsset:
               selectedToken?.universeName?.replace('@', '') ??
-              (selectedToken?.symbol === 'USDC' ? '0' : ''),
+              (selectedToken?.symbol === 'USDC'
+                ? selectedToken?.isHyperPerpsUSDC
+                  ? 'USDC'
+                  : '0'
+                : ''),
             payAmountInNative: value.core.pay.amountInNative,
           });
           chain = 'hyperliquid';
@@ -873,5 +921,6 @@ export function useSend(withdrawToType: WithdrawToType) {
     addressType,
     form,
     resetBankWithdrawStatusTimeoutRef,
+    hyperliquidWithdrawAllowance: hyperliquidWithdrawAllowance?.allowance,
   };
 }

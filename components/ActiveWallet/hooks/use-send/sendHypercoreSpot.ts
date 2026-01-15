@@ -23,7 +23,11 @@ export async function sendHypercoreSpot({
         token: `${token.symbol}:${token.address as Hex}`,
         asset:
           token?.universeName?.replace('@', '') ??
-          (token?.symbol === 'USDC' ? '0' : ''),
+          (token?.symbol === 'USDC'
+            ? token?.isHyperPerpsUSDC
+              ? 'USDC'
+              : '0'
+            : ''),
       },
       {
         walletAddress: walletAddress,
