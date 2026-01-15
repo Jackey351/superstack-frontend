@@ -54,6 +54,7 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
     data: borrowQuote,
     isFetching: isFetchingBorrowQuote,
     error: borrowQuoteError,
+    refetch: refetchBorrowQuote,
   } = useQuery({
     queryKey: [
       'cross-margin-quest-borrow-quote',
@@ -135,6 +136,18 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
     wallet?.isSuperstackRootEthereumAddress,
     wallet?.walletInfo?.account_info?.credit_account?.account_mode,
   ]);
+  useEffect(() => {
+    window.addEventListener(
+      'corss-margin-refresh',
+      refetchBorrowQuote as EventListener,
+    );
+    return () => {
+      window.removeEventListener(
+        'corss-margin-refresh',
+        refetchBorrowQuote as EventListener,
+      );
+    };
+  }, [refetchBorrowQuote]);
 
   return (
     <CrossMarginContext.Provider

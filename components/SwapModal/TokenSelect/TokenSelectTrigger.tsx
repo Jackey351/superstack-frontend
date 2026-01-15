@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { SwapModalStep, useSwapContext } from '@/components/SwapModal/context';
+import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 
 const TokenSelectTrigger = () => {
   const { setCurrentStep, selectedToken } = useSwapContext();
@@ -20,9 +21,14 @@ const TokenSelectTrigger = () => {
         {selectedToken && (
           <div className="flex h-full flex-col justify-between">
             <span className="text-sm">{selectedToken?.name}</span>
-            <span className="text-xs text-slate-500">
-              {selectedToken?.amountInNative} {selectedToken?.symbol} available
-            </span>
+            {selectedToken?.isLoading ? (
+              <DefaultSkeleton className="h-3 w-20" />
+            ) : (
+              <span className="text-xs text-slate-500">
+                {selectedToken?.amountInNative} {selectedToken?.symbol}{' '}
+                available
+              </span>
+            )}
           </div>
         )}
         <ChevronRight className="ml-auto size-4 text-slate-500" />

@@ -137,33 +137,10 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   const [selectedToken, setSelectedToken] = useState<TransferableToken | null>(
     null,
   );
-  const form = useForm<z.infer<typeof swapSchema>>({
-    resolver: zodResolver(swapSchema),
-    defaultValues: defaultValues,
-  });
-  const useTradeCalculatorParams = useMemo<UseTradeCalculatorParams>(() => {
-    return {
-      tokenId: selectedToken?.id ?? '',
-      source: 'SwapModal',
-      isOpenPosition: true,
-      orderType: OrderType.MARKET,
-      leverage: 1,
-      payMarketPriceInUSD: selectedToken?.priceInUSD ?? 0,
-      payMarketMarketCapInUSD: '1',
-      form: form as unknown as UseFormReturn<TradeCalculatorFormFieldValues>,
-      payBalanceAmountInNative: selectedToken?.amountInNative ?? '0',
-      receiveBalanceAmountInNative: '0',
-      payDecimals: selectedToken?.decimals ?? 0,
-      receiveMarketPriceInUSD: 0,
-      receiveMarketMarketCapInUSD: '1',
-      receiveDecimals: 0,
-      customFormatter: {},
-    };
-  }, [form, selectedToken]);
-  const calculator = useTradeCalculator(useTradeCalculatorParams);
-  const calculatorRef = useRef(calculator);
-
-  const { data: hyperliquidSpotWithdrawAllowance } = useQuery({
+  const {
+    data: hyperliquidSpotWithdrawAllowance,
+    isFetching: isFetchingHyperliquidWithdrawAllowance,
+  } = useQuery({
     queryKey: [
       'cross-margin-hyperliquid-withdraw-allowance',
       {
@@ -185,7 +162,6 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
       isOpen,
     refetchInterval: 30000,
   });
-
   const finalSelectedToken = useMemo(() => {
     if (selectedToken) {
       const amountInNative =
@@ -193,7 +169,9 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
           ? selectedToken.amountInNative
           : BigNumber.min(
               selectedToken.amountInNative,
-              hyperliquidSpotWithdrawAllowance?.allowance ?? '0',
+              BigNumber(hyperliquidSpotWithdrawAllowance?.allowance ?? '0')
+                .decimalPlaces(2, BigNumber.ROUND_DOWN)
+                .toString(),
             ).toString();
       const amountInUSD = BigNumber(amountInNative)
         .times(selectedToken.priceInUSD)
@@ -202,17 +180,48 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
         ...selectedToken,
         amountInNative,
         amountInUSD,
+        isLoading: isFetchingHyperliquidWithdrawAllowance,
       };
     }
     return selectedToken;
-  }, [selectedToken, hyperliquidSpotWithdrawAllowance]);
+  }, [
+    selectedToken,
+    isFetchingHyperliquidWithdrawAllowance,
+    hyperliquidSpotWithdrawAllowance,
+  ]);
+
+  const form = useForm<z.infer<typeof swapSchema>>({
+    resolver: zodResolver(swapSchema),
+    defaultValues: defaultValues,
+  });
+  const useTradeCalculatorParams = useMemo<UseTradeCalculatorParams>(() => {
+    return {
+      tokenId: finalSelectedToken?.id ?? '',
+      source: 'SwapModal',
+      isOpenPosition: true,
+      orderType: OrderType.MARKET,
+      leverage: 1,
+      payMarketPriceInUSD: finalSelectedToken?.priceInUSD ?? 0,
+      payMarketMarketCapInUSD: '1',
+      form: form as unknown as UseFormReturn<TradeCalculatorFormFieldValues>,
+      payBalanceAmountInNative: finalSelectedToken?.amountInNative ?? '0',
+      receiveBalanceAmountInNative: '0',
+      payDecimals: finalSelectedToken?.decimals ?? 0,
+      receiveMarketPriceInUSD: 0,
+      receiveMarketMarketCapInUSD: '1',
+      receiveDecimals: 0,
+      customFormatter: {},
+    };
+  }, [form, finalSelectedToken]);
+  const calculator = useTradeCalculator(useTradeCalculatorParams);
+  const calculatorRef = useRef(calculator);
 
   const handleSwitchPayReceive = useCallback(
     (e?: React.MouseEvent) => {
       e?.preventDefault();
       e?.stopPropagation();
       if (
-        !selectedToken ||
+        !finalSelectedToken ||
         !selectedFromAccountAddress ||
         !selectedToAccountAddress ||
         !sourceChain ||
@@ -234,7 +243,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
     [
       selectedFromAccountAddress,
       selectedToAccountAddress,
-      selectedToken,
+      finalSelectedToken,
       sourceChain,
       targetChain,
     ],
@@ -265,12 +274,12 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
 
   const handlers = useHandlers({
     calculator,
-    selectedToken,
+    selectedToken: finalSelectedToken,
     form,
   });
   const buttonStatus = useButtonStatus({
     form,
-    selectedToken,
+    selectedToken: finalSelectedToken,
     sourceChain,
     targetChain,
     selectedFromAccountAddress,
@@ -279,7 +288,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   });
   const swap = useSwap({
     form,
-    selectedToken,
+    selectedToken: finalSelectedToken,
     selectedFromParentAccountAddress,
     selectedToParentAccountAddress,
     disabled: buttonStatus.disabled,
@@ -341,15 +350,15 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   // }, [selectedReceiveToken, form]);
   useEffect(() => {
     if (
-      selectedToken &&
+      finalSelectedToken &&
       transferableTokenList.disabled.find(
-        (token) => token.id === selectedToken.id,
+        (token) => token.id === finalSelectedToken.id,
       )
     ) {
       setSelectedToken(transferableTokenList.enabled[0] ?? null);
     }
   }, [
-    selectedToken,
+    finalSelectedToken,
     transferableTokenList.disabled,
     transferableTokenList.enabled,
   ]);
