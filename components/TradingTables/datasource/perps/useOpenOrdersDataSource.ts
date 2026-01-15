@@ -29,13 +29,51 @@ export function useOpenOrdersDataSource({
   const { perpsMarketData, hyperCoreMarketData } = useHyperliquidMarketData();
   const { hyperliquidUserData } = useHyperliquidUserData(walletAddress);
 
+  // The Hyperliquidity Provider (HLP) vault currently requires the use of webdata2 data.
+  const openOrders = useMemo(() => {
+    if (
+      !hyperliquidUserData?.openOrders ||
+      hyperliquidUserData?.openOrders.length === 0
+    ) {
+      if (
+        hyperliquidUserData?.webdata2?.openOrders &&
+        hyperliquidUserData?.webdata2?.openOrders.length > 0
+      ) {
+        return hyperliquidUserData?.webdata2.openOrders;
+      }
+    }
+    return hyperliquidUserData?.openOrders;
+  }, [
+    hyperliquidUserData?.openOrders,
+    hyperliquidUserData?.webdata2.openOrders,
+  ]);
+
+  const perpsPositions = useMemo(() => {
+    if (
+      !hyperliquidUserData?.perpsPositions ||
+      hyperliquidUserData?.perpsPositions.length === 0
+    ) {
+      if (
+        hyperliquidUserData?.webdata2?.clearinghouseState?.assetPositions &&
+        hyperliquidUserData?.webdata2?.clearinghouseState?.assetPositions
+          .length > 0
+      ) {
+        return hyperliquidUserData?.webdata2.clearinghouseState.assetPositions;
+      }
+    }
+    return hyperliquidUserData?.perpsPositions;
+  }, [
+    hyperliquidUserData?.perpsPositions,
+    hyperliquidUserData?.webdata2.clearinghouseState.assetPositions,
+  ]);
+
   return useMemo(() => {
-    const openOrders: OpenOrderItem[] = [];
-    for (const order of hyperliquidUserData?.openOrders ?? []) {
+    const openOrdersList: OpenOrderItem[] = [];
+    for (const order of openOrders ?? []) {
       const tokenInfo = getHyperliquidCoinInfo({
         symbol: order.coin,
         chain: TokenChain.HyperPerps,
-        perpsPositions: hyperliquidUserData?.perpsPositions ?? [],
+        perpsPositions: perpsPositions ?? [],
         perpsMarketDataList: perpsMarketData,
         hyperCoreMarketData,
         activeAssetData: undefined,
@@ -43,7 +81,7 @@ export function useOpenOrdersDataSource({
       if (!tokenInfo) {
         continue;
       }
-      openOrders.push({
+      openOrdersList.push({
         orderId: String(order.oid),
         chain: TokenChain.HyperPerps,
         unixTimestamp: order.timestamp / 1000,
@@ -111,7 +149,7 @@ export function useOpenOrdersDataSource({
         const slTriggerPrice = activeOrders.find(
           (i) => i.type === 'stop-loss' && i.parent_order_id === order.order_id,
         )?.trigger_price;
-        openOrders.push({
+        openOrdersList.push({
           orderId: order.order_id,
           chain: TokenChain.LighterPerps,
           unixTimestamp: order.created_at,
@@ -153,13 +191,13 @@ export function useOpenOrdersDataSource({
         });
       }
     }
-    openOrders.sort((a, b) => b.unixTimestamp - a.unixTimestamp);
-    return openOrders;
+    openOrdersList.sort((a, b) => b.unixTimestamp - a.unixTimestamp);
+    return openOrdersList;
   }, [
     walletAddress,
     wallet?.ethereumAddress,
-    hyperliquidUserData?.openOrders,
-    hyperliquidUserData?.perpsPositions,
+    openOrders,
+    perpsPositions,
     perpsMarketData,
     hyperCoreMarketData,
     router,
