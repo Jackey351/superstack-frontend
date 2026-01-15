@@ -13,6 +13,12 @@ import { Hex } from 'viem';
 
 export interface HyperliquidUserData {
   userState: WebData3WsEvent['userState'];
+  webdata2: {
+    clearinghouseState: {
+      assetPositions: WebData2WsEvent['clearinghouseState']['assetPositions'];
+    };
+    openOrders: WebData2WsEvent['openOrders'];
+  };
   spotState: {
     balances: NonNullable<SpotStateWsEvent['spotState']>['balances'];
     evmEscrows: NonNullable<
@@ -69,6 +75,12 @@ const defaultHyperliquidUserData: HyperliquidUserData = {
   },
   spotBalances: [],
   perpsPositions: [],
+  webdata2: {
+    clearinghouseState: {
+      assetPositions: [],
+    },
+    openOrders: [],
+  },
 };
 
 export function useHyperliquidUserData(
@@ -228,6 +240,7 @@ export function useHyperliquidUserData(
       sub?.unsubscribe();
     };
   }, [ethereumAddress, setHyperliquidUserData]);
+
   useEffect(() => {
     if (!ethereumAddress || hyperliquidUserDataRef.current[ethereumAddress]) {
       return;
@@ -280,6 +293,7 @@ export function useHyperliquidUserData(
       sub?.unsubscribe();
     };
   }, [ethereumAddress, setHyperliquidUserData]);
+
   useEffect(() => {
     if (!ethereumAddress || hyperliquidUserDataRef.current[ethereumAddress]) {
       return;
@@ -306,6 +320,14 @@ export function useHyperliquidUserData(
             [ethereumAddress.toLowerCase()]: {
               ...prev[ethereumAddress.toLowerCase()],
               twapStates: data.twapStates ?? [],
+
+              // The Hyperliquidity Provider (HLP) vault currently requires the use of webdata2 data.
+              webdata2: {
+                clearinghouseState: {
+                  assetPositions: data.clearinghouseState?.assetPositions ?? [],
+                },
+                openOrders: data.openOrders ?? [],
+              },
             },
           };
         });
