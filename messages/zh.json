@@ -1180,6 +1180,7 @@
   "Other collaterals": "其他抵押资产",
   "Insufficient funds": "余额不足",
   "Exceed Maximum Limit": "超过最大限额",
-  "tokens_unavailable_tip": "Tokens below are unavailable for {networkType} withdrawal",
-  "available to trade for non-collateral assets or withdraw externally": "available to trade for non-collateral assets or withdraw externally"
+  "tokens_unavailable_tip": "以下代币无法在 {networkType} 网络上提现",
+  "available to trade for non-collateral assets or withdraw externally": "可用于非抵押资产交易或外部提现",
+  "margin_level_tooltip": "保证金水平 = 总抵押资产价值 /（总负债 + 未结利息）"
 }

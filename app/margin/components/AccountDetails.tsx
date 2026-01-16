@@ -4,36 +4,73 @@ import { Account } from '@/api/crossMargin';
 import { getMarginStatus, MarginStatus } from '../utils';
 import { useCrossMargin } from '@/context/crossMargin';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
+import Tooltip from '@/components/Tooltip';
+import { MarginStatusIcon } from '@/components/Footer/CrossMarginStatus';
 
 const MarginBadge = ({ status }: { status: MarginStatus }) => {
+  const t = useTranslations();
   if (!status) return null;
 
   const config = {
     safe: {
-      label: 'Safe',
-      className: 'bg-[#00D304]/10 text-[#00D304]',
+      label: t('Safe'),
+      className: 'bg-green-500/10 text-green-500 border-green-500/4 border',
     },
     warning: {
-      label: 'Warning',
-      className: 'bg-[#D3CC00]/10 text-[#D3CC00]',
+      label: t('Warning'),
+      className: 'bg-[#FFBF00]/10 text-[#FFBF00] border-[#FFBF00]/4 border',
     },
     'at-risk': {
-      label: 'At Risk',
-      className: 'bg-[#D33800]/10 text-[#D33800]',
+      label: t('At Risk'),
+      className: 'bg-red-500/10 text-red-500 border-red-500/4 border',
     },
   };
 
   const { label, className } = config[status];
 
   return (
-    <span
-      className={cn(
-        'flex h-6 items-center justify-center rounded-[8px] px-2 text-xs',
-        className,
-      )}
+    <Tooltip
+      trigger={
+        <span
+          className={cn(
+            'flex h-6 items-center justify-center rounded-lg px-2 text-xs',
+            className,
+          )}
+        >
+          {label}
+        </span>
+      }
+      side="top"
+      contentClassName="max-w-[240px] p-3 rounded-xl"
     >
-      {label}
-    </span>
+      <div className="flex flex-col gap-2 text-xs">
+        <span>{t('margin_level_tooltip')}</span>
+        <div className="bg-white-100 h-px" />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              <MarginStatusIcon status="safe" className="w-4" />
+              <span className="text-slate-50">{t('Safe')}</span>
+            </div>
+            <span className="text-slate-50">{'>'} 1.20</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              <MarginStatusIcon status="warning" className="w-4" />
+              <span className="text-slate-50">{t('Warning')}</span>
+            </div>
+            <span className="text-slate-50">1.10 – 1.20</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              <MarginStatusIcon status="at-risk" className="w-4" />
+              <span className="text-slate-50">{t('At Risk')}</span>
+            </div>
+            <span className="text-slate-50">1.00 – 1.10</span>
+          </div>
+        </div>
+      </div>
+    </Tooltip>
   );
 };
 

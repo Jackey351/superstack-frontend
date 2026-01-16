@@ -12,7 +12,15 @@ const CopyIcon: FC<{
   displayText?: string;
   textClassName?: string;
   iconClassName?: string;
-}> = ({ value, className, displayText, textClassName, iconClassName }) => {
+  toastMessage?: string;
+}> = ({
+  value,
+  className,
+  displayText,
+  textClassName,
+  iconClassName,
+  toastMessage,
+}) => {
   const t = useTranslations();
   const [copied, setCopied] = useState(false);
 
@@ -21,14 +29,14 @@ const CopyIcon: FC<{
       e.preventDefault();
       e.stopPropagation();
       copy(value);
-      toast.success(t('Copied_to_clipboard'));
+      toast.success(toastMessage ?? t('Copied_to_clipboard'));
       setCopied(true);
 
       setTimeout(() => {
         setCopied(false);
       }, 1000);
     },
-    [value, t],
+    [value, t, toastMessage],
   );
 
   if (displayText) {
