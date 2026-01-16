@@ -1181,5 +1181,6 @@
   "Insufficient funds": "余额不足",
   "Exceed Maximum Limit": "超过最大限额",
   "tokens_unavailable_tip": "Tokens below are unavailable for {networkType} withdrawal",
-  "available to trade for non-collateral assets or withdraw externally": "available to trade for non-collateral assets or withdraw externally"
+  "available to trade for non-collateral assets or withdraw externally": "available to trade for non-collateral assets or withdraw externally",
+  "margin_level_tooltip": "保证金水平 = 总抵押资产价值 /（总负债 + 未结利息）"
 }

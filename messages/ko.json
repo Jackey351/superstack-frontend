@@ -1171,5 +1171,6 @@
   "Insufficient funds": "잔액 부족",
   "Exceed Maximum Limit": "최대 한도를 초과했습니다",
   "tokens_unavailable_tip": "Tokens below are unavailable for {networkType} withdrawal",
-  "available to trade for non-collateral assets or withdraw externally": "available to trade for non-collateral assets or withdraw externally"
+  "available to trade for non-collateral assets or withdraw externally": "available to trade for non-collateral assets or withdraw externally",
+  "margin_level_tooltip": "마진 수준 = 총 담보 가치 / (총 부채 + 미지급 이자)"
 }

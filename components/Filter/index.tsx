@@ -122,7 +122,7 @@ const Filter: FC<{
       <PopoverContent
         align="center"
         className={cn(
-          'bg-white-100 border-white-100 w-[280px] border',
+          'bg-white-100 border-white-100 w-[280px] rounded-xl border p-3',
           'backdrop-blur-[50px]',
         )}
       >

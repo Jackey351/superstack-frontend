@@ -8,6 +8,7 @@ import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
 import { getMarginStatus } from '@/app/margin/utils';
 import DisplayNumber from '@/components/DisplayNumber';
 import { MarginStatusIcon } from '@/components/Footer/CrossMarginStatus';
+import Tooltip from '@/components/Tooltip';
 import { useCrossMargin } from '@/context/crossMargin';
 import { useActiveWallet } from '@/context/wallet';
 import PerpsIcon from '@/components/PerpsIcon';
@@ -389,7 +390,20 @@ const Home = () => {
               <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
                 <span>{t('spot_crypto')}</span>
                 {accountMode === AccountMode.Unified && (
-                  <MarginStatusIcon status={marginStatus} />
+                  <Tooltip
+                    trigger={
+                      <span>
+                        <MarginStatusIcon status={marginStatus} />
+                      </span>
+                    }
+                    side="top"
+                  >
+                    <span className="text-xs">
+                      Margin Level:{' '}
+                      {accountData?.accounts?.[0]?.margin_level?.toFixed(2) ??
+                        '-'}
+                    </span>
+                  </Tooltip>
                 )}
               </div>
               <div className="flex flex-col items-center gap-0">

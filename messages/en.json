@@ -1182,5 +1182,6 @@
   "Insufficient funds": "Insufficient funds",
   "Exceed Maximum Limit": "Exceed Maximum Limit",
   "tokens_unavailable_tip": "Tokens below are unavailable for {networkType} withdrawal",
-  "available to trade for non-collateral assets or withdraw externally": "available to trade for non-collateral assets or withdraw externally"
+  "available to trade for non-collateral assets or withdraw externally": "available to trade for non-collateral assets or withdraw externally",
+  "margin_level_tooltip": "Margin Level = Total Collateral Value / (Total Liabilities + Outstanding Interest)"
 }

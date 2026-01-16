@@ -1,7 +1,6 @@
 import { useActiveWallet } from '@/context/wallet';
 import { useMemo } from 'react';
 import { Network } from 'superstack-wallet-sdk';
-import SubAccountIcon from '@/public/person.svg';
 import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { useQuery } from '@tanstack/react-query';
@@ -149,9 +148,10 @@ export function useAccountList({
               HyperliquidSpotTokenSource,
             ],
             avatar: (
-              <div className="flex size-4 shrink-0 grow-0 basis-4 items-center justify-center rounded-full bg-white/10">
-                <SubAccountIcon className="size-2 shrink-0 grow-0 basis-2" />
-              </div>
+              <WalletAvatar
+                className="size-4 shrink-0 grow-0 basis-4"
+                address={subAccount.subAccountUser}
+              />
             ),
           })),
       };
