@@ -26,8 +26,8 @@ const TokenSelectTrigger = () => {
               <DefaultSkeleton className="h-3 w-20" />
             ) : (
               <span className="text-xs text-slate-500">
-                {selectedToken?.amountInNative} {selectedToken?.symbol}{' '}
-                available
+                {selectedToken?.withdrawableAmountInNative}{' '}
+                {selectedToken?.symbol} available
               </span>
             )}
           </div>

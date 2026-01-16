@@ -40,7 +40,7 @@ export function useButtonStatus({
     disabled = true;
   } else if (
     BigNumber(payAmountInNative).isGreaterThan(
-      new BigNumber(selectedToken?.amountInNative ?? '0'),
+      new BigNumber(selectedToken?.withdrawableAmountInNative ?? '0'),
     )
   ) {
     disabled = true;

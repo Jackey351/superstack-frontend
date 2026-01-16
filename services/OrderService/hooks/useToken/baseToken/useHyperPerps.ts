@@ -50,7 +50,8 @@ export function useHyperPerps(params: {
     enabled:
       accountMode === AccountMode.Unified &&
       !!wallet?.userId &&
-      !!wallet?.ethereumAddress,
+      !!wallet?.ethereumAddress &&
+      !!tradingToken.symbol,
     refetchInterval: 30000,
   });
 

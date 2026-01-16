@@ -4,11 +4,7 @@ import { cn } from '@/lib/utils';
 import AccountAndChainSelector from './AccountAndChainSelector';
 import TokenSelectTrigger from '../TokenSelect/TokenSelectTrigger';
 import TokenAmountInput from '@/components/TokenAmountInput';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { toast } from 'sonner';
 
 const Transfer = () => {
   const {
@@ -19,7 +15,8 @@ const Transfer = () => {
     selectedToken,
     handleSwap,
     isLoading,
-    allowance,
+    hyperliquidBatchWithdrawAllowance,
+    hyperliquidBatchWithdrawAllowanceError,
   } = useSwapContext();
 
   return (
@@ -29,22 +26,28 @@ const Transfer = () => {
           form={form}
           calculator={calculator}
           token={{
-            amountInNative: selectedToken?.amountInNative ?? '0',
-            amountInUSD: selectedToken?.amountInUSD ?? '0',
+            amountInNative: selectedToken?.withdrawableAmountInNative ?? '0',
+            amountInUSD: selectedToken?.withdrawableAmountInUSD ?? '0',
             displaySymbol: selectedToken?.symbol ?? '',
           }}
           disabled={disabled}
           handleSubmit={handleSwap}
           isLoading={isLoading}
         />
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button>Log</Button>
-          </PopoverTrigger>
-          <PopoverContent>
-            <pre>{JSON.stringify(allowance, null, 2)}</pre>
-          </PopoverContent>
-        </Popover>
+        <Button
+          onClick={() => {
+            navigator.clipboard.writeText(
+              JSON.stringify({
+                selectedToken,
+                hyperliquidBatchWithdrawAllowance,
+                hyperliquidBatchWithdrawAllowanceError,
+              }),
+            );
+            toast.success('Copied to clipboard');
+          }}
+        >
+          Copy Log
+        </Button>
         <TokenSelectTrigger />
         <AccountAndChainSelector />
 

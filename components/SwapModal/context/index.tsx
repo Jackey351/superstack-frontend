@@ -24,11 +24,6 @@ import { TransferableToken, useTokenList } from './useTokenList';
 import { useActiveWallet } from '@/context/wallet';
 import { swapSchema, defaultValues } from './schema';
 import { z } from 'zod';
-import { AccountMode } from 'superstack-wallet-sdk';
-import { useQuery } from '@tanstack/react-query';
-import { fetchHyperliquidWithdrawAllowance } from '@/api/crossMargin';
-import { useCrossMargin } from '@/context/crossMargin';
-import BigNumber from 'bignumber.js';
 
 export enum SwapModalStep {
   Swap = 'Swap',
@@ -58,20 +53,12 @@ export const SwapModalContext = createContext<
     targetChain: TokenChain;
     setTargetChain: (chainType: TokenChain) => void;
     handleSwitchPayReceive: (e: React.MouseEvent) => void;
-    transferableTokenList: {
-      enabled: TransferableToken[];
-      disabled: TransferableToken[];
-    };
     calculator: ReturnType<typeof useTradeCalculator>;
     form: UseFormReturn<z.infer<typeof swapSchema>>;
-    allowance: {
-      data: { allowance: number } | undefined;
-      error: Error | null;
-      isFetching: boolean;
-    };
   } & ReturnType<typeof useSwap> &
     ReturnType<typeof useHandlers> &
-    ReturnType<typeof useButtonStatus>
+    ReturnType<typeof useButtonStatus> &
+    ReturnType<typeof useTokenList>
 >({
   isOpen: false,
   setIsOpen: () => {},
@@ -106,13 +93,13 @@ export const SwapModalContext = createContext<
   handleFinish: () => {},
   handleSwitchPayReceive: () => {},
   handleSwitchPayMethod: () => {},
-  allowance: { data: undefined, error: null, isFetching: false },
+  hyperliquidBatchWithdrawAllowanceError: null,
+  hyperliquidBatchWithdrawAllowance: undefined,
 });
 
 export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const { accountMode } = useCrossMargin();
   const { wallet } = useActiveWallet();
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -134,68 +121,16 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   const [selectedTargetAccountName, setSelectedTargetAccountName] =
     useState<string>('');
 
-  const transferableTokenList = useTokenList({
+  const tokenList = useTokenList({
     fromAccountAddress: selectedFromAccountAddress,
     toAccountAddress: selectedToAccountAddress,
     fromChain: sourceChain,
     toChain: targetChain,
+    isOpen,
   });
   const [selectedToken, setSelectedToken] = useState<TransferableToken | null>(
     null,
   );
-  const {
-    data: hyperliquidSpotWithdrawAllowance,
-    isFetching: isFetchingHyperliquidSpotWithdrawAllowance,
-    error: hyperliquidSpotWithdrawAllowanceError,
-  } = useQuery({
-    queryKey: [
-      'cross-margin-hyperliquid-withdraw-allowance',
-      {
-        userId: wallet?.userId ?? '',
-        address: wallet?.ethereumAddress ?? '',
-        asset: selectedToken?.isHyperPerpsUSDC
-          ? 'USDC'
-          : String(selectedToken?.hyperliquidCoinIndex ?? 0),
-        isSpot: selectedToken?.chain === TokenChain.HyperCore,
-      },
-    ],
-    queryFn: ({ queryKey: [, params] }) =>
-      fetchHyperliquidWithdrawAllowance(params),
-    enabled:
-      accountMode === AccountMode.Unified &&
-      !!wallet?.userId &&
-      !!wallet?.ethereumAddress &&
-      !!selectedToken &&
-      isOpen,
-    refetchInterval: 30000,
-  });
-  const finalSelectedToken = useMemo(() => {
-    if (selectedToken) {
-      const amountInNative =
-        hyperliquidSpotWithdrawAllowance === undefined
-          ? selectedToken.amountInNative
-          : BigNumber.min(
-              selectedToken.amountInNative,
-              BigNumber(hyperliquidSpotWithdrawAllowance?.allowance ?? '0')
-                .decimalPlaces(2, BigNumber.ROUND_DOWN)
-                .toString(),
-            ).toString();
-      const amountInUSD = BigNumber(amountInNative)
-        .times(selectedToken.priceInUSD)
-        .toString();
-      return {
-        ...selectedToken,
-        amountInNative,
-        amountInUSD,
-        isLoading: isFetchingHyperliquidSpotWithdrawAllowance,
-      };
-    }
-    return selectedToken;
-  }, [
-    selectedToken,
-    isFetchingHyperliquidSpotWithdrawAllowance,
-    hyperliquidSpotWithdrawAllowance,
-  ]);
 
   const form = useForm<z.infer<typeof swapSchema>>({
     resolver: zodResolver(swapSchema),
@@ -203,23 +138,24 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   });
   const useTradeCalculatorParams = useMemo<UseTradeCalculatorParams>(() => {
     return {
-      tokenId: finalSelectedToken?.id ?? '',
+      tokenId: selectedToken?.id ?? '',
       source: 'SwapModal',
       isOpenPosition: true,
       orderType: OrderType.MARKET,
       leverage: 1,
-      payMarketPriceInUSD: finalSelectedToken?.priceInUSD ?? 0,
+      payMarketPriceInUSD: selectedToken?.priceInUSD ?? 0,
       payMarketMarketCapInUSD: '1',
       form: form as unknown as UseFormReturn<TradeCalculatorFormFieldValues>,
-      payBalanceAmountInNative: finalSelectedToken?.amountInNative ?? '0',
+      payBalanceAmountInNative:
+        selectedToken?.withdrawableAmountInNative ?? '0',
       receiveBalanceAmountInNative: '0',
-      payDecimals: finalSelectedToken?.decimals ?? 0,
+      payDecimals: selectedToken?.decimals ?? 0,
       receiveMarketPriceInUSD: 0,
       receiveMarketMarketCapInUSD: '1',
       receiveDecimals: 0,
       customFormatter: {},
     };
-  }, [form, finalSelectedToken]);
+  }, [form, selectedToken]);
   const calculator = useTradeCalculator(useTradeCalculatorParams);
   const calculatorRef = useRef(calculator);
 
@@ -228,7 +164,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
       e?.preventDefault();
       e?.stopPropagation();
       if (
-        !finalSelectedToken ||
+        !selectedToken ||
         !selectedFromAccountAddress ||
         !selectedToAccountAddress ||
         !sourceChain ||
@@ -250,7 +186,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
     [
       selectedFromAccountAddress,
       selectedToAccountAddress,
-      finalSelectedToken,
+      selectedToken,
       sourceChain,
       targetChain,
     ],
@@ -281,12 +217,12 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
 
   const handlers = useHandlers({
     calculator,
-    selectedToken: finalSelectedToken,
+    selectedToken,
     form,
   });
   const buttonStatus = useButtonStatus({
     form,
-    selectedToken: finalSelectedToken,
+    selectedToken,
     sourceChain,
     targetChain,
     selectedFromAccountAddress,
@@ -295,7 +231,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   });
   const swap = useSwap({
     form,
-    selectedToken: finalSelectedToken,
+    selectedToken,
     selectedFromParentAccountAddress,
     selectedToParentAccountAddress,
     disabled: buttonStatus.disabled,
@@ -315,24 +251,25 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
       let newToken = prev;
       if (prev) {
         newToken =
-          transferableTokenList.enabled.find((token) => token.id === prev.id) ??
-          prev;
+          tokenList.transferableTokenList.enabled.find(
+            (token) => token.id === prev.id,
+          ) ?? prev;
       } else {
         const defaultToken =
-          transferableTokenList.enabled.find(
+          tokenList.transferableTokenList.enabled.find(
             (token) => token.isHyperPerpsUSDC,
           ) ??
-          transferableTokenList.enabled.find(
+          tokenList.transferableTokenList.enabled.find(
             (token) => token.isHyperSpotUSDC,
           ) ??
-          transferableTokenList.enabled.find(
+          tokenList.transferableTokenList.enabled.find(
             (token) => token.isLighterPerpsUSDC,
           );
         newToken = defaultToken ?? null;
       }
       return newToken;
     });
-  }, [transferableTokenList]);
+  }, [tokenList]);
   useEffect(() => {
     if (!selectedFromAccountAddress && wallet?.ethereumAddress) {
       setSelectedFromAccountAddress(wallet.ethereumAddress);
@@ -357,18 +294,14 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   // }, [selectedReceiveToken, form]);
   useEffect(() => {
     if (
-      finalSelectedToken &&
-      transferableTokenList.disabled.find(
-        (token) => token.id === finalSelectedToken.id,
+      selectedToken &&
+      tokenList.transferableTokenList.disabled.find(
+        (token) => token.id === selectedToken.id,
       )
     ) {
-      setSelectedToken(transferableTokenList.enabled[0] ?? null);
+      setSelectedToken(tokenList.transferableTokenList.enabled[0] ?? null);
     }
-  }, [
-    finalSelectedToken,
-    transferableTokenList.disabled,
-    transferableTokenList.enabled,
-  ]);
+  }, [selectedToken, tokenList.transferableTokenList]);
   useEffect(() => {
     const openSwapModal = () => {
       setIsOpen(true);
@@ -398,10 +331,9 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
         setSourceChain: handleSelectSourceChain,
         targetChain,
         setTargetChain: handleSelectTargetChain,
-        selectedToken: finalSelectedToken,
+        selectedToken,
         setSelectedToken: handleSetSelectedToken,
         handleSwitchPayReceive,
-        transferableTokenList,
         calculator,
         form,
         isLoading,
@@ -418,11 +350,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
         ...swap,
         ...handlers,
         ...buttonStatus,
-        allowance: {
-          data: hyperliquidSpotWithdrawAllowance,
-          error: hyperliquidSpotWithdrawAllowanceError,
-          isFetching: isFetchingHyperliquidSpotWithdrawAllowance,
-        },
+        ...tokenList,
       }}
     >
       {children}

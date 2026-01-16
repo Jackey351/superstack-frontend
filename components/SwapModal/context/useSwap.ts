@@ -88,7 +88,7 @@ export function useSwap({
     }: HyperInternalSendParams) => {
       const res = await hyperliquidService.orders?.sendAsset(
         {
-          asset: '0',
+          asset: token.assetIdForQueryAllowance,
           destination: toAddress,
           sourceDex: fromChain === TokenChain.HyperCore ? 'spot' : '',
           destinationDex: toChain === TokenChain.HyperCore ? 'spot' : '',
@@ -161,8 +161,8 @@ export function useSwap({
           toAddress: selectedToAccountAddress,
           fromChain: TokenChain.HyperCore,
           toChain: targetChain,
-          amountInNative,
-          token: { ...selectedToken, amountInNative: bridgeRes.paid },
+          amountInNative: bridgeRes.paid,
+          token: selectedToken,
         });
       } else if (fromFamily === 'hyper' && toFamily === 'lighter') {
         await sendWithinHyper({

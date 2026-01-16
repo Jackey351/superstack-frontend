@@ -46,8 +46,8 @@ export function useHandlers({
       e.stopPropagation();
       let payAmount =
         payMethod === 'usd'
-          ? (selectedToken?.amountInUSD ?? '0')
-          : (selectedToken?.amountInNative ?? '0');
+          ? (selectedToken?.withdrawableAmountInUSD ?? '0')
+          : (selectedToken?.withdrawableAmountInNative ?? '0');
       if (amount === 'half') {
         payAmount = BigNumber(payAmount).div(2).toString();
       }

@@ -30,7 +30,7 @@ export async function collectHyperliquidBalance({
   } else {
     return hyperliquidService.orders?.sendAsset(
       {
-        asset: '0',
+        asset: 'USDC',
         destination: walletAddress,
         sourceDex: '',
         destinationDex: 'spot',
