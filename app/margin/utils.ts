@@ -6,6 +6,6 @@ export const getMarginStatus = (
   if (marginLevel === undefined || marginLevel === 0) return null;
   if (marginLevel > 1.2) return 'safe';
   if (marginLevel >= 1.1) return 'warning';
-  if (marginLevel >= 1.05) return 'at-risk';
+  if (marginLevel >= 1.0) return 'at-risk';
   return null;
 };

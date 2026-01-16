@@ -49,7 +49,7 @@ const AccountSelectorContent: FC<{
               ))}
             <div className="px-3 pt-1">
               <Button
-                className="mb-3 w-full rounded-full"
+                className="mb-3 w-full rounded-full focus-visible:!ring-0"
                 variant="blue"
                 onClick={() => {
                   setAccountSelectorOpen(false);
