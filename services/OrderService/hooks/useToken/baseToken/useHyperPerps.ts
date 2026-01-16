@@ -4,7 +4,7 @@ import {
   TokenView,
 } from '@/services/OrderService/types';
 import { useMonitorActiveAssetData } from '../../setup/useMonitorActiveAssetData';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useBalance } from '@/hooks/use-balance';
 import { BASE_TOKEN_HYPER_PERPS_USDC } from './baseTokenList';
 import { USD_DECIMALS } from '@/constants';
@@ -35,7 +35,10 @@ export function useHyperPerps(params: {
   const { hyperUsdcBalance } = useBalance();
   const { hyperCoreMarketData, perpsMarketData } = useHyperliquidMarketData();
 
-  const { data: hyperliquidTradeAllowance } = useQuery({
+  const {
+    data: hyperliquidTradeAllowance,
+    refetch: refetchHyperliquidTradeAllowance,
+  } = useQuery({
     queryKey: [
       'cross-margin-hyperliquid-trade-allowance',
       {
@@ -54,6 +57,10 @@ export function useHyperPerps(params: {
       !!tradingToken.symbol,
     refetchInterval: 30000,
   });
+
+  useEffect(() => {
+    refetchHyperliquidTradeAllowance();
+  }, [hyperUsdcBalance, refetchHyperliquidTradeAllowance]);
 
   return useMemo<TokenView>(() => {
     let hyperliquidUSDCBalance = BigNumber(hyperUsdcBalance);

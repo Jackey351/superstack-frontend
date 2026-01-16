@@ -1,5 +1,5 @@
 import { TokenChain, TokenView } from '@/services/OrderService/types';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useBalance } from '@/hooks/use-balance';
 import { BASE_TOKEN_HYPER_SPOT_USDC } from './baseTokenList';
 import { USD_DECIMALS } from '@/constants';
@@ -43,7 +43,10 @@ export function useHyperSpot(params: {
     hyperCoreMarketData,
   ]);
 
-  const { data: hyperliquidTradeAllowance } = useQuery({
+  const {
+    data: hyperliquidTradeAllowance,
+    refetch: refetchHyperliquidTradeAllowance,
+  } = useQuery({
     queryKey: [
       'cross-margin-hyperliquid-trade-allowance',
       {
@@ -63,6 +66,10 @@ export function useHyperSpot(params: {
       tokenInfo.hyperliquidCoinIndex > 0,
     refetchInterval: 30000,
   });
+
+  useEffect(() => {
+    refetchHyperliquidTradeAllowance();
+  }, [hyperSpotBalance, refetchHyperliquidTradeAllowance]);
 
   return useMemo<TokenView>(() => {
     const originalBalance = BigNumber(hyperSpotBalance);
