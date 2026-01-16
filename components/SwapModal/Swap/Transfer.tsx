@@ -4,6 +4,11 @@ import { cn } from '@/lib/utils';
 import AccountAndChainSelector from './AccountAndChainSelector';
 import TokenSelectTrigger from '../TokenSelect/TokenSelectTrigger';
 import TokenAmountInput from '@/components/TokenAmountInput';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 
 const Transfer = () => {
   const {
@@ -14,6 +19,7 @@ const Transfer = () => {
     selectedToken,
     handleSwap,
     isLoading,
+    allowance,
   } = useSwapContext();
 
   return (
@@ -31,6 +37,14 @@ const Transfer = () => {
           handleSubmit={handleSwap}
           isLoading={isLoading}
         />
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button>Log</Button>
+          </PopoverTrigger>
+          <PopoverContent>
+            <pre>{JSON.stringify(allowance, null, 2)}</pre>
+          </PopoverContent>
+        </Popover>
         <TokenSelectTrigger />
         <AccountAndChainSelector />
 

@@ -64,6 +64,11 @@ export const SwapModalContext = createContext<
     };
     calculator: ReturnType<typeof useTradeCalculator>;
     form: UseFormReturn<z.infer<typeof swapSchema>>;
+    allowance: {
+      data: { allowance: number } | undefined;
+      error: Error | null;
+      isFetching: boolean;
+    };
   } & ReturnType<typeof useSwap> &
     ReturnType<typeof useHandlers> &
     ReturnType<typeof useButtonStatus>
@@ -101,6 +106,7 @@ export const SwapModalContext = createContext<
   handleFinish: () => {},
   handleSwitchPayReceive: () => {},
   handleSwitchPayMethod: () => {},
+  allowance: { data: undefined, error: null, isFetching: false },
 });
 
 export const SwapModalProvider: FC<{ children: ReactNode }> = ({
@@ -139,7 +145,8 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
   );
   const {
     data: hyperliquidSpotWithdrawAllowance,
-    isFetching: isFetchingHyperliquidWithdrawAllowance,
+    isFetching: isFetchingHyperliquidSpotWithdrawAllowance,
+    error: hyperliquidSpotWithdrawAllowanceError,
   } = useQuery({
     queryKey: [
       'cross-margin-hyperliquid-withdraw-allowance',
@@ -180,13 +187,13 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
         ...selectedToken,
         amountInNative,
         amountInUSD,
-        isLoading: isFetchingHyperliquidWithdrawAllowance,
+        isLoading: isFetchingHyperliquidSpotWithdrawAllowance,
       };
     }
     return selectedToken;
   }, [
     selectedToken,
-    isFetchingHyperliquidWithdrawAllowance,
+    isFetchingHyperliquidSpotWithdrawAllowance,
     hyperliquidSpotWithdrawAllowance,
   ]);
 
@@ -411,6 +418,11 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
         ...swap,
         ...handlers,
         ...buttonStatus,
+        allowance: {
+          data: hyperliquidSpotWithdrawAllowance,
+          error: hyperliquidSpotWithdrawAllowanceError,
+          isFetching: isFetchingHyperliquidSpotWithdrawAllowance,
+        },
       }}
     >
       {children}

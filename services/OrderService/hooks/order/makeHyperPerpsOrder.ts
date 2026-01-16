@@ -1,4 +1,4 @@
-import { formatPerpsPrice } from '@/lib/perpsPriceFormatter';
+import { formatPerpsPrice, formatPerpsSize } from '@/lib/perpsPriceFormatter';
 import {
   OrderType,
   TradeIntent,
@@ -90,9 +90,20 @@ export async function makeHyperPerpsOrder({
         : values.core.pay.priceInUSD;
     }
 
-    const size = isOpenPosition
+    let size = isOpenPosition
       ? values.core.receive.amountInNative
       : values.core.pay.amountInNative;
+
+    if (
+      isOpenPosition &&
+      orderType === OrderType.MARKET &&
+      BigNumber(size).times(price).isGreaterThan(payToken.balanceInUSD)
+    ) {
+      size = formatPerpsSize(
+        BigNumber(payToken.balanceInUSD).div(price),
+        token.sizeDecimals,
+      );
+    }
 
     if (Number(size) < Number(token.minimumOrderSizeInNative)) {
       throw new Error(
