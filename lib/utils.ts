@@ -466,7 +466,7 @@ const COLLATERAL_SYMBOL_DISPLAY_NAME: Record<string, string> = {
   UBTC: 'BTC',
   UETH: 'ETH',
   USOL: 'SOL',
-  USDT0: 'USDT',
+  USDT: 'USDT0',
 };
 
 const COLLATERAL_DISPLAY_NAME_TO_SYMBOL: Record<string, string> = {
