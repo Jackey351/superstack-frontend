@@ -7,7 +7,9 @@ import { useActiveWallet } from '@/context/wallet';
 import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import { useMisc } from '@/hooks/use-misc';
 import EditIcon from '@/public/edit.svg';
+import SubAccountIcon from '@/public/person.svg';
 import { WalletAddressCell } from '@/components/TradingTables/cells/WalletAddress';
+import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
 import { Button } from '@/components/ui/button';
 import { TradingTableInner } from '@/components/TradingTables/components/TradingTableInner';
 import { toast } from 'sonner';
@@ -88,6 +90,16 @@ const AccountTable: FC<{
         cell: (row: AccountTableData) => {
           return (
             <div className="flex items-center gap-2 font-sans text-sm">
+              {row.isMaster ? (
+                <WalletAvatar
+                  className="size-4 shrink-0"
+                  address={row.address}
+                />
+              ) : (
+                <div className="flex size-4 shrink-0 items-center justify-center rounded-full bg-white/10">
+                  <SubAccountIcon className="size-2 text-slate-200" />
+                </div>
+              )}
               <span>{row.name}</span>
               {row.isMaster && (
                 <span className="text-slate-500">({t('Master')})</span>
@@ -95,7 +107,7 @@ const AccountTable: FC<{
               {row.isMaster ? (
                 <UpdateNameModal
                   trigger={
-                    <EditIcon className="size-4 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
+                    <EditIcon className="size-3.5 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
                   }
                 />
               ) : (
@@ -103,7 +115,7 @@ const AccountTable: FC<{
                   initialName={row.name}
                   subAccountAddress={row.address}
                   trigger={
-                    <EditIcon className="size-4 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
+                    <EditIcon className="size-3.5 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
                   }
                 />
               )}

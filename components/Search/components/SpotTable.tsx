@@ -240,7 +240,11 @@ const SpotTable: FC<{
           return (
             <div className="flex items-center justify-end gap-2 font-mono text-[13px]">
               {row.tokenMint.slice(0, 4)}...{row.tokenMint.slice(-4)}
-              <CopyIcon value={row.tokenMint} className="text-slate-400" />
+              <CopyIcon
+                value={row.tokenMint}
+                className="text-slate-400"
+                toastMessage={`${row.tokenMint?.slice(0, 6)}...${row.tokenMint?.slice(-4)} copied`}
+              />
             </div>
           );
         },
@@ -258,6 +262,7 @@ const SpotTable: FC<{
                     <CopyIcon
                       value={row.tokenMint}
                       className="text-slate-400"
+                      toastMessage={`${row.tokenMint?.slice(0, 6)}...${row.tokenMint?.slice(-4)} copied`}
                     />
                   </div>
                 }

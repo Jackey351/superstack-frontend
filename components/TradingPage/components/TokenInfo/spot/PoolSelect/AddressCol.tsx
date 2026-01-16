@@ -17,7 +17,13 @@ const AddressCol: FC<{
       <span className="text-xs">
         {isDefault ? '—' : `${tokenMint.slice(0, 4)}...${tokenMint.slice(-4)}`}
       </span>
-      {!isDefault && <CopyIcon value={tokenMint} className="text-slate-400" />}
+      {!isDefault && (
+        <CopyIcon
+          value={tokenMint}
+          className="text-slate-400"
+          toastMessage={`${tokenMint?.slice(0, 6)}...${tokenMint?.slice(-4)} copied`}
+        />
+      )}
     </div>
   );
 };

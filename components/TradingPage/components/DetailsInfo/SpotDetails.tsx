@@ -74,6 +74,7 @@ const SpotDetails = () => {
                 <CopyIcon
                   value={spotMetaData?.tokenMint ?? ''}
                   className="text-slate-400"
+                  toastMessage={`${spotMetaData?.tokenMint?.slice(0, 6)}...${spotMetaData?.tokenMint?.slice(-4)} copied`}
                 />
                 {tokenExplorerLinkMap[spotMetaData?.chain ?? ''] && (
                   <Link
