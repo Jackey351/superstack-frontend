@@ -82,11 +82,14 @@ export const useCrossMarginCollateral = () => {
         headerClassName: 'w-1/4',
         cell: (row: CollateralRow) => {
           const pairName = SYMBOL_TO_PAIR_NAME[row.symbol];
-          const displayName = getCollateralDisplaySymbol(row.symbol);
+          const displaySymbol = getCollateralDisplaySymbol(row.symbol);
+
           const content = (
             <div className="inline-flex items-center gap-2">
-              <PerpsIcon className="size-5 rounded-full" coin={displayName} />
-              <span className="font-sans text-sm">{displayName}</span>
+              <PerpsIcon className="size-5 rounded-full" coin={displaySymbol} />
+              <span className="font-sans text-sm">
+                {displaySymbol === 'USDC' ? 'USDC (Spot)' : displaySymbol}
+              </span>
             </div>
           );
           if (pairName) {
