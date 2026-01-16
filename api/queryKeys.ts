@@ -43,7 +43,9 @@ import {
   questRepayQuote,
   fetchHyperliquidTradeAllowance,
   fetchHyperliquidWithdrawAllowance,
+  fetchHyperliquidBatchWithdrawAllowance,
 } from './crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -248,6 +250,11 @@ declare module '@tanstack/react-query' {
       | [
           'cross-margin-hyperliquid-withdraw-allowance',
           Parameters<typeof fetchHyperliquidWithdrawAllowance>[0],
+        ]
+      | [
+          'cross-margin-hyperliquid-batch-withdraw-allowance',
+          Parameters<typeof fetchHyperliquidBatchWithdrawAllowance>[0],
+          AccountMode,
         ]
       | ['fetchMyWaitlist', string]
       | [

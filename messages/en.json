@@ -1180,5 +1180,7 @@
   "repay_order": "Repayments use USDC (Spot) first, then other collateral assets",
   "Other collaterals": "Other collaterals",
   "Insufficient funds": "Insufficient funds",
-  "Exceed Maximum Limit": "Exceed Maximum Limit"
+  "Exceed Maximum Limit": "Exceed Maximum Limit",
+  "tokens_unavailable_tip": "Tokens below are unavailable for {networkType} withdrawal",
+  "available to trade for non-collateral assets or withdraw externally": "available to trade for non-collateral assets or withdraw externally"
 }

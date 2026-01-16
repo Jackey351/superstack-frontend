@@ -608,3 +608,31 @@ export function fetchHyperliquidWithdrawAllowance(params: {
     rawResponse: true,
   });
 }
+
+export function fetchHyperliquidBatchWithdrawAllowance(params: {
+  userId: string;
+  requests: {
+    address: string;
+    isSpot: boolean;
+    asset: string;
+  }[];
+}) {
+  return request.post<{
+    success: boolean;
+    total: number;
+    succeeded: number;
+    failed: number;
+    results: {
+      address: string;
+      asset: string;
+      success: boolean;
+      data: {
+        asset: string;
+        allowance: number;
+      };
+    }[];
+  }>(`${baseURL}/api/v1/batch_withdraw_allowance`, {
+    data: params,
+    rawResponse: true,
+  });
+}
