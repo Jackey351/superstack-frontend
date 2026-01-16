@@ -100,7 +100,9 @@ export async function makeHyperPerpsOrder({
       BigNumber(size).times(price).isGreaterThan(payToken.balanceInUSD)
     ) {
       size = formatPerpsSize(
-        BigNumber(payToken.balanceInUSD).div(price),
+        BigNumber(payToken.balanceInUSD)
+          .times(receiveToken.leverage)
+          .div(price),
         token.sizeDecimals,
       );
     }
