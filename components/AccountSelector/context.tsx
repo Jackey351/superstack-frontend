@@ -60,9 +60,10 @@ export const AccountSelectorProvider: FC<{
   const { isCrossMarginEnabled, setAccountMode } = useCrossMargin();
 
   const [currentStep, setCurrentStep] = useState<CreateAccountStep>(
-    isCrossMarginEnabled
-      ? CreateAccountStep.SELECT_MODE
-      : CreateAccountStep.SET_ACCOUNT_NAME,
+    // isCrossMarginEnabled
+    //   ? CreateAccountStep.SELECT_MODE
+    //   : CreateAccountStep.SET_ACCOUNT_NAME,
+    CreateAccountStep.SET_ACCOUNT_NAME,
   );
 
   const onSubmit = useCallback(async () => {
@@ -122,12 +123,13 @@ export const AccountSelectorProvider: FC<{
 
   useEffect(() => {
     if (!open) {
-      setIsLoading(false);
-      if (isCrossMarginEnabled) {
-        setCurrentStep(CreateAccountStep.SELECT_MODE);
-      } else {
-        setCurrentStep(CreateAccountStep.SET_ACCOUNT_NAME);
-      }
+      // setIsLoading(false);
+      // if (isCrossMarginEnabled) {
+      //   setCurrentStep(CreateAccountStep.SELECT_MODE);
+      // } else {
+      //   setCurrentStep(CreateAccountStep.SET_ACCOUNT_NAME);
+      // }
+      setCurrentStep(CreateAccountStep.SET_ACCOUNT_NAME);
       setMode(null);
       setAccountName('');
     }

@@ -7,7 +7,7 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { useQuery } from '@tanstack/react-query';
 import { TokenChain } from '@/services/OrderService/types';
 import HyperliquidIcon from '@/components/HyperliquidIcon';
-import LighterIcon from '@/components/LighterIcon';
+// import LighterIcon from '@/components/LighterIcon';
 
 export interface TokenSource {
   name: string;
@@ -38,11 +38,11 @@ const HyperliquidSpotTokenSource: TokenSource = {
   avatar: <HyperliquidIcon />,
 };
 
-const LighterPerpsTokenSource: TokenSource = {
-  name: 'Lighter Perps',
-  chain: TokenChain.LighterPerps,
-  avatar: <LighterIcon />,
-};
+// const LighterPerpsTokenSource: TokenSource = {
+//   name: 'Lighter Perps',
+//   chain: TokenChain.LighterPerps,
+//   avatar: <LighterIcon />,
+// };
 
 export function useAccountList({
   selectedSuperstackEthereumAddress,
@@ -77,7 +77,7 @@ export function useAccountList({
         supportedTokenSource: [
           HyperliquidPerpsTokenSource,
           HyperliquidSpotTokenSource,
-          LighterPerpsTokenSource,
+          // LighterPerpsTokenSource,
         ],
         hyperliquidSubAccounts: [],
       },
@@ -106,7 +106,7 @@ export function useAccountList({
           supportedTokenSource: [
             HyperliquidPerpsTokenSource,
             HyperliquidSpotTokenSource,
-            LighterPerpsTokenSource,
+            // LighterPerpsTokenSource,
           ],
           hyperliquidSubAccounts: [],
         })),
