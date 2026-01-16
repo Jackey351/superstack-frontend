@@ -16,11 +16,7 @@ import {
   searchSpotsData,
 } from './markets';
 import type { fetchPerps } from './perps';
-import {
-  fetchCashBalance,
-  fetchSpotPNLStats,
-  PortfolioRange,
-} from './portfolio';
+import { fetchSpotPNLStats, PortfolioRange } from './portfolio';
 import { PointsQueryParams } from './referral';
 import { fetchSettings } from './settings';
 import { fetchTokenMetadata, fetchTradeAverageLine } from './spotDetail';
@@ -52,7 +48,6 @@ import {
 declare module '@tanstack/react-query' {
   interface Register {
     queryKey:
-      | ['cash-balance', Parameters<typeof fetchCashBalance>[0]]
       | ['spot-orderbook', string]
       | ['perps-orderbook', string]
       | ['perps-portfolio-stats', string, PortfolioRange]

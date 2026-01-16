@@ -226,19 +226,3 @@ export async function fetchAllPortfolioStats({
       cumulativePnlHistory[cumulativePnlHistory.length - 1]?.pnlPercentage,
   };
 }
-
-export type CashBalance = Awaited<ReturnType<typeof fetchCashBalance>>[number];
-
-export async function fetchCashBalance(params: { wallet_address: string }) {
-  const result = await request.get<{
-    balances: {
-      balance: number;
-      deposited: number;
-      token_symbol: string;
-      withdrew: number;
-      chain: 'solana' | 'hypercore';
-    }[];
-  }>('/api/cash/balance', { params });
-
-  return result.balances;
-}
