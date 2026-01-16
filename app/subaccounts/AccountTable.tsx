@@ -6,15 +6,12 @@ import { BasicNumberCell } from '@/components/TradingTables/cells/BasicNumber';
 import { useActiveWallet } from '@/context/wallet';
 import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
 import { useMisc } from '@/hooks/use-misc';
-import EditIcon from '@/public/edit.svg';
 import SubAccountIcon from '@/public/person.svg';
 import { WalletAddressCell } from '@/components/TradingTables/cells/WalletAddress';
 import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
 import { Button } from '@/components/ui/button';
 import { TradingTableInner } from '@/components/TradingTables/components/TradingTableInner';
 import { toast } from 'sonner';
-import CreateOrEditSubAccountModal from './CreateOrEditSubAccountModal';
-import UpdateNameModal from '@/components/ActiveWallet/routes/Settings/UpdateNameModal';
 import SubAccountTransferModal from './SubAccountTransferModal';
 import { SubAccountTransferType } from './SubAccountTransferModal/context/types';
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
@@ -101,24 +98,6 @@ const AccountTable: FC<{
                 </div>
               )}
               <span>{row.name}</span>
-              {row.isMaster && (
-                <span className="text-slate-500">({t('Master')})</span>
-              )}
-              {row.isMaster ? (
-                <UpdateNameModal
-                  trigger={
-                    <EditIcon className="size-3.5 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
-                  }
-                />
-              ) : (
-                <CreateOrEditSubAccountModal
-                  initialName={row.name}
-                  subAccountAddress={row.address}
-                  trigger={
-                    <EditIcon className="size-3.5 cursor-pointer text-slate-500 transition-colors duration-200 hover:text-slate-50" />
-                  }
-                />
-              )}
             </div>
           );
         },

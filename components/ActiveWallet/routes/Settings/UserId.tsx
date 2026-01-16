@@ -16,6 +16,7 @@ export const UserId = () => {
           textClassName="text-[15px] text-slate-500 group-hover:text-slate-50 transition-all duration-200 cursor-pointer"
           iconClassName="text-slate-500 group-hover:text-slate-50"
           className="text-slate-500 group-hover:text-slate-50"
+          toastMessage={`${wallet?.userId?.slice(0, 6)}...${wallet?.userId?.slice(-4)} copied`}
         />
       </div>
     </div>
