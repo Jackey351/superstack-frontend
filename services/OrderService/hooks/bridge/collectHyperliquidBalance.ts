@@ -13,34 +13,22 @@ export async function collectHyperliquidBalance({
   subAccountAddress?: string;
 }) {
   if (direction === 'toPerps') {
-    return hyperliquidService.orders?.sendAsset(
-      {
-        asset: '0',
-        destination: walletAddress,
-        sourceDex: 'spot',
-        destinationDex: '',
-        token: HYPERLIQUID_SPOT_USDC_SYSTEM_ADDRESS,
-        amount,
-        fromSubAccount: subAccountAddress,
-      },
-      {
-        walletAddress,
-      },
-    );
+    return hyperliquidService.orders?.sendAsset({
+      destination: walletAddress,
+      sourceDex: 'spot',
+      destinationDex: '',
+      token: HYPERLIQUID_SPOT_USDC_SYSTEM_ADDRESS,
+      amount,
+      fromSubAccount: subAccountAddress,
+    });
   } else {
-    return hyperliquidService.orders?.sendAsset(
-      {
-        asset: 'USDC',
-        destination: walletAddress,
-        sourceDex: '',
-        destinationDex: 'spot',
-        token: HYPERLIQUID_SPOT_USDC_SYSTEM_ADDRESS,
-        amount,
-        fromSubAccount: subAccountAddress,
-      },
-      {
-        walletAddress,
-      },
-    );
+    return hyperliquidService.orders?.sendAsset({
+      destination: walletAddress,
+      sourceDex: '',
+      destinationDex: 'spot',
+      token: HYPERLIQUID_SPOT_USDC_SYSTEM_ADDRESS,
+      amount,
+      fromSubAccount: subAccountAddress,
+    });
   }
 }

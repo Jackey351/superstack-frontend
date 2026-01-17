@@ -103,19 +103,13 @@ export async function depositToHyperbeat({
   const amountInNativeToSend = BigNumber(amountInNative).minus(evmBalance);
   if (amountInNativeToSend.isGreaterThan(0)) {
     try {
-      const res = await hyperliquidService.orders?.sendAsset(
-        {
-          asset: '0',
-          amount: amountInNativeToSend.toString(),
-          destination: getHyperEVMSystemAddress(selectedToken),
-          token: `${selectedToken.symbol}:${selectedToken.hypercoreAddress}`,
-          sourceDex: 'spot',
-          destinationDex: 'spot',
-        },
-        {
-          walletAddress,
-        },
-      );
+      const res = await hyperliquidService.orders?.sendAsset({
+        amount: amountInNativeToSend.toString(),
+        destination: getHyperEVMSystemAddress(selectedToken),
+        token: `${selectedToken.symbol}:${selectedToken.hypercoreAddress}`,
+        sourceDex: 'spot',
+        destinationDex: 'spot',
+      });
       processHyperliquidError(res);
     } catch (error) {
       throw new Error(

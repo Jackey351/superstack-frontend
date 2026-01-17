@@ -60,7 +60,7 @@ export function useTokenList({
     ],
     queryFn: ({ queryKey: [, params] }) =>
       hyperliquidService.infoClient.webData2(params),
-    enabled: !!fromAccountAddress,
+    enabled: !!fromAccountAddress && isOpen,
   });
 
   useEffect(() => {

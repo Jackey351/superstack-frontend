@@ -83,7 +83,6 @@ export function useSwap({
     }: HyperInternalSendParams) => {
       const res = await hyperliquidService.orders?.sendAsset(
         {
-          asset: token.assetIdForQueryAllowance,
           destination: toAddress,
           sourceDex: fromChain === TokenChain.HyperCore ? 'spot' : '',
           destinationDex: toChain === TokenChain.HyperCore ? 'spot' : '',
@@ -93,7 +92,7 @@ export function useSwap({
             fromParentAddress === fromAddress ? undefined : fromAddress,
         },
         {
-          walletAddress: fromParentAddress,
+          signerMainWalletAddress: fromParentAddress,
         },
       );
       processHyperliquidError(res);
@@ -177,11 +176,24 @@ export function useSwap({
       } else {
         throw new Error('unsupported chain combination');
       }
+      let receiveTokenName = selectedToken.symbol;
+      if (
+        selectedToken.isHyperPerpsUSDC ||
+        selectedToken.isHyperSpotUSDC ||
+        selectedToken.isLighterPerpsUSDC
+      ) {
+        const mapChainToName: Record<string, string> = {
+          [TokenChain.HyperPerps]: ' (Perps)',
+          [TokenChain.HyperCore]: ' (Spot)',
+          [TokenChain.LighterPerps]: ' (Perps)',
+        };
+        receiveTokenName = 'USDC' + mapChainToName[targetChain];
+      }
       setSwapStatus({
         status: SwapStatus.COMPLETED,
         amount: amountInNative,
         payToken: selectedToken.name,
-        receiveToken: selectedToken.name,
+        receiveToken: receiveTokenName,
         targetAccountName: toAccount.name,
       });
       form.setValue('core.pay.amountInNative', '');

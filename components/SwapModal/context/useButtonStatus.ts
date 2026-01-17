@@ -33,10 +33,11 @@ export function useButtonStatus({
   let payInputHasError = false;
   let buttonText = t('Transfer');
 
-  if (isEmptyNumber(payAmountInNative)) {
-    payInputHasError = false;
-    disabled = true;
-  } else if (!isValidNumber(payAmountInNative)) {
+  if (
+    isEmptyNumber(payAmountInNative) ||
+    !isValidNumber(payAmountInNative) ||
+    BigNumber(payAmountInNative).isLessThanOrEqualTo(0)
+  ) {
     payInputHasError = false;
     disabled = true;
   } else if (
