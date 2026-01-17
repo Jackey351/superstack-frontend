@@ -364,23 +364,6 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     }
   }, [wallet, setActiveWallet]);
 
-  console.log('wallet: ', wallet);
-  console.log('walletInfo: ', walletInfo);
-  console.log('currentEthereumAddress: ', currentEthereumAddress);
-  console.log('currentParentEthereumAddress: ', currentParentEthereumAddress);
-  console.log(
-    'currentSuperstackEthereumAccountInfo: ',
-    currentSuperstackEthereumAccountInfo,
-  );
-  console.log('currentVaultAccountInfo: ', currentVaultAccountInfo);
-  console.log(
-    'currentHyperliquidSubAccountInfo: ',
-    currentHyperliquidSubAccountInfo,
-  );
-  console.log('hyperliquidSubAccounts: ', hyperliquidSubAccounts);
-  console.log('userLeadingVaults: ', userLeadingVaults);
-  console.log('userLeadingVaultsStatus: ', userLeadingVaultsStatus);
-
   const values = useMemo(() => {
     return {
       wallet,

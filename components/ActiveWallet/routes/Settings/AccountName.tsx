@@ -8,7 +8,7 @@ import { useMisc } from '@/hooks/use-misc';
 
 const AccountName = () => {
   const t = useTranslations();
-  const { accountName } = useMisc();
+  const { mainAccountName } = useMisc();
   const [isExported] = useIsExported();
 
   return (
@@ -27,7 +27,7 @@ const AccountName = () => {
         >
           <span className="text-[15px] text-slate-50">{t('Account Name')}</span>
           <div className="flex cursor-pointer items-center gap-1 text-[15px] text-slate-500">
-            <span>{accountName}</span>
+            <span>{mainAccountName}</span>
             <ChevronRight className="size-4" />
           </div>
         </div>

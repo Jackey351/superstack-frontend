@@ -20,15 +20,16 @@ interface UpdateNameModalProps {
 }
 export default function UpdateNameModal({ trigger }: UpdateNameModalProps) {
   const t = useTranslations();
-  const { wallet } = useActiveWallet();
-  const { accountName, setAccountName } = useMisc();
+  const { wallet, walletInfo, currentMainAccount } = useActiveWallet();
+  const { setAccountName, mainAccountName } = useMisc();
   const [name, setName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    setName(accountName);
-  }, [accountName]);
+    // setName(currentMainAccount ?? '');
+    setName(mainAccountName ?? '');
+  }, [currentMainAccount, walletInfo, mainAccountName]);
 
   const handleUpdateName = async () => {
     try {

@@ -45,7 +45,7 @@ const AccountTable: FC<{
     wallet?.ethereumMainAddress,
   );
   const { hyperCoreMarketData } = useHyperliquidMarketData();
-  const { accountName } = useMisc();
+  const { accountName, mainAccountName } = useMisc();
   const lighterAccountList = getAccountList();
   const lighterMainAccountInfo = getMainAccountInfo();
 
@@ -234,7 +234,7 @@ const AccountTable: FC<{
 
     data.push({
       isMaster: true,
-      name: accountName,
+      name: mainAccountName,
       address: wallet?.ethereumMainAddress ?? '',
       masterAddress: wallet?.ethereumMainAddress ?? '',
       perpsAccountEquity:
@@ -273,6 +273,7 @@ const AccountTable: FC<{
       const lighterAccount = lighterAccountList.find(
         (account) => account.description === subAccount.subAccountUser,
       );
+
       data.push({
         isMaster: false,
         name: subAccount.name,
@@ -289,6 +290,7 @@ const AccountTable: FC<{
     setData(data);
   }, [
     accountName,
+    mainAccountName,
     hyperCoreMarketData,
     hyperliquidSubAccounts,
     hyperliquidUserData,
