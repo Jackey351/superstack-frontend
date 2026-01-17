@@ -29,6 +29,7 @@ interface AccountTableData {
   isMaster: boolean;
   name: string;
   address: string;
+  masterAddress: string;
   perpsAccountEquity: string | number;
   spotAccountEquity: string | number;
   accountIndex?: number;
@@ -53,6 +54,7 @@ const AccountTable: FC<{
       if (row.address) {
         setWallet({
           ethereumAddress: row.address,
+          parentEthereumAddress: row.masterAddress,
         });
       }
       if (row.accountIndex) {
@@ -234,6 +236,7 @@ const AccountTable: FC<{
       isMaster: true,
       name: accountName,
       address: wallet?.ethereumMainAddress ?? '',
+      masterAddress: wallet?.ethereumMainAddress ?? '',
       perpsAccountEquity:
         Number(
           hyperliquidUserData?.clearinghouseState?.marginSummary
@@ -274,6 +277,7 @@ const AccountTable: FC<{
         isMaster: false,
         name: subAccount.name,
         address: subAccount.subAccountUser ?? '',
+        masterAddress: subAccount.master ?? '',
         perpsAccountEquity:
           Number(
             subAccount.clearinghouseState?.marginSummary?.accountValue ?? 0,

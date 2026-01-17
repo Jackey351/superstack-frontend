@@ -31,6 +31,7 @@ const AccountGroup: FC<{
     <div className="flex w-full flex-col text-sm">
       <AccountItem
         address={mainAccountAddress}
+        parentAddress={mainAccountAddress}
         accountName={accountName}
         showAddress
         showCheck
@@ -45,6 +46,7 @@ const AccountGroup: FC<{
               <AccountItem
                 key={subAccount.subAccountUser}
                 address={subAccount.subAccountUser}
+                parentAddress={subAccount.master}
                 accountName={subAccount.name}
                 showAddress
                 showCheck
@@ -67,6 +69,7 @@ const AccountGroup: FC<{
               <AccountItem
                 key={vault.address}
                 address={vault.address}
+                parentAddress={mainAccountAddress}
                 accountName={vault.name}
                 showAddress
                 showCheck

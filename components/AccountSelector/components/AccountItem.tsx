@@ -11,6 +11,7 @@ import SubAccountIcon from '@/public/person.svg';
 
 const AccountItem: FC<{
   address: string;
+  parentAddress: string;
   accountName: string;
   showAddress: boolean;
   showCheck: boolean;
@@ -18,6 +19,7 @@ const AccountItem: FC<{
   isSubAccount?: boolean;
 }> = ({
   address,
+  parentAddress,
   accountName,
   showAddress,
   showCheck,
@@ -34,11 +36,12 @@ const AccountItem: FC<{
       e.preventDefault();
       setWallet({
         ethereumAddress: value,
+        parentEthereumAddress: parentAddress,
       });
       toast.success(t('switch_to_account', { accountName: name }));
       setAccountSelectorOpen(false);
     },
-    [setWallet, setAccountSelectorOpen, t],
+    [setWallet, setAccountSelectorOpen, t, parentAddress],
   );
 
   return (

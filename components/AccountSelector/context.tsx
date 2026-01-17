@@ -89,6 +89,7 @@ export const AccountSelectorProvider: FC<{
         if (account) {
           setWallet({
             ethereumAddress: account,
+            parentEthereumAddress: account,
           });
         }
         if (mode === AccountMode.Unified) {
