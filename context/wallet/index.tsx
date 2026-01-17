@@ -131,6 +131,7 @@ export interface WalletContext {
   connect: (hideLoginModal?: boolean) => void;
   disconnect: () => void;
   isConnecting: boolean;
+  currentMainAccount?: string;
 }
 
 export const activeWalletAtom = atom<WalletContext['wallet']>();
@@ -148,6 +149,7 @@ export const WalletContext = createContext<WalletContext>({
   connect: () => {},
   disconnect: () => {},
   isConnecting: false,
+  currentMainAccount: '',
 });
 
 export const WalletProvider: FC<{ children: React.ReactNode }> = ({
@@ -466,6 +468,7 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
       connect,
       disconnect,
       isConnecting,
+      currentMainAccount,
     };
   }, [
     wallet,
@@ -478,6 +481,7 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     connect,
     disconnect,
     isConnecting,
+    currentMainAccount,
   ]);
 
   return (
