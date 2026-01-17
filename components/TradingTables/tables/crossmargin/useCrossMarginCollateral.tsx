@@ -46,6 +46,8 @@ export const useCrossMarginCollateral = () => {
 
     const supportedCollaterals = generalInfo?.supported_collaterals ?? [];
     const existingCollaterals = assetsData?.assets?.[0]?.collaterals ?? [];
+    console.log('assetsData: ', assetsData);
+    console.log('existingCollaterals: ', existingCollaterals);
 
     const collateralMap = new Map(
       existingCollaterals.map((c) => [c.symbol, c]),
