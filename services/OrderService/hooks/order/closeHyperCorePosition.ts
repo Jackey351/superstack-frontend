@@ -10,7 +10,8 @@ import { PlaceOrderError } from './processOrder';
 
 export async function closeHyperCorePosition(params: {
   token: TokenView;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
   vaultAddress: `0x${string}` | undefined;
   slippagePercent: number;
   size: string;
@@ -100,7 +101,8 @@ export async function closeHyperCorePosition(params: {
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress: params.vaultAddress,
-      walletAddress: params.walletAddress,
+      mainAddressForSigner: params.mainAddressForSigner,
+      isUnifiedMode: params.isUnifiedMode,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

@@ -46,7 +46,6 @@ const ActiveWallet: FC<{
     evmWalletService.setWallet(undefined);
     lighterService.setWallet(undefined);
     hyperliquidService.orders.setWallet(undefined);
-    hyperliquidService.orders.setCurrentMainAccount(undefined);
     localStorage.removeItem('userId');
   }, [disconnect, disconnectSolana, publicKey]);
 
@@ -56,10 +55,7 @@ const ActiveWallet: FC<{
     evmWalletService.setWallet(wallet?.walletAPI ?? undefined);
     lighterService.setWallet(wallet?.walletAPI ?? undefined);
     hyperliquidService.orders.setWallet(wallet?.walletAPI ?? undefined);
-    hyperliquidService.orders.setCurrentMainAccount(
-      wallet?.ethereumMainAddress,
-    );
-  }, [wallet?.ethereumMainAddress, wallet?.walletAPI]);
+  }, [wallet?.walletAPI]);
 
   useEffect(() => {
     window.addEventListener('session-expired', () => {

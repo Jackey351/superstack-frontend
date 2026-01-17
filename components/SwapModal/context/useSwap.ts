@@ -23,6 +23,7 @@ interface HyperInternalSendParams {
   toChain: TokenChain;
   amountInNative: string;
   token: TransferableToken;
+  isFromAccountInUnifiedMode: boolean;
 }
 
 const mapChainToFamily = (chain: TokenChain): ChainFamily => {
@@ -80,6 +81,7 @@ export function useSwap({
       toChain,
       amountInNative,
       token,
+      isFromAccountInUnifiedMode,
     }: HyperInternalSendParams) => {
       const res = await hyperliquidService.orders?.sendAsset(
         {
@@ -92,7 +94,8 @@ export function useSwap({
             fromParentAddress === fromAddress ? undefined : fromAddress,
         },
         {
-          signerMainWalletAddress: fromParentAddress,
+          mainAddressForSigner: fromParentAddress,
+          isUnifiedMode: isFromAccountInUnifiedMode,
         },
       );
       processHyperliquidError(res);
@@ -138,6 +141,7 @@ export function useSwap({
           toChain: targetChain,
           amountInNative,
           token: selectedToken,
+          isFromAccountInUnifiedMode: fromAccount.isUnifiedMode,
         });
       } else if (fromFamily === 'lighter' && toFamily === 'hyper') {
         const bridgeRes = await handleBridge({
@@ -155,6 +159,7 @@ export function useSwap({
           toChain: targetChain,
           amountInNative: bridgeRes.paid,
           token: selectedToken,
+          isFromAccountInUnifiedMode: toAccount.isUnifiedMode,
         });
       } else if (fromFamily === 'hyper' && toFamily === 'lighter') {
         await sendWithinHyper({
@@ -165,6 +170,7 @@ export function useSwap({
           toChain: TokenChain.HyperCore,
           amountInNative,
           token: selectedToken,
+          isFromAccountInUnifiedMode: fromAccount.isUnifiedMode,
         });
         await handleBridge({
           uiAmount: amountInNative,

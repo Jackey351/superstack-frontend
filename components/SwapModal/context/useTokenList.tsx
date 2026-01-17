@@ -8,7 +8,6 @@ import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperli
 import BigNumber from 'bignumber.js';
 import { HYPERLIQUID_SPOT_USDC_SYSTEM_ADDRESS } from '@/constants';
 import { useActiveWallet } from '@/context/wallet';
-import { useCrossMargin } from '@/context/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 import { fetchHyperliquidBatchWithdrawAllowance } from '@/api/crossMargin';
 
@@ -48,7 +47,6 @@ export function useTokenList({
   isOpen: boolean;
 }) {
   const { wallet } = useActiveWallet();
-  const { accountMode } = useCrossMargin();
   const { hyperCoreMarketData } = useHyperliquidMarketData();
   const {
     data: fromHyperliquidWebData,
@@ -239,12 +237,12 @@ export function useTokenList({
           isSpot: token.chain === TokenChain.HyperCore,
         })),
       },
-      accountMode,
+      wallet?.accountMode ?? AccountMode.Advanced,
     ],
     queryFn: ({ queryKey: [, params] }) =>
       fetchHyperliquidBatchWithdrawAllowance(params),
     enabled:
-      accountMode === AccountMode.Unified &&
+      wallet?.accountMode === AccountMode.Unified &&
       !!wallet?.userId &&
       !!fromAccountAddress &&
       !!(

@@ -91,6 +91,8 @@ const AccountAndChainSelector = () => {
         address: account.address,
         parentAddress: account.parentAddress ?? account.address,
         name: account.name,
+        isUnifiedMode: account.isUnifiedMode,
+        isParentUnifiedMode: account.isParentUnifiedMode,
       });
     },
     [fullFromAccountList, handleSelectFromAccount],
@@ -107,6 +109,8 @@ const AccountAndChainSelector = () => {
         address: account.address,
         parentAddress: account.parentAddress ?? account.address,
         name: account.name,
+        isUnifiedMode: account.isUnifiedMode,
+        isParentUnifiedMode: account.isParentUnifiedMode,
       });
     },
     [fullToAccountList, handleSelectToAccount],

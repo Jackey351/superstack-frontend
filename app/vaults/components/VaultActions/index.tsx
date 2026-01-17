@@ -5,7 +5,6 @@ import { VaultActionsProvider } from './context';
 import { VaultActionsType } from './context/types';
 import VaultActionsContent from './VaultActionsContent';
 import { useActiveWallet } from '@/context/wallet';
-import { useCrossMargin } from '@/context/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 import Tooltip from '@/components/Tooltip';
 import { useTranslations } from 'next-intl';
@@ -28,7 +27,6 @@ const VaultActionsModal: FC<{
   const t = useTranslations();
   const { wallet, connect } = useActiveWallet();
   const [isOpen, setIsOpen] = useState(open || false);
-  const { accountMode } = useCrossMargin();
 
   const handleOpenChange = (isOpen: boolean) => {
     if (isOpen && !wallet?.ethereumAddress) {
@@ -44,7 +42,7 @@ const VaultActionsModal: FC<{
   }, [open]);
 
   if (
-    accountMode === AccountMode.Unified &&
+    wallet?.accountMode === AccountMode.Unified &&
     [
       VaultActionsType.Deposit,
       VaultActionsType.HyperbeatDeposit,

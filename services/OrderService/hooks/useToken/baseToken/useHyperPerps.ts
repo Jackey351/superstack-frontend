@@ -13,7 +13,6 @@ import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperli
 import { useHyperliquidMarketData } from '@/hooks/use-hyperliquid-market-data';
 import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '@/context/wallet';
-import { useCrossMargin } from '@/context/crossMargin';
 import { fetchHyperliquidTradeAllowance } from '@/api/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 import { HyperPerpsTokenParams, TokenParams } from '../types';
@@ -27,7 +26,6 @@ export function useHyperPerps(params: {
     'baseToken' in params.payToken ? params.receiveToken : params.payToken
   ) as HyperPerpsTokenParams;
   const { wallet } = useActiveWallet();
-  const { accountMode } = useCrossMargin();
   const activeAssetData = useMonitorActiveAssetData({
     chain: tradingToken.chain,
     symbol: tradingToken.symbol,
@@ -51,7 +49,7 @@ export function useHyperPerps(params: {
     queryFn: ({ queryKey: [, params] }) =>
       fetchHyperliquidTradeAllowance(params),
     enabled:
-      accountMode === AccountMode.Unified &&
+      wallet?.accountMode === AccountMode.Unified &&
       !!wallet?.userId &&
       !!wallet?.ethereumAddress &&
       !!tradingToken.symbol,
@@ -83,7 +81,7 @@ export function useHyperPerps(params: {
 
     const originalBalance = hyperliquidUSDCBalance;
     const finalBalance =
-      accountMode === AccountMode.Unified &&
+      wallet?.accountMode === AccountMode.Unified &&
       hyperliquidTradeAllowance !== undefined
         ? BigNumber.min(originalBalance, hyperliquidTradeAllowance.allowance)
         : originalBalance;
@@ -107,6 +105,6 @@ export function useHyperPerps(params: {
     hyperCoreMarketData,
     activeAssetData,
     params.tradeSide,
-    accountMode,
+    wallet?.accountMode,
   ]);
 }

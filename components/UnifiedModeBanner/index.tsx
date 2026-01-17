@@ -1,14 +1,14 @@
 'use client';
 
-import { useCrossMargin } from '@/context/crossMargin';
+import { useActiveWallet } from '@/context/wallet';
 import { AccountMode } from 'superstack-wallet-sdk';
 
 export const UNIFIED_BANNER_HEIGHT = 32;
 
 export default function UnifiedModeBanner() {
-  const { accountMode } = useCrossMargin();
+  const { wallet } = useActiveWallet();
 
-  if (accountMode !== AccountMode.Unified) {
+  if (wallet?.accountMode !== AccountMode.Unified) {
     return null;
   }
 

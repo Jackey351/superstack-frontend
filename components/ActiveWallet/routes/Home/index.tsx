@@ -9,7 +9,6 @@ import { getMarginStatus } from '@/app/margin/utils';
 import DisplayNumber from '@/components/DisplayNumber';
 import { MarginStatusIcon } from '@/components/Footer/CrossMarginStatus';
 import Tooltip from '@/components/Tooltip';
-import { useCrossMargin } from '@/context/crossMargin';
 import { useActiveWallet } from '@/context/wallet';
 import PerpsIcon from '@/components/PerpsIcon';
 import {
@@ -173,13 +172,13 @@ const Home = () => {
   const lighterPerpsUsdcToken = useAtomValue(lighterPerpsUsdcAtom);
 
   const { wallet } = useActiveWallet();
-  const { accountMode } = useCrossMargin();
   const { data: assetsData } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
   });
   const { data: accountData } = useQueryAccountByIds({
     accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
-    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
+    enabled:
+      !!wallet?.ethereumAddress && wallet?.accountMode === AccountMode.Unified,
   });
   const marginStatus = getMarginStatus(
     accountData?.accounts?.[0]?.margin_level,
@@ -389,7 +388,7 @@ const Home = () => {
             <div className="mt-4 mb-2 w-full">
               <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
                 <span>{t('spot_crypto')}</span>
-                {accountMode === AccountMode.Unified && (
+                {wallet?.accountMode === AccountMode.Unified && (
                   <Tooltip
                     trigger={
                       <span>

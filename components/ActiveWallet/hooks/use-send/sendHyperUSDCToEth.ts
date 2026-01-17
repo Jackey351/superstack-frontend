@@ -2,13 +2,15 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { Hex } from 'viem';
 
 export async function sendHyperUSDCToEth({
-  fromAddress,
   toAddress,
   payAmountInNative,
+  mainAddressForSigner,
+  isUnifiedMode,
 }: {
-  fromAddress: string;
   toAddress: string;
   payAmountInNative: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   try {
     // await collectHyperliquidBalance(walletAddress, 'toPerps');
@@ -19,7 +21,8 @@ export async function sendHyperUSDCToEth({
         destination: toAddress as Hex,
       },
       {
-        walletAddress: fromAddress,
+        mainAddressForSigner,
+        isUnifiedMode,
       },
     );
 

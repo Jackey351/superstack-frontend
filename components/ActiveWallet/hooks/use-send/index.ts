@@ -62,7 +62,6 @@ import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { usePublicClient } from 'wagmi';
 import { getEvmUsdcContractAddress } from '@/components/DepositModal/use-deposit/utils';
 import { ChainType } from '@/components/DepositModal/store';
-import { useCrossMargin } from '@/context/crossMargin';
 import { useQuery } from '@tanstack/react-query';
 import { fetchHyperliquidWithdrawAllowance } from '@/api/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
@@ -207,7 +206,6 @@ export function useSend(withdrawToType: WithdrawToType) {
   ]);
   const calculator = useTradeCalculator(useTradeCalculatorParams);
 
-  const { accountMode } = useCrossMargin();
   const { data: hyperliquidWithdrawAllowance } = useQuery({
     queryKey: [
       'cross-margin-hyperliquid-withdraw-allowance',
@@ -232,7 +230,7 @@ export function useSend(withdrawToType: WithdrawToType) {
     queryFn: ({ queryKey: [, params] }) =>
       fetchHyperliquidWithdrawAllowance(params),
     enabled:
-      accountMode === AccountMode.Unified &&
+      wallet?.accountMode === AccountMode.Unified &&
       !!wallet?.userId &&
       !!wallet?.ethereumAddress &&
       !!(
@@ -355,7 +353,8 @@ export function useSend(withdrawToType: WithdrawToType) {
             fromChainName: 'HyperCore',
           });
           txId = await hyperUnitWithdraw({
-            walletAddress: wallet.ethereumAddress,
+            mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet.isMainUnifiedMode ?? false,
             toChain: networkType,
             toAddress,
             tokenSymbol: selectedToken.symbol,
@@ -393,6 +392,8 @@ export function useSend(withdrawToType: WithdrawToType) {
                       walletAddress: wallet.ethereumAddress,
                       direction: 'toPerps',
                       amount: value.core.pay.amountInUSD,
+                      mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                      isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                     });
                     // await new Promise((r) => {
                     //   setTimeout(() => {
@@ -443,7 +444,9 @@ export function useSend(withdrawToType: WithdrawToType) {
                           amount: value.core.pay.amountInNative,
                         },
                         {
-                          walletAddress: wallet.ethereumAddress,
+                          mainAddressForSigner:
+                            wallet.ethereumMainAddress ?? '',
+                          isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                         },
                       );
                     processHyperliquidError(hyperliquidResponse);
@@ -515,7 +518,8 @@ export function useSend(withdrawToType: WithdrawToType) {
               });
               if (selectedToken.isHyperPerpsUSDC) {
                 txId = await sendHyperUSDCToEth({
-                  fromAddress: wallet.ethereumAddress,
+                  mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                  isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                   toAddress: address,
                   payAmountInNative: value.core.pay.amountInNative,
                 });
@@ -531,7 +535,8 @@ export function useSend(withdrawToType: WithdrawToType) {
               // }
               else {
                 txId = await sendHypercoreSpot({
-                  walletAddress: wallet.ethereumAddress,
+                  mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                  isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                   toAddress: address,
                   payAmountInNative: value.core.pay.amountInNative,
                   token: selectedToken,
@@ -562,6 +567,8 @@ export function useSend(withdrawToType: WithdrawToType) {
                   walletAddress: wallet.ethereumAddress,
                   direction: 'toPerps',
                   amount: value.core.pay.amountInUSD,
+                  mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                  isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                 });
               }
               setWithdrawStatus({
@@ -636,7 +643,9 @@ export function useSend(withdrawToType: WithdrawToType) {
                           amount: value.core.pay.amountInNative,
                         },
                         {
-                          walletAddress: wallet.ethereumAddress,
+                          mainAddressForSigner:
+                            wallet.ethereumMainAddress ?? '',
+                          isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                         },
                       );
                     processHyperliquidError(hyperliquidResponse);
@@ -651,7 +660,9 @@ export function useSend(withdrawToType: WithdrawToType) {
                           amount: value.core.pay.amountInNative,
                         },
                         {
-                          walletAddress: wallet.ethereumAddress,
+                          mainAddressForSigner:
+                            wallet.ethereumMainAddress ?? '',
+                          isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                         },
                       );
                     processHyperliquidError(hyperliquidResponse);
@@ -682,11 +693,14 @@ export function useSend(withdrawToType: WithdrawToType) {
                   walletAddress: wallet.ethereumAddress!,
                   direction: 'toSpot',
                   amount: value.core.pay.amountInNative,
+                  mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                  isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                 });
               }
               const balance = await getBalance(true);
               await sendHypercoreSpot({
-                walletAddress: wallet.ethereumAddress,
+                mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                 toAddress: selectedToken.systemAddress!,
                 payAmountInNative: value.core.pay.amountInNative,
                 token: {

@@ -429,6 +429,8 @@ export function useDeposit() {
                 walletAddress: receiptWallet.ethereumAddress!,
                 direction: 'toSpot',
                 amount: value.core.pay.amountInUSD,
+                mainAddressForSigner: receiptWallet.ethereumMainAddress!,
+                isUnifiedMode: receiptWallet.isMainUnifiedMode!,
               });
             }
           }

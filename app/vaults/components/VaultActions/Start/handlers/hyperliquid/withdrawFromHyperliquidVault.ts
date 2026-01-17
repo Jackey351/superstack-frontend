@@ -5,11 +5,13 @@ import BigNumber from 'bignumber.js';
 export async function withdrawFromHyperliquidVault({
   selectedVaultAddress,
   amountInUSD,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
 }: {
   selectedVaultAddress: string | null;
   amountInUSD: string;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   if (!selectedVaultAddress) {
     throw new Error('Selected vault address is required');
@@ -21,7 +23,8 @@ export async function withdrawFromHyperliquidVault({
       usd: BigNumber(amountInUSD).times(1000000).decimalPlaces(0).toNumber(),
     },
     {
-      walletAddress,
+      mainAddressForSigner,
+      isUnifiedMode,
     },
   );
   processHyperliquidError(hyperliquidResponse);

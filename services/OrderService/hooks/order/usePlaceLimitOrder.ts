@@ -93,7 +93,8 @@ export function usePlaceLimitOrder({
                 receiveToken,
                 values: form.getValues(),
                 tradeAction,
-                walletAddress: wallet.ethereumAddress!,
+                mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet.isMainUnifiedMode ?? false,
                 vaultAddress: !wallet.isHyperliquidMainEthereumAddress
                   ? wallet.ethereumAddress
                   : undefined,
@@ -121,8 +122,9 @@ export function usePlaceLimitOrder({
                 values: form.getValues(),
                 tradeAction,
                 slippagePercent: 0,
-                walletAddress: wallet.ethereumAddress!,
-                vaultAddress: wallet.isHyperliquidSubAccountEthereumAddress
+                mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet.isMainUnifiedMode ?? false,
+                vaultAddress: !wallet.isHyperliquidMainEthereumAddress
                   ? wallet.ethereumAddress
                   : undefined,
                 t,

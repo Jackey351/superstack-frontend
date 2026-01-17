@@ -26,8 +26,6 @@ import { ExchangeResponse, WalletClient } from 'superstack-wallet-sdk';
 export class OrderService {
   private isMainnet: boolean;
   private wallet: WalletClient | undefined;
-  private currentMainAccount: string | undefined;
-  private isUnifiedMode: boolean = false;
 
   constructor(isMainnet: boolean = false) {
     this.isMainnet = isMainnet;
@@ -41,21 +39,13 @@ export class OrderService {
     this.wallet = wallet;
   }
 
-  public setCurrentMainAccount(currentMainAccount?: string): void {
-    if (!currentMainAccount) {
-      this.currentMainAccount = undefined;
-      return;
-    }
-    this.currentMainAccount = currentMainAccount;
-  }
-
-  public setIsUnifiedMode(isUnifiedMode: boolean): void {
-    this.isUnifiedMode = isUnifiedMode;
-  }
-
   public async placeOrder(
     args: OrderParameters,
-    _options: { vaultAddress?: `0x${string}`; walletAddress: string },
+    options: {
+      vaultAddress?: `0x${string}`;
+      mainAddressForSigner: string;
+      isUnifiedMode: boolean;
+    },
   ) {
     if (!this.wallet) {
       return;
@@ -63,12 +53,12 @@ export class OrderService {
     const params = {
       action: { ...args, type: 'order' },
       userId: this.wallet.walletInfo?.id,
-      vaultAddress: _options.vaultAddress,
+      vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(params);
     } else {
@@ -82,7 +72,11 @@ export class OrderService {
 
   public async placeTWAPOrder(
     args: TwapOrderParameters,
-    _options: { vaultAddress?: `0x${string}`; walletAddress: string },
+    options: {
+      vaultAddress?: `0x${string}`;
+      mainAddressForSigner: string;
+      isUnifiedMode: boolean;
+    },
   ) {
     if (!this.wallet) {
       return;
@@ -90,12 +84,12 @@ export class OrderService {
     const params = {
       action: { ...args, type: 'twapOrder' },
       userId: this.wallet.walletInfo?.id,
-      vaultAddress: _options.vaultAddress,
+      vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(params);
     } else {
@@ -109,7 +103,11 @@ export class OrderService {
 
   public async updateLeverage(
     args: UpdateLeverageParameters,
-    _options: { vaultAddress?: `0x${string}`; walletAddress: string },
+    options: {
+      vaultAddress?: `0x${string}`;
+      mainAddressForSigner: string;
+      isUnifiedMode: boolean;
+    },
   ) {
     if (!this.wallet) {
       return;
@@ -117,12 +115,12 @@ export class OrderService {
     const params = {
       action: { ...args, type: 'updateLeverage' },
       userId: this.wallet.walletInfo?.id,
-      vaultAddress: _options.vaultAddress,
+      vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(params);
     } else {
@@ -136,7 +134,11 @@ export class OrderService {
 
   public async cancelOrder(
     params: Array<{ coinIndex: number; orderId: number }>,
-    _options: { vaultAddress?: `0x${string}`; walletAddress: string },
+    options: {
+      vaultAddress?: `0x${string}`;
+      mainAddressForSigner: string;
+      isUnifiedMode: boolean;
+    },
   ) {
     if (!this.wallet) {
       return;
@@ -150,12 +152,12 @@ export class OrderService {
     const payload = {
       action: { cancels: args, type: 'cancel' },
       userId: this.wallet.walletInfo?.id,
-      vaultAddress: _options.vaultAddress,
+      vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -169,7 +171,11 @@ export class OrderService {
 
   async twapCancel(
     args: TwapCancelParameters,
-    _options: { vaultAddress?: `0x${string}`; walletAddress: string },
+    options: {
+      vaultAddress?: `0x${string}`;
+      mainAddressForSigner: string;
+      isUnifiedMode: boolean;
+    },
   ) {
     if (!this.wallet) {
       return;
@@ -177,12 +183,12 @@ export class OrderService {
     const payload = {
       action: { ...args, type: 'twapCancel' },
       userId: this.wallet.walletInfo?.id,
-      vaultAddress: _options.vaultAddress,
+      vaultAddress: options.vaultAddress,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -196,20 +202,19 @@ export class OrderService {
 
   async createSubAccount(
     args: CreateSubAccountParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
     }
-    console.log({ _options });
     const payload = {
       action: { ...args, type: 'createSubAccount' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -224,7 +229,7 @@ export class OrderService {
 
   async subAccountModify(
     args: SubAccountModifyParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -233,10 +238,10 @@ export class OrderService {
       action: { ...args, type: 'subAccountModify' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -250,7 +255,7 @@ export class OrderService {
 
   async subAccountTransfer(
     args: SubAccountTransferParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -259,10 +264,10 @@ export class OrderService {
       action: { ...args, type: 'subAccountTransfer' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -276,7 +281,7 @@ export class OrderService {
 
   async subAccountSpotTransfer(
     args: SubAccountSpotTransferParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -285,10 +290,10 @@ export class OrderService {
       action: { ...args, type: 'subAccountSpotTransfer' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -302,7 +307,7 @@ export class OrderService {
 
   async sendAsset(
     args: SendAssetParameters,
-    options?: { signerMainWalletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -316,12 +321,10 @@ export class OrderService {
       },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(
-        options?.signerMainWalletAddress,
-      ),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -335,7 +338,7 @@ export class OrderService {
 
   async vaultTransfer(
     args: VaultTransferParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -344,10 +347,10 @@ export class OrderService {
       action: { ...args, type: 'vaultTransfer' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -361,7 +364,7 @@ export class OrderService {
 
   async cDeposit(
     args: CDepositParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -370,10 +373,10 @@ export class OrderService {
       action: { ...args, type: 'cDeposit' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -387,7 +390,7 @@ export class OrderService {
 
   async tokenDelegate(
     args: TokenDelegateParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -396,10 +399,10 @@ export class OrderService {
       action: { ...args, type: 'tokenDelegate' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -413,7 +416,7 @@ export class OrderService {
 
   async cWithdraw(
     args: CWithdrawParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -422,10 +425,10 @@ export class OrderService {
       action: { ...args, type: 'cWithdraw' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -439,7 +442,7 @@ export class OrderService {
 
   async spotSend(
     args: SpotSendParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -449,10 +452,10 @@ export class OrderService {
       action: { ...args, type: 'spotSend' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -466,7 +469,7 @@ export class OrderService {
 
   async userDexAbstraction(
     args: UserDexAbstractionParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -475,10 +478,10 @@ export class OrderService {
       action: { ...args, type: 'userDexAbstraction' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -492,7 +495,7 @@ export class OrderService {
 
   async createVault(
     args: CreateVaultParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -501,10 +504,10 @@ export class OrderService {
       action: { ...args, type: 'createVault' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -516,7 +519,10 @@ export class OrderService {
     return res;
   }
 
-  async usdSend(args: UsdSendParameters, _options: { walletAddress: string }) {
+  async usdSend(
+    args: UsdSendParameters,
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
+  ) {
     if (!this.wallet) {
       return;
     }
@@ -525,10 +531,10 @@ export class OrderService {
       action: { ...args, type: 'usdSend' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -542,7 +548,7 @@ export class OrderService {
 
   async approveBuilderFee(
     args: ApproveBuilderFeeParameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -551,10 +557,10 @@ export class OrderService {
       action: { ...args, type: 'approveBuilderFee' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -568,7 +574,7 @@ export class OrderService {
 
   async withdraw3(
     args: Withdraw3Parameters,
-    _options: { walletAddress: string },
+    options: { mainAddressForSigner: string; isUnifiedMode: boolean },
   ) {
     if (!this.wallet) {
       return;
@@ -577,10 +583,10 @@ export class OrderService {
       action: { ...args, type: 'withdraw3' },
       userId: this.wallet.walletInfo?.id,
       isMainnet: this.isMainnet,
-      walletAddress: this.findEthereumMainAddress(),
+      walletAddress: options.mainAddressForSigner,
     };
     let signaturePayload: ExchangeResponse;
-    if (this.isUnifiedMode) {
+    if (options.isUnifiedMode) {
       signaturePayload =
         await requestSignCrossMarginHyperliquidTransaction(payload);
     } else {
@@ -590,30 +596,5 @@ export class OrderService {
       signaturePayload.payload,
     );
     return res;
-  }
-
-  findEthereumMainAddress(address?: string) {
-    if (address) {
-      return address;
-    }
-    return this.currentMainAccount ?? '';
-    // const wallet = this.wallet?.walletInfo?.wallets.find(
-    //   (item) => item.address === address,
-    // );
-    // if (
-    //   wallet?.wallet_set.startsWith('Secondary-') ||
-    //   wallet?.wallet_set === 'Main'
-    // ) {
-    //   return address;
-    // }
-
-    // return (
-    //   this.wallet?.walletInfo?.wallets.find(
-    //     (item) =>
-    //       item.network === Network.Ethereum &&
-    //       item.wallet_set === 'Main' &&
-    //       item.is_enabled,
-    //   )?.address ?? ''
-    // );
   }
 }

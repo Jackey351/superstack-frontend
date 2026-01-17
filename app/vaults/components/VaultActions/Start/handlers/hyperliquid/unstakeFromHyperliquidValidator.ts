@@ -5,11 +5,13 @@ import BigNumber from 'bignumber.js';
 export async function unstakeFromHyperliquidValidator({
   selectedValidatorAddress,
   amountInNativeDecimals,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
 }: {
   selectedValidatorAddress: string | null;
   amountInNativeDecimals: string;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   if (!selectedValidatorAddress) {
     throw new Error('Selected validator address is required');
@@ -22,7 +24,8 @@ export async function unstakeFromHyperliquidValidator({
       wei,
     },
     {
-      walletAddress,
+      mainAddressForSigner,
+      isUnifiedMode,
     },
   );
   processHyperliquidError(hyperliquidResponse);

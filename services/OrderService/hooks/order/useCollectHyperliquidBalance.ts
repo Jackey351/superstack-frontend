@@ -46,6 +46,8 @@ export function useCollectHyperliquidBalance({
                 walletAddress: wallet.ethereumAddress,
                 direction: 'toSpot',
                 amount: formValues.core.pay.amountInNative,
+                mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet.isMainUnifiedMode ?? false,
               });
               processHyperliquidError(res, CollectBalanceError);
             },
@@ -72,6 +74,8 @@ export function useCollectHyperliquidBalance({
                 walletAddress: wallet.ethereumAddress,
                 direction: 'toPerps',
                 amount: formValues.core.pay.marginInNative,
+                mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet.isMainUnifiedMode ?? false,
               });
               processHyperliquidError(res, CollectBalanceError);
             },
@@ -102,6 +106,8 @@ export function useCollectHyperliquidBalance({
     form,
     t,
     receiveToken.collateralTokenIndex,
+    wallet?.ethereumMainAddress,
+    wallet?.isMainUnifiedMode,
   ]);
 
   return handleCollectHyperliquidBalance;

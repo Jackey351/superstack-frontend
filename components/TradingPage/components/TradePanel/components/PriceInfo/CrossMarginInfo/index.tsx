@@ -3,15 +3,15 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import { cn } from '@/lib/utils';
-import { useCrossMargin } from '@/context/crossMargin';
+import { useActiveWallet } from '@/context/wallet';
 import { AccountMode } from 'superstack-wallet-sdk';
 
 const CrossMarginInfo = () => {
   const t = useTranslations();
   const { isAutoBorrow, isAutoRepay, isOpenPosition } = useOrderService();
-  const { accountMode } = useCrossMargin();
+  const { wallet } = useActiveWallet();
 
-  if (accountMode !== AccountMode.Unified) {
+  if (wallet?.accountMode !== AccountMode.Unified) {
     return null;
   }
   if (isOpenPosition && isAutoBorrow) {

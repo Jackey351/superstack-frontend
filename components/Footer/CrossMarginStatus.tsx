@@ -1,6 +1,5 @@
 import { useQueryAccountByIds } from '@/app/margin/hooks/useQueryAccountByIds';
 import { getMarginStatus, MarginStatus } from '@/app/margin/utils';
-import { useCrossMargin } from '@/context/crossMargin';
 import { useActiveWallet } from '@/context/wallet';
 import VaultIcon from '@/public/footer_vault.svg';
 import { useTranslations } from 'next-intl';
@@ -99,15 +98,15 @@ const formatUsd = (value: number | undefined) => {
 const CrossMarginStatus = () => {
   const { wallet } = useActiveWallet();
   const t = useTranslations();
-  const { accountMode } = useCrossMargin();
 
   const { data: accountData } = useQueryAccountByIds({
     accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
-    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
+    enabled:
+      !!wallet?.ethereumAddress && wallet?.accountMode === AccountMode.Unified,
   });
   const account = accountData?.accounts?.[0];
 
-  if (!AccountMode.Unified) return null;
+  if (wallet?.accountMode !== AccountMode.Unified) return null;
 
   return (
     <Tooltip

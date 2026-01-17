@@ -25,7 +25,6 @@ import { fetchHyperliquidBatchWithdrawAllowance } from '@/api/crossMargin';
 import { useQuery } from '@tanstack/react-query';
 import { AccountMode } from 'superstack-wallet-sdk';
 import { useActiveWallet } from '@/context/wallet';
-import { useCrossMargin } from '@/context/crossMargin';
 import { formatNumber } from '@/components/DisplayNumber';
 import { useCrossMarginCollateral } from '@/components/TradingTables/tables/crossmargin/useCrossMarginCollateral';
 
@@ -42,7 +41,6 @@ const SelectSend = () => {
   const { setStep } = useWithdrawStep();
   const [, setSelectTokenView] = useSelectTokenView();
   const { wallet } = useActiveWallet();
-  const { accountMode } = useCrossMargin();
   const { data: collaterals } = useCrossMarginCollateral();
 
   const steps = useMemo(() => {
@@ -130,12 +128,12 @@ const SelectSend = () => {
               : true,
         })),
       },
-      accountMode,
+      wallet?.accountMode ?? AccountMode.Advanced,
     ],
     queryFn: ({ queryKey: [, params] }) =>
       fetchHyperliquidBatchWithdrawAllowance(params),
     enabled:
-      accountMode === AccountMode.Unified &&
+      wallet?.accountMode === AccountMode.Unified &&
       !!wallet?.userId &&
       !!wallet?.ethereumAddress &&
       !!(filteredTokenList.length > 0),

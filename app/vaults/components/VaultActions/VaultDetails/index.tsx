@@ -58,6 +58,8 @@ const VaultDetails = () => {
             walletAddress: wallet?.ethereumAddress,
             direction: 'toPerps',
             amount: amountInUSD,
+            mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
           });
         }
         const res = await hyperliquidService.orders?.createVault(
@@ -71,7 +73,8 @@ const VaultDetails = () => {
             nonce: Date.now(),
           },
           {
-            walletAddress: wallet?.ethereumAddress,
+            mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
           },
         );
         processHyperliquidError(res);
@@ -104,6 +107,8 @@ const VaultDetails = () => {
       amountInUSD,
       setCurrentStep,
       refetchVaultsData,
+      wallet?.ethereumMainAddress,
+      wallet?.isMainUnifiedMode,
     ],
   );
 

@@ -121,6 +121,8 @@ export function useBridgeNotifications() {
               }
               await collectHyperliquidBalance({
                 walletAddress: wallet?.ethereumAddress,
+                mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
                 direction: 'toSpot',
                 amount: metadata.bridge.payable,
               });
@@ -181,7 +183,13 @@ export function useBridgeNotifications() {
         }
       }
     },
-    [setDepositStatus, targetChain, wallet?.ethereumAddress],
+    [
+      setDepositStatus,
+      targetChain,
+      wallet?.ethereumAddress,
+      wallet?.ethereumMainAddress,
+      wallet?.isMainUnifiedMode,
+    ],
   );
 
   const loadLatestBridgeNotification = useCallback(async () => {

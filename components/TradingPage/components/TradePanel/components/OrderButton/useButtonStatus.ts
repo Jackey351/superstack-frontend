@@ -7,7 +7,6 @@ import { calcPerpsScaleTradeOrders } from '@/services/OrderService/utils/calcSca
 import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
 import { useReduceOnlyCap } from '../ReduceOnly/useReduceOnlyCap';
-import { useCrossMargin } from '@/context/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 
 export function useButtonStatus() {
@@ -40,7 +39,6 @@ export function useButtonStatus() {
   const twapValues = form.watch('hyperliquid.twap');
   const reduceOnly = form.watch('hyperliquid.reduceOnly');
   const { capInUSD, hasOppositePosition } = useReduceOnlyCap(reduceOnly);
-  const { accountMode } = useCrossMargin();
 
   const finalPayAmountInNative =
     tradingToken.chain === TokenChain.HyperPerps
@@ -67,7 +65,7 @@ export function useButtonStatus() {
   }
 
   if (
-    accountMode === AccountMode.Unified &&
+    wallet?.accountMode === AccountMode.Unified &&
     !tradingToken.availableUnifiedModeOrderTypes[tradeAction.intent].includes(
       orderType,
     )

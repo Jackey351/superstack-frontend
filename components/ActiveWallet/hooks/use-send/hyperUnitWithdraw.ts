@@ -13,14 +13,16 @@ export async function hyperUnitWithdraw({
   tokenSymbol,
   tokenAddress,
   payAmountInNative,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
 }: {
   toChain: NetworkType;
   toAddress: string;
   tokenSymbol: string;
   tokenAddress: string;
   payAmountInNative: string;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   try {
     const assetId = getUnitTokenAssetId(tokenSymbol);
@@ -53,7 +55,8 @@ export async function hyperUnitWithdraw({
         token: `${tokenSymbol}:${tokenAddress as Hex}`,
       },
       {
-        walletAddress: walletAddress,
+        mainAddressForSigner,
+        isUnifiedMode,
       },
     );
 

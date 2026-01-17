@@ -21,7 +21,8 @@ export async function makeHyperCoreOrder({
   tradeAction,
   slippagePercent,
   vaultAddress,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
   t,
   fee,
   userId,
@@ -32,7 +33,8 @@ export async function makeHyperCoreOrder({
   values: z.infer<typeof orderSchema>;
   tradeAction: TradeAction;
   slippagePercent: number;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
   vaultAddress: `0x${string}` | undefined;
   t: IntlFunc;
   fee: {
@@ -164,7 +166,8 @@ export async function makeHyperCoreOrder({
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress,
-      walletAddress,
+      mainAddressForSigner,
+      isUnifiedMode,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

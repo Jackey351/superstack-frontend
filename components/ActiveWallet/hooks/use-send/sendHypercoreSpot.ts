@@ -6,12 +6,14 @@ export async function sendHypercoreSpot({
   toAddress,
   payAmountInNative,
   token,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
 }: {
   toAddress: string;
   payAmountInNative: string;
   token: AccountToken;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   try {
     // await collectHyperliquidBalance(walletAddress, 'toPerps');
@@ -23,7 +25,8 @@ export async function sendHypercoreSpot({
         token: `${token.symbol}:${token.address as Hex}`,
       },
       {
-        walletAddress: walletAddress,
+        mainAddressForSigner,
+        isUnifiedMode,
       },
     );
 

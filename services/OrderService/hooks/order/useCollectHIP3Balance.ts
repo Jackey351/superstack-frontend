@@ -24,7 +24,8 @@ async function swapToSpot({
   marketPriceInUSD,
   amountInNative,
   slippagePercent,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
   vaultAddress,
   userId,
   fee,
@@ -34,7 +35,8 @@ async function swapToSpot({
   marketPriceInUSD: string;
   amountInNative: string;
   slippagePercent: number;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
   vaultAddress: `0x${string}` | undefined;
   sizeDecimals: number;
   userId: string;
@@ -81,7 +83,8 @@ async function swapToSpot({
 
   const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
     vaultAddress,
-    walletAddress,
+    mainAddressForSigner,
+    isUnifiedMode,
   });
   processHyperliquidError(res, CollectHIP3BalanceError);
 }
@@ -149,6 +152,8 @@ export function useCollectHIP3Balance({
             walletAddress: wallet.ethereumAddress,
             direction: 'toSpot',
             amount,
+            mainAddressForSigner: wallet.ethereumMainAddress!,
+            isUnifiedMode: wallet.isMainUnifiedMode!,
           });
           processHyperliquidError(res, CollectBalanceError);
         }
@@ -162,7 +167,8 @@ export function useCollectHIP3Balance({
           marketPriceInUSD: token.currentPriceInUSD,
           amountInNative: amount,
           slippagePercent: Number(currentPreset.spotSlippage),
-          walletAddress: wallet.ethereumAddress!,
+          mainAddressForSigner: wallet.ethereumMainAddress!,
+          isUnifiedMode: wallet.isMainUnifiedMode!,
           vaultAddress: !wallet.isHyperliquidMainEthereumAddress
             ? wallet.ethereumAddress
             : undefined,
@@ -193,6 +199,8 @@ export function useCollectHIP3Balance({
     wallet?.ethereumAddress,
     wallet?.isHyperliquidMainEthereumAddress,
     wallet?.userId,
+    wallet?.ethereumMainAddress,
+    wallet?.isMainUnifiedMode,
   ]);
 
   return handleCollectHIP3Balance;

@@ -29,7 +29,7 @@ const CrossMargin: FC = () => {
       accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
       enabled: !!wallet?.ethereumAddress,
     });
-  const { accountMode, requestSwitchToUnified } = useCrossMargin();
+  const { requestSwitchToUnified } = useCrossMargin();
 
   return (
     <div
@@ -52,7 +52,7 @@ const CrossMargin: FC = () => {
         </div>
         <div className="flex gap-2">
           {wallet?.isSuperstackRootEthereumAddress ? (
-            accountMode !== AccountMode.Unified ? (
+            wallet?.accountMode !== AccountMode.Unified ? (
               <Button
                 className="h-9 px-4 font-medium"
                 onClick={requestSwitchToUnified}

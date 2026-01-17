@@ -8,7 +8,8 @@ export async function stakeToHyperliquidValidator({
   amountInNativeDecimals,
   delegatorSummary,
   hypeWeiDecimals,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
 }: {
   selectedValidatorAddress: string | null;
   amountInNativeDecimals: string;
@@ -16,7 +17,8 @@ export async function stakeToHyperliquidValidator({
     data: DelegatorSummaryResponse;
   };
   hypeWeiDecimals: number;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   if (!selectedValidatorAddress) {
     throw new Error('Selected validator address is required');
@@ -35,7 +37,8 @@ export async function stakeToHyperliquidValidator({
         wei: needToDeposit,
       },
       {
-        walletAddress,
+        mainAddressForSigner,
+        isUnifiedMode,
       },
     );
     processHyperliquidError(hyperliquidResponse);
@@ -48,7 +51,8 @@ export async function stakeToHyperliquidValidator({
       wei,
     },
     {
-      walletAddress,
+      mainAddressForSigner,
+      isUnifiedMode,
     },
   );
   processHyperliquidError(hyperliquidResponse);
