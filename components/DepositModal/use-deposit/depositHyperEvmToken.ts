@@ -213,7 +213,8 @@ export const useDepositHyperEvmToken = () => {
               token: `${spotUSDC.symbol}:${spotUSDC.address as Address}`,
             },
             {
-              walletAddress: activeWalletAddress,
+              mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+              isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
             },
           );
 
@@ -221,6 +222,8 @@ export const useDepositHyperEvmToken = () => {
             walletAddress: activeWalletAddress,
             direction: 'toPerps',
             amount: '1',
+            mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
           });
 
           await exchangeClient?.spotSend({
@@ -259,6 +262,8 @@ export const useDepositHyperEvmToken = () => {
       switchChainAsync,
       signTypedDataAsync,
       wallet?.ethereumAddress,
+      wallet?.ethereumMainAddress,
+      wallet?.isMainUnifiedMode,
       tokenList,
       evmForwardAddress,
     ],

@@ -248,6 +248,8 @@ export default function useDepositWithDebridge() {
             walletAddress: wallet?.ethereumAddress ?? '',
             direction: 'toSpot',
             amount: formattedAmount,
+            mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
           });
         }
 

@@ -98,7 +98,8 @@ export function useCancelOrder() {
             vaultAddress: !wallet.isHyperliquidMainEthereumAddress
               ? wallet.ethereumAddress
               : undefined,
-            walletAddress: wallet.ethereumAddress!,
+            mainAddressForSigner: wallet.ethereumMainAddress!,
+            isUnifiedMode: wallet.isMainUnifiedMode!,
           },
         );
         processHyperliquidError(res);

@@ -66,7 +66,8 @@ export function useHyperliquidFee() {
                 .NEXT_PUBLIC_HYPERLIQUID_BUILDER_ADDRESS as `0x${string}`,
             },
             {
-              walletAddress: wallet?.ethereumMainAddress,
+              mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+              isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
             },
           )
           .finally(() => {
@@ -75,7 +76,7 @@ export function useHyperliquidFee() {
       }
     };
     setFee();
-  }, [wallet?.ethereumMainAddress, hasBalance]);
+  }, [wallet?.ethereumMainAddress, hasBalance, wallet?.isMainUnifiedMode]);
   useEffect(() => {
     if (!feeRes) return;
     const {

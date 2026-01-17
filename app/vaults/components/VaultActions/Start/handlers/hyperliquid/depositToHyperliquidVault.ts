@@ -9,11 +9,15 @@ export async function depositToHyperliquidVault({
   selectedVaultAddress,
   amountInUSD,
   walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
 }: {
   selectedToken: VaultActionsToken | null;
   selectedVaultAddress: string | null;
   amountInUSD: string;
   walletAddress: string | undefined | null;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   if (!walletAddress) {
     throw new Error('Wallet address is required');
@@ -23,6 +27,8 @@ export async function depositToHyperliquidVault({
       walletAddress,
       direction: 'toPerps',
       amount: amountInUSD,
+      mainAddressForSigner,
+      isUnifiedMode,
     });
   }
   if (!selectedVaultAddress) {
@@ -35,7 +41,8 @@ export async function depositToHyperliquidVault({
       usd: BigNumber(amountInUSD).times(1000000).decimalPlaces(0).toNumber(),
     },
     {
-      walletAddress,
+      mainAddressForSigner,
+      isUnifiedMode,
     },
   );
   processHyperliquidError(hyperliquidResponse);

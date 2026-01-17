@@ -42,7 +42,9 @@ export function useGas() {
         spotUSDCPayBalance >= transferUSDCAmount
       ) {
         await collectHyperliquidBalance({
-          walletAddress: wallet.ethereumAddress,
+          walletAddress: wallet.ethereumAddress!,
+          mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+          isUnifiedMode: wallet.isMainUnifiedMode ?? false,
           direction: 'toPerps',
           amount: String(transferUSDCAmount),
         });

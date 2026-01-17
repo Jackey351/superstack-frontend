@@ -7,6 +7,8 @@ export interface AccountValue {
   address: string;
   parentAddress: string;
   name: string;
+  isUnifiedMode: boolean;
+  isParentUnifiedMode: boolean;
 }
 
 export function useHandlers({
@@ -109,6 +111,8 @@ export function useHandlers({
         address: wallet.ethereumAddress,
         parentAddress: wallet.ethereumMainAddress,
         name: wallet.accountName,
+        isUnifiedMode: wallet.isUnifiedMode,
+        isParentUnifiedMode: wallet.isMainUnifiedMode,
       });
     }
   }, [
@@ -116,6 +120,8 @@ export function useHandlers({
     fromAccount,
     wallet?.accountName,
     wallet?.ethereumMainAddress,
+    wallet?.isUnifiedMode,
+    wallet?.isMainUnifiedMode,
   ]);
   useEffect(() => {
     if (!toAccount && wallet?.ethereumAddress) {
@@ -123,6 +129,8 @@ export function useHandlers({
         address: wallet.ethereumAddress,
         parentAddress: wallet.ethereumMainAddress,
         name: wallet.accountName,
+        isUnifiedMode: wallet.isUnifiedMode,
+        isParentUnifiedMode: wallet.isMainUnifiedMode,
       });
     }
   }, [
@@ -130,6 +138,8 @@ export function useHandlers({
     toAccount,
     wallet?.accountName,
     wallet?.ethereumMainAddress,
+    wallet?.isUnifiedMode,
+    wallet?.isMainUnifiedMode,
   ]);
 
   return {

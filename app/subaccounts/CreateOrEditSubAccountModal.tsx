@@ -91,7 +91,8 @@ const CreateOrEditSubAccountModal: FC<{
             name: finalName,
           },
           {
-            walletAddress: wallet?.ethereumAddress ?? '',
+            mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
           },
         );
         processHyperliquidError(res);
@@ -104,7 +105,8 @@ const CreateOrEditSubAccountModal: FC<{
             name: finalName,
           },
           {
-            walletAddress: wallet?.ethereumAddress ?? '',
+            mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
           },
         );
         // if (!IS_PROD_ENV) {
@@ -145,7 +147,8 @@ const CreateOrEditSubAccountModal: FC<{
     refetchHyperliquidSubAccounts,
     subAccountAddress,
     t,
-    wallet?.ethereumAddress,
+    wallet?.ethereumMainAddress,
+    wallet?.isMainUnifiedMode,
   ]);
 
   useEffect(() => {

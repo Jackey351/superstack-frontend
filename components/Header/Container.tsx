@@ -27,14 +27,12 @@ import { useTrackerContext } from '@/context/tracker';
 import { useAtomValue } from 'jotai';
 import { marketsPathAtom } from '@/app/markets/crypto';
 import { UNIFIED_BANNER_HEIGHT } from '@/components/UnifiedModeBanner';
-import { useCrossMargin } from '@/context/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 
 const HeaderContainer = () => {
   const query = useSearchParams();
   const { trackerOpen, setTrackerOpen } = useTrackerContext();
   const marketsPath = useAtomValue(marketsPathAtom);
-  const { accountMode } = useCrossMargin();
 
   // ⌘E to toggle tracker/watchlist
   useEffect(() => {
@@ -60,7 +58,7 @@ const HeaderContainer = () => {
   }
 
   const headerTopOffset =
-    accountMode === AccountMode.Unified ? UNIFIED_BANNER_HEIGHT : 0;
+    wallet?.accountMode === AccountMode.Unified ? UNIFIED_BANNER_HEIGHT : 0;
 
   return (
     <>

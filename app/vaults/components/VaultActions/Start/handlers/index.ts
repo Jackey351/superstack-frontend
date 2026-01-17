@@ -59,10 +59,12 @@ export const useSubmit = () => {
           }
           case VaultActionsType.Deposit: {
             await depositToHyperliquidVault({
+              walletAddress: wallet.ethereumAddress,
               selectedToken,
               selectedVaultAddress,
               amountInUSD,
-              walletAddress: wallet.ethereumAddress,
+              mainAddressForSigner: wallet.ethereumMainAddress!,
+              isUnifiedMode: wallet.isMainUnifiedMode!,
             });
             break;
           }
@@ -70,7 +72,8 @@ export const useSubmit = () => {
             await withdrawFromHyperliquidVault({
               selectedVaultAddress,
               amountInUSD,
-              walletAddress: wallet.ethereumAddress,
+              mainAddressForSigner: wallet.ethereumMainAddress!,
+              isUnifiedMode: wallet.isMainUnifiedMode!,
             });
             break;
           }
@@ -80,7 +83,8 @@ export const useSubmit = () => {
               amountInNativeDecimals,
               delegatorSummary,
               hypeWeiDecimals,
-              walletAddress: wallet.ethereumAddress,
+              mainAddressForSigner: wallet.ethereumMainAddress!,
+              isUnifiedMode: wallet.isMainUnifiedMode!,
             });
             break;
           }
@@ -88,14 +92,16 @@ export const useSubmit = () => {
             await unstakeFromHyperliquidValidator({
               selectedValidatorAddress,
               amountInNativeDecimals,
-              walletAddress: wallet.ethereumAddress,
+              mainAddressForSigner: wallet.ethereumMainAddress!,
+              isUnifiedMode: wallet.isMainUnifiedMode!,
             });
             break;
           }
           case VaultActionsType.WithdrawToSpot: {
             await withdrawToHyperliquidSpot({
               amountInNativeDecimals,
-              walletAddress: wallet.ethereumAddress,
+              mainAddressForSigner: wallet.ethereumMainAddress!,
+              isUnifiedMode: wallet.isMainUnifiedMode!,
             });
             break;
           }
@@ -107,6 +113,8 @@ export const useSubmit = () => {
               ensureGas: handleGas,
               superstackWallet: wallet?.walletAPI,
               walletAddress: wallet.ethereumAddress,
+              mainAddressForSigner: wallet.ethereumMainAddress!,
+              isUnifiedMode: wallet.isMainUnifiedMode!,
             });
             break;
           }

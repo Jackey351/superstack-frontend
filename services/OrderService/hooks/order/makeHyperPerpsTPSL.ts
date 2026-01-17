@@ -16,7 +16,8 @@ export async function makeHyperPerpsTPSLOrder({
   values,
   tradeAction,
   slippagePercent,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
   vaultAddress,
   fee,
   userId,
@@ -26,7 +27,8 @@ export async function makeHyperPerpsTPSLOrder({
   values: z.infer<typeof orderSchema>;
   tradeAction: TradeAction;
   slippagePercent: number;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
   vaultAddress: Hex | undefined;
   fee: {
     maker: number;
@@ -170,7 +172,8 @@ export async function makeHyperPerpsTPSLOrder({
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress,
-      walletAddress,
+      mainAddressForSigner,
+      isUnifiedMode,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

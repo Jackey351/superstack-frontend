@@ -96,7 +96,8 @@ export function useClosePosition() {
           const res = await closeHyperPerpsPosition({
             token,
             size: formatPerpsSize(size, token.sizeDecimals),
-            walletAddress: wallet.ethereumAddress,
+            mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet.isMainUnifiedMode ?? false,
             vaultAddress: !wallet.isHyperliquidMainEthereumAddress
               ? wallet.ethereumAddress
               : undefined,
@@ -138,8 +139,9 @@ export function useClosePosition() {
           const res = await closeHyperCorePosition({
             token,
             slippagePercent: Number(currentPreset.spotSlippage),
-            walletAddress: wallet.ethereumAddress,
-            vaultAddress: wallet.isHyperliquidSubAccountEthereumAddress
+            mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet.isMainUnifiedMode ?? false,
+            vaultAddress: !wallet.isHyperliquidMainEthereumAddress
               ? wallet.ethereumAddress
               : undefined,
             size: formatPerpsSize(size, token.sizeDecimals),

@@ -5,7 +5,6 @@ import { cn } from '@/lib/utils';
 import { formatNumber } from '../DisplayNumber';
 import { Checkbox } from '../ui/checkbox';
 import BigNumber from 'bignumber.js';
-import { useCrossMargin } from '@/context/crossMargin';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AccountMode } from 'superstack-wallet-sdk';
 import { useActiveWallet } from '@/context/wallet';
@@ -13,7 +12,6 @@ import { useActiveWallet } from '@/context/wallet';
 const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
   entryPriceInUSD,
 }) => {
-  const { accountMode } = useCrossMargin();
   const { wallet } = useActiveWallet();
   const isInitialRender = useRef(true);
   const t = useTranslations();
@@ -90,7 +88,7 @@ const Rows: FC<{ entryPriceInUSD: string | undefined }> = ({
   }, [estimatedClosedPnL, isAutoRepay, payAmountInNative, setIsAutoRepay, t]);
 
   if (
-    accountMode !== AccountMode.Unified ||
+    wallet?.accountMode !== AccountMode.Unified ||
     !wallet?.isSuperstackRootEthereumAddress
   ) {
     return null;

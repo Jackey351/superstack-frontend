@@ -87,7 +87,8 @@ export function useCancelTwapOrder() {
                 vaultAddress: !wallet.isHyperliquidMainEthereumAddress
                   ? wallet.ethereumAddress
                   : undefined,
-                walletAddress: wallet.ethereumAddress!,
+                mainAddressForSigner: wallet.ethereumMainAddress!,
+                isUnifiedMode: wallet.isMainUnifiedMode!,
               },
             );
             let error: string | undefined;
@@ -153,6 +154,8 @@ export function useCancelTwapOrder() {
       t,
       perpsMarketData,
       hyperCoreMarketData.universe,
+      wallet?.isMainUnifiedMode,
+      wallet?.ethereumMainAddress,
     ],
   );
 

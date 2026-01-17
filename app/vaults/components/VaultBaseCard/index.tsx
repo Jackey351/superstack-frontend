@@ -8,7 +8,6 @@ import DisplayNumber from '@/components/DisplayNumber';
 import Link from 'next/link';
 import VaultActionsModal from '../VaultActions';
 import { useActiveWallet } from '@/context/wallet';
-import { useCrossMargin } from '@/context/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 import Tooltip from '@/components/Tooltip';
 import { useTranslations } from 'next-intl';
@@ -52,7 +51,6 @@ const VaultBaseCard: FC<{
 }) => {
   const t = useTranslations();
   const { wallet, connect } = useActiveWallet();
-  const { accountMode } = useCrossMargin();
   const [vaultActionsModalOpen, setVaultActionsModalOpen] =
     useState<VaultActionsType | null>(null);
 
@@ -108,7 +106,7 @@ const VaultBaseCard: FC<{
                 </Button>
               );
               if (
-                accountMode === AccountMode.Unified &&
+                wallet?.accountMode === AccountMode.Unified &&
                 [
                   VaultActionsType.Deposit,
                   VaultActionsType.HyperbeatDeposit,

@@ -7,7 +7,7 @@ import { OrderType, TokenChain } from '@/services/OrderService/types';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { usePositions } from '@/hooks/use-positions';
-import { useCrossMargin } from '@/context/crossMargin';
+import { useActiveWallet } from '@/context/wallet';
 import { AccountMode } from 'superstack-wallet-sdk';
 
 const SubmitButton: FC<{
@@ -17,8 +17,8 @@ const SubmitButton: FC<{
   const [isLoading, setIsLoading] = useState(false);
   const { form, closePosition, tradingToken, orderType, tradeAction } =
     useOrderService();
-  const { accountMode } = useCrossMargin();
-  const isUnifiedMode = accountMode === AccountMode.Unified;
+  const { wallet } = useActiveWallet();
+  const isUnifiedMode = wallet?.accountMode === AccountMode.Unified;
   const { perpsPositionsData } = usePositions();
   const payAmountInPercentOfBalance = form.watch(
     'core.pay.amountInPercentageOfBalance',

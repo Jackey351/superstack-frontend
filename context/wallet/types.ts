@@ -1,10 +1,22 @@
-import { WalletClient, WalletInfo } from 'superstack-wallet-sdk';
+import { AccountMode, WalletClient, WalletInfo } from 'superstack-wallet-sdk';
 import { QueryObserverResult, RefetchOptions } from '@tanstack/react-query';
 import { SubAccountsResponse } from '@nktkas/hyperliquid';
 import { SessionResponse } from '@/api/telegram';
 
 export interface ActiveWalletInfo {
   userId: string | null;
+  isUnifiedMode: boolean;
+  isMainUnifiedMode: boolean;
+  isRootUnifiedMode: boolean;
+  isBasicMode: boolean;
+  isMainBasicMode: boolean;
+  isRootBasicMode: boolean;
+  isAdvancedMode: boolean;
+  isMainAdvancedMode: boolean;
+  isRootAdvancedMode: boolean;
+  accountMode: AccountMode;
+  mainAccountMode: AccountMode;
+  rootAccountMode: AccountMode;
   accountName: string;
   mainAccountName: string;
   rootAccountName: string;

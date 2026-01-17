@@ -23,7 +23,7 @@ import { useCancelTwapOrder } from './hooks/order/useCancelTwapOrder';
 import { usePlacePositionTPSLOrder } from './hooks/order/usePlacePositionTPSLOrder';
 import { useMonitorBalanceChange } from './hooks/setup/useMonitorBalanceChange';
 import { TokenParams } from './hooks/useToken/types';
-import { useCrossMargin } from '@/context/crossMargin';
+import { useActiveWallet } from '@/context/wallet';
 import { AccountMode } from 'superstack-wallet-sdk';
 // import { useMonitorJupiterOrderTypeChange } from './hooks/setup/useMonitorJupiterOrderTypeChange';
 
@@ -49,7 +49,7 @@ const OrderServiceProvider: FC<{
   tradeAction,
   tpsl,
 }) => {
-  const { accountMode } = useCrossMargin();
+  const { wallet } = useActiveWallet();
   const [isAutoBorrow, setIsAutoBorrow] = useState(false);
   const [isAutoRepay, setIsAutoRepay] = useState(false);
   const [orderType, setOrderType] = useState(defaultOrderType);
@@ -148,11 +148,11 @@ const OrderServiceProvider: FC<{
     calculatorRef.current = calculator;
   }, [calculator]);
   useEffect(() => {
-    if (accountMode !== AccountMode.Unified) {
+    if (wallet?.accountMode !== AccountMode.Unified) {
       setIsAutoBorrow(false);
       setIsAutoRepay(false);
     }
-  }, [accountMode]);
+  }, [wallet?.accountMode]);
 
   const values = useMemo(() => {
     return {

@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import {
+  AccountMode,
   Network,
   useConnect,
   useWallet,
@@ -224,8 +225,32 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
 
     let accountName = '';
     let mainAccountName = '';
+    let accountMode = AccountMode.Advanced;
+    let mainAccountMode = AccountMode.Advanced;
     let accountIndex = -1;
     let mainAccountIndex = -1;
+
+    const currentParentAcount = walletInfo?.wallets.find(
+      (w) =>
+        w.address === currentParentEthereumAddress &&
+        w.network === Network.Ethereum,
+    );
+    if (currentParentAcount) {
+      mainAccountIndex = currentParentAcount.account_index;
+      mainAccountName =
+        mainAccountIndex === 0
+          ? (walletInfo?.account_info?.name ?? 'Main')
+          : (walletInfo?.account_info?.sub_accounts.find(
+              (w) => w.account_index === mainAccountIndex,
+            )?.name ?? '');
+      mainAccountMode =
+        mainAccountIndex === 0
+          ? (walletInfo?.account_info?.credit_account?.account_mode ??
+            AccountMode.Advanced)
+          : (walletInfo?.account_info?.sub_accounts.find(
+              (w) => w.account_index === mainAccountIndex,
+            )?.credit_account?.account_mode ?? AccountMode.Advanced);
+    }
 
     const currentAcountMaybeVault = userLeadingVaults.find(
       (vault) => vault.address === currentEthereumAddress,
@@ -242,9 +267,17 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     if (currentAcountMaybeVault) {
       accountIndex = -1;
       accountName = currentAcountMaybeVault.name;
+      accountMode =
+        mainAccountMode !== AccountMode.Unified
+          ? mainAccountMode
+          : AccountMode.Advanced;
     } else if (currentAcountMaybeSubAccount) {
       accountIndex = -1;
       accountName = currentAcountMaybeSubAccount.name;
+      accountMode =
+        mainAccountMode !== AccountMode.Unified
+          ? mainAccountMode
+          : AccountMode.Advanced;
     } else if (currentAcountMaybeSuperstackEthereumAccount) {
       accountIndex = currentAcountMaybeSuperstackEthereumAccount.account_index;
       accountName =
@@ -253,21 +286,13 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
           : (walletInfo?.account_info?.sub_accounts.find(
               (w) => w.account_index === accountIndex,
             )?.name ?? '');
-    }
-
-    const currentParentAcount = walletInfo?.wallets.find(
-      (w) =>
-        w.address === currentParentEthereumAddress &&
-        w.network === Network.Ethereum,
-    );
-    if (currentParentAcount) {
-      mainAccountIndex = currentParentAcount.account_index;
-      mainAccountName =
-        mainAccountIndex === 0
-          ? (walletInfo?.account_info?.name ?? 'Main')
+      accountMode =
+        accountIndex === 0
+          ? (walletInfo?.account_info?.credit_account?.account_mode ??
+            AccountMode.Advanced)
           : (walletInfo?.account_info?.sub_accounts.find(
-              (w) => w.account_index === mainAccountIndex,
-            )?.name ?? '');
+              (w) => w.account_index === accountIndex,
+            )?.credit_account?.account_mode ?? AccountMode.Advanced);
     }
 
     const isHyperliquidVaultEthereumAddress = !!userLeadingVaults.some(
@@ -278,8 +303,24 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
         (subAccount) => subAccount.subAccountUser === currentEthereumAddress,
       );
 
+    const rootAccountMode =
+      walletInfo?.account_info?.credit_account?.account_mode ??
+      AccountMode.Advanced;
+
     return {
       userId: walletInfo.id,
+      accountMode,
+      mainAccountMode,
+      rootAccountMode,
+      isUnifiedMode: accountMode === AccountMode.Unified,
+      isMainUnifiedMode: mainAccountMode === AccountMode.Unified,
+      isRootUnifiedMode: rootAccountMode === AccountMode.Unified,
+      isBasicMode: accountMode === AccountMode.Basic,
+      isMainBasicMode: mainAccountMode === AccountMode.Basic,
+      isRootBasicMode: rootAccountMode === AccountMode.Basic,
+      isAdvancedMode: accountMode === AccountMode.Advanced,
+      isMainAdvancedMode: mainAccountMode === AccountMode.Advanced,
+      isRootAdvancedMode: rootAccountMode === AccountMode.Advanced,
       accountName,
       mainAccountName,
       rootAccountName: walletInfo?.account_info?.name ?? 'Main',

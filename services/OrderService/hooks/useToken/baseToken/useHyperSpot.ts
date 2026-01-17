@@ -6,7 +6,6 @@ import { USD_DECIMALS } from '@/constants';
 import BigNumber from 'bignumber.js';
 import { useQuery } from '@tanstack/react-query';
 import { useActiveWallet } from '@/context/wallet';
-import { useCrossMargin } from '@/context/crossMargin';
 import { fetchHyperliquidTradeAllowance } from '@/api/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 import { getHyperliquidCoinInfo } from '@/services/OrderService/utils/getHyperliquidCoinInfo';
@@ -21,7 +20,6 @@ export function useHyperSpot(params: {
     'baseToken' in params.payToken ? params.receiveToken : params.payToken
   ) as HyperCoreTokenParams;
   const { wallet } = useActiveWallet();
-  const { accountMode } = useCrossMargin();
   const { hyperSpotBalance } = useBalance();
   const { hyperCoreMarketData } = useHyperliquidMarketData();
 
@@ -59,7 +57,7 @@ export function useHyperSpot(params: {
     queryFn: ({ queryKey: [, params] }) =>
       fetchHyperliquidTradeAllowance(params),
     enabled:
-      accountMode === AccountMode.Unified &&
+      wallet?.accountMode === AccountMode.Unified &&
       !!wallet?.userId &&
       !!wallet?.ethereumAddress &&
       !!tokenInfo &&
@@ -74,7 +72,7 @@ export function useHyperSpot(params: {
   return useMemo<TokenView>(() => {
     const originalBalance = BigNumber(hyperSpotBalance);
     const finalBalance =
-      accountMode === AccountMode.Unified &&
+      wallet?.accountMode === AccountMode.Unified &&
       hyperliquidTradeAllowance !== undefined
         ? BigNumber.min(originalBalance, hyperliquidTradeAllowance.allowance)
         : originalBalance;
@@ -89,5 +87,5 @@ export function useHyperSpot(params: {
       balanceInUSD: finalBalance.toString(),
       currentPriceInUSD: '1',
     };
-  }, [accountMode, hyperSpotBalance, hyperliquidTradeAllowance]);
+  }, [wallet?.accountMode, hyperSpotBalance, hyperliquidTradeAllowance]);
 }

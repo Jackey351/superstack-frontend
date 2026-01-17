@@ -17,6 +17,8 @@ export async function depositToHyperbeat({
   ensureGas,
   superstackWallet,
   walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
 }: {
   selectedToken: VaultActionsToken | null;
   selectedVaultAddress: string | null;
@@ -24,6 +26,8 @@ export async function depositToHyperbeat({
   ensureGas: ReturnType<typeof useGas>;
   superstackWallet: WalletClient;
   walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   if (!selectedToken) {
     throw new Error('Selected token is required');
@@ -103,13 +107,19 @@ export async function depositToHyperbeat({
   const amountInNativeToSend = BigNumber(amountInNative).minus(evmBalance);
   if (amountInNativeToSend.isGreaterThan(0)) {
     try {
-      const res = await hyperliquidService.orders?.sendAsset({
-        amount: amountInNativeToSend.toString(),
-        destination: getHyperEVMSystemAddress(selectedToken),
-        token: `${selectedToken.symbol}:${selectedToken.hypercoreAddress}`,
-        sourceDex: 'spot',
-        destinationDex: 'spot',
-      });
+      const res = await hyperliquidService.orders?.sendAsset(
+        {
+          amount: amountInNativeToSend.toString(),
+          destination: getHyperEVMSystemAddress(selectedToken),
+          token: `${selectedToken.symbol}:${selectedToken.hypercoreAddress}`,
+          sourceDex: 'spot',
+          destinationDex: 'spot',
+        },
+        {
+          mainAddressForSigner,
+          isUnifiedMode,
+        },
+      );
       processHyperliquidError(res);
     } catch (error) {
       throw new Error(

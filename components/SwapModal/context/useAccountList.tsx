@@ -1,6 +1,6 @@
 import { useActiveWallet } from '@/context/wallet';
 import { useMemo } from 'react';
-import { Network } from 'superstack-wallet-sdk';
+import { AccountMode, Network } from 'superstack-wallet-sdk';
 import SubAccountIcon from '@/public/person.svg';
 import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
 import { hyperliquidService } from '@/services/hyperliquid';
@@ -18,6 +18,8 @@ export interface AccountInfo {
   address: string;
   parentAddress?: string;
   name: string;
+  isUnifiedMode: boolean;
+  isParentUnifiedMode: boolean;
   isSuperstackRootAccount: boolean;
   isSuperstackSubAccount: boolean;
   isHyperliquidSubAccount: boolean;
@@ -65,6 +67,12 @@ export function useAccountList({
       {
         address: rootAccount?.address ?? '',
         name: walletInfo?.account_info.name ?? 'Main',
+        isUnifiedMode:
+          walletInfo?.account_info.credit_account?.account_mode ===
+          AccountMode.Unified,
+        isParentUnifiedMode:
+          walletInfo?.account_info.credit_account?.account_mode ===
+          AccountMode.Unified,
         isSuperstackRootAccount: true,
         isSuperstackSubAccount: false,
         isHyperliquidSubAccount: false,
@@ -94,6 +102,14 @@ export function useAccountList({
             walletInfo?.account_info.sub_accounts.find(
               (w) => w.account_index === subAccount.account_index,
             )?.name ?? '',
+          isUnifiedMode:
+            walletInfo?.account_info.sub_accounts.find(
+              (w) => w.account_index === subAccount.account_index,
+            )?.credit_account?.account_mode === AccountMode.Unified,
+          isParentUnifiedMode:
+            walletInfo?.account_info.sub_accounts.find(
+              (w) => w.account_index === subAccount.account_index,
+            )?.credit_account?.account_mode === AccountMode.Unified,
           isSuperstackRootAccount: false,
           isSuperstackSubAccount: true,
           isHyperliquidSubAccount: false,
@@ -115,6 +131,7 @@ export function useAccountList({
     walletInfo?.account_info.name,
     walletInfo?.account_info.sub_accounts,
     walletInfo?.wallets,
+    walletInfo?.account_info.credit_account?.account_mode,
   ]);
 
   const { data: hyperliquidSubAccounts } = useQuery({
@@ -141,6 +158,8 @@ export function useAccountList({
             address: subAccount.subAccountUser,
             parentAddress: account.address,
             name: subAccount.name,
+            isUnifiedMode: false,
+            isParentUnifiedMode: account.isUnifiedMode,
             isHyperliquidSubAccount: true,
             isSuperstackRootAccount: false,
             isSuperstackSubAccount: false,

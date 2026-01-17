@@ -6,8 +6,7 @@ import { AccountMode } from 'superstack-wallet-sdk';
 
 const AccountModeToggle: FC = () => {
   const { wallet } = useActiveWallet();
-  const { accountMode, requestSwitchToBasic, requestSwitchToUnified } =
-    useCrossMargin();
+  const { requestSwitchToBasic, requestSwitchToUnified } = useCrossMargin();
 
   const buttons = useMemo(
     () =>
@@ -15,24 +14,24 @@ const AccountModeToggle: FC = () => {
         {
           label: 'Basic',
           onClick:
-            accountMode !== AccountMode.Unified
+            wallet?.accountMode !== AccountMode.Unified
               ? requestSwitchToUnified
               : requestSwitchToBasic,
-          isActive: accountMode !== AccountMode.Unified,
+          isActive: wallet?.accountMode !== AccountMode.Unified,
           visible: true,
         },
         {
           label: 'Unified',
           onClick:
-            accountMode === AccountMode.Unified
+            wallet?.accountMode === AccountMode.Unified
               ? requestSwitchToBasic
               : requestSwitchToUnified,
-          isActive: accountMode === AccountMode.Unified,
+          isActive: wallet?.accountMode === AccountMode.Unified,
           visible: wallet?.isSuperstackRootEthereumAddress,
         },
       ].filter((button) => button.visible),
     [
-      accountMode,
+      wallet?.accountMode,
       requestSwitchToBasic,
       requestSwitchToUnified,
       wallet?.isSuperstackRootEthereumAddress,

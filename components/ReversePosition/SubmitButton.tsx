@@ -4,7 +4,7 @@ import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
-import { useCrossMargin } from '@/context/crossMargin';
+import { useActiveWallet } from '@/context/wallet';
 import { AccountMode } from 'superstack-wallet-sdk';
 
 const SubmitButton: FC<{
@@ -19,8 +19,8 @@ const SubmitButton: FC<{
     tradingToken,
     orderType,
   } = useOrderService();
-  const { accountMode } = useCrossMargin();
-  const isUnifiedMode = accountMode === AccountMode.Unified;
+  const { wallet } = useActiveWallet();
+  const isUnifiedMode = wallet?.accountMode === AccountMode.Unified;
 
   const handleSubmit = useCallback(async () => {
     try {
