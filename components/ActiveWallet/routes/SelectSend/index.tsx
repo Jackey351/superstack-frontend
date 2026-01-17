@@ -27,6 +27,7 @@ import { AccountMode } from 'superstack-wallet-sdk';
 import { useActiveWallet } from '@/context/wallet';
 import { useCrossMargin } from '@/context/crossMargin';
 import { formatNumber } from '@/components/DisplayNumber';
+import { useCrossMarginCollateral } from '@/components/TradingTables/tables/crossmargin/useCrossMarginCollateral';
 
 const SelectSend = () => {
   const [search, setSearch] = useState('');
@@ -42,6 +43,7 @@ const SelectSend = () => {
   const [, setSelectTokenView] = useSelectTokenView();
   const { wallet } = useActiveWallet();
   const { accountMode } = useCrossMargin();
+  const { data: collaterals } = useCrossMarginCollateral();
 
   const steps = useMemo(() => {
     switch (withdrawToType) {
@@ -152,28 +154,34 @@ const SelectSend = () => {
     });
     return filteredTokenList.map((token) => ({
       ...token,
-      allowance: formatNumber({
-        amount: Math.min(
-          map?.[
-            token?.universeName
-              ? Number(token?.universeName?.replace('@', ''))
-              : token?.symbol === 'USDC'
-                ? token?.isHyperPerpsUSDC
-                  ? 'USDC'
-                  : '0'
-                : ''
-          ] ??
+      ...(collaterals.find((item) => item.symbol === token.symbol) && {
+        allowance: formatNumber({
+          amount: Math.min(
+            map?.[
+              token?.universeName
+                ? Number(token?.universeName?.replace('@', ''))
+                : token?.symbol === 'USDC'
+                  ? token?.isHyperPerpsUSDC
+                    ? 'USDC'
+                    : '0'
+                  : ''
+            ] ??
+              Number(token.withdrawable ? token.withdrawable : token.amountUSD),
             Number(token.withdrawable ? token.withdrawable : token.amountUSD),
-          Number(token.withdrawable ? token.withdrawable : token.amountUSD),
-        ),
-        decimalsCount: 2,
-        thousandSeparated: true,
+          ),
+          decimalsCount: 2,
+          thousandSeparated: true,
+        }),
       }),
     })) as (AccountToken & {
       available: boolean;
       allowance: string;
     })[];
-  }, [filteredTokenList, hyperliquidBatchWithdrawAllowance?.results]);
+  }, [
+    collaterals,
+    filteredTokenList,
+    hyperliquidBatchWithdrawAllowance?.results,
+  ]);
   // If you intend to return or use `map`, you may want to return it:
   // return map;
   // Otherwise, remove or adjust the body as needed.
