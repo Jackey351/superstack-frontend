@@ -96,9 +96,13 @@ const ActiveWallet: FC<{
       onClick={handleOpenDrawer}
     >
       {wallet?.isHyperliquidVaultEthereumAddress ? (
-        <VaultIcon className="size-4" />
+        <div className="flex size-5 items-center justify-center rounded-full bg-white/10">
+          <VaultIcon className="size-2.5 text-slate-200" />
+        </div>
       ) : wallet?.isHyperliquidSubAccountEthereumAddress ? (
-        <SubAccountIcon className="size-3 text-slate-500" />
+        <div className="flex size-5 items-center justify-center rounded-full bg-white/10">
+          <SubAccountIcon className="size-2.5 text-slate-200" />
+        </div>
       ) : (
         <WalletAvatar />
       )}

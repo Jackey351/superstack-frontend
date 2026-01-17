@@ -48,6 +48,7 @@ const AccountGroup: FC<{
                 accountName={subAccount.name}
                 showAddress
                 showCheck
+                isSubAccount
                 className={
                   userLeadingVaults.data.length === 0 &&
                   index === hyperliquidSubAccounts.length - 1

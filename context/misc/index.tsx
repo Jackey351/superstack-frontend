@@ -44,9 +44,14 @@ export const scrollTopRecordAtom = atom<{
 export const MiscProvider: FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { wallet, hyperliquidSubAccounts } = useActiveWallet();
   const {
-    vault: { userLeadingVaults },
+    wallet,
+    // hyperliquidSubAccounts
+  } = useActiveWallet();
+  const {
+    vault: {
+      //  userLeadingVaults
+    },
   } = useVault();
   const { walletInfo } = useActiveWallet();
   const [instantTradeOpen, setInstantTradeOpen] = useAtom(instantTradeOpenAtom);
@@ -55,38 +60,38 @@ export const MiscProvider: FC<{ children: React.ReactNode }> = ({
   // const tokenTableInnerVirtualListContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let accountName = '';
-    if (wallet?.isHyperliquidMainEthereumAddress) {
-      const accountIndex =
-        walletInfo?.wallets.find((w) => w.address === wallet?.ethereumAddress)
-          ?.account_index ?? -1;
-      if (accountIndex === 0) {
-        accountName = walletInfo?.account_info.name ?? 'Main';
-      } else if (accountIndex > 0) {
-        accountName =
-          walletInfo?.account_info.sub_accounts.find(
-            (w) => w.account_index === accountIndex,
-          )?.name ?? '';
-      }
-    } else if (wallet?.isHyperliquidSubAccountEthereumAddress) {
-      accountName =
-        hyperliquidSubAccounts.find(
-          (subAccount) => subAccount.subAccountUser === wallet?.ethereumAddress,
-        )?.name ?? '';
-    } else if (wallet?.isHyperliquidVaultEthereumAddress) {
-      accountName =
-        userLeadingVaults.data.find(
-          (vault) => vault.address === wallet?.ethereumAddress,
-        )?.name ?? '';
-    }
-    setAccountName(accountName);
+    // let accountName = '';
+    // if (wallet?.isHyperliquidMainEthereumAddress) {
+    //   const accountIndex =
+    //     walletInfo?.wallets.find((w) => w.address === wallet?.ethereumAddress)
+    //       ?.account_index ?? -1;
+    //   if (accountIndex === 0) {
+    //     accountName = walletInfo?.account_info.name ?? 'Main';
+    //   } else if (accountIndex > 0) {
+    //     accountName =
+    //       walletInfo?.account_info.sub_accounts.find(
+    //         (w) => w.account_index === accountIndex,
+    //       )?.name ?? '';
+    //   }
+    // } else if (wallet?.isHyperliquidSubAccountEthereumAddress) {
+    //   accountName =
+    //     hyperliquidSubAccounts.find(
+    //       (subAccount) => subAccount.subAccountUser === wallet?.ethereumAddress,
+    //     )?.name ?? '';
+    // } else if (wallet?.isHyperliquidVaultEthereumAddress) {
+    //   accountName =
+    //     userLeadingVaults.data.find(
+    //       (vault) => vault.address === wallet?.ethereumAddress,
+    //     )?.name ?? '';
+    // }
+    setAccountName(walletInfo?.account_info.name ?? '');
   }, [
-    wallet,
-    hyperliquidSubAccounts,
-    userLeadingVaults,
-    walletInfo?.wallets,
+    // wallet,
+    // hyperliquidSubAccounts,
+    // userLeadingVaults,
+    // walletInfo?.wallets,
     walletInfo?.account_info.name,
-    walletInfo?.account_info.sub_accounts,
+    // walletInfo?.account_info.sub_accounts,
   ]);
   useEffect(() => {
     if (wallet?.solanaAddress) {

@@ -8,11 +8,18 @@ import numbro from 'numbro';
 import Tooltip from '../Tooltip';
 import { AccountMode } from 'superstack-wallet-sdk';
 
-export const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
+export const MarginStatusIcon = ({
+  status,
+  className,
+}: {
+  status: MarginStatus;
+  className?: string;
+}) => {
   if (!status) return null;
   if (status === 'safe')
     return (
       <svg
+        className={className}
         width="14"
         height="14"
         viewBox="0 0 14 14"
@@ -40,6 +47,7 @@ export const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
   if (status === 'warning')
     return (
       <svg
+        className={className}
         width="14"
         height="14"
         viewBox="0 0 14 14"
@@ -67,6 +75,7 @@ export const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
   if (status === 'at-risk')
     return (
       <svg
+        className={className}
         width="12"
         height="12"
         viewBox="0 0 12 12"
@@ -113,7 +122,7 @@ const CrossMarginStatus = () => {
     >
       <div className="flex items-center gap-1">
         <span>
-          {t('Available to Borrow')} / {t('Outstanding Borrow')}. ML:{' '}
+          {t('Available to Borrow')} / {t('Outstanding Borrow')}. Margin Level:{' '}
           {account?.margin_level?.toFixed(2) ?? '0.00'}
         </span>
       </div>

@@ -80,7 +80,11 @@ export const WalletAddressCell: FC<{
         {address ? formatAddress(address) : '-'}
       </span>
       {copyable && address && (
-        <CopyIcon value={address} className="text-slate-500" />
+        <CopyIcon
+          value={address}
+          className="text-slate-500"
+          toastMessage={`${address?.slice(0, 6)}...${address?.slice(-4)} copied`}
+        />
       )}
       {href && (
         <Link target="_blank" rel="noopener noreferrer" href={href}>
