@@ -13,6 +13,7 @@ import {
   useSelectTokenView,
   SelectTokenView,
 } from '@/components/WithdrawToModal/store';
+import { formatNumber } from '@/components/DisplayNumber';
 
 const TokenSelect: FC<{
   selectedToken: AccountToken | null;
@@ -67,14 +68,18 @@ const TokenSelect: FC<{
               (forWithdraw && selectedToken?.withdrawable
                 ? selectedToken?.withdrawable
                 : selectedToken?.displayAmount)
-                ? Math.min(
-                    hyperliquidWithdrawAllowance,
-                    Number(
-                      forWithdraw && selectedToken?.withdrawable
-                        ? selectedToken?.withdrawable
-                        : selectedToken?.displayAmount,
+                ? formatNumber({
+                    amount: Math.min(
+                      hyperliquidWithdrawAllowance,
+                      Number(
+                        forWithdraw && selectedToken?.withdrawable
+                          ? selectedToken?.withdrawable
+                          : selectedToken?.displayAmount,
+                      ),
                     ),
-                  )
+                    decimalsCount: 2,
+                    thousandSeparated: true,
+                  })
                 : forWithdraw && selectedToken?.withdrawable
                   ? selectedToken?.withdrawable
                   : selectedToken?.displayAmount}{' '}

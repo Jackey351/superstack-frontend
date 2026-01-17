@@ -66,6 +66,7 @@ import { useCrossMargin } from '@/context/crossMargin';
 import { useQuery } from '@tanstack/react-query';
 import { fetchHyperliquidWithdrawAllowance } from '@/api/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
+import { formatNumber } from '@/components/DisplayNumber';
 
 let timeout: NodeJS.Timeout | undefined;
 
@@ -803,15 +804,40 @@ export function useSend(withdrawToType: WithdrawToType) {
       updateCWI,
     ],
   );
+
   const handleClickMax = useCallback(() => {
     handleChangeAmount(
-      selectedToken?.withdrawable
-        ? selectedToken?.withdrawable
-        : currentEditing === 'usd'
-          ? (selectedToken?.amountUSD ?? '0')
-          : (selectedToken?.displayAmount ?? '0'),
+      formatNumber({
+        amount: hyperliquidWithdrawAllowance?.allowance
+          ? Math.min(
+              hyperliquidWithdrawAllowance?.allowance,
+              Number(
+                selectedToken?.withdrawable
+                  ? selectedToken?.withdrawable
+                  : currentEditing === 'usd'
+                    ? (selectedToken?.amountUSD ?? '0')
+                    : (selectedToken?.displayAmount ?? '0'),
+              ),
+            )
+          : Number(
+              selectedToken?.withdrawable
+                ? selectedToken?.withdrawable
+                : currentEditing === 'usd'
+                  ? (selectedToken?.amountUSD ?? '0')
+                  : (selectedToken?.displayAmount ?? '0'),
+            ),
+        decimalsCount: 2,
+        thousandSeparated: true,
+      }),
     );
-  }, [currentEditing, handleChangeAmount, selectedToken]);
+  }, [
+    currentEditing,
+    handleChangeAmount,
+    hyperliquidWithdrawAllowance?.allowance,
+    selectedToken?.amountUSD,
+    selectedToken?.displayAmount,
+    selectedToken?.withdrawable,
+  ]);
 
   useEffect(() => {
     form.setValue(
