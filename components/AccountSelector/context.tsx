@@ -57,7 +57,7 @@ export const AccountSelectorProvider: FC<{
   const [mode, setMode] = useState<AccountMode | null>(null);
   const [accountName, setAccountName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { isCrossMarginEnabled, setAccountMode } = useCrossMargin();
+  const { isCrossMarginEnabled } = useCrossMargin();
 
   const [currentStep, setCurrentStep] = useState<CreateAccountStep>(
     // isCrossMarginEnabled
@@ -92,11 +92,6 @@ export const AccountSelectorProvider: FC<{
             parentEthereumAddress: account,
           });
         }
-        if (mode === AccountMode.Unified) {
-          setAccountMode(AccountMode.Unified);
-        } else {
-          setAccountMode(AccountMode.Advanced);
-        }
         toast.success(t('account_created', { accountName }), {
           id: loadingToast,
         });
@@ -113,8 +108,6 @@ export const AccountSelectorProvider: FC<{
     }
   }, [
     accountName,
-    mode,
-    setAccountMode,
     setOpen,
     setWallet,
     t,

@@ -18,7 +18,6 @@ import { QuestBorrowQuoteResponse } from '@/api/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 
 interface CrossMarginContextType {
-  setAccountMode: (mode: AccountMode) => void;
   isCrossMarginEnabled: boolean;
   requestSwitchToUnified: () => void;
   requestSwitchToBasic: () => void;
@@ -28,7 +27,6 @@ interface CrossMarginContextType {
 }
 
 export const CrossMarginContext = createContext<CrossMarginContextType>({
-  setAccountMode: () => {},
   isCrossMarginEnabled: true,
   requestSwitchToUnified: () => {},
   requestSwitchToBasic: () => {},
@@ -43,9 +41,6 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   const { wallet } = useActiveWallet();
   const t = useTranslations();
   const isCrossMarginEnabled = true;
-  const [accountMode, setAccountMode] = useState<AccountMode>(
-    AccountMode.Advanced,
-  );
   const [modalType, setModalType] = useState<AccountMode | null>(null);
   const {
     data: borrowQuote,
@@ -62,7 +57,8 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
     queryFn: ({ queryKey: [, params] }) => {
       return questBorrowQuote(params);
     },
-    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
+    enabled:
+      !!wallet?.ethereumAddress && wallet?.accountMode === AccountMode.Unified,
     refetchInterval: (query) => {
       const expiresAt = query.state.data?.expires_at;
       if (!expiresAt) return 30000;
@@ -93,7 +89,6 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
         userId: wallet?.userId ?? '',
       })
         .then(() => {
-          setAccountMode(modalType);
           setModalType(null);
           toast.success(
             modalType === AccountMode.Unified
@@ -134,7 +129,6 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   return (
     <CrossMarginContext.Provider
       value={{
-        setAccountMode,
         isCrossMarginEnabled,
         requestSwitchToUnified,
         requestSwitchToBasic,
