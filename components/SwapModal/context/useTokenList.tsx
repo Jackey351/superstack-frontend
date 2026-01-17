@@ -277,7 +277,7 @@ export function useTokenList({
         const withdrawableAmountInNative = BigNumber.min(
           hyperliquidBatchWithdrawAllowance.results.find(
             (result) => result.asset === token.assetIdForQueryAllowance,
-          )?.data.allowance ?? token.amountInNative,
+          )?.data?.allowance ?? token.amountInNative,
           token.amountInNative,
         )
           .decimalPlaces(token.decimals, BigNumber.ROUND_DOWN)
@@ -294,7 +294,7 @@ export function useTokenList({
         const withdrawableAmountInNative = BigNumber.min(
           hyperliquidBatchWithdrawAllowance.results.find(
             (result) => result.asset === token.assetIdForQueryAllowance,
-          )?.data.allowance ?? token.amountInNative,
+          )?.data?.allowance ?? token.amountInNative,
           token.amountInNative,
         )
           .decimalPlaces(token.decimals, BigNumber.ROUND_DOWN)

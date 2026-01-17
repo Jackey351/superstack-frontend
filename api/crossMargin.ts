@@ -626,7 +626,8 @@ export function fetchHyperliquidBatchWithdrawAllowance(params: {
       address: string;
       asset: string;
       success: boolean;
-      data: {
+      error?: string;
+      data?: {
         asset: string;
         allowance: number;
       };

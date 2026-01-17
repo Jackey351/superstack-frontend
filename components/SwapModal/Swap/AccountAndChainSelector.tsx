@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Select,
@@ -18,25 +18,20 @@ const AccountAndChainSelector = () => {
   const {
     sourceChain,
     targetChain,
-    setSourceChain,
-    setTargetChain,
-    selectedFromAccountAddress,
-    setSelectedFromAccountAddress,
-    selectedToAccountAddress,
-    setSelectedToAccountAddress,
-    selectedFromParentAccountAddress,
-    setSelectedFromParentAccountAddress,
-    selectedToParentAccountAddress,
-    setSelectedToParentAccountAddress,
-    setSelectedTargetAccountName,
+    fromAccount,
+    toAccount,
+    handleSelectSourceChain,
+    handleSelectTargetChain,
+    handleSelectFromAccount,
+    handleSelectToAccount,
     handleSwitchPayReceive,
   } = useSwapContext();
 
   const fromAccountList = useAccountList({
-    selectedSuperstackEthereumAddress: selectedFromParentAccountAddress,
+    selectedSuperstackEthereumAddress: fromAccount?.parentAddress,
   });
   const toAccountList = useAccountList({
-    selectedSuperstackEthereumAddress: selectedToParentAccountAddress,
+    selectedSuperstackEthereumAddress: toAccount?.parentAddress,
   });
 
   const fullFromAccountList = useMemo<AccountInfo[]>(() => {
@@ -59,30 +54,63 @@ const AccountAndChainSelector = () => {
     }
     return allAccountList;
   }, [toAccountList]);
-  const fromAccount = useMemo(
+  const fromAccountInfo = useMemo(
     () =>
       fullFromAccountList.find(
-        (account) => account.address === selectedFromAccountAddress,
+        (account) => account.address === fromAccount?.address,
       ),
-    [fullFromAccountList, selectedFromAccountAddress],
+    [fullFromAccountList, fromAccount?.address],
   );
-  const toAccount = useMemo(
+  const toAccountInfo = useMemo(
     () =>
       fullToAccountList.find(
-        (account) => account.address === selectedToAccountAddress,
+        (account) => account.address === toAccount?.address,
       ),
-    [fullToAccountList, selectedToAccountAddress],
+    [fullToAccountList, toAccount?.address],
   );
   const fromChain = useMemo(() => {
-    return fromAccount?.supportedTokenSource.find(
+    return fromAccountInfo?.supportedTokenSource.find(
       (source) => source.chain === sourceChain,
     );
-  }, [fromAccount, sourceChain]);
+  }, [fromAccountInfo, sourceChain]);
   const toChain = useMemo(() => {
-    return toAccount?.supportedTokenSource.find(
+    return toAccountInfo?.supportedTokenSource.find(
       (source) => source.chain === targetChain,
     );
-  }, [toAccount, targetChain]);
+  }, [toAccountInfo, targetChain]);
+
+  const handleFromAccountChange = useCallback(
+    (address: string) => {
+      const account = fullFromAccountList.find(
+        (account) => account.address === address,
+      );
+      if (!account) {
+        return;
+      }
+      handleSelectFromAccount({
+        address: account.address,
+        parentAddress: account.parentAddress ?? account.address,
+        name: account.name,
+      });
+    },
+    [fullFromAccountList, handleSelectFromAccount],
+  );
+  const handleToAccountChange = useCallback(
+    (address: string) => {
+      const account = fullToAccountList.find(
+        (account) => account.address === address,
+      );
+      if (!account) {
+        return;
+      }
+      handleSelectToAccount({
+        address: account.address,
+        parentAddress: account.parentAddress ?? account.address,
+        name: account.name,
+      });
+    },
+    [fullToAccountList, handleSelectToAccount],
+  );
 
   const renderAccountItem = useCallback((account: AccountInfo) => {
     return (
@@ -99,41 +127,20 @@ const AccountAndChainSelector = () => {
     );
   }, []);
 
-  useEffect(() => {
-    if (fromAccount) {
-      setSelectedFromParentAccountAddress(
-        fromAccount.parentAddress ?? fromAccount.address,
-      );
-    }
-  }, [fromAccount, fullFromAccountList, setSelectedFromParentAccountAddress]);
-  useEffect(() => {
-    if (toAccount) {
-      setSelectedToParentAccountAddress(
-        toAccount.parentAddress ?? toAccount.address,
-      );
-      setSelectedTargetAccountName(toAccount.name);
-    }
-  }, [
-    toAccount,
-    fullToAccountList,
-    setSelectedToParentAccountAddress,
-    setSelectedTargetAccountName,
-  ]);
-
   return (
     <div className="mt-3 flex flex-col">
       <div className="flex flex-col gap-2">
         <div className="text-xs text-slate-500">{t('From')}</div>
         <div className="flex w-full items-center gap-2">
           <Select
-            value={selectedFromAccountAddress}
-            onValueChange={setSelectedFromAccountAddress}
+            value={fromAccount?.address}
+            onValueChange={handleFromAccountChange}
           >
             <SelectTrigger className="bg-white-300 border-white-200 hover:bg-white-400 flex-1">
               <SelectValue>
                 <div className="flex items-center gap-2">
-                  {fromAccount?.avatar}
-                  <span>{fromAccount?.name}</span>
+                  {fromAccountInfo?.avatar}
+                  <span>{fromAccountInfo?.name}</span>
                 </div>
               </SelectValue>
             </SelectTrigger>
@@ -162,7 +169,9 @@ const AccountAndChainSelector = () => {
           </Select>
           <Select
             value={sourceChain}
-            onValueChange={(value) => setSourceChain(value as TokenChain)}
+            onValueChange={(value) =>
+              handleSelectSourceChain(value as TokenChain)
+            }
           >
             <SelectTrigger className="bg-white-300 border-white-200 hover:bg-white-400 flex-1">
               <SelectValue>
@@ -173,7 +182,7 @@ const AccountAndChainSelector = () => {
               </SelectValue>
             </SelectTrigger>
             <SelectContent side="bottom" className="max-h-[200px]">
-              {fromAccount?.supportedTokenSource.map((source) => (
+              {fromAccountInfo?.supportedTokenSource.map((source) => (
                 <SelectItem key={source.chain} value={source.chain}>
                   <div className="flex items-center gap-2 rounded-lg py-1">
                     {source.avatar}
@@ -195,14 +204,14 @@ const AccountAndChainSelector = () => {
         <div className="text-xs text-slate-500">{t('To')}</div>
         <div className="flex items-center gap-2">
           <Select
-            value={selectedToAccountAddress}
-            onValueChange={setSelectedToAccountAddress}
+            value={toAccount?.address}
+            onValueChange={handleToAccountChange}
           >
             <SelectTrigger className="bg-white-300 border-white-200 hover:bg-white-400 flex-1">
               <SelectValue>
                 <div className="flex items-center gap-2">
-                  {toAccount?.avatar}
-                  <span>{toAccount?.name}</span>
+                  {toAccountInfo?.avatar}
+                  <span>{toAccountInfo?.name}</span>
                 </div>
               </SelectValue>
             </SelectTrigger>
@@ -231,7 +240,9 @@ const AccountAndChainSelector = () => {
           </Select>
           <Select
             value={targetChain}
-            onValueChange={(value) => setTargetChain(value as TokenChain)}
+            onValueChange={(value) =>
+              handleSelectTargetChain(value as TokenChain)
+            }
           >
             <SelectTrigger className="bg-white-300 border-white-200 hover:bg-white-400 flex-1">
               <SelectValue>
@@ -242,7 +253,7 @@ const AccountAndChainSelector = () => {
               </SelectValue>
             </SelectTrigger>
             <SelectContent side="bottom" className="max-h-[200px]">
-              {toAccount?.supportedTokenSource.map((source) => (
+              {toAccountInfo?.supportedTokenSource.map((source) => (
                 <SelectItem key={source.chain} value={source.chain}>
                   <div className="flex items-center gap-2 rounded-lg py-1">
                     {source.avatar}

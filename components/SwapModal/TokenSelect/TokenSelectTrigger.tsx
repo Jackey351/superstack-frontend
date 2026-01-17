@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { SwapModalStep, useSwapContext } from '@/components/SwapModal/context';
+import { useSwapContext } from '@/components/SwapModal/context';
+import { SwapModalStep } from '../context/types';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 
 const TokenSelectTrigger = () => {
@@ -23,7 +24,7 @@ const TokenSelectTrigger = () => {
           <div className="flex h-full flex-col justify-between">
             <span className="text-sm">{selectedToken?.name}</span>
             {selectedToken?.isLoading ? (
-              <DefaultSkeleton className="h-3 w-20" />
+              <DefaultSkeleton className="h-4 w-20" />
             ) : (
               <span className="text-xs text-slate-500">
                 {selectedToken?.withdrawableAmountInNative}{' '}

@@ -8,7 +8,8 @@ import {
 import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { FC, ReactNode, useRef } from 'react';
-import { SwapModalStep, useSwapContext } from '@/components/SwapModal/context';
+import { useSwapContext } from '@/components/SwapModal/context';
+import { SwapModalStep } from './context/types';
 import TokenSelect from './TokenSelect';
 import { motion, AnimatePresence } from 'framer-motion';
 import Swap from './Swap';

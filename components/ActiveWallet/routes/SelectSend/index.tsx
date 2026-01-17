@@ -146,15 +146,15 @@ const SelectSend = () => {
         allowance?: string;
       })[];
     }
-    const map: Record<string, number> = {};
+    const map: Record<string, number | undefined> = {};
     hyperliquidBatchWithdrawAllowance?.results.forEach((item) => {
-      map[item.asset] = item.data.allowance;
+      map[item.asset] = item.data?.allowance ?? undefined;
     });
     return filteredTokenList.map((token) => ({
       ...token,
       allowance: formatNumber({
         amount: Math.min(
-          map[
+          map?.[
             token?.universeName
               ? Number(token?.universeName?.replace('@', ''))
               : token?.symbol === 'USDC'
@@ -162,7 +162,8 @@ const SelectSend = () => {
                   ? 'USDC'
                   : '0'
                 : ''
-          ],
+          ] ??
+            Number(token.withdrawable ? token.withdrawable : token.amountUSD),
           Number(token.withdrawable ? token.withdrawable : token.amountUSD),
         ),
         decimalsCount: 2,
