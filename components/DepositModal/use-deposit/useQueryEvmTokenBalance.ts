@@ -134,8 +134,8 @@ export function useQueryEvmTokenBalance(
         createQueryConfig(
           selectedChain,
           walletAddress,
-          (item as { tokenAddress?: string }).tokenAddress ??
-            item.address ??
+          item.address ??
+            (item as { tokenAddress?: string }).tokenAddress ??
             '',
           item.symbol ?? '',
           item.name ?? '',
