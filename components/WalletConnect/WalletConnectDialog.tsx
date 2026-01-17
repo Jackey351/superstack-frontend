@@ -23,17 +23,17 @@ const WalletConnect: FC<{
   isConnectWallet?: boolean;
 }> = ({ showSignInButton = true, signInButtonText, isConnectWallet }) => {
   const { isOpen, setIsOpen } = useWalletConnectContext();
-  const { wallet, isInitialized } = useActiveWallet();
+  const { isInitialized, walletInfo } = useActiveWallet();
   const { address } = useAccount();
   const [phantomEVMAddress] = useAtom(phantomEVMAddressAtom);
   // const { connect } = useConnect();
   const t = useTranslations();
 
   useEffect(() => {
-    if (isInitialized && !wallet?.solanaAddress && !isConnectWallet) {
+    if (isInitialized && !walletInfo && !isConnectWallet) {
       setIsOpen(true);
     }
-  }, [isInitialized, wallet?.solanaAddress, isConnectWallet, setIsOpen]);
+  }, [isInitialized, walletInfo, isConnectWallet, setIsOpen]);
 
   useEffect(() => {
     if ((address || phantomEVMAddress) && isConnectWallet) {

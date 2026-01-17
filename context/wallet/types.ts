@@ -6,6 +6,8 @@ import { SessionResponse } from '@/api/telegram';
 export interface ActiveWalletInfo {
   userId: string | null;
   accountName: string;
+  mainAccountName: string;
+  rootAccountName: string;
   rootEthereumAddress: `0x${string}`;
   rootSolanaAddress: string;
   solanaAddress: string;
@@ -21,6 +23,8 @@ export interface ActiveWalletInfo {
   walletInfo: WalletInfo | null;
   walletAPI: WalletClient | null;
   accountIndex: number;
+  mainAccountIndex: number;
+  rootAccountIndex: number;
 }
 export type RefetchHyperliquidSubAccountsResponse = QueryObserverResult<
   | {

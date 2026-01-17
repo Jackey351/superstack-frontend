@@ -23,14 +23,12 @@ import { useCrossMargin } from '@/context/crossMargin';
 import { useSearchParams } from 'next/navigation';
 import { useActiveWallet } from '@/context/wallet';
 import AccountSelector from '../AccountSelector';
-import { useMisc } from '@/hooks/use-misc';
 import { cn } from '@/lib/utils';
 
 const Footer = memo(() => {
   // const pathname = usePathname();
   const query = useSearchParams();
   const { wallet } = useActiveWallet();
-  const { accountName } = useMisc();
   const { isCrossMarginEnabled } = useCrossMargin();
   const [accountSelectorOpen, setAccountSelectorOpen] = useState(false);
   const isWalletConnected = !!wallet?.solanaAddress;
@@ -67,7 +65,7 @@ const Footer = memo(() => {
                     )}
                   >
                     <AccountIcon className="size-2.5" />
-                    <span className="text-sm">{accountName}</span>
+                    <span className="text-sm">{wallet?.accountName}</span>
                   </div>
                 }
               />

@@ -28,14 +28,12 @@ import IconBase from '@/public/icon-base.svg';
 import IconEthereum from '@/public/icon-ethereum.svg';
 import HyperliquidIcon from '@/components/HyperliquidIcon';
 import { isAddress as isEVMAddress } from 'viem';
-import { useMisc } from '@/hooks/use-misc';
 
 export function useActivityTable({
   enabled = true,
 }: { enabled?: boolean } = {}) {
   // const queryClient = useQueryClient();
   const t = useTranslations();
-  const { accountName } = useMisc();
   const { wallet } = useActiveWallet();
   const isWalletReady = useIsWalletReady();
   const solanaAddress = wallet?.solanaAddress ?? '';
@@ -203,7 +201,7 @@ export function useActivityTable({
                   vault.summary.vaultAddress === activity.metadata?.vault,
               )?.summary.name ?? '-';
           } else if (activity.activity_type === 'vault_deposit') {
-            content = `${accountName} (${t('Master')})`;
+            content = `${wallet?.mainAccountName} (${t('Master')})`;
           }
 
           return (
@@ -272,7 +270,7 @@ export function useActivityTable({
                   vault.summary.vaultAddress === activity.metadata?.vault,
               )?.summary.name ?? '-';
           } else if (activity.activity_type === 'vault_withdraw') {
-            content = `${accountName} (${t('Master')})`;
+            content = `${wallet?.mainAccountName} (${t('Master')})`;
           }
           return (
             <BasicTextCell
@@ -352,7 +350,7 @@ export function useActivityTable({
         },
       },
     ];
-  }, [accountName, t, vaultList.data]);
+  }, [wallet?.mainAccountName, t, vaultList.data]);
 
   useEffect(() => {
     const formattedData = activityDataRes

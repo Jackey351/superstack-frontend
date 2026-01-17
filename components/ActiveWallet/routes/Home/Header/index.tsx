@@ -6,18 +6,12 @@ import AccountName from './AccountName';
 import VaultIcon from '@/public/vault.svg';
 import SubAccountIcon from '@/public/person.svg';
 import { useActiveWallet } from '@/context/wallet';
-import { useVault } from '@/hooks/use-vault';
 import AccountSelector from '@/components/AccountSelector';
-import { useMisc } from '@/hooks/use-misc';
 
 const Header = () => {
   const navigate = useNavigate();
-  const {
-    vault: { userLeadingVaults },
-  } = useVault();
-  const { wallet, hyperliquidSubAccounts } = useActiveWallet();
+  const { wallet } = useActiveWallet();
   const [accountSelectorOpen, setAccountSelectorOpen] = useState(false);
-  const { accountName } = useMisc();
 
   const handleClose = useCallback(() => {
     window.dispatchEvent(new Event('wallet-close'));
@@ -42,18 +36,7 @@ const Header = () => {
               ) : (
                 <WalletAvatar className="size-5" />
               )}
-              <span className="text-base">
-                {wallet?.isHyperliquidVaultEthereumAddress
-                  ? userLeadingVaults.data.find(
-                      (vault) => vault.address === wallet?.ethereumAddress,
-                    )?.name
-                  : wallet?.isHyperliquidSubAccountEthereumAddress
-                    ? hyperliquidSubAccounts.find(
-                        (subAccount) =>
-                          subAccount.subAccountUser === wallet?.ethereumAddress,
-                      )?.name
-                    : accountName}
-              </span>
+              <span className="text-base">{wallet?.accountName}</span>
               <ChevronDown
                 className={`size-4 transition-colors duration-200 ${
                   accountSelectorOpen

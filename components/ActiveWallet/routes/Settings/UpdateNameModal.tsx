@@ -9,7 +9,6 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { useMisc } from '@/hooks/use-misc';
 import { useEffect, useState } from 'react';
 import { useActiveWallet } from '@/context/wallet';
 import { Loader2 } from 'lucide-react';
@@ -20,16 +19,14 @@ interface UpdateNameModalProps {
 }
 export default function UpdateNameModal({ trigger }: UpdateNameModalProps) {
   const t = useTranslations();
-  const { wallet, walletInfo, currentMainAccount } = useActiveWallet();
-  const { setAccountName, mainAccountName } = useMisc();
+  const { wallet, walletInfo } = useActiveWallet();
   const [name, setName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    // setName(currentMainAccount ?? '');
-    setName(mainAccountName ?? '');
-  }, [currentMainAccount, walletInfo, mainAccountName]);
+    setName(wallet?.mainAccountName ?? '');
+  }, [wallet?.mainAccountName, walletInfo]);
 
   const handleUpdateName = async () => {
     try {
@@ -38,7 +35,6 @@ export default function UpdateNameModal({ trigger }: UpdateNameModalProps) {
         name.trim(),
         wallet.accountIndex,
       );
-      setAccountName(name.trim());
       toast.success(t('account_name_updated_successfully'));
       setIsOpen(false);
     } catch (error) {

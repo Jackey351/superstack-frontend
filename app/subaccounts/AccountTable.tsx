@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { BasicNumberCell } from '@/components/TradingTables/cells/BasicNumber';
 import { useActiveWallet } from '@/context/wallet';
 import { useHyperliquidUserData } from '@/hooks/use-hyperliquid-user-data';
-import { useMisc } from '@/hooks/use-misc';
 import SubAccountIcon from '@/public/person.svg';
 import { WalletAddressCell } from '@/components/TradingTables/cells/WalletAddress';
 import WalletAvatar from '@/components/ActiveWallet/components/WalletAvatar';
@@ -45,7 +44,6 @@ const AccountTable: FC<{
     wallet?.ethereumMainAddress,
   );
   const { hyperCoreMarketData } = useHyperliquidMarketData();
-  const { accountName, mainAccountName } = useMisc();
   const lighterAccountList = getAccountList();
   const lighterMainAccountInfo = getMainAccountInfo();
 
@@ -234,7 +232,7 @@ const AccountTable: FC<{
 
     data.push({
       isMaster: true,
-      name: mainAccountName,
+      name: wallet?.mainAccountName ?? '',
       address: wallet?.ethereumMainAddress ?? '',
       masterAddress: wallet?.ethereumMainAddress ?? '',
       perpsAccountEquity:
@@ -289,8 +287,8 @@ const AccountTable: FC<{
     }
     setData(data);
   }, [
-    accountName,
-    mainAccountName,
+    wallet?.mainAccountName,
+    wallet?.ethereumMainAddress,
     hyperCoreMarketData,
     hyperliquidSubAccounts,
     hyperliquidUserData,
@@ -299,7 +297,6 @@ const AccountTable: FC<{
     lighterAccountList,
     lighterMainAccountInfo?.account_index,
     lighterMainAccountInfo?.available_balance,
-    wallet?.ethereumMainAddress,
   ]);
 
   return (

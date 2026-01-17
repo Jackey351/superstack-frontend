@@ -1,5 +1,4 @@
 import { useActiveWallet } from '@/context/wallet';
-import { useMisc } from '@/hooks/use-misc';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
@@ -14,14 +13,13 @@ export interface SubAccountTransferAccount {
 export function useAccountList() {
   const t = useTranslations();
   const { hyperliquidSubAccounts, wallet } = useActiveWallet();
-  const { accountName } = useMisc();
 
   return useMemo<SubAccountTransferAccount[]>(() => {
     if (!wallet?.ethereumMainAddress) return [];
 
     return [
       {
-        name: `${accountName} (${t('Master')})`,
+        name: `${wallet?.mainAccountName} (${t('Master')})`,
         address: wallet.ethereumMainAddress as `0x${string}`,
         isMaster: true,
         disabled: true,
@@ -33,5 +31,10 @@ export function useAccountList() {
         disabled: false,
       })),
     ];
-  }, [accountName, hyperliquidSubAccounts, t, wallet?.ethereumMainAddress]);
+  }, [
+    wallet?.mainAccountName,
+    hyperliquidSubAccounts,
+    t,
+    wallet?.ethereumMainAddress,
+  ]);
 }

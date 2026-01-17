@@ -8,7 +8,6 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 import { useActiveWallet } from '@/context/wallet';
-import { useMisc } from '@/hooks/use-misc';
 import { useTranslations } from 'next-intl';
 import { useVault } from '@/hooks/use-vault';
 
@@ -27,11 +26,10 @@ const AddressDropDownMenu: FC<{
   const {
     vault: { userLeadingVaults },
   } = useVault();
-  const { accountName } = useMisc();
 
   const addressName = useMemo(() => {
     if (wallet?.ethereumMainAddress === first) {
-      return `${accountName} (${t('Master')})`;
+      return `${wallet?.mainAccountName} (${t('Master')})`;
     }
     const subAccount = hyperliquidSubAccounts.find(
       (subAccount) => subAccount.subAccountUser === first,
@@ -48,7 +46,7 @@ const AddressDropDownMenu: FC<{
     return formatAddress(first, ...(formatParams ?? []));
   }, [
     t,
-    accountName,
+    wallet?.mainAccountName,
     first,
     formatParams,
     hyperliquidSubAccounts,

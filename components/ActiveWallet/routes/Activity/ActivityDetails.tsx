@@ -12,7 +12,6 @@ import SolIcon from '@/components/SolIcon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useActiveWallet } from '@/context/wallet';
-import { useMisc } from '@/hooks/use-misc';
 import { useVault } from '@/hooks/use-vault';
 import {
   cn,
@@ -90,7 +89,6 @@ const ActivityDetails = () => {
   const activity = location.state?.activity as ActivityItem;
   const t = useTranslations();
   const { wallet, hyperliquidSubAccounts } = useActiveWallet();
-  const { accountName } = useMisc();
   const {
     vault: { vaultList },
     stake: { validatorsList },
@@ -99,7 +97,7 @@ const ActivityDetails = () => {
   const getAddressName = useCallback(
     (address: string) => {
       if (wallet?.ethereumMainAddress === address) {
-        return `${accountName} (${t('Master')})`;
+        return `${wallet?.mainAccountName} (${t('Master')})`;
       }
       const subAccount = hyperliquidSubAccounts.find(
         (subAccount: { subAccountUser: string }) =>
@@ -110,7 +108,12 @@ const ActivityDetails = () => {
       }
       return address;
     },
-    [accountName, hyperliquidSubAccounts, t, wallet?.ethereumMainAddress],
+    [
+      wallet?.mainAccountName,
+      hyperliquidSubAccounts,
+      t,
+      wallet?.ethereumMainAddress,
+    ],
   );
 
   const fromAddressName = getAddressName(activity.from_address ?? '');
@@ -782,7 +785,7 @@ const ActivityDetails = () => {
                   <span className="text-sm text-slate-500">{t('From')}</span>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-slate-50">
-                      {accountName} ({t('Master')})
+                      {wallet?.mainAccountName} ({t('Master')})
                     </span>
                   </div>
                 </div>
@@ -856,7 +859,7 @@ const ActivityDetails = () => {
                   <span className="text-sm text-slate-500">{t('To')}</span>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-slate-50">
-                      {accountName} ({t('Master')})
+                      {wallet?.mainAccountName} ({t('Master')})
                     </span>
                   </div>
                 </div>

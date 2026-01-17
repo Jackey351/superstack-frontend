@@ -11,8 +11,6 @@ import {
   hypeSwapV3Service,
 } from '@/services/hyperevm';
 import { useWallet as useSolanaWallet } from '@solana/wallet-adapter-react';
-import { useMisc } from '@/hooks/use-misc';
-import { useVault } from '@/hooks/use-vault';
 import { useActiveWallet } from '@/context/wallet';
 import VaultIcon from '@/public/vault.svg';
 import SubAccountIcon from '@/public/person.svg';
@@ -30,12 +28,7 @@ const ActiveWallet: FC<{
   className?: string;
 }> = ({ className }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { wallet, disconnect, hyperliquidSubAccounts, currentMainAccount } =
-    useActiveWallet();
-  const {
-    vault: { userLeadingVaults },
-  } = useVault();
-  const { accountName } = useMisc();
+  const { wallet, disconnect } = useActiveWallet();
   const { publicKey, disconnect: disconnectSolana } = useSolanaWallet();
 
   const handleOpenDrawer = useCallback(() => {
@@ -64,9 +57,9 @@ const ActiveWallet: FC<{
     lighterService.setWallet(wallet?.walletAPI ?? undefined);
     hyperliquidService.orders.setWallet(wallet?.walletAPI ?? undefined);
     hyperliquidService.orders.setCurrentMainAccount(
-      currentMainAccount ?? undefined,
+      wallet?.ethereumMainAddress,
     );
-  }, [currentMainAccount, wallet?.walletAPI]);
+  }, [wallet?.ethereumMainAddress, wallet?.walletAPI]);
 
   useEffect(() => {
     window.addEventListener('session-expired', () => {
@@ -112,16 +105,7 @@ const ActiveWallet: FC<{
         <WalletAvatar />
       )}
       <span className="hidden text-[15px] font-medium md:block">
-        {wallet?.isHyperliquidVaultEthereumAddress
-          ? userLeadingVaults.data.find(
-              (vault) => vault.address === wallet?.ethereumAddress,
-            )?.name
-          : wallet?.isHyperliquidSubAccountEthereumAddress
-            ? hyperliquidSubAccounts.find(
-                (subAccount) =>
-                  subAccount.subAccountUser === wallet?.ethereumAddress,
-              )?.name
-            : accountName}
+        {wallet?.accountName}
       </span>
       <KeyboardShortcutBadge
         shortcutKey="PROFILE"

@@ -117,62 +117,6 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
   const { data: userLeadingVaults = [], status: userLeadingVaultsStatus } =
     useQueryUserLeadingVaults(currentParentEthereumAddress);
 
-  const currentVaultAccountInfo = useMemo<
-    | {
-        name: string;
-        address: string;
-      }
-    | undefined
-  >(() => {
-    return userLeadingVaults.find(
-      (vault) => vault.address === currentEthereumAddress,
-    );
-  }, [userLeadingVaults, currentEthereumAddress]);
-  const currentHyperliquidSubAccountInfo = useMemo<
-    | {
-        name: string;
-        master: `0x${string}`;
-        subAccountUser: `0x${string}`;
-      }
-    | undefined
-  >(() => {
-    return hyperliquidSubAccounts?.find(
-      (subAccount) => subAccount.subAccountUser === currentEthereumAddress,
-    );
-  }, [hyperliquidSubAccounts, currentEthereumAddress]);
-  const currentSuperstackEthereumAccountInfo = useMemo<
-    | {
-        address: string;
-        isRoot: boolean;
-        accountIndex: number;
-        name: string;
-      }
-    | undefined
-  >(() => {
-    const wallet = walletInfo?.wallets.find(
-      (w) => w.address === currentEthereumAddress,
-    );
-    if (!wallet) {
-      return undefined;
-    }
-    return {
-      address: wallet.address,
-      isRoot: wallet.account_index === 0,
-      accountIndex: wallet.account_index,
-      name:
-        wallet.account_index === 0
-          ? (walletInfo?.account_info?.name ?? 'Main')
-          : (walletInfo?.account_info?.sub_accounts.find(
-              (w) => w.account_index === wallet.account_index,
-            )?.name ?? ''),
-    };
-  }, [
-    currentEthereumAddress,
-    walletInfo?.account_info?.name,
-    walletInfo?.account_info?.sub_accounts,
-    walletInfo?.wallets,
-  ]);
-
   const handleRefetchHyperliquidSubAccounts = useCallback(() => {
     return new Promise<RefetchHyperliquidSubAccountsResponse>((resolve) => {
       setTimeout(async () => {
@@ -218,12 +162,18 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
       );
     } catch {}
 
+    const isVaildParentEthereumAddress = walletInfo.wallets.find(
+      (w) =>
+        w.address === initialHLWalletType?.parentEthereumAddress &&
+        w.network === Network.Ethereum,
+    );
+
     setCurrentParentEthereumAddress(
-      initialHLWalletType?.parentEthereumAddress ??
-        walletInfo.wallets.find(
-          (w) => w.account_index === 0 && w.network === Network.Ethereum,
-        )?.address ??
-        '',
+      isVaildParentEthereumAddress
+        ? initialHLWalletType?.parentEthereumAddress
+        : walletInfo.wallets.find(
+            (w) => w.account_index === 0 && w.network === Network.Ethereum,
+          )?.address,
     );
 
     if (
@@ -253,7 +203,7 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     ) {
       setCurrentEthereumAddress(initialHLWalletType?.ethereumAddress);
     } else {
-      setCurrentEthereumAddress(undefined);
+      setCurrentEthereumAddress(superstackEthereumRootAccount?.address);
     }
   }, [
     hyperliquidSubAccounts,
@@ -273,22 +223,51 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     }
 
     let accountName = '';
-    if (currentVaultAccountInfo) {
-      accountName = currentVaultAccountInfo.name;
-    } else if (currentHyperliquidSubAccountInfo) {
-      accountName = currentHyperliquidSubAccountInfo.name;
-    } else if (currentSuperstackEthereumAccountInfo) {
-      accountName = currentSuperstackEthereumAccountInfo.name;
+    let mainAccountName = '';
+    let accountIndex = -1;
+    let mainAccountIndex = -1;
+
+    const currentAcountMaybeVault = userLeadingVaults.find(
+      (vault) => vault.address === currentEthereumAddress,
+    );
+    const currentAcountMaybeSubAccount = hyperliquidSubAccounts?.find(
+      (subAccount) => subAccount.subAccountUser === currentEthereumAddress,
+    );
+    const currentAcountMaybeSuperstackEthereumAccount =
+      walletInfo?.wallets.find(
+        (w) =>
+          w.address === currentEthereumAddress &&
+          w.network === Network.Ethereum,
+      );
+    if (currentAcountMaybeVault) {
+      accountIndex = -1;
+      accountName = currentAcountMaybeVault.name;
+    } else if (currentAcountMaybeSubAccount) {
+      accountIndex = -1;
+      accountName = currentAcountMaybeSubAccount.name;
+    } else if (currentAcountMaybeSuperstackEthereumAccount) {
+      accountIndex = currentAcountMaybeSuperstackEthereumAccount.account_index;
+      accountName =
+        accountIndex === 0
+          ? (walletInfo?.account_info?.name ?? 'Main')
+          : (walletInfo?.account_info?.sub_accounts.find(
+              (w) => w.account_index === accountIndex,
+            )?.name ?? '');
     }
 
-    let accountIndex = -1;
-    const superstackEthereumAccount = walletInfo?.wallets.find(
+    const currentParentAcount = walletInfo?.wallets.find(
       (w) =>
         w.address === currentParentEthereumAddress &&
         w.network === Network.Ethereum,
     );
-    if (superstackEthereumAccount) {
-      accountIndex = superstackEthereumAccount.account_index;
+    if (currentParentAcount) {
+      mainAccountIndex = currentParentAcount.account_index;
+      mainAccountName =
+        mainAccountIndex === 0
+          ? (walletInfo?.account_info?.name ?? 'Main')
+          : (walletInfo?.account_info?.sub_accounts.find(
+              (w) => w.account_index === mainAccountIndex,
+            )?.name ?? '');
     }
 
     const isHyperliquidVaultEthereumAddress = !!userLeadingVaults.some(
@@ -302,18 +281,24 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
     return {
       userId: walletInfo.id,
       accountName,
+      mainAccountName,
+      rootAccountName: walletInfo?.account_info?.name ?? 'Main',
+      accountIndex: accountIndex,
+      mainAccountIndex,
+      rootAccountIndex: 0,
       rootEthereumAddress: (superstackEthereumRootAccount?.address ??
         '') as `0x${string}`,
       rootSolanaAddress: superstackSolanaRootAccount?.address ?? '',
       solanaAddress:
         walletInfo?.wallets.find(
           (w) =>
-            w.account_index === accountIndex && w.network === Network.Solana,
+            w.account_index === mainAccountIndex &&
+            w.network === Network.Solana,
         )?.address ?? '',
       forwardSolanaAddress:
         walletInfo?.wallets.find(
           (w) =>
-            w.account_index === accountIndex &&
+            w.account_index === mainAccountIndex &&
             w.network === Network.Solana &&
             (w.wallet_set.startsWith('Forward-') ||
               w.wallet_set.startsWith('SecondaryForward-')),
@@ -321,7 +306,7 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
       forwardEthereumAddress:
         walletInfo?.wallets.find(
           (w) =>
-            w.account_index === accountIndex &&
+            w.account_index === mainAccountIndex &&
             w.network === Network.Ethereum &&
             (w.wallet_set.startsWith('Forward-') ||
               w.wallet_set.startsWith('SecondaryForward-')),
@@ -341,14 +326,10 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
         !isHyperliquidSubAccountEthereumAddress,
       walletInfo: walletInfo,
       walletAPI: walletAPI,
-      accountIndex: accountIndex,
     };
   }, [
     currentEthereumAddress,
-    currentHyperliquidSubAccountInfo,
     currentParentEthereumAddress,
-    currentSuperstackEthereumAccountInfo,
-    currentVaultAccountInfo,
     hyperliquidSubAccounts,
     isSDKInitialized,
     superstackEthereumRootAccount?.address,
