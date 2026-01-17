@@ -51,7 +51,8 @@ const CrossMargin: FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          {wallet?.isSuperstackRootEthereumAddress ? (
+          {wallet?.isSuperstackRootEthereumAddress ||
+          wallet?.isSuperstackSubAccountEthereumAddress ? (
             wallet?.accountMode !== AccountMode.Unified ? (
               <Button
                 className="h-9 px-4 font-medium"

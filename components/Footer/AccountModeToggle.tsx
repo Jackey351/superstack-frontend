@@ -27,7 +27,9 @@ const AccountModeToggle: FC = () => {
               ? requestSwitchToBasic
               : requestSwitchToUnified,
           isActive: wallet?.accountMode === AccountMode.Unified,
-          visible: true,
+          visible:
+            wallet?.isSuperstackRootEthereumAddress ||
+            wallet?.isSuperstackSubAccountEthereumAddress,
         },
       ].filter((button) => button.visible),
     [
@@ -35,6 +37,7 @@ const AccountModeToggle: FC = () => {
       requestSwitchToBasic,
       requestSwitchToUnified,
       wallet?.isSuperstackRootEthereumAddress,
+      wallet?.isSuperstackSubAccountEthereumAddress,
     ],
   );
 
