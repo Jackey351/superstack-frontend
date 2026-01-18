@@ -8,9 +8,21 @@ import { getCollateralDisplaySymbol } from '@/lib/utils';
 
 type TableRow = OperationHistoryResponse['data'][number];
 
-export function useCrossMarginOrderHistory() {
+export function useCrossMarginOrderHistory({
+  limit,
+  offset,
+  enabled = true,
+}: {
+  limit?: number;
+  offset?: number;
+  enabled?: boolean;
+} = {}) {
   const t = useTranslations();
-  const { data, isLoading, refetch } = useQueryOperationHistory();
+  const { data, isLoading, refetch } = useQueryOperationHistory({
+    limit,
+    offset,
+    enabled,
+  });
 
   const records = useMemo(() => data?.data ?? [], [data]);
 
@@ -64,5 +76,7 @@ export function useCrossMarginOrderHistory() {
     columns,
     data: records,
     loading: isLoading,
+    totalCount: data?.count ?? 0,
+    refetch,
   };
 }

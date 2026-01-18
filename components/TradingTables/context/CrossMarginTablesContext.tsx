@@ -19,8 +19,11 @@ export const CrossMarginTablesProvider: FC<{
   setActiveTab: (tab: TradingTablesTabs) => void;
 }> = ({ children, activeTab, setActiveTab }) => {
   const collateral = useCrossMarginCollateral();
-  const orderHistory = useCrossMarginOrderHistory();
-  const interestHistory = useCrossMarginInterestHistory();
+  const orderHistory = useCrossMarginOrderHistory({ limit: 30, offset: 0 });
+  const interestHistory = useCrossMarginInterestHistory({
+    limit: 30,
+    offset: 0,
+  });
 
   const { columns, data, loading } = useMemo(() => {
     switch (activeTab) {
