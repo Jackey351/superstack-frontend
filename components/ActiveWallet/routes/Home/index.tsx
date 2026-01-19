@@ -432,9 +432,9 @@ const Home = () => {
                         amountTooltip={
                           availableToWithdraw !== undefined
                             ? t('available_to_withdraw_tooltip', {
-                                amount: new Intl.NumberFormat('en-US').format(
-                                  availableToWithdraw,
-                                ),
+                                amount: new Intl.NumberFormat('en-US', {
+                                  maximumFractionDigits: 10,
+                                }).format(availableToWithdraw),
                                 symbol: token.displaySymbol || token.symbol,
                               })
                             : undefined
