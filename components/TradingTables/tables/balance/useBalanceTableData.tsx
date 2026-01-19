@@ -86,7 +86,7 @@ const useHyperUsdcPositionsData = (
               trigger={
                 <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
                   <DisplayNumber
-                    amount={item.availableAmountInNative ?? 0}
+                    amount={usdcAvailableToWithdraw ?? 0}
                     className={cn(
                       'flex w-full items-center gap-1 text-right text-xs',
                       'justify-start',
@@ -183,7 +183,7 @@ const useSpotPositionsData = (
             trigger={
               <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
                 <DisplayNumber
-                  amount={position.withdrawableAmountInNative ?? 0}
+                  amount={availableToWithdraw ?? 0}
                   className={cn(
                     'flex w-full items-center gap-1 text-right text-xs',
                     'justify-start',
