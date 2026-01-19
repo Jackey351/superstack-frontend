@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn, formatUSDValue } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { Account } from '@/api/crossMargin';
 import { getMarginStatus, MarginStatus } from '../utils';
@@ -108,7 +108,7 @@ export const AccountDetails = ({
     accountId: wallet?.ethereumAddress,
   });
 
-  const totalCollateralValue = formatUsdc(
+  const totalCollateralValue = formatUSDValue(
     assetsData?.assets?.[0]?.collaterals?.reduce(
       (sum, collateral) => sum + (collateral.value ?? 0),
       0,
