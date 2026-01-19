@@ -13,8 +13,10 @@ export interface AccountValue {
 
 export function useHandlers({
   selectedToken,
+  isOpen,
 }: {
   selectedToken: TransferableToken | null;
+  isOpen: boolean;
 }) {
   const { wallet } = useActiveWallet();
   const [sourceChain, setSourceChain] = useState(TokenChain.HyperPerps);
@@ -106,40 +108,50 @@ export function useHandlers({
   );
 
   useEffect(() => {
-    if (!fromAccount && wallet?.ethereumAddress) {
-      setFromAccount({
-        address: wallet.ethereumAddress,
-        parentAddress: wallet.ethereumMainAddress,
-        name: wallet.accountName,
-        isUnifiedMode: wallet.isUnifiedMode,
-        isParentUnifiedMode: wallet.isMainUnifiedMode,
-      });
-    }
+    setFromAccount((prev) => {
+      if (wallet?.ethereumAddress) {
+        if (!prev || !isOpen) {
+          return {
+            address: wallet.ethereumAddress,
+            parentAddress: wallet.ethereumMainAddress,
+            name: wallet.accountName,
+            isUnifiedMode: wallet.isUnifiedMode,
+            isParentUnifiedMode: wallet.isMainUnifiedMode,
+          };
+        }
+      }
+      return prev;
+    });
   }, [
-    wallet?.ethereumAddress,
-    fromAccount,
+    isOpen,
     wallet?.accountName,
+    wallet?.ethereumAddress,
     wallet?.ethereumMainAddress,
-    wallet?.isUnifiedMode,
     wallet?.isMainUnifiedMode,
+    wallet?.isUnifiedMode,
   ]);
   useEffect(() => {
-    if (!toAccount && wallet?.ethereumAddress) {
-      setToAccount({
-        address: wallet.ethereumAddress,
-        parentAddress: wallet.ethereumMainAddress,
-        name: wallet.accountName,
-        isUnifiedMode: wallet.isUnifiedMode,
-        isParentUnifiedMode: wallet.isMainUnifiedMode,
-      });
-    }
+    setToAccount((prev) => {
+      if (wallet?.ethereumAddress) {
+        if (!prev || !isOpen) {
+          return {
+            address: wallet.ethereumAddress,
+            parentAddress: wallet.ethereumMainAddress,
+            name: wallet.accountName,
+            isUnifiedMode: wallet.isUnifiedMode,
+            isParentUnifiedMode: wallet.isMainUnifiedMode,
+          };
+        }
+      }
+      return prev;
+    });
   }, [
     wallet?.ethereumAddress,
-    toAccount,
     wallet?.accountName,
     wallet?.ethereumMainAddress,
     wallet?.isUnifiedMode,
     wallet?.isMainUnifiedMode,
+    isOpen,
   ]);
 
   return {

@@ -153,7 +153,7 @@ export function useCollectHIP3Balance({
             direction: 'toSpot',
             amount,
             mainAddressForSigner: wallet.ethereumMainAddress!,
-            isUnifiedMode: wallet.isMainUnifiedMode!,
+            isUnifiedMode: wallet.isUnifiedMode!,
           });
           processHyperliquidError(res, CollectBalanceError);
         }
@@ -168,7 +168,7 @@ export function useCollectHIP3Balance({
           amountInNative: amount,
           slippagePercent: Number(currentPreset.spotSlippage),
           mainAddressForSigner: wallet.ethereumMainAddress!,
-          isUnifiedMode: wallet.isMainUnifiedMode!,
+          isUnifiedMode: wallet.isUnifiedMode!,
           vaultAddress: !wallet.isHyperliquidMainEthereumAddress
             ? wallet.ethereumAddress
             : undefined,
@@ -200,7 +200,7 @@ export function useCollectHIP3Balance({
     wallet?.isHyperliquidMainEthereumAddress,
     wallet?.userId,
     wallet?.ethereumMainAddress,
-    wallet?.isMainUnifiedMode,
+    wallet?.isUnifiedMode,
   ]);
 
   return handleCollectHIP3Balance;

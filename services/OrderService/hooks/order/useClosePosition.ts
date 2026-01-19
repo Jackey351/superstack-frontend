@@ -97,7 +97,7 @@ export function useClosePosition() {
             token,
             size: formatPerpsSize(size, token.sizeDecimals),
             mainAddressForSigner: wallet.ethereumMainAddress ?? '',
-            isUnifiedMode: wallet.isMainUnifiedMode ?? false,
+            isUnifiedMode: wallet.isUnifiedMode ?? false,
             vaultAddress: !wallet.isHyperliquidMainEthereumAddress
               ? wallet.ethereumAddress
               : undefined,
@@ -140,7 +140,7 @@ export function useClosePosition() {
             token,
             slippagePercent: Number(currentPreset.spotSlippage),
             mainAddressForSigner: wallet.ethereumMainAddress ?? '',
-            isUnifiedMode: wallet.isMainUnifiedMode ?? false,
+            isUnifiedMode: wallet.isUnifiedMode ?? false,
             vaultAddress: !wallet.isHyperliquidMainEthereumAddress
               ? wallet.ethereumAddress
               : undefined,

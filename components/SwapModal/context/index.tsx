@@ -73,6 +73,7 @@ export const SwapModalProvider: FC<{ children: ReactNode }> = ({
 
   const handlers = useHandlers({
     selectedToken,
+    isOpen,
   });
 
   const tokenList = useTokenList({

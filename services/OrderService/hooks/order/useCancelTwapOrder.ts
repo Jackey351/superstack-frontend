@@ -88,7 +88,7 @@ export function useCancelTwapOrder() {
                   ? wallet.ethereumAddress
                   : undefined,
                 mainAddressForSigner: wallet.ethereumMainAddress!,
-                isUnifiedMode: wallet.isMainUnifiedMode!,
+                isUnifiedMode: wallet.isUnifiedMode!,
               },
             );
             let error: string | undefined;
@@ -154,7 +154,7 @@ export function useCancelTwapOrder() {
       t,
       perpsMarketData,
       hyperCoreMarketData.universe,
-      wallet?.isMainUnifiedMode,
+      wallet?.isUnifiedMode,
       wallet?.ethereumMainAddress,
     ],
   );

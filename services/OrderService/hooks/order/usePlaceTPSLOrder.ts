@@ -61,7 +61,7 @@ export function usePlaceTPSLOrder({
               ],
             ),
             mainAddressForSigner: wallet.ethereumMainAddress ?? '',
-            isUnifiedMode: wallet.isMainUnifiedMode ?? false,
+            isUnifiedMode: wallet.isUnifiedMode ?? false,
             vaultAddress: !wallet.isHyperliquidMainEthereumAddress
               ? wallet.ethereumAddress
               : undefined,
@@ -114,7 +114,7 @@ export function usePlaceTPSLOrder({
       wallet?.walletAPI,
       lighterAccountInfo?.account_index,
       wallet?.ethereumMainAddress,
-      wallet?.isMainUnifiedMode,
+      wallet?.isUnifiedMode,
     ],
   );
 

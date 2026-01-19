@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils';
 import AccountAndChainSelector from './AccountAndChainSelector';
 import TokenSelectTrigger from '../TokenSelect/TokenSelectTrigger';
 import TokenAmountInput from '@/components/TokenAmountInput';
-import { toast } from 'sonner';
 
 const Transfer = () => {
   const {
@@ -15,8 +14,6 @@ const Transfer = () => {
     selectedToken,
     handleSwap,
     isLoading,
-    hyperliquidBatchWithdrawAllowance,
-    hyperliquidBatchWithdrawAllowanceError,
   } = useSwapContext();
 
   return (
@@ -34,20 +31,6 @@ const Transfer = () => {
           handleSubmit={handleSwap}
           isLoading={isLoading}
         />
-        <Button
-          onClick={() => {
-            navigator.clipboard.writeText(
-              JSON.stringify({
-                selectedToken,
-                hyperliquidBatchWithdrawAllowance,
-                hyperliquidBatchWithdrawAllowanceError,
-              }),
-            );
-            toast.success('Copied to clipboard');
-          }}
-        >
-          Copy Log
-        </Button>
         <TokenSelectTrigger />
         <AccountAndChainSelector />
 

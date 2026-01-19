@@ -62,7 +62,7 @@ export function usePlaceScaleOrder({
                 values: form.getValues(),
                 tradeAction,
                 mainAddressForSigner: wallet.ethereumMainAddress ?? '',
-                isUnifiedMode: wallet.isMainUnifiedMode ?? false,
+                isUnifiedMode: wallet.isUnifiedMode ?? false,
                 vaultAddress: !wallet.isHyperliquidMainEthereumAddress
                   ? wallet.ethereumAddress
                   : undefined,
@@ -88,7 +88,7 @@ export function usePlaceScaleOrder({
                 values: form.getValues(),
                 tradeAction,
                 mainAddressForSigner: wallet.ethereumMainAddress ?? '',
-                isUnifiedMode: wallet.isMainUnifiedMode ?? false,
+                isUnifiedMode: wallet.isUnifiedMode ?? false,
                 vaultAddress: !wallet.isHyperliquidMainEthereumAddress
                   ? wallet.ethereumAddress
                   : undefined,
@@ -131,7 +131,7 @@ export function usePlaceScaleOrder({
       handleCollectHIP3Balance,
       wallet?.userId,
       wallet?.ethereumMainAddress,
-      wallet?.isMainUnifiedMode,
+      wallet?.isUnifiedMode,
     ],
   );
 
