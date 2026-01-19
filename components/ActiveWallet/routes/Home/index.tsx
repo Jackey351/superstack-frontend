@@ -172,26 +172,28 @@ const Home = () => {
   const lighterPerpsUsdcToken = useAtomValue(lighterPerpsUsdcAtom);
 
   const { wallet } = useActiveWallet();
+  const isUnifiedMode = wallet?.accountMode === AccountMode.Unified;
   const { data: assetsData } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
+    enabled: isUnifiedMode,
   });
   const { data: accountData } = useQueryAccountByIds({
     accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
-    enabled:
-      !!wallet?.ethereumAddress && wallet?.accountMode === AccountMode.Unified,
+    enabled: !!wallet?.ethereumAddress && isUnifiedMode,
   });
   const marginStatus = getMarginStatus(
     accountData?.accounts?.[0]?.margin_level,
   );
 
   const availableToWithdrawMap = useMemo(() => {
+    if (!isUnifiedMode) return {};
     const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
     const map: Record<string, number> = {};
     for (const c of collaterals) {
       map[c.symbol] = c.available_to_withdraw;
     }
     return map;
-  }, [assetsData]);
+  }, [assetsData, isUnifiedMode]);
 
   const lighterState = useLighter();
 
@@ -388,7 +390,7 @@ const Home = () => {
             <div className="mt-4 mb-2 w-full">
               <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
                 <span>{t('spot_crypto')}</span>
-                {wallet?.accountMode === AccountMode.Unified && (
+                {isUnifiedMode && (
                   <Tooltip
                     trigger={
                       <span>

@@ -15,6 +15,7 @@ import { atom, useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { AccountMode } from 'superstack-wallet-sdk';
 import { BasicNumberCell } from '../../cells/BasicNumber';
 import { BasicTextCell } from '../../cells/BasicText';
 import { TokenNameCell } from '../../cells/TokenName';
@@ -332,18 +333,21 @@ const useVaultPositionsData = () => {
 
 export const useBalanceTableData = () => {
   const { wallet } = useActiveWallet();
+  const isUnifiedMode = wallet?.accountMode === AccountMode.Unified;
   const { data: assetsData } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
+    enabled: isUnifiedMode,
   });
 
   const availableToWithdrawMap = useMemo(() => {
+    if (!isUnifiedMode) return {};
     const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
     const map: Record<string, number> = {};
     for (const c of collaterals) {
       map[c.symbol] = c.available_to_withdraw;
     }
     return map;
-  }, [assetsData]);
+  }, [assetsData, isUnifiedMode]);
 
   const spotBalanceData = useSpotPositionsData(availableToWithdrawMap);
   const vaultPositionsData = useVaultPositionsData();
