@@ -71,8 +71,8 @@ export const useWalletTokenList = ({
           const evmTokenBalance = evmTokenBalanceList?.find(
             (evmTokenBalance) =>
               evmTokenBalance?.address ===
-              ((token as { tokenAddress?: string }).tokenAddress ??
-                token.address),
+              (token.address ??
+                (token as { tokenAddress?: string }).tokenAddress),
           );
           if (evmTokenBalance && token.symbol === evmTokenBalance?.symbol) {
             balance = evmTokenBalance?.amount ?? '0';
@@ -86,7 +86,7 @@ export const useWalletTokenList = ({
             ];
 
           if (hyperEVMToken) {
-            const { address: _address, ..._rest } = hyperEVMToken;
+            const { hypercoreAddress: _address, ..._rest } = hyperEVMToken;
             address = _address;
             rest = _rest;
           }

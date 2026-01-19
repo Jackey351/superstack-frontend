@@ -483,3 +483,15 @@ export const getCollateralDisplaySymbol = (symbol: string) => {
 export const getCollateralSymbol = (displaySymbol: string) => {
   return COLLATERAL_DISPLAY_NAME_TO_SYMBOL[displaySymbol] ?? displaySymbol;
 };
+
+export const formatUSDValue = (
+  value: number | bigint | Intl.StringNumericLiteral,
+) => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    roundingMode: 'trunc',
+  }).format(value);
+};

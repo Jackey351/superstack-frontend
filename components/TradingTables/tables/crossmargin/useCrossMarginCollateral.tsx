@@ -7,6 +7,7 @@ import Tooltip from '@/components/Tooltip';
 import { useActiveWallet } from '@/context/wallet';
 import {
   cn,
+  formatUSDValue,
   getCollateralDisplaySymbol,
   getCollateralSymbol,
 } from '@/lib/utils';
@@ -122,14 +123,7 @@ export const useCrossMarginCollateral = () => {
       {
         header: t('Value'),
         headerClassName: 'w-1/4',
-        cell: (row: CollateralRow) => (
-          <BasicNumberCell
-            amount={Number(row.value)}
-            prefix="$"
-            decimalsCount={2}
-            align="left"
-          />
-        ),
+        cell: (row: CollateralRow) => formatUSDValue(row.value),
       },
       {
         header: (
@@ -151,6 +145,7 @@ export const useCrossMarginCollateral = () => {
         cell: (row: CollateralRow) => (
           <DisplayNumber
             amount={row.available_to_withdraw ?? 0}
+            decimalsCount="all"
             className={cn(
               'flex w-full items-center gap-1 text-right text-xs',
               'justify-start',

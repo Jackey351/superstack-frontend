@@ -172,33 +172,33 @@ export const HYPE_TOKEN = {
 
 export const hyperEVMTokenAddressMap = {
   FART: {
-    address: '0x7650808198966e4285687d3deb556ccc',
+    hypercoreAddress: '0x7650808198966e4285687d3deb556ccc',
     tokenAddress: '0x3B4575E689DEd21CAAD31d64C4df1f10F3B2CedF',
     systemAddress: '0x200000000000000000000000000000000000010D',
   },
   USDT0: {
-    address: '0x25faedc3f054130dbb4e4203aca63567',
+    hypercoreAddress: '0x25faedc3f054130dbb4e4203aca63567',
     tokenAddress: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
     systemAddress: '0x200000000000000000000000000000000000010C',
   },
   PUMP: {
-    address: '0x544e60f98a36d7b22c0fb5824b84f795',
+    hypercoreAddress: '0x544e60f98a36d7b22c0fb5824b84f795',
     tokenAddress: '0x27ec642013bcb3d80ca3706599d3cda04f6f4452',
     systemAddress: '0x200000000000000000000000000000000000012B',
   },
   PURR: {
-    address: '0xc1fb593aeffbeb02f85e0308e9956a90',
+    hypercoreAddress: '0xc1fb593aeffbeb02f85e0308e9956a90',
     tokenAddress: '0x9b498C3c8A0b8CD8BA1D9851d40D186F1872b44E',
     systemAddress: '0x2000000000000000000000000000000000000001',
   },
   USDC: {
-    address: '0x6d1e7cde53ba9467b783cb7c530ce054',
+    hypercoreAddress: '0x6d1e7cde53ba9467b783cb7c530ce054',
     tokenAddress: '0xb88339cb7199b77e23db6e890353e22632ba630f',
     protocolAddress: '0x6B9E773128f453f5c2C60935Ee2DE2CBc5390A24', // deposit
     systemAddress: '0x2000000000000000000000000000000000000000', // withdraw
   },
   HYPE: {
-    address: '0x0d01dc56dcaaca66ad901c959b4011ec',
+    hypercoreAddress: '0x0d01dc56dcaaca66ad901c959b4011ec',
     tokenAddress: undefined,
     systemAddress: '0x2222222222222222222222222222222222222222',
   },
