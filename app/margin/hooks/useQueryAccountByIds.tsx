@@ -4,7 +4,7 @@ import { getAccountByIds } from '@/api/crossMargin';
 export const useQueryAccountByIds = ({
   accountIds,
   enabled = true,
-  refetchInterval = 30_000,
+  refetchInterval = 3000,
 }: {
   accountIds: string[];
   enabled?: boolean;

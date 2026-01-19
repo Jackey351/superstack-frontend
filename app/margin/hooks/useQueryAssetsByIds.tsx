@@ -4,7 +4,7 @@ import { getAssetsByIds } from '@/api/crossMargin';
 export const useQueryAssetsByIds = ({
   accountId,
   enabled = true,
-  refetchInterval = 30_000,
+  refetchInterval = 3000,
 }: {
   accountId: string | undefined;
   enabled?: boolean;
