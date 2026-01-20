@@ -341,16 +341,32 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
           (w) =>
             w.account_index === mainAccountIndex &&
             w.network === Network.Solana &&
-            (w.wallet_set.startsWith('Forward-') ||
-              w.wallet_set.startsWith('SecondaryForward-')),
+            (w.wallet_set === 'Forward-0' ||
+              w.wallet_set === `SecondaryForward-${mainAccountIndex - 1}-0`),
         )?.address ?? null,
       forwardEthereumAddress:
         walletInfo?.wallets.find(
           (w) =>
             w.account_index === mainAccountIndex &&
             w.network === Network.Ethereum &&
-            (w.wallet_set.startsWith('Forward-') ||
-              w.wallet_set.startsWith('SecondaryForward-')),
+            (w.wallet_set === 'Forward-0' ||
+              w.wallet_set === `SecondaryForward-${mainAccountIndex - 1}-0`),
+        )?.address ?? null,
+      forward1SolanaAddress:
+        walletInfo?.wallets.find(
+          (w) =>
+            w.account_index === mainAccountIndex &&
+            w.network === Network.Solana &&
+            (w.wallet_set === 'Forward-1' ||
+              w.wallet_set === `SecondaryForward-${mainAccountIndex - 1}-1`),
+        )?.address ?? null,
+      forward1EthereumAddress:
+        walletInfo?.wallets.find(
+          (w) =>
+            w.account_index === mainAccountIndex &&
+            w.network === Network.Ethereum &&
+            (w.wallet_set === 'Forward-1' ||
+              w.wallet_set === `SecondaryForward-${mainAccountIndex - 1}-1`),
         )?.address ?? null,
       ethereumAddress: currentEthereumAddress as `0x${string}`,
       ethereumMainAddress: currentParentEthereumAddress as `0x${string}`,

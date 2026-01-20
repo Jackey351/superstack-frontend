@@ -13,7 +13,7 @@ import {
   ChainType,
   DepositStep,
 } from './store';
-// import WalletAddressList from '../ActiveWallet/components/WalletAddressList';
+import WalletAddressList from '../ActiveWallet/components/WalletAddressList';
 import HyperunitAddress from '../ActiveWallet/components/HyperunitAddress';
 import { toast } from 'sonner';
 import { Check } from 'lucide-react';
@@ -264,12 +264,12 @@ const WalletSelection: FC = () => {
           ) : null}
         </div>
 
-        {/* {selectedToken.type === 'hypercore' && (
+        {selectedToken.type === 'hypercore' && (
           <>
             <div className="bg-white-100-gradient mx-auto mt-auto h-[1px] w-full" />
             <WalletAddressList />
           </>
-        )} */}
+        )}
       </div>
     );
   };

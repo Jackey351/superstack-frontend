@@ -23,8 +23,8 @@ export const QrCode = () => {
   const t = useTranslations();
   const [selectedChain] = useSelectedChain();
   const { wallet } = useActiveWallet();
-  const evmForward1Address = wallet?.forwardEthereumAddress;
-  const forward1SolanaAddress = wallet?.forwardSolanaAddress;
+  // const evmForward1Address = wallet?.forwardEthereumAddress;
+  // const forward1SolanaAddress = wallet?.forwardSolanaAddress;
   const solanaAddress = wallet?.solanaAddress;
   const [copied, setCopied] = useState<boolean>(false);
   const [targetChain] = useTargetChain();
@@ -65,14 +65,12 @@ export const QrCode = () => {
           ? hyperunitAddress
           : networkV2 === NetworkV2.Lighter
             ? solanaForwardAddress
-            : forward1SolanaAddress;
+            : wallet?.forward1SolanaAddress;
     }
     return networkV2 === NetworkV2.Lighter
       ? evmForwardAddress
-      : evmForward1Address;
+      : wallet?.forward1EthereumAddress;
   }, [
-    evmForward1Address,
-    forward1SolanaAddress,
     hyperunitAddress,
     hyperunitToken,
     networkV2,
@@ -81,6 +79,8 @@ export const QrCode = () => {
     evmForwardAddress,
     solanaForwardAddress,
     targetChain,
+    wallet?.forward1SolanaAddress,
+    wallet?.forward1EthereumAddress,
   ]);
 
   const handleCopyAddress = async (address: string) => {
