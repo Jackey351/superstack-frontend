@@ -28,27 +28,8 @@ export function bindAccessCode(data: { code: string; wallet_address: string }) {
     success: boolean;
     message: string;
   }>('/api/access-code/bind', {
-    data,
+    ...data,
     xWalletAddress: data.wallet_address,
   });
 }
 
-/**
- * Validate a JWT token using the backend validate endpoint.
- * 
- * @param token - Optional JWT token to validate. If not provided, uses the stored access token.
- * @returns Validation result with wallet_address and user_id if valid, or error if invalid.
- */
-export function validateJwtToken(token?: string) {
-  // If token is provided, pass it in body. Otherwise, request will use stored token in Authorization header.
-  return request.post<{
-    valid: boolean;
-    wallet_address?: string;
-    user_id?: string;
-    error?: string;
-  }>('/api/auth/validate', {
-    data: token ? { token } : {},
-    // If token provided, use it; otherwise request will use stored token
-    xAccessToken: token,
-  });
-}
