@@ -433,6 +433,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                   console.log('uiAmount', value.core.pay.amountInNative);
                   console.log('toAddress', toAddress);
 
+                  const balance = await getBalance();
                   const hyperliquidResponse =
                     await hyperliquidService.orders?.withdraw3(
                       {
@@ -445,6 +446,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                       },
                     );
                   processHyperliquidError(hyperliquidResponse);
+                  await watchBalance(balance);
 
                   // if (Number(value.core.pay.amountInNative) > 5500000) {
                   const res = await handleBridge({
@@ -637,6 +639,7 @@ export function useSend(withdrawToType: WithdrawToType) {
               } else {
                 // if (Number(value.core.pay.amountInNative) > 5500000) {
 
+                const balance = await getBalance();
                 const hyperliquidResponse =
                   await hyperliquidService.orders?.withdraw3(
                     {
@@ -649,6 +652,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                     },
                   );
                 processHyperliquidError(hyperliquidResponse);
+                await watchBalance(balance);
 
                 const res = await handleBridge({
                   uiAmount: value.core.pay.amountInNative,
@@ -740,7 +744,10 @@ export function useSend(withdrawToType: WithdrawToType) {
                 payAmountInNative: value.core.pay.amountInNative,
                 token: {
                   ...selectedToken,
-                  address: selectedToken.tokenId ?? selectedToken.address,
+                  address:
+                    selectedToken.tokenId ??
+                    selectedToken.hypercoreAddress ??
+                    '',
                 },
               });
               await watchBalance(balance, true);

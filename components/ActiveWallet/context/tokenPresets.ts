@@ -39,6 +39,7 @@ export interface AccountToken {
   isSOL: boolean;
   isHYPE: boolean;
   tokenId?: string;
+  hypercoreAddress?: string;
   tokenAddress?: string;
   systemAddress?: string;
   protocolAddress?: string;
