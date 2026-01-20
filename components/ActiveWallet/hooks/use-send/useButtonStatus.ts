@@ -242,7 +242,8 @@ export function useButtonStatus({
       (networkType !== NetworkType.HYPEREVM &&
         networkType !== NetworkType.HYPERLIQUID &&
         !isDepositFromHyperEVM &&
-        finalPayAmountInNative.isLessThanOrEqualTo(
+        finalPayAmountInNative.isLessThan(
+          // 2.5,
           isWithdrawToSolana || isWithdrawToEVM ? 2.5 : 7,
         )) ||
       finalPayAmountInNative.isZero()
@@ -286,8 +287,6 @@ export function useButtonStatus({
     payBalanceAmount,
     networkType,
     isDepositFromHyperEVM,
-    isWithdrawToSolana,
-    isWithdrawToEVM,
     hyperliquidWithdrawAllowance,
     loadingText,
     t,

@@ -9,6 +9,7 @@ export async function buildBridgeEvmSignature(params: {
   targetNetwork: BridgeNetwork;
   targetAddress: string;
   deadline: number;
+  bridge?: string;
 }) {
   const hash = hashTypedData({
     domain: {
@@ -25,9 +26,10 @@ export async function buildBridgeEvmSignature(params: {
         { name: 'targetAddress', type: 'string' },
         { name: 'amountIn', type: 'string' },
         { name: 'deadline', type: 'uint256' },
+        { name: 'bridge', type: 'string' },
       ],
     },
-    primaryType: 'Bridge',
+    primaryType: (params.bridge ? 'BridgeWithProvider' : 'Bridge') as 'Bridge',
     message: {
       userNetwork: params.sourceNetwork,
       userAddress: params.sourceAddress.startsWith('0x')
@@ -39,7 +41,9 @@ export async function buildBridgeEvmSignature(params: {
         : params.targetAddress,
       amountIn: params.uiAmount,
       deadline: BigInt(params.deadline),
-    },
+      ...(params.bridge && { bridge: params.bridge }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any,
   });
   return bs58.encode(Buffer.from(hash.substring(2), 'hex')); // hash is 0x prefix hexstring. Remove 0x and encode to bs58;
 }
@@ -51,6 +55,7 @@ export function getBridgeSignTypedData(params: {
   targetNetwork: BridgeNetwork;
   targetAddress: string;
   deadline: number;
+  bridge?: string;
 }) {
   return {
     domain: {
@@ -61,16 +66,17 @@ export function getBridgeSignTypedData(params: {
         '0x0000000000000000000000000000000000000000' as `0x${string}`,
     },
     types: {
-      Bridge: [
+      BridgeWithProvider: [
         { name: 'userNetwork', type: 'string' },
         { name: 'userAddress', type: 'string' },
         { name: 'targetNetwork', type: 'string' },
         { name: 'targetAddress', type: 'string' },
         { name: 'amountIn', type: 'string' },
         { name: 'deadline', type: 'uint256' },
+        { name: 'bridge', type: 'string' },
       ],
     },
-    primaryType: 'Bridge',
+    primaryType: params.bridge ? 'BridgeWithProvider' : 'Bridge',
     message: {
       userNetwork: params.sourceNetwork,
       userAddress: params.sourceAddress.startsWith('0x')
@@ -82,6 +88,7 @@ export function getBridgeSignTypedData(params: {
         : params.targetAddress,
       amountIn: params.uiAmount,
       deadline: params.deadline,
+      ...(params.bridge && { bridge: params.bridge }),
     },
   };
 }

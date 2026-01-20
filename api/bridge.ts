@@ -14,9 +14,11 @@ export function requestBridge(data: {
     user_original_address?: string;
     tx_hash?: string;
   };
+  bridge?: string;
 }) {
   return request.post<{
     transaction_id: string;
+    debridge_order_tx_hash?: string;
     status: 'pending' | 'received' | 'paid' | 'completed';
     message: string;
     paid: string;
