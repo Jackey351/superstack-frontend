@@ -78,6 +78,10 @@ const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
     evmForwardAddress,
   ]);
 
+  if (selectedChain !== ChainType.ARBITRUM) {
+    return;
+  }
+
   return (
     <div className={cn('flex w-full flex-col gap-2', className)}>
       <div className="text-sm text-slate-400">
