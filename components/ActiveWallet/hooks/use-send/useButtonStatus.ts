@@ -289,6 +289,8 @@ export function useButtonStatus({
     isDepositFromHyperEVM,
     hyperliquidWithdrawAllowance,
     loadingText,
+    isWithdrawToEVM,
+    isWithdrawToSolana,
     t,
   ]);
   // status.disabled = false;

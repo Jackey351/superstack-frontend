@@ -157,7 +157,7 @@ export function useSwap({
           toAddress: toAccount.address,
           fromChain: TokenChain.HyperCore,
           toChain: targetChain,
-          amountInNative: bridgeRes.paid,
+          amountInNative: bridgeRes.paid ?? '',
           token: selectedToken,
           isFromAccountInUnifiedMode: toAccount.isUnifiedMode,
         });
