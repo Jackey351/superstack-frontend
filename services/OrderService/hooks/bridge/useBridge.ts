@@ -219,10 +219,18 @@ export function useBridge() {
         localStorage.setItem(LAST_BRIDGE_TX_ID, res.transaction_id);
         statusRes = await fetchBridgeStatus(res.transaction_id);
         while (true) {
-          if (statusRes?.pay_status === 'confirmed') {
+          if (
+            statusRes?.details?.status === 'confirmed' ||
+            statusRes?.message.includes('completed') ||
+            statusRes?.pay_status === 'confirmed'
+          ) {
             break;
           }
-          if ((statusRes?.pay_status ?? '').endsWith('error')) {
+          if (
+            statusRes?.details?.status === 'error' ||
+            statusRes?.message.includes('error') ||
+            statusRes?.pay_status.endsWith('error')
+          ) {
             localStorage.removeItem(LAST_BRIDGE_TX_ID);
             throw new Error(
               `${statusRes.message}, requestId: ${statusRes.transaction_id}, clientRequestId: ${bridgeRequestId}`,

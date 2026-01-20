@@ -41,6 +41,7 @@ export function fetchBridgeStatus(transactionId: string) {
     payable: string;
     receivable: string;
     received: string;
+    details?: { status: 'pending' | 'processing' | 'confirmed' | 'error' };
   }>(
     `${process.env.NEXT_PUBLIC_BRIDGE_BASE_URL}/read/bridge/${transactionId}`,
     {

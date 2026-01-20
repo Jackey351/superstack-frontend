@@ -457,7 +457,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                   });
                   chain = 'hyperliquid';
                   txId = res.transactionId;
-                  finalReceivedAmount = res.amount;
+                  finalReceivedAmount = res.received;
 
                   // } else {
                   //   await handleArbitrumGas();
@@ -659,7 +659,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                   bridge: 'debridge_withdraw',
                 });
                 txId = res.transactionId;
-                finalReceivedAmount = res.amount;
+                finalReceivedAmount = res.received;
                 chain = 'hyperliquid';
                 // } else {
                 //   // const exchangeClient = new ExchangeClient({

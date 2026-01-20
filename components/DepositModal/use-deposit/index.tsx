@@ -4,7 +4,6 @@ import { useTradeCalculator } from '@/services/OrderService/hooks/use-trade-calc
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Network, useWallet } from 'superstack-wallet-sdk';
 import {
   ChainType,
   DepositStatus,
@@ -59,7 +58,6 @@ let getBridgeStatusInterval: NodeJS.Timeout | undefined;
 
 export function useDeposit() {
   const { wallet: receiptWallet } = useActiveWallet();
-  const { walletInfo } = useWallet();
   const [activeWalletAddress] = useActiveWalletAddress();
   const [selectedTokenInfo] = useSelectedDepositToken();
   const [depositAmount, setDepositAmount] = useDepositAmount();
@@ -102,14 +100,8 @@ export function useDeposit() {
   // const evmForward1Address = receiptWallet?.forwardEthereumAddress;
   // const forward1SolanaAddress = receiptWallet?.forwardSolanaAddress;
 
-  const evmForward1Address = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Ethereum && item.wallet_set === 'Forward-1',
-  )?.address;
-  const forward1SolanaAddress = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Solana && item.wallet_set === 'Forward-1',
-  )?.address;
+  const evmForward1Address = receiptWallet?.forward1EthereumAddress;
+  const forward1SolanaAddress = receiptWallet?.forward1SolanaAddress;
 
   const { data: tokenSelectionList, refetch: refetchTokenBalance } =
     useWalletTokenList();
@@ -541,7 +533,7 @@ export function useDeposit() {
                 },
               });
 
-              await handleBridge({
+              const res = await handleBridge({
                 uiAmount: value.core.pay.amountInNative,
                 sourceNetwork: 'arb_usdc',
                 sourceAddress: receiptWallet.ethereumAddress!,
@@ -556,6 +548,8 @@ export function useDeposit() {
                 currentStep: 3,
                 totalSteps,
                 toChainName,
+                token: selectedToken?.symbol ?? '',
+                amount: res.received,
               });
             }
           }
@@ -748,7 +742,7 @@ export function useDeposit() {
             },
           });
 
-          await handleBridge({
+          const res = await handleBridge({
             uiAmount: value.core.pay.amountInNative,
             sourceNetwork: 'arb_usdc',
             sourceAddress: receiptWallet.ethereumAddress!,
@@ -763,6 +757,8 @@ export function useDeposit() {
             currentStep: 3,
             totalSteps,
             toChainName,
+            token: selectedToken?.symbol ?? '',
+            amount: res.received,
           });
         }
       }
