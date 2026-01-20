@@ -46,8 +46,16 @@ export function getWsTransport() {
       }
     };
 
+    // Handle socket close - reset authentication state
+    const handleClose = () => {
+      isAuthenticated = false;
+      authPromise = null;
+    };
+
     // Listen for open events (fires on initial connection and every reconnection)
     wsTransport.socket.addEventListener('open', handleOpen);
+    // Listen for close events to reset authentication state
+    wsTransport.socket.addEventListener('close', handleClose);
   }
   return wsTransport;
 }
@@ -76,8 +84,7 @@ async function authenticateWebSocket(
   token: string,
 ): Promise<boolean> {
   try {
-    // Wait for socket to be ready
-    await waitForSocketReady(transport);
+
 
     // Send authenticate message
     const message = JSON.stringify({
@@ -97,28 +104,6 @@ async function authenticateWebSocket(
     // Return false instead of throwing - allows unauthenticated access for public subscriptions
     return false;
   }
-}
-
-function waitForSocketReady(transport: WebSocketTransport): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const socket = transport.socket;
-    if (socket.readyState === WebSocket.OPEN) {
-      resolve();
-      return;
-    }
-    const onOpen = () => {
-      socket.removeEventListener('open', onOpen);
-      socket.removeEventListener('error', onError);
-      resolve();
-    };
-    const onError = (e: Event) => {
-      socket.removeEventListener('open', onOpen);
-      socket.removeEventListener('error', onError);
-      reject(e);
-    };
-    socket.addEventListener('open', onOpen);
-    socket.addEventListener('error', onError);
-  });
 }
 
 function waitForAuthResponse(transport: WebSocketTransport): Promise<void> {
