@@ -52,6 +52,7 @@ export const WaitlistContextProvider = ({
   const { data: myWaitList } = useQuery({
     queryKey: ['fetchMyWaitlist', wallet?.solanaAddress ?? ''],
     queryFn: ({ queryKey: [, params] }) => fetchMyWaitlist(params),
+    enabled: !!wallet?.solanaAddress,
     // gcTime: 0,
     // staleTime: 0,
   });
