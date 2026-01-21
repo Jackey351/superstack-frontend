@@ -57,8 +57,22 @@ export function useHyperPerps(params: {
   });
 
   useEffect(() => {
-    refetchHyperliquidTradeAllowance();
-  }, [hyperUsdcBalance, refetchHyperliquidTradeAllowance]);
+    if (
+      wallet?.accountMode === AccountMode.Unified &&
+      !!wallet?.userId &&
+      !!wallet?.ethereumAddress &&
+      !!tradingToken.symbol
+    ) {
+      refetchHyperliquidTradeAllowance();
+    }
+  }, [
+    hyperUsdcBalance,
+    refetchHyperliquidTradeAllowance,
+    tradingToken.symbol,
+    wallet?.accountMode,
+    wallet?.ethereumAddress,
+    wallet?.userId,
+  ]);
 
   return useMemo<TokenView>(() => {
     let hyperliquidUSDCBalance = BigNumber(hyperUsdcBalance);

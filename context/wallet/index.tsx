@@ -352,6 +352,7 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
             (w.wallet_set.startsWith('Forward-') ||
               w.wallet_set.startsWith('SecondaryForward-')),
         )?.address ?? null,
+      // ethereumAddress: '0xdb2ca1bc72336b66d4c5889cc90d48723364efc5',
       ethereumAddress: currentEthereumAddress as `0x${string}`,
       ethereumMainAddress: currentParentEthereumAddress as `0x${string}`,
       isSuperstackRootEthereumAddress:

@@ -51,3 +51,13 @@ export const defaultContextValues: BorrowActionsContextType = {
   borrowableTokens: [],
   collateralsTokens: [],
 };
+
+export const COLLATERALS_TOKENS_MAP: Record<string, string> = {
+  USDT: 'USDT0',
+  USDE: 'USDE',
+  USDH: 'USDH',
+  BTC: 'BTC',
+  ETH: 'ETH',
+  SOL: 'SOL',
+  HYPE: 'HYPE',
+};

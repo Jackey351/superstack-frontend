@@ -66,8 +66,23 @@ export function useHyperSpot(params: {
   });
 
   useEffect(() => {
-    refetchHyperliquidTradeAllowance();
-  }, [hyperSpotBalance, refetchHyperliquidTradeAllowance]);
+    if (
+      wallet?.accountMode === AccountMode.Unified &&
+      !!wallet?.userId &&
+      !!wallet?.ethereumAddress &&
+      !!tokenInfo &&
+      tokenInfo.hyperliquidCoinIndex > 0
+    ) {
+      refetchHyperliquidTradeAllowance();
+    }
+  }, [
+    hyperSpotBalance,
+    refetchHyperliquidTradeAllowance,
+    tokenInfo,
+    wallet?.accountMode,
+    wallet?.ethereumAddress,
+    wallet?.userId,
+  ]);
 
   return useMemo<TokenView>(() => {
     const originalBalance = BigNumber(hyperSpotBalance);
