@@ -11,7 +11,6 @@ import {
 import TradeFilter from './TradeFilter';
 import { ViewAll } from './ViewAll';
 import { useTranslations } from 'next-intl';
-import { SpotTradingTablesContext } from '../context/SpotTradingTablesContext';
 import { usePathname } from 'next/navigation';
 import { useIsSpotPage } from '@/components/TradingPage/store/spot';
 
@@ -24,7 +23,7 @@ const TableHeaderExtraContent = ({
   data: unknown[];
   onViewAllChange: (open: boolean) => void;
   onExport: () => void;
-  context: typeof PerpsTradingTablesContext | typeof SpotTradingTablesContext;
+  context: typeof PerpsTradingTablesContext;
 }) => {
   const pathname = usePathname();
   const isPerps = pathname.includes('/perps/');
