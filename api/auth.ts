@@ -28,7 +28,8 @@ export function bindAccessCode(data: { code: string; wallet_address: string }) {
     success: boolean;
     message: string;
   }>('/api/access-code/bind', {
-    data,
+    ...data,
     xWalletAddress: data.wallet_address,
   });
 }
+
