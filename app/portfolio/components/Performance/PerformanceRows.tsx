@@ -137,15 +137,17 @@ export const PnlRow = ({
                 prefix="$"
                 className="whitespace-nowrap"
               />
-              <DisplayNumber
-                colored
-                showSign
-                trimMantissa={false}
-                amount={(initStats?.totalPnlPercentage ?? 0) * 100}
-                prefix="("
-                suffix="%)"
-                className="whitespace-nowrap"
-              />
+              {isFinite(initStats?.totalPnlPercentage ?? 0) && (
+                <DisplayNumber
+                  colored
+                  showSign
+                  trimMantissa={false}
+                  amount={(initStats?.totalPnlPercentage ?? 0) * 100}
+                  prefix="("
+                  suffix="%)"
+                  className="whitespace-nowrap"
+                />
+              )}
 
               {type !== 'vaultsAccount' && (
                 <PNLShare

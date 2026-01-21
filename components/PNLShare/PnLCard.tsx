@@ -61,17 +61,18 @@ const PnLCard: FC = () => {
               colored
               className="pt-1 text-2xl md:text-[56px]"
             />
-            {data.pnlPercentage !== undefined && (
-              <div className="flex items-center gap-2">
-                <DisplayNumber
-                  amount={data.pnlPercentage}
-                  suffix="%"
-                  showSign
-                  colored
-                  className="text-base md:text-[24px]"
-                />
-              </div>
-            )}
+            {data.pnlPercentage !== undefined &&
+              isFinite(data.pnlPercentage) && (
+                <div className="flex items-center gap-2">
+                  <DisplayNumber
+                    amount={data.pnlPercentage}
+                    suffix="%"
+                    showSign
+                    colored
+                    className="text-base md:text-[24px]"
+                  />
+                </div>
+              )}
           </div>
           <Statistics />
         </div>
