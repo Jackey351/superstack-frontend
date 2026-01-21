@@ -4,7 +4,7 @@ import { truthy } from '@/lib/utils';
 import IconArbitrum from '@/public/icon-arbitrum.svg';
 import IconBase from '@/public/icon-base.svg';
 import IconAvalanche from '@/public/icon-avalanche.svg';
-import IconBSC from '@/public/icon-bsc.svg';
+// import IconBSC from '@/public/icon-bsc.svg';
 import IconBitcoin from '@/public/icon-bitcoin.svg';
 import IconEthereum from '@/public/icon-ethereum.svg';
 import HyperliquidIcon from '../../HyperliquidIcon';
@@ -183,12 +183,12 @@ export const FromChainOptions = (
       name: 'Solana',
       icon: <SolIcon className="size-4" />,
       tokenList: [
-        {
-          id: 'solana-usdc',
-          symbol: 'USDC',
-          type: 'hypercore' as const,
-          address: SOLANA_USDC_MINT,
-        },
+        // {
+        //   id: 'solana-usdc',
+        //   symbol: 'USDC',
+        //   type: 'hypercore' as const,
+        //   address: SOLANA_USDC_MINT,
+        // },
         {
           id: 'solana-sol',
           symbol: 'SOL',
@@ -318,12 +318,12 @@ export const FromChainOptions = (
       name: 'Ethereum',
       icon: <IconEthereum className="size-4" />,
       tokenList: [
-        {
-          id: 'ethereum-usdc',
-          symbol: 'USDC',
-          type: 'hypercore' as const,
-          address: getEvmUsdcContractAddress(ChainType.ETHEREUM),
-        },
+        // {
+        //   id: 'ethereum-usdc',
+        //   symbol: 'USDC',
+        //   type: 'hypercore' as const,
+        //   address: getEvmUsdcContractAddress(ChainType.ETHEREUM),
+        // },
         {
           id: 'ethereum-eth',
           symbol: 'ETH',
@@ -362,46 +362,46 @@ export const FromChainOptions = (
         // },
       ],
     },
-    {
-      id: ChainType.BASE,
-      name: 'Base',
-      icon: <IconBase className="size-4" />,
-      tokenList: [
-        {
-          id: 'base-usdc',
-          symbol: 'USDC',
-          type: 'hypercore' as const,
-          address: getEvmUsdcContractAddress(ChainType.BASE),
-        },
-        // {
-        //   id: 'base-usde',
-        //   symbol: 'USDE',
-        //   type: 'layerzero',
-        //   depositEtaString: '20s',
-        //   address: getEvmUsdeContractAddress(ChainType.BASE),
-        // },
-      ],
-    },
-    {
-      id: ChainType.BSC,
-      name: 'BSC',
-      icon: <IconBSC className="size-4" />,
-      tokenList: [
-        {
-          id: 'bsc-usdc',
-          symbol: 'USDC',
-          type: 'hypercore' as const,
-          address: getEvmUsdcContractAddress(ChainType.BSC),
-        },
-        // {
-        //   id: 'bsc-usde',
-        //   symbol: 'USDE',
-        //   type: 'layerzero',
-        //   depositEtaString: '20s',
-        //   address: getEvmUsdeContractAddress(ChainType.BSC),
-        // },
-      ],
-    },
+    // {
+    //   id: ChainType.BASE,
+    //   name: 'Base',
+    //   icon: <IconBase className="size-4" />,
+    //   tokenList: [
+    //     {
+    //       id: 'base-usdc',
+    //       symbol: 'USDC',
+    //       type: 'hypercore' as const,
+    //       address: getEvmUsdcContractAddress(ChainType.BASE),
+    //     },
+    //     // {
+    //     //   id: 'base-usde',
+    //     //   symbol: 'USDE',
+    //     //   type: 'layerzero',
+    //     //   depositEtaString: '20s',
+    //     //   address: getEvmUsdeContractAddress(ChainType.BASE),
+    //     // },
+    //   ],
+    // },
+    // {
+    //   id: ChainType.BSC,
+    //   name: 'BSC',
+    //   icon: <IconBSC className="size-4" />,
+    //   tokenList: [
+    //     {
+    //       id: 'bsc-usdc',
+    //       symbol: 'USDC',
+    //       type: 'hypercore' as const,
+    //       address: getEvmUsdcContractAddress(ChainType.BSC),
+    //     },
+    //     // {
+    //     //   id: 'bsc-usde',
+    //     //   symbol: 'USDE',
+    //     //   type: 'layerzero',
+    //     //   depositEtaString: '20s',
+    //     //   address: getEvmUsdeContractAddress(ChainType.BSC),
+    //     // },
+    //   ],
+    // },
   ] satisfies (ChainOption | false)[]
 ).filter(truthy) as ChainOption[];
 

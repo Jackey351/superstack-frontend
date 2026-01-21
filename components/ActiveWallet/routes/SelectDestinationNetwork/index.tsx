@@ -6,7 +6,7 @@ import SolanaWalletSelector, {
   SolanaWalletType,
 } from '@/components/common/wallets/SolanaWalletSelector';
 import HyperliquidIcon from '@/components/HyperliquidIcon';
-import SolIcon from '@/components/SolIcon';
+// import SolIcon from '@/components/SolIcon';
 import {
   Select,
   SelectContent,
@@ -28,9 +28,9 @@ import {
   useWithdrawToType,
 } from '@/components/WithdrawToModal/store';
 import IconArbitrum from '@/public/icon-arbitrum.svg';
-import IconBase from '@/public/icon-base.svg';
-import IconBSC from '@/public/icon-bsc.svg';
-import IconEthereum from '@/public/icon-ethereum.svg';
+// import IconBase from '@/public/icon-base.svg';
+// import IconBSC from '@/public/icon-bsc.svg';
+// import IconEthereum from '@/public/icon-ethereum.svg';
 import IconBitcoin from '@/public/icon-bitcoin.svg';
 import { useWallet as useSolanaWallet } from '@solana/wallet-adapter-react';
 import { useCallback, useEffect, useMemo } from 'react';
@@ -111,11 +111,11 @@ export const SelectDestinationNetwork = ({
 
   const Options = useMemo(() => {
     const baseOptions = [
-      {
-        id: NetworkType.SOLANA,
-        name: 'Solana',
-        icon: <SolIcon className="size-4" />,
-      },
+      // {
+      //   id: NetworkType.SOLANA,
+      //   name: 'Solana',
+      //   icon: <SolIcon className="size-4" />,
+      // },
       {
         id: NetworkType.HYPERLIQUID,
         name: 'HyperCore',
@@ -139,26 +139,26 @@ export const SelectDestinationNetwork = ({
         name: 'Bitcoin',
         icon: <IconBitcoin className="size-4" />,
       },
-      {
-        id: NetworkType.ETHEREUM,
-        name: 'Ethereum',
-        icon: <IconEthereum className="size-4" />,
-      },
+      // {
+      //   id: NetworkType.ETHEREUM,
+      //   name: 'Ethereum',
+      //   icon: <IconEthereum className="size-4" />,
+      // },
       {
         id: NetworkType.ARBITRUM,
         name: 'Arbitrum',
         icon: <IconArbitrum className="size-4" />,
       },
-      {
-        id: NetworkType.BASE,
-        name: 'Base',
-        icon: <IconBase className="size-4" />,
-      },
-      {
-        id: NetworkType.BSC,
-        name: 'BSC',
-        icon: <IconBSC className="size-4" />,
-      },
+      // {
+      //   id: NetworkType.BASE,
+      //   name: 'Base',
+      //   icon: <IconBase className="size-4" />,
+      // },
+      // {
+      //   id: NetworkType.BSC,
+      //   name: 'BSC',
+      //   icon: <IconBSC className="size-4" />,
+      // },
     ].filter((option) =>
       isExported ? option.id === NetworkType.HYPERLIQUID : true,
     );
@@ -168,7 +168,8 @@ export const SelectDestinationNetwork = ({
     if (isExported) {
       setSelectNetworkType(NetworkType.HYPERLIQUID);
     } else {
-      setSelectNetworkType(NetworkType.SOLANA);
+      setSelectNetworkType(NetworkType.HYPERLIQUID);
+      // setSelectNetworkType(NetworkType.SOLANA);
     }
   }, [isExported, setSelectNetworkType]);
 
