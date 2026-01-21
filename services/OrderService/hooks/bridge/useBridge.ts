@@ -220,7 +220,7 @@ export function useBridge() {
         statusRes = await fetchBridgeStatus(res.transaction_id);
         while (true) {
           if (
-            statusRes?.details?.status === 'confirmed' ||
+            statusRes?.details?.status === 'completed' ||
             statusRes?.message.includes('completed')
           ) {
             break;

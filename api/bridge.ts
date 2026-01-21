@@ -36,7 +36,7 @@ export type BridgeStatus = {
   details?: {
     id: string;
     bridge: string;
-    status: 'pending' | 'processing' | 'confirmed' | 'error';
+    status: 'pending' | 'processing' | 'completed' | 'error';
     attempts: number;
     last_error?: string | null;
     last_attempt_at?: string;
