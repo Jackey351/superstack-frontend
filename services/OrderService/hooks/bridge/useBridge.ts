@@ -68,7 +68,7 @@ export function useBridge() {
       ) {
         throw new Error('Wallet not found');
       }
-      if (sourceNetwork === targetNetwork) {
+      if (sourceNetwork !== 'arb_usdc' && sourceNetwork === targetNetwork) {
         throw new Error('Source and target networks cannot be the same');
       }
       const deadline = Math.floor(Date.now() / 1000) + 60;
