@@ -37,10 +37,16 @@ export function useBridgeSolUsdc() {
       const lastBridgeTxId = localStorage.getItem(LAST_BRIDGE_TX_ID);
       if (lastBridgeTxId) {
         const statusRes = await fetchBridgeStatus(lastBridgeTxId);
-        if (statusRes.pay_status === 'pending') {
+        if (
+          statusRes.details?.status === 'pending' ||
+          statusRes?.message.includes('completed')
+        ) {
           console.log('Last bridge tx is pending. Skip bridge');
           return true;
-        } else if (statusRes.pay_status === 'confirmed') {
+        } else if (
+          statusRes.details?.status === 'completed' ||
+          statusRes?.message.includes('completed')
+        ) {
           localStorage.removeItem(LAST_BRIDGE_TX_ID);
         }
       }

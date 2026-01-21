@@ -88,11 +88,11 @@ export function useBridge() {
       const buildBridgeSignatureParams: Parameters<
         typeof buildBridgeEvmSignature
       >[0] = {
-        sourceAddress: normalizedSourceAddress,
-        sourceNetwork,
-        uiAmount,
-        targetNetwork,
-        targetAddress: normalizedTargetAddress,
+        srcAddress: normalizedSourceAddress,
+        srcNetwork: sourceNetwork,
+        srcAmount: uiAmount,
+        dstNetwork: targetNetwork,
+        dstAddress: normalizedTargetAddress,
         deadline,
         bridge,
       };
@@ -118,11 +118,11 @@ export function useBridge() {
       });
       const requestBridgeParams: Parameters<typeof requestBridge>[0] = {
         user_id: wallet.userId,
-        user_address: normalizedSourceAddress,
-        user_network: sourceNetwork,
-        target_address: normalizedTargetAddress,
-        target_network: targetNetwork,
-        amount_in: uiAmount,
+        src_address: normalizedSourceAddress,
+        src_network: sourceNetwork,
+        dst_address: normalizedTargetAddress,
+        dst_network: targetNetwork,
+        src_amount: uiAmount,
         deadline,
         sig: signature,
         request_id: bridgeRequestId,
@@ -220,16 +220,14 @@ export function useBridge() {
         statusRes = await fetchBridgeStatus(res.transaction_id);
         while (true) {
           if (
-            statusRes?.details?.status === 'confirmed' ||
-            statusRes?.message.includes('completed') ||
-            statusRes?.pay_status === 'confirmed'
+            statusRes?.details?.status === 'completed' ||
+            statusRes?.message.includes('completed')
           ) {
             break;
           }
           if (
             statusRes?.details?.status === 'error' ||
-            statusRes?.message.includes('error') ||
-            statusRes?.pay_status.endsWith('error')
+            statusRes?.message.includes('error')
           ) {
             localStorage.removeItem(LAST_BRIDGE_TX_ID);
             throw new Error(
@@ -243,10 +241,10 @@ export function useBridge() {
 
         return {
           transactionId: statusRes.transaction_id,
-          paid: statusRes.paid,
-          payable: statusRes.payable,
-          receivable: statusRes.receivable,
-          received: statusRes.received,
+          paid: statusRes.src_amount,
+          payable: statusRes.src_amount,
+          receivable: statusRes.dst_amount,
+          received: statusRes.dst_amount,
           requestId: bridgeRequestId,
         };
       }

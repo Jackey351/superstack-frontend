@@ -1184,5 +1184,6 @@
   "Exceed Maximum Limit": "Exceed Maximum Limit",
   "tokens_unavailable_tip": "Tokens below are unavailable for {networkType} withdrawal",
   "available to trade for non-collateral assets or withdraw externally": "available to trade for non-collateral assets or withdraw externally",
-  "margin_level_tooltip": "Margin Level = Total Collateral Value / (Total Liabilities + Outstanding Interest)"
+  "margin_level_tooltip": "Margin Level = Total Collateral Value / (Total Liabilities + Outstanding Interest)",
+  "Minimum amount is 5 USDC": "Minimum amount is 5 USDC"
 }
