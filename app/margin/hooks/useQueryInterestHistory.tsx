@@ -21,5 +21,6 @@ export const useQueryInterestHistory = ({
     ],
     queryFn: () => getInterestHistory({ address: address!, limit, offset }),
     enabled: enabled && !!address,
+    refetchInterval: 10000,
   });
 };
