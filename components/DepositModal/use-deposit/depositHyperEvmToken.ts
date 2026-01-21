@@ -169,7 +169,7 @@ export const useDepositHyperEvmToken = () => {
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const signTypedDataWrapper = async (args: any) => {
-        // 获取当前活跃链 id（number）
+        // Get current active chain id (number)
         const activeChainId = await publicClient?.getChainId();
         const patched = {
           ...args,
@@ -194,7 +194,7 @@ export const useDepositHyperEvmToken = () => {
         await exchangeClient?.spotSend({
           amount: payAmountInNative,
           destination: wallet.ethereumAddress as Address,
-          token: `${token.symbol}:${token.address as Address}`,
+          token: `${token.symbol}:${token.hypercoreAddress as Address}`,
         });
       } catch (error: unknown) {
         console.log(error);
@@ -203,14 +203,14 @@ export const useDepositHyperEvmToken = () => {
           error.message.includes('Must deposit before performing actions')
         ) {
           const spotUSDC = tokenList.find((token) =>
-            isSpotUSDC(token.address),
+            isSpotUSDC(token.hypercoreAddress ?? ''),
           )!;
 
           await superstackHyperliquidService.orders?.spotSend(
             {
               amount: payAmountInNative,
               destination: activeWalletAddress as Address,
-              token: `${spotUSDC.symbol}:${spotUSDC.address as Address}`,
+              token: `${spotUSDC.symbol}:${spotUSDC.hypercoreAddress as Address}`,
             },
             {
               mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
@@ -229,7 +229,7 @@ export const useDepositHyperEvmToken = () => {
           await exchangeClient?.spotSend({
             amount: payAmountInNative,
             destination: wallet.ethereumAddress as Address,
-            token: `${token.symbol}:${token.address as Address}`,
+            token: `${token.symbol}:${token.hypercoreAddress as Address}`,
           });
         }
       }
@@ -244,7 +244,7 @@ export const useDepositHyperEvmToken = () => {
       //   //   destination: wallet.ethereumAddress,
       //   //   sourceDex: 'spot',
       //   //   destinationDex: '',
-      //   //   token: `${token.symbol}:${token.address as Address}`,
+      //   //   token: `${token.symbol}:${token.hypercoreAddress as Address}`,
       //   //   amount: payAmountInNative,
       //   // });
       // }

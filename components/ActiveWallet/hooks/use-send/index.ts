@@ -53,10 +53,10 @@ import { sendHypercoreSpot } from './sendHypercoreSpot';
 import { useCWI } from '@/hooks/use-cwi';
 import { hyperEvmTransferService } from '@/services/hyperevm';
 import { useGas } from '@/services/hyperevm/hooks/useGas';
-import { useGas as useArbitrumGas } from '@/services/evm/hooks/useGas';
+// import { useGas as useArbitrumGas } from '@/services/evm/hooks/useGas';
 import { getAccountIndex, lighterService } from '@/services/lighter';
 import { recordLighterWithdrawActivity } from '@/api/activity';
-import useWithdrawWithDebridge from './useWithdrawWithDebridge';
+// import useWithdrawWithDebridge from './useWithdrawWithDebridge';
 import { hyperliquidService } from '@/services/hyperliquid';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { usePublicClient } from 'wagmi';
@@ -66,6 +66,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchHyperliquidWithdrawAllowance } from '@/api/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 import { formatNumber } from '@/components/DisplayNumber';
+// import { Network, useWallet } from 'superstack-wallet-sdk';
 
 let timeout: NodeJS.Timeout | undefined;
 
@@ -98,14 +99,17 @@ export function useSend(withdrawToType: WithdrawToType) {
   const resetBankWithdrawStatusTimeoutRef = useRef<NodeJS.Timeout>(undefined);
   const [timeout2, setTimeout2] = useTimeout();
   const handleGas = useGas();
-  const handleArbitrumGas = useArbitrumGas();
+  // const handleArbitrumGas = useArbitrumGas();
 
-  const { buildQuoteAndSend } = useWithdrawWithDebridge();
+  // const { buildQuoteAndSend } = useWithdrawWithDebridge();
   const publicClient = usePublicClient({ chainId: 42161 });
   const publicHyperEVMClient = usePublicClient({ chainId: 999 });
 
   const getBalance = useCallback(
-    async (isHyperEVM?: boolean) => {
+    async (
+      isHyperEVM?: boolean,
+      address = wallet?.ethereumAddress as `0x${string}`,
+    ) => {
       if (isHyperEVM ? !publicHyperEVMClient : !publicClient) {
         return;
       }
@@ -117,7 +121,7 @@ export function useSend(withdrawToType: WithdrawToType) {
         ) as Address,
         functionName: 'balanceOf',
         abi: erc20Abi,
-        args: [wallet?.ethereumAddress as `0x${string}`],
+        args: [address],
       });
       return formatUnits(res, 6);
     },
@@ -125,10 +129,14 @@ export function useSend(withdrawToType: WithdrawToType) {
   );
 
   const watchBalance = useCallback(
-    async (previousBalance?: string, isHyperEVM?: boolean) => {
+    async (
+      previousBalance?: string,
+      isHyperEVM?: boolean,
+      address?: Address,
+    ) => {
       await new Promise((resolve) => {
         const interval = setInterval(async () => {
-          const balance = await getBalance(isHyperEVM);
+          const balance = await getBalance(isHyperEVM, address);
           if (previousBalance !== balance) {
             clearInterval(interval);
             resolve('');
@@ -168,6 +176,12 @@ export function useSend(withdrawToType: WithdrawToType) {
   const accountIndex = getAccountIndex();
   // const [selectedToken, setSelectedToken] = useState<AccountToken | null>(null);
   const handleBridge = useBridge();
+  // const { walletInfo } = useWallet();
+
+  // const evmForward1Address = walletInfo?.wallets.find(
+  //   (item) =>
+  //     item.network === Network.Ethereum && item.wallet_set === 'Forward-1',
+  // )?.address;
 
   const payBalance = useMemo(() => {
     return selectedToken?.withdrawable
@@ -426,43 +440,63 @@ export function useSend(withdrawToType: WithdrawToType) {
                   console.log('uiAmount', value.core.pay.amountInNative);
                   console.log('toAddress', toAddress);
 
-                  if (Number(value.core.pay.amountInNative) > 5500000) {
-                    await handleBridge({
-                      uiAmount: value.core.pay.amountInNative,
-                      sourceAddress: wallet.ethereumAddress,
-                      sourceNetwork: 'hypercore',
-                      targetNetwork: 'solana_usdc',
-                      targetAddress: toAddress,
-                    });
-                  } else {
-                    await handleArbitrumGas();
-                    const balance = await getBalance();
-                    const hyperliquidResponse =
-                      await hyperliquidService.orders?.withdraw3(
-                        {
-                          destination: wallet.ethereumAddress ?? '',
-                          amount: value.core.pay.amountInNative,
-                        },
-                        {
-                          mainAddressForSigner:
-                            wallet.ethereumMainAddress ?? '',
-                          isUnifiedMode: wallet.isMainUnifiedMode ?? false,
-                        },
-                      );
-                    processHyperliquidError(hyperliquidResponse);
-                    await watchBalance(balance);
-                    const res = await buildQuoteAndSend({
-                      toAddress,
-                      amountInNativeDecimals: String(
-                        Number(value.core.pay.amountInNativeDecimals) - 1000000,
-                      ),
-                      sourceChain: NetworkType.ARBITRUM,
-                      targetChain: networkType,
-                      selectedToken,
-                    });
-                    finalReceivedAmount = res?.amount;
-                    chain = 'hyperliquid';
-                  }
+                  const forwardAddress = (wallet?.forward1EthereumAddress ??
+                    '') as Address;
+                  const balance = await getBalance(false, forwardAddress);
+                  const hyperliquidResponse =
+                    await hyperliquidService.orders?.withdraw3(
+                      {
+                        destination: forwardAddress,
+                        amount: value.core.pay.amountInNative,
+                      },
+                      {
+                        mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                        isUnifiedMode: wallet.isMainUnifiedMode ?? false,
+                      },
+                    );
+                  processHyperliquidError(hyperliquidResponse);
+                  await watchBalance(balance, false, forwardAddress);
+
+                  // if (Number(value.core.pay.amountInNative) > 5500000) {
+                  const res = await handleBridge({
+                    uiAmount: value.core.pay.amountInNative,
+                    sourceAddress: wallet?.forward1EthereumAddress ?? '',
+                    sourceNetwork: 'arb_usdc',
+                    targetNetwork: 'solana_usdc',
+                    targetAddress: toAddress,
+                    bridge: 'debridge_withdraw',
+                  });
+                  chain = 'hyperliquid';
+                  txId = res.transactionId;
+                  finalReceivedAmount = res.receivable;
+
+                  // } else {
+                  //   await handleArbitrumGas();
+                  //   const balance = await getBalance();
+                  //   const hyperliquidResponse =
+                  //     await hyperliquidService.orders?.withdraw3(
+                  //       {
+                  //         destination: wallet.ethereumAddress ?? '',
+                  //         amount: value.core.pay.amountInNative,
+                  //       },
+                  //       {
+                  //         walletAddress: wallet.ethereumAddress,
+                  //       },
+                  //     );
+                  //   processHyperliquidError(hyperliquidResponse);
+                  //   await watchBalance(balance);
+                  //   const res = await buildQuoteAndSend({
+                  //     toAddress,
+                  //     amountInNativeDecimals: String(
+                  //       Number(value.core.pay.amountInNativeDecimals) - 1000000,
+                  //     ),
+                  //     sourceChain: NetworkType.ARBITRUM,
+                  //     targetChain: networkType,
+                  //     selectedToken,
+                  //   });
+                  //   finalReceivedAmount = res?.amount;
+                  //   chain = 'hyperliquid';
+                  // }
                   break;
                 }
                 case HYPE_MINT: {
@@ -612,73 +646,92 @@ export function useSend(withdrawToType: WithdrawToType) {
 
                 recordLighterWithdrawActivity(accountIndex);
               } else {
-                if (Number(value.core.pay.amountInNative) > 5500000) {
-                  const res = await handleBridge({
-                    uiAmount: value.core.pay.amountInNative,
-                    sourceAddress: wallet.ethereumAddress,
-                    sourceNetwork: 'hypercore',
-                    targetNetwork,
-                    targetAddress: toAddress,
-                  });
-                  txId = res.transactionId;
-                  chain = 'hyperliquid';
-                } else {
-                  // const exchangeClient = new ExchangeClient({
-                  //   transport: new HttpTransport(),
-                  //   wallet: {
-                  //     address: wallet.ethereumAddress as Address,
-                  //     signTypedData: wallet.viemSignerAdapter().signTypedData,
-                  //   },
-                  // });
-                  if (networkType === NetworkType.ARBITRUM) {
-                    // await exchangeClient.withdraw3({
-                    //   destination: toAddress,
-                    //   amount: value.core.pay.amountInNative,
-                    // });
-                    const balance = await getBalance();
-                    const hyperliquidResponse =
-                      await hyperliquidService.orders?.withdraw3(
-                        {
-                          destination: toAddress,
-                          amount: value.core.pay.amountInNative,
-                        },
-                        {
-                          mainAddressForSigner:
-                            wallet.ethereumMainAddress ?? '',
-                          isUnifiedMode: wallet.isMainUnifiedMode ?? false,
-                        },
-                      );
-                    processHyperliquidError(hyperliquidResponse);
-                    await watchBalance(balance);
-                  } else {
-                    await handleArbitrumGas();
-                    const balance = await getBalance();
-                    const hyperliquidResponse =
-                      await hyperliquidService.orders?.withdraw3(
-                        {
-                          destination: wallet.ethereumAddress ?? '',
-                          amount: value.core.pay.amountInNative,
-                        },
-                        {
-                          mainAddressForSigner:
-                            wallet.ethereumMainAddress ?? '',
-                          isUnifiedMode: wallet.isMainUnifiedMode ?? false,
-                        },
-                      );
-                    processHyperliquidError(hyperliquidResponse);
-                    await watchBalance(balance);
-                    const res = await buildQuoteAndSend({
-                      toAddress,
-                      amountInNativeDecimals: String(
-                        Number(value.core.pay.amountInNativeDecimals) - 1000000,
-                      ),
-                      sourceChain: NetworkType.ARBITRUM,
-                      targetChain: networkType,
-                      selectedToken,
-                    });
-                    finalReceivedAmount = res?.amount;
-                  }
-                }
+                // if (Number(value.core.pay.amountInNative) > 5500000) {
+                const forwardAddress = (wallet?.forward1EthereumAddress ??
+                  '') as Address;
+                const balance = await getBalance(false, forwardAddress);
+                const hyperliquidResponse =
+                  await hyperliquidService.orders?.withdraw3(
+                    {
+                      destination: forwardAddress,
+                      amount: value.core.pay.amountInNative,
+                    },
+                    {
+                      mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                      isUnifiedMode: wallet.isMainUnifiedMode ?? false,
+                    },
+                  );
+                processHyperliquidError(hyperliquidResponse);
+                await watchBalance(balance);
+
+                const res = await handleBridge({
+                  uiAmount: value.core.pay.amountInNative,
+                  sourceAddress: forwardAddress,
+                  sourceNetwork: 'arb_usdc',
+                  targetNetwork,
+                  targetAddress: toAddress,
+                  bridge:
+                    networkType === NetworkType.ARBITRUM
+                      ? 'transfer'
+                      : 'debridge_withdraw',
+                });
+
+                txId = res.transactionId;
+                finalReceivedAmount = res.receivable;
+                chain = 'hyperliquid';
+                // } else {
+                //   // const exchangeClient = new ExchangeClient({
+                //   //   transport: new HttpTransport(),
+                //   //   wallet: {
+                //   //     address: wallet.ethereumAddress as Address,
+                //   //     signTypedData: wallet.viemSignerAdapter().signTypedData,
+                //   //   },
+                //   // });
+                //   if (networkType === NetworkType.ARBITRUM) {
+                //     // await exchangeClient.withdraw3({
+                //     //   destination: toAddress,
+                //     //   amount: value.core.pay.amountInNative,
+                //     // });
+                //     const balance = await getBalance();
+                //     const hyperliquidResponse =
+                //       await hyperliquidService.orders?.withdraw3(
+                //         {
+                //           destination: toAddress,
+                //           amount: value.core.pay.amountInNative,
+                //         },
+                //         {
+                //           walletAddress: wallet.ethereumAddress,
+                //         },
+                //       );
+                //     processHyperliquidError(hyperliquidResponse);
+                //     await watchBalance(balance);
+                //   } else {
+                //     await handleArbitrumGas();
+                //     const balance = await getBalance();
+                //     const hyperliquidResponse =
+                //       await hyperliquidService.orders?.withdraw3(
+                //         {
+                //           destination: wallet.ethereumAddress ?? '',
+                //           amount: value.core.pay.amountInNative,
+                //         },
+                //         {
+                //           walletAddress: wallet.ethereumAddress,
+                //         },
+                //       );
+                //     processHyperliquidError(hyperliquidResponse);
+                //     await watchBalance(balance);
+                //     const res = await buildQuoteAndSend({
+                //       toAddress,
+                //       amountInNativeDecimals: String(
+                //         Number(value.core.pay.amountInNativeDecimals) - 1000000,
+                //       ),
+                //       sourceChain: NetworkType.ARBITRUM,
+                //       targetChain: networkType,
+                //       selectedToken,
+                //     });
+                //     finalReceivedAmount = res?.amount;
+                //   }
+                // }
               }
               break;
             }
@@ -705,7 +758,10 @@ export function useSend(withdrawToType: WithdrawToType) {
                 payAmountInNative: value.core.pay.amountInNative,
                 token: {
                   ...selectedToken,
-                  address: selectedToken.tokenId ?? selectedToken.address,
+                  address:
+                    selectedToken.tokenId ??
+                    selectedToken.hypercoreAddress ??
+                    '',
                 },
               });
               await watchBalance(balance, true);
@@ -793,7 +849,12 @@ export function useSend(withdrawToType: WithdrawToType) {
     },
     [
       address,
-      wallet,
+      wallet?.solanaAddress,
+      wallet?.ethereumAddress,
+      wallet?.walletAPI,
+      wallet?.ethereumMainAddress,
+      wallet?.isMainUnifiedMode,
+      wallet?.forward1EthereumAddress,
       selectedToken,
       form,
       setWithdrawValue,
@@ -804,15 +865,13 @@ export function useSend(withdrawToType: WithdrawToType) {
       setTimeout2,
       setWithdrawStatus,
       handleBridge,
-      getBalance,
-      watchBalance,
-      buildQuoteAndSend,
       evmBridgeTargets,
       networkDisplayNames,
       t,
       accountIndex,
       handleGas,
-      handleArbitrumGas,
+      getBalance,
+      watchBalance,
       setBankWithdrawStatus,
       setWithdrawId,
       updateCWI,
@@ -887,7 +946,7 @@ export function useSend(withdrawToType: WithdrawToType) {
           tokenList.find((token) => isPerpsUSDC(token.address)) ?? tokenList[3],
         );
       } else {
-        // 避免选到的token和选中的链不一致
+        // Avoid selecting a token that doesn't match the selected chain
         // setSelectedToken(tokenList[0]);
       }
     } else if (tokenList.length > 0 && selectedToken) {

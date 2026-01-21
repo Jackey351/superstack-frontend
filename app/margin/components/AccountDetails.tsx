@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn, formatUSDValue } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { Account } from '@/api/crossMargin';
 import { getMarginStatus, MarginStatus } from '../utils';
@@ -6,6 +6,8 @@ import { useCrossMargin } from '@/context/crossMargin';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
 import Tooltip from '@/components/Tooltip';
 import { MarginStatusIcon } from '@/components/Footer/CrossMarginStatus';
+import { useQueryAssetsByIds } from '../hooks/useQueryAssetsByIds';
+import { useActiveWallet } from '@/context/wallet';
 
 const MarginBadge = ({ status }: { status: MarginStatus }) => {
   const t = useTranslations();
@@ -99,13 +101,42 @@ export const AccountDetails = ({
   isLoading: boolean;
 }) => {
   const { borrowQuote } = useCrossMargin();
+  const { wallet } = useActiveWallet();
   const t = useTranslations();
+
+  const { data: assetsData, isLoading: isLoadingAssets } = useQueryAssetsByIds({
+    accountId: wallet?.ethereumAddress,
+  });
+
+  const totalCollateralValue = formatUSDValue(
+    assetsData?.assets?.[0]?.collaterals?.reduce(
+      (sum, collateral) => sum + (collateral.value ?? 0),
+      0,
+    ) ?? 0,
+  );
   const availableToBorrow = formatUsdc(borrowQuote?.max_borrowable_amount);
   const outstandingBorrow = formatUsdc(account?.outstanding_borrow);
   const marginLevel = formatNumber(account?.margin_level);
-  const interestPaid = formatUsdc(account?.interest_paid, 6);
+
+  const isLoadingCollateral = isLoading || isLoadingAssets;
 
   const statItems = [
+    {
+      label: t('Total Collateral Value'),
+      renderValue: () =>
+        isLoadingCollateral ? (
+          <DefaultSkeleton className="h-6" />
+        ) : (
+          <div
+            className={cn(
+              'text-xl',
+              totalCollateralValue === '0.00 USDC' && 'text-slate-500',
+            )}
+          >
+            {totalCollateralValue}
+          </div>
+        ),
+    },
     {
       label: t('Available to Borrow'),
       renderValue: () =>
@@ -154,22 +185,6 @@ export const AccountDetails = ({
               {marginLevel}
             </div>
             <MarginBadge status={getMarginStatus(account?.margin_level)} />
-          </div>
-        ),
-    },
-    {
-      label: t('Interest Paid'),
-      renderValue: () =>
-        isLoading ? (
-          <DefaultSkeleton className="h-6" />
-        ) : (
-          <div
-            className={cn(
-              'text-xl',
-              Number(account?.interest_paid ?? 0) === 0 && 'text-slate-500',
-            )}
-          >
-            {interestPaid}
           </div>
         ),
     },

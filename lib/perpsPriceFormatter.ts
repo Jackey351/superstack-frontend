@@ -146,12 +146,12 @@ export function checkPerpsPriceIsValid(
 
   const maxDecimals = getMaxPriceDecimals(szDecimals, isPerps);
 
-  // 检查小数位数是否超过限制
+  // Check if decimal places exceed limit
   if (price.decimalPlaces()! > maxDecimals) {
     return false;
   }
 
-  // 检查有效数字位数是否超过限制
+  // Check if significant figures exceed limit
   const significantFigures = price.precision(true);
   if (significantFigures > PERPS_DEFAULT_MAX_SIGNIFICANT_FIGURES) {
     return false;
@@ -196,7 +196,7 @@ export function checkPerpsSizeIsValid(
     return true;
   }
 
-  // 检查小数位数是否超过限制
+  // Check if decimal places exceed limit
   if (size.decimalPlaces()! > szDecimals) {
     return false;
   }
@@ -236,7 +236,7 @@ export function checkLighterPerpsPriceIsValid(
     return true;
   }
 
-  // 检查小数位数是否超过限制
+  // Check if decimal places exceed limit
   if (price.decimalPlaces()! > priceDecimals) {
     return false;
   }
@@ -276,7 +276,7 @@ export function checkLighterPerpsSizeIsValid(
     return true;
   }
 
-  // 检查小数位数是否超过限制
+  // Check if decimal places exceed limit
   if (size.decimalPlaces()! > sizeDecimals) {
     return false;
   }

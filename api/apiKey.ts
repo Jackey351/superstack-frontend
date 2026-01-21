@@ -12,7 +12,7 @@ export interface ApiKeyCreateResponse {
 }
 
 /**
- * 列表查询时，每条 Key 的信息
+ * When performing a list query, the information for each key is displayed.
  */
 export interface ApiKeyListItem {
   id: string;

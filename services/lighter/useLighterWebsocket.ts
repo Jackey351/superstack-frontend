@@ -1,6 +1,6 @@
 /**
  * Lighter WebSocket Store
- * 管理 WebSocket 连接状态和订阅
+ * Manages WebSocket connection state and subscriptions
  */
 
 import { create } from 'zustand';
@@ -111,7 +111,7 @@ interface WebSocketStoreState {
 }
 
 /**
- * Lighter WebSocket Store - 使用 Zustand 创建
+ * Lighter WebSocket Store - Created using Zustand
  */
 export const useLighterWebsocket = create<WebSocketStoreState>((set, get) => ({
   marketId: null,
@@ -647,7 +647,7 @@ export const useLighterWebsocket = create<WebSocketStoreState>((set, get) => ({
       const state = useLighter.getState();
       const accountIndex = state.accountIndex;
 
-      // 删除当前账户数据
+      // Delete current account data
       useLighter.setState((draft) => {
         if (accountIndex && draft.accounts[accountIndex]) {
           delete draft.accounts[accountIndex];
@@ -660,7 +660,7 @@ export const useLighterWebsocket = create<WebSocketStoreState>((set, get) => ({
 }));
 
 /**
- * Lighter 频道命令构建器
+ * Lighter Channel Command Builder
  */
 export const LighterChannelCommands = {
   SUBSCRIBE_ACCOUNT_ASSETS: (

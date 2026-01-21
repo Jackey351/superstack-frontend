@@ -2,7 +2,6 @@ import React, { FC, useMemo, useState } from 'react';
 import SolIcon from '@/components/SolIcon';
 // import HyperliquidIcon from '@/components/HyperliquidIcon';
 import copy from 'copy-to-clipboard';
-import { Network } from 'superstack-wallet-sdk';
 import { useActiveWallet } from '@/context/wallet';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -26,17 +25,9 @@ import { getForwardAddress } from '@/services/lighter';
 
 const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
   const t = useTranslations();
-  const { wallet, walletInfo } = useActiveWallet();
+  const { wallet } = useActiveWallet();
   const [networkV2] = useNetworkV2();
-  const evmForward1Address = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Ethereum && item.wallet_set === 'Forward-1',
-  );
   const [copied, setCopied] = useState<boolean>(false);
-  const forward1SolanaAddress = walletInfo?.wallets.find(
-    (item) =>
-      item.network === Network.Solana && item.wallet_set === 'Forward-1',
-  );
   const [selectedChain] = useSelectedChain();
   const [, setDepositStep] = useDepositStep();
   const [targetChain] = useTargetChain();
@@ -62,7 +53,7 @@ const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
             ? solanaForwardAddress
             : targetChain === ChainType.HYPERCORE ||
                 targetChain === ChainType.HYPERCORE_SPOT
-              ? forward1SolanaAddress?.address
+              ? wallet?.forward1SolanaAddress
               : wallet?.solanaAddress,
         icon: <SolIcon className="size-4" />,
       };
@@ -72,7 +63,7 @@ const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
         address:
           networkV2 === NetworkV2.Lighter
             ? evmForwardAddress
-            : evmForward1Address?.address,
+            : wallet?.forward1EthereumAddress,
         icon: getChainIcon(selectedChain as ChainType, networkV2),
       };
     }
@@ -81,11 +72,15 @@ const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
     networkV2,
     targetChain,
     solanaForwardAddress,
-    forward1SolanaAddress?.address,
     wallet?.solanaAddress,
+    wallet?.forward1EthereumAddress,
+    wallet?.forward1SolanaAddress,
     evmForwardAddress,
-    evmForward1Address?.address,
   ]);
+
+  if (selectedChain !== ChainType.ARBITRUM) {
+    return;
+  }
 
   return (
     <div className={cn('flex w-full flex-col gap-2', className)}>

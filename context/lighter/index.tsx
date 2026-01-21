@@ -23,21 +23,21 @@ export const LighterProvider: FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const run = async () => {
       if (!IS_PROD_UAT_ENV) {
-        // 初始化订单簿详情数据
+        // Initialize order book details data
         initializeLighterData();
 
         if (wallet?.ethereumAddress) {
           const l1_address = wallet?.ethereumAddress;
-          // 初始化forward address
+          // Initialize forward address
           interval = await initializeLighterForwardAddress({
             from_addr: l1_address,
             amount: '0',
           });
-          // 初始化account info
+          // Initialize account info
           initializeAccountInfo(l1_address);
         }
 
-        // 初始化 WebSocket 连接
+        // Initialize WebSocket connection
         useLighterWebsocket.getState().actions.init(
           `${isHyperliquidTestnet() ? 'wss://testnet.zklighter.elliot.ai' : 'wss://mainnet.zklighter.elliot.ai'}/stream`,
           () => {},

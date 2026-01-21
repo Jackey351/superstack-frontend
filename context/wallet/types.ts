@@ -25,6 +25,8 @@ export interface ActiveWalletInfo {
   solanaAddress: string;
   forwardSolanaAddress: string | null;
   forwardEthereumAddress: string | null;
+  forward1SolanaAddress: string | null;
+  forward1EthereumAddress: string | null;
   ethereumAddress: `0x${string}`;
   ethereumMainAddress: `0x${string}`;
   isSuperstackRootEthereumAddress: boolean;

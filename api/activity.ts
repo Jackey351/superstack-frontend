@@ -414,7 +414,7 @@ export async function fetchLighterActivities({
     deposits: deposits || [],
     withdraws: withdraws || [],
     transfers: transfers || [],
-    margin_changes: [], // 需要在 sendTx 时单独记录
+    margin_changes: [], // This needs to be recorded separately when sending the transaction.
   };
 }
 

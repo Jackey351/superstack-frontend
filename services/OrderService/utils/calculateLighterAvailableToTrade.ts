@@ -1,20 +1,20 @@
 /**
- * 计算某个 token 的可用交易余额 (Available to Trade)
+ * Calculate available trading balance for a token (Available to Trade)
  *
- * 这个函数用于计算在考虑所有持仓和订单后，某个特定市场的可用交易余额。
- * 可用余额 = 总账户价值 - 全仓初始保证金需求 - 所有市场的订单保证金
+ * This function calculates the available trading balance for a specific market after considering all positions and orders.
+ * Available balance = Total account value - Cross initial margin requirement - All markets' order margin
  *
- * 参数说明：
- * - markets: 市场信息对象
- * - prices: 价格对象（mark prices）
- * - positions: 持仓信息对象
- * - orders: 订单信息对象
- * - totalAccountValue: 总账户价值 = 全仓保证金 + 全仓未实现盈亏
- *   - 全仓保证金 = 总保证金 - 逐仓保证金
- *   - 全仓未实现盈亏 = 所有全仓持仓的未实现盈亏总和
- * - crossInitialMarginReq: 全仓初始保证金需求 = 所有全仓持仓的初始保证金需求总和
- * - targetMarketId: 目标市场ID（当前市场ID）
- * - isOrderShort: 订单方向是否为做空
+ * Parameters:
+ * - markets: Market info object
+ * - prices: Price object (mark prices)
+ * - positions: Position info object
+ * - orders: Order info object
+ * - totalAccountValue: Total account value = Cross margin + Cross unrealized PnL
+ *   - Cross margin = Total margin - Isolated margin
+ *   - Cross unrealized PnL = Sum of unrealized PnL of all cross positions
+ * - crossInitialMarginReq: Cross initial margin requirement = Sum of initial margin requirements of all cross positions
+ * - targetMarketId: Target market ID (current market ID)
+ * - isOrderShort: Whether the order direction is short
  */
 
 import {
@@ -27,37 +27,37 @@ import { OrderType } from '../types';
 import BigNumber from 'bignumber.js';
 
 /**
- * 计算订单保证金的返回值
+ * Return value for order margin calculation
  */
 interface OrderMarginResult {
-  sameSideOrderMargin: number; // 同向订单保证金（与持仓方向相同）
-  oppositeSideOrderMargin: number; // 反向订单保证金（与持仓方向相反）
+  sameSideOrderMargin: number; // Same-side order margin (same direction as position)
+  oppositeSideOrderMargin: number; // Opposite-side order margin (opposite direction to position)
 }
 
 /**
- * 将保证金分数转换为小数
- * 例如：500 -> 0.05 (因为 500/10000 = 0.05)
+ * Convert margin fraction to decimal
+ * Example: 500 -> 0.05 (because 500/10000 = 0.05)
  *
- * @param marginFraction 保证金分数（例如 500 表示 5%）
- * @returns 保证金比例（小数形式，例如 0.05）
+ * @param marginFraction Margin fraction (e.g., 500 represents 5%)
+ * @returns Margin ratio (decimal form, e.g., 0.05)
  */
 export function convertMarginFractionToDecimal(marginFraction: number): number {
   return marginFraction / 10000;
 }
 
 /**
- * 保证金模式常量
+ * Margin mode constants
  */
 const MARGIN_MODE = {
-  CROSS: 0, // 全仓模式
-  ISOLATED: 1, // 逐仓模式
+  CROSS: 0, // Cross margin mode
+  ISOLATED: 1, // Isolated margin mode
 } as const;
 
 /**
- * 过滤有效订单（非 reduce_only 且类型为 Limit/StopLossLimit/TakeProfitLimit）
+ * Filter valid orders (non reduce_only and type is Limit/StopLossLimit/TakeProfitLimit)
  *
- * @param order 订单
- * @returns 是否为有效订单
+ * @param order Order
+ * @returns Whether it's a valid order
  */
 function isValidOrderForMarginCalculation(order: LighterOrder): boolean {
   return (
@@ -70,11 +70,11 @@ function isValidOrderForMarginCalculation(order: LighterOrder): boolean {
 }
 
 /**
- * 计算未实现盈亏（Unrealized PnL）
+ * Calculate Unrealized PnL
  *
- * @param position 持仓信息
- * @param currentPrice 当前价格
- * @returns 未实现盈亏
+ * @param position Position info
+ * @param currentPrice Current price
+ * @returns Unrealized PnL
  */
 export function calculateLighterUnrealizedPnl(
   position: LighterPosition,
@@ -93,11 +93,11 @@ export function calculateLighterUnrealizedPnl(
 }
 
 /**
- * 根据条件分组数组
+ * Partition array by condition
  *
- * @param array 要分组的数组
- * @param predicate 分组条件函数
- * @returns 返回 [满足条件的数组, 不满足条件的数组]
+ * @param array Array to partition
+ * @param predicate Partition condition function
+ * @returns Returns [items satisfying condition, items not satisfying condition]
  */
 function partition<T>(array: T[], predicate: (item: T) => boolean): [T[], T[]] {
   const trueItems: T[] = [];
@@ -115,11 +115,11 @@ function partition<T>(array: T[], predicate: (item: T) => boolean): [T[], T[]] {
 }
 
 /**
- * 计算同向和反向订单价值
+ * Calculate same-side and opposite-side order values
  *
- * @param orders 订单列表
- * @param isShortPosition 持仓是否为做空（true 表示做空）
- * @returns 同向和反向订单价值
+ * @param orders Order list
+ * @param isShortPosition Whether position is short (true means short)
+ * @returns Same-side and opposite-side order values
  */
 function calculateOrderValues(
   orders: LighterOrder[],
@@ -128,28 +128,28 @@ function calculateOrderValues(
   sameSideOrderValue: number;
   oppositeSideOrderValue: number;
 } {
-  // 过滤有效订单
+  // Filter valid orders
   const validOrders = orders.filter(isValidOrderForMarginCalculation);
 
-  // 根据 is_ask 分组：asks（卖单）和 bids（买单）
+  // Group by is_ask: asks (sell orders) and bids (buy orders)
   const [asks, bids] = partition(validOrders, (order) => order.is_ask);
 
-  // 计算卖单总价值（asks）
+  // Calculate total ask value (sell orders)
   const askValue = asks.reduce(
     (sum, order) =>
       sum + Number(order.remaining_base_amount) * Number(order.price),
     0,
   );
 
-  // 计算买单总价值（bids）
+  // Calculate total bid value (buy orders)
   const bidValue = bids.reduce(
     (sum, order) =>
       sum + Number(order.remaining_base_amount) * Number(order.price),
     0,
   );
 
-  // 如果持仓是做空，则卖单是同向，买单是反向
-  // 如果持仓是做多，则买单是同向，卖单是反向
+  // If position is short, asks are same-side and bids are opposite-side
+  // If position is long, bids are same-side and asks are opposite-side
   return {
     sameSideOrderValue: isShortPosition ? askValue : bidValue,
     oppositeSideOrderValue: isShortPosition ? bidValue : askValue,
@@ -157,13 +157,13 @@ function calculateOrderValues(
 }
 
 /**
- * 计算订单保证金（Yve 函数）
+ * Calculate order margin (Yve function)
  *
- * @param marginFraction 保证金比例（小数形式）
- * @param price 当前价格
- * @param orders 订单列表
- * @param position 持仓信息
- * @returns 同向和反向订单保证金
+ * @param marginFraction Margin ratio (decimal form)
+ * @param price Current price
+ * @param orders Order list
+ * @param position Position info
+ * @returns Same-side and opposite-side order margin
  */
 function calculateOrderMargin(
   marginFraction: number,
@@ -171,19 +171,19 @@ function calculateOrderMargin(
   orders: LighterOrder[],
   position: LighterPosition | undefined,
 ): OrderMarginResult {
-  // 计算同向和反向订单价值
+  // Calculate same-side and opposite-side order values
   const { sameSideOrderValue, oppositeSideOrderValue } = calculateOrderValues(
     orders,
-    position?.sign === -1, // -1 表示做空
+    position?.sign === -1, // -1 means short
   );
 
-  // 计算同向订单保证金
+  // Calculate same-side order margin
   const sameSideOrderMargin = sameSideOrderValue * marginFraction;
 
-  // 计算反向订单保证金
+  // Calculate opposite-side order margin
   let oppositeSideOrderMargin = oppositeSideOrderValue * marginFraction;
 
-  // 如果没有持仓，直接返回
+  // If no position, return directly
   if (!position?.position) {
     return {
       sameSideOrderMargin,
@@ -191,19 +191,19 @@ function calculateOrderMargin(
     };
   }
 
-  // 计算持仓价值
+  // Calculate position value
   const positionSize =
     typeof position.position === 'string'
       ? Number(position.position)
       : position.position;
   const positionValue = positionSize * Number(price);
 
-  // 根据保证金模式调整反向订单保证金
+  // Adjust opposite-side order margin based on margin mode
   if (position.margin_mode === MARGIN_MODE.CROSS) {
-    // 全仓模式：反向订单保证金减去 2 倍持仓价值 * 保证金比例
+    // Cross mode: subtract 2x position value * margin ratio from opposite-side order margin
     oppositeSideOrderMargin -= 2 * positionValue * marginFraction;
   } else {
-    // 逐仓模式：反向订单保证金减去持仓价值 * 保证金比例 + 已分配保证金 + 未实现盈亏
+    // Isolated mode: subtract position value * margin ratio + allocated margin + unrealized PnL
     const allocatedMargin =
       typeof position.allocated_margin === 'string'
         ? Number(position.allocated_margin)
@@ -223,12 +223,12 @@ function calculateOrderMargin(
 }
 
 /**
- * 格式化或舍入函数（对应 Or 函数）
- * 使用 BigNumber 进行舍入，默认保留 2 位小数，向下舍入
+ * Format or round function (corresponding to Or function)
+ * Uses BigNumber for rounding, defaults to 2 decimal places, rounds down
  *
- * @param value 需要格式化的值
- * @param decimalPlaces 保留的小数位数，默认为 2
- * @returns 格式化后的值
+ * @param value Value to format
+ * @param decimalPlaces Number of decimal places to keep, defaults to 2
+ * @returns Formatted value
  */
 function formatValue(value: number, decimalPlaces: number = 2): number {
   return BigNumber(value)
@@ -237,13 +237,13 @@ function formatValue(value: number, decimalPlaces: number = 2): number {
 }
 
 /**
- * 计算初始保证金需求
- * 用于计算某个持仓的初始保证金需求
+ * Calculate initial margin requirement
+ * Used to calculate initial margin requirement for a position
  *
- * @param positionSize 持仓大小
- * @param price 当前价格
- * @param initialMarginFraction 初始保证金分数
- * @returns 初始保证金需求
+ * @param positionSize Position size
+ * @param price Current price
+ * @param initialMarginFraction Initial margin fraction
+ * @returns Initial margin requirement
  */
 export function calculateLighterInitialMarginReq(
   positionSize: number,
@@ -255,12 +255,12 @@ export function calculateLighterInitialMarginReq(
 }
 
 /**
- * 计算全仓初始保证金需求
- * 计算所有全仓持仓的初始保证金需求总和
+ * Calculate cross initial margin requirement
+ * Calculate sum of initial margin requirements for all cross positions
  *
- * @param crossPositions 全仓持仓信息对象（margin_mode === CROSS）
- * @param markPrices 价格对象，键为市场ID，值为 mark price
- * @returns 全仓初始保证金需求总和
+ * @param crossPositions Cross position info object (margin_mode === CROSS)
+ * @param markPrices Price object, key is market ID, value is mark price
+ * @returns Sum of cross initial margin requirements
  */
 export function calculateLighterCrossInitialMarginReq(
   crossPositions: Record<string, LighterPosition>,
@@ -323,12 +323,12 @@ export function calculateLighterCrossMaintenanceMarginReq(
 }
 
 /**
- * 计算全仓未实现盈亏
- * 计算所有全仓持仓的未实现盈亏总和
+ * Calculate cross unrealized PnL
+ * Calculate sum of unrealized PnL for all cross positions
  *
- * @param crossPositions 全仓持仓信息对象（margin_mode === CROSS）
- * @param markPrices 价格对象，键为市场ID，值为 mark price
- * @returns 全仓未实现盈亏总和
+ * @param crossPositions Cross position info object (margin_mode === CROSS)
+ * @param markPrices Price object, key is market ID, value is mark price
+ * @returns Sum of cross unrealized PnL
  */
 export function calculateLighterCrossUnrealizedPnl(
   crossPositions: Record<string, LighterPosition>,
@@ -345,11 +345,11 @@ export function calculateLighterCrossUnrealizedPnl(
 }
 
 /**
- * 计算逐仓保证金总和
- * 计算所有逐仓持仓的已分配保证金总和
+ * Calculate isolated collateral sum
+ * Calculate sum of allocated margin for all isolated positions
  *
- * @param isolatedPositions 逐仓持仓信息对象（margin_mode !== CROSS）
- * @returns 逐仓保证金总和
+ * @param isolatedPositions Isolated position info object (margin_mode !== CROSS)
+ * @returns Sum of isolated collateral
  */
 export function calculateLighterIsolatedCollateral(
   isolatedPositions: Record<string, LighterPosition>,
@@ -364,14 +364,14 @@ export function calculateLighterIsolatedCollateral(
 }
 
 /**
- * 计算总账户价值
- * 总账户价值 = 全仓保证金 + 全仓未实现盈亏
- * 全仓保证金 = 总保证金 - 逐仓保证金
+ * Calculate total account value
+ * Total account value = Cross margin + Cross unrealized PnL
+ * Cross margin = Total margin - Isolated margin
  *
- * @param totalCollateral 总保证金（portfolioStats?.collateral）
- * @param isolatedCollateral 逐仓保证金总和
- * @param crossUnrealizedPnl 全仓未实现盈亏总和
- * @returns 总账户价值，如果任何输入为 null 则返回 null
+ * @param totalCollateral Total collateral (portfolioStats?.collateral)
+ * @param isolatedCollateral Sum of isolated collateral
+ * @param crossUnrealizedPnl Sum of cross unrealized PnL
+ * @returns Total account value, returns null if any input is null
  */
 export function calculateLighterTotalAccountValue(
   totalCollateral: string | null,
@@ -387,18 +387,18 @@ export function calculateLighterTotalAccountValue(
 }
 
 /**
- * 选择用于订单保证金计算的 mark prices（对应 K5 函数）
+ * Select mark prices for order margin calculation (corresponding to K5 function)
  *
- * 返回一个对象，包含所有需要计算订单保证金的市场及其 mark_price：
- * - 有持仓的市场
- * - 有活跃订单的市场
- * - 当前市场（即使没有持仓和订单）
+ * Returns an object containing all markets that need order margin calculation and their mark_price:
+ * - Markets with positions
+ * - Markets with active orders
+ * - Current market (even without positions and orders)
  *
- * @param activeOrders 活跃订单对象，键为市场ID（字符串），值为订单数组
- * @param positions 持仓信息对象，键为市场ID（字符串），值为持仓详情
- * @param currentMarketId 当前市场ID
- * @param perpsMarketsStats 市场统计数据对象，键为市场ID（字符串），值为市场统计信息
- * @returns mark prices 对象，键为市场ID（字符串），值为 mark_price（字符串）
+ * @param activeOrders Active orders object, key is market ID (string), value is order array
+ * @param positions Position info object, key is market ID (string), value is position details
+ * @param currentMarketId Current market ID
+ * @param perpsMarketsStats Market statistics object, key is market ID (string), value is market stats
+ * @returns mark prices object, key is market ID (string), value is mark_price (string)
  */
 export function calculateLighterOrderMarginMarkPrices(
   activeOrders: Record<string, LighterOrder[]>,
@@ -408,7 +408,7 @@ export function calculateLighterOrderMarginMarkPrices(
 ): Record<string, string> {
   const result: Record<string, string> = {};
 
-  // 遍历所有市场统计数据
+  // Iterate through all market statistics
   Object.entries(perpsMarketsStats).forEach(([marketIdStr, marketStats]) => {
     if (!marketStats?.mark_price) {
       return;
@@ -419,7 +419,7 @@ export function calculateLighterOrderMarginMarkPrices(
     const hasActiveOrders = !!(activeOrders[marketIdStr]?.length ?? 0);
     const isCurrentMarket = marketId === currentMarketId;
 
-    // 如果满足任一条件，则包含该市场的 mark_price
+    // If any condition is met, include this market's mark_price
     if (hasPosition || hasActiveOrders || isCurrentMarket) {
       result[marketIdStr] = marketStats.mark_price;
     }
@@ -429,24 +429,24 @@ export function calculateLighterOrderMarginMarkPrices(
 }
 
 /**
- * 计算某个 token 的可用交易余额
+ * Calculate available trading balance for a token
  *
- * @param markets 市场信息对象，键为市场ID，值为市场详情
- * @param prices 价格对象，键为市场ID，值为价格（mark prices）
- * @param positions 持仓信息对象，键为市场ID，值为持仓详情
- * @param orders 订单信息对象，键为市场ID，值为订单数组
- * @param totalAccountValue 总账户价值（全仓保证金 + 全仓未实现盈亏）
- *   - 全仓保证金 = 总保证金 - 逐仓保证金
- *   - 全仓未实现盈亏 = 所有全仓持仓的未实现盈亏总和
- * @param crossInitialMarginReq 全仓初始保证金需求
- *   - 所有全仓持仓的初始保证金需求总和
- * @param targetMarketId 目标市场ID（要计算可用余额的市场，即当前市场ID）
- * @param isOrderShort 订单方向是否为做空
- *   - 如果表单类型是 "closePosition" 且当前市场有持仓，则：
- *     - 持仓 sign === 1（做多）时，关闭是做空，返回 true
- *     - 持仓 sign === -1（做空）时，关闭是做多，返回 false
- *   - 否则返回用户选择的订单方向（Short = true, Long = false）
- * @returns 可用交易余额，如果输入无效则返回 null
+ * @param markets Market info object, key is market ID, value is market details
+ * @param prices Price object, key is market ID, value is price (mark prices)
+ * @param positions Position info object, key is market ID, value is position details
+ * @param orders Order info object, key is market ID, value is order array
+ * @param totalAccountValue Total account value (cross margin + cross unrealized PnL)
+ *   - Cross margin = Total margin - Isolated margin
+ *   - Cross unrealized PnL = Sum of unrealized PnL of all cross positions
+ * @param crossInitialMarginReq Cross initial margin requirement
+ *   - Sum of initial margin requirements of all cross positions
+ * @param targetMarketId Target market ID (market to calculate available balance, i.e., current market ID)
+ * @param isOrderShort Whether order direction is short
+ *   - If form type is "closePosition" and current market has position:
+ *     - When position sign === 1 (long), close is short, returns true
+ *     - When position sign === -1 (short), close is long, returns false
+ *   - Otherwise returns user's chosen order direction (Short = true, Long = false)
+ * @returns Available trading balance, returns null if input is invalid
  */
 export function calculateLighterAvailableToTrade(
   markets: Record<string, OrderBookDetail | undefined>,
@@ -458,7 +458,7 @@ export function calculateLighterAvailableToTrade(
   targetMarketId: number,
   isOrderShort: boolean,
 ): number | null {
-  // 如果总账户价值或全仓初始保证金需求为 null，或者持仓信息不存在，返回 null
+  // If total account value or cross initial margin req is null, or positions don't exist, return null
   if (
     totalAccountValue === null ||
     crossInitialMarginReq === null ||
@@ -467,16 +467,16 @@ export function calculateLighterAvailableToTrade(
     return null;
   }
 
-  // 计算所有市场的订单保证金总和
+  // Calculate sum of order margin for all markets
   const totalOrderMargin = Object.entries(markets).reduce(
     (accumulator, [marketIdStr, marketInfo]) => {
       const marketId = Number(marketIdStr);
       const position = positions[marketId];
-      const isShortPosition = position?.sign === -1; // 持仓方向：-1 表示做空
+      const isShortPosition = position?.sign === -1; // Position direction: -1 means short
       const price = prices[marketId] ?? 0;
 
-      // 获取初始保证金比例（小数形式）
-      // 处理 initial_margin_fraction 可能是字符串或数字的情况
+      // Get initial margin ratio (decimal form)
+      // Handle case where initial_margin_fraction may be string or number
       const marginFractionValue =
         typeof position?.initial_margin_fraction === 'string'
           ? Number(position.initial_margin_fraction) * 100
@@ -486,23 +486,23 @@ export function calculateLighterAvailableToTrade(
       const marginFraction =
         convertMarginFractionToDecimal(marginFractionValue);
 
-      // 获取该市场的订单列表
+      // Get order list for this market
       const marketOrders = orders[marketId] ?? [];
 
-      // 如果没有持仓且没有订单，跳过
+      // If no position and no orders, skip
       if (!position?.position && marketOrders.length === 0) {
         return accumulator;
       }
 
-      // 计算同向和反向订单保证金
+      // Calculate same-side and opposite-side order margin
       const { sameSideOrderMargin, oppositeSideOrderMargin } =
         calculateOrderMargin(marginFraction, price, marketOrders, position);
 
-      // 如果是目标市场，根据订单方向选择对应的保证金
+      // If target market, choose corresponding margin based on order direction
       if (marketId === targetMarketId) {
-        // 如果订单方向与持仓方向相同，使用同向保证金；否则使用反向保证金
-        // isOrderShort: true 表示做空，false 表示做多
-        // isShortPosition: true 表示持仓是做空（sign === -1）
+        // If order direction matches position direction, use same-side margin; otherwise use opposite-side margin
+        // isOrderShort: true means short, false means long
+        // isShortPosition: true means position is short (sign === -1)
         return (
           accumulator +
           (isOrderShort === isShortPosition
@@ -510,7 +510,7 @@ export function calculateLighterAvailableToTrade(
             : oppositeSideOrderMargin)
         );
       } else {
-        // 如果不是目标市场，取两者中的最大值（保守估计）
+        // If not target market, take maximum of both (conservative estimate)
         return (
           accumulator + Math.max(sameSideOrderMargin, oppositeSideOrderMargin)
         );
@@ -519,12 +519,12 @@ export function calculateLighterAvailableToTrade(
     0,
   );
 
-  // 计算可用余额：总账户价值 - 全仓初始保证金需求 - 所有订单保证金
+  // Calculate available balance: total account value - cross initial margin req - all order margin
   const availableBalance = Math.max(
     0,
     totalAccountValue - crossInitialMarginReq - totalOrderMargin,
   );
 
-  // 格式化并返回
+  // Format and return
   return formatValue(availableBalance);
 }

@@ -348,11 +348,11 @@ export const useLoginWallets = (
             }
 
             if (isMobile()) {
-              // 优先移动端 MWA（唤起 app 无 website fallback）
+              // Prefer mobile MWA (invoke app without website fallback)
               const targetWallet = wallets.find(
                 (wallet) =>
                   wallet.adapter.name === SolanaMobileWalletAdapter.name,
-              ); // MWA 的默认 name 是 'Mobile'
+              ); // MWA's default name is 'Mobile'
               if (!targetWallet) {
                 setLoginIng(false);
                 if (isBind) {
@@ -360,7 +360,7 @@ export const useLoginWallets = (
                 }
                 select(null);
                 setIsSelectWallet(true);
-                setWalletModalVisible(true); // 没有就用默认walletmodal
+                setWalletModalVisible(true); // If not available, use default wallet modal
                 return;
               }
               select(targetWallet.adapter.name);

@@ -11,7 +11,7 @@ import HyperliquidIcon from '../../HyperliquidIcon';
 import type { ReactNode } from 'react';
 import {
   getEvmUsdcContractAddress,
-  getEvmUsdeContractAddress,
+  // getEvmUsdeContractAddress,
 } from '../use-deposit/utils';
 import { hyperEVMTokenAddressMap } from '@/components/ActiveWallet/context/tokenPresets';
 import { NetworkV2 } from './store';
@@ -333,13 +333,13 @@ export const FromChainOptions = (
           depositEtaKey: 'ethereum-depositEta',
           minDeposit: 0.05,
         },
-        {
-          id: 'ethereum-usde',
-          symbol: 'USDE',
-          type: 'layerzero',
-          depositEtaString: '3m',
-          address: getEvmUsdeContractAddress(ChainType.ETHEREUM),
-        },
+        // {
+        //   id: 'ethereum-usde',
+        //   symbol: 'USDE',
+        //   type: 'layerzero',
+        //   depositEtaString: '3m',
+        //   address: getEvmUsdeContractAddress(ChainType.ETHEREUM),
+        // },
       ],
     },
     {
@@ -353,13 +353,13 @@ export const FromChainOptions = (
           type: 'hypercore' as const,
           address: getEvmUsdcContractAddress(ChainType.ARBITRUM),
         },
-        {
-          id: 'arbitrum-usde',
-          symbol: 'USDE',
-          type: 'layerzero',
-          depositEtaString: '40s',
-          address: getEvmUsdeContractAddress(ChainType.ARBITRUM),
-        },
+        // {
+        //   id: 'arbitrum-usde',
+        //   symbol: 'USDE',
+        //   type: 'layerzero',
+        //   depositEtaString: '40s',
+        //   address: getEvmUsdeContractAddress(ChainType.ARBITRUM),
+        // },
       ],
     },
     {
@@ -373,13 +373,13 @@ export const FromChainOptions = (
           type: 'hypercore' as const,
           address: getEvmUsdcContractAddress(ChainType.BASE),
         },
-        {
-          id: 'base-usde',
-          symbol: 'USDE',
-          type: 'layerzero',
-          depositEtaString: '20s',
-          address: getEvmUsdeContractAddress(ChainType.BASE),
-        },
+        // {
+        //   id: 'base-usde',
+        //   symbol: 'USDE',
+        //   type: 'layerzero',
+        //   depositEtaString: '20s',
+        //   address: getEvmUsdeContractAddress(ChainType.BASE),
+        // },
       ],
     },
     {

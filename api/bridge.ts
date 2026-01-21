@@ -14,9 +14,11 @@ export function requestBridge(data: {
     user_original_address?: string;
     tx_hash?: string;
   };
+  bridge?: string;
 }) {
   return request.post<{
     transaction_id: string;
+    debridge_order_tx_hash?: string;
     status: 'pending' | 'received' | 'paid' | 'completed';
     message: string;
     paid: string;
@@ -39,6 +41,7 @@ export function fetchBridgeStatus(transactionId: string) {
     payable: string;
     receivable: string;
     received: string;
+    details?: { status: 'pending' | 'processing' | 'confirmed' | 'error' };
   }>(
     `${process.env.NEXT_PUBLIC_BRIDGE_BASE_URL}/read/bridge/${transactionId}`,
     {
@@ -57,5 +60,5 @@ export function fetchBridgeInfo() {
 export function fetchEstimateBridgeTime() {
   return request.get<{
     eta: number;
-  }>(`${process.env.NEXT_PUBLIC_BRIDGE_BASE_URL}/bridge/eta`); // eta: 排队时间
+  }>(`${process.env.NEXT_PUBLIC_BRIDGE_BASE_URL}/bridge/eta`); // eta: Waiting time
 }
