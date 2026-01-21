@@ -8,19 +8,29 @@ import {
 } from 'wagmi';
 import {
   ChainType,
-  DepositStatus,
+  // DepositStatus,
   useActiveWalletAddress,
-  useDepositStatus,
+  // useDepositStatus,
 } from '../store';
 import { AccountToken } from '@/components/ActiveWallet/context/tokenPresets';
-import { ARBITRUM_HYPERCORE_BRIDGE, HYPERLIQUID_USDC_MINT } from '@/constants';
+import {
+  // ARBITRUM_HYPERCORE_BRIDGE,
+  HYPERLIQUID_USDC_MINT,
+} from '@/constants';
 // import { usePermitEvmUsdc } from './usePermitEvmUsdc';
-import { erc20Abi, formatUnits, Address } from 'viem';
-import { createDlnOrderTx, DlnOrder, getDlnOrderDetail } from '@/api/debridge';
-import { evmWalletService } from '@/services/evm';
+import {
+  erc20Abi,
+  // formatUnits,
+  Address,
+} from 'viem';
+import {
+  createDlnOrderTx,
+  // DlnOrder, getDlnOrderDetail
+} from '@/api/debridge';
+// import { evmWalletService } from '@/services/evm';
 import { VersionedTransaction } from '@solana/web3.js';
-import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
-import { useActiveWallet } from '@/context/wallet';
+// import { collectHyperliquidBalance } from '@/services/OrderService/hooks/bridge/collectHyperliquidBalance';
+// import { useActiveWallet } from '@/context/wallet';
 
 const chainTypeToChainId = {
   [ChainType.SOLANA]: 7565164,
@@ -45,9 +55,9 @@ export default function useDepositWithDebridge() {
   const { switchChainAsync } = useSwitchChain();
   const [activeWalletAddress] = useActiveWalletAddress();
   const { connection } = useConnection();
-  const { wallet } = useActiveWallet();
+  // const { wallet } = useActiveWallet();
   // const { permitEvmUsdc } = usePermitEvmUsdc();
-  const [, setDepositStatus] = useDepositStatus();
+  // const [, setDepositStatus] = useDepositStatus();
 
   const buildQuoteAndSend = async ({
     toAddress,
@@ -86,20 +96,20 @@ export default function useDepositWithDebridge() {
       if (!receipt) {
         throw new Error('Transaction failed');
       }
-
-      const amount = formatUnits(BigInt(amountInNativeDecimals), 6);
-      await evmWalletService.transfer(
-        wallet?.ethereumAddress ?? '',
-        ARBITRUM_HYPERCORE_BRIDGE,
-        amount,
-        HYPERLIQUID_USDC_MINT,
-        'USDC',
-      );
-      setDepositStatus({
-        status: DepositStatus.COMPLETED,
-        token: selectedToken?.symbol ?? '',
-        amount,
-      });
+      return txHash;
+      // const amount = formatUnits(BigInt(amountInNativeDecimals), 6);
+      // await evmWalletService.transfer(
+      //   wallet?.ethereumAddress ?? '',
+      //   ARBITRUM_HYPERCORE_BRIDGE,
+      //   amount,
+      //   HYPERLIQUID_USDC_MINT,
+      //   'USDC',
+      // );
+      // setDepositStatus({
+      //   status: DepositStatus.COMPLETED,
+      //   token: selectedToken?.symbol ?? '',
+      //   amount,
+      // });
     } else {
       if (
         sourceChain !== ChainType.SOLANA &&
@@ -128,7 +138,7 @@ export default function useDepositWithDebridge() {
       // params.set('enableEstimate', 'false');
 
       const payload = await createDlnOrderTx(params);
-      let pollingStatus;
+      // let pollingStatus;
       const orderId: string | undefined = payload?.orderId;
 
       if (!orderId) {
@@ -152,12 +162,15 @@ export default function useDepositWithDebridge() {
         const signedTransaction = await signTransaction?.(transaction);
 
         setBridgingStatus?.();
-        await connection.sendRawTransaction(signedTransaction!.serialize(), {
-          maxRetries: 3,
-          skipPreflight: false,
-        });
-
-        pollingStatus = await startPollingStatus(orderId);
+        const signature = await connection.sendRawTransaction(
+          signedTransaction!.serialize(),
+          {
+            maxRetries: 3,
+            skipPreflight: false,
+          },
+        );
+        return signature;
+        // pollingStatus = await startPollingStatus(orderId);
       } else {
         const spenderAddress = payload.tx.to;
         if (!spenderAddress) {
@@ -222,79 +235,79 @@ export default function useDepositWithDebridge() {
           if (!receipt) {
             throw new Error('Transaction failed');
           }
-
-          pollingStatus = await startPollingStatus(orderId);
+          return txHash;
+          // pollingStatus = await startPollingStatus(orderId);
         }
       }
 
-      if (pollingStatus?.ok) {
-        const amount = pollingStatus.data.orderStruct.takeOffer.amount;
-        if (Number(amount) < 5000000) {
-          throw new Error(
-            `Received ${amount} USDC on Arbitrum, below HyperLiquid’s 5 USDC minimum deposit requirement`,
-          );
-        }
-        const formattedAmount = formatUnits(BigInt(amount), 6);
-        await evmWalletService.transfer(
-          wallet?.ethereumAddress ?? '',
-          ARBITRUM_HYPERCORE_BRIDGE,
-          formattedAmount,
-          HYPERLIQUID_USDC_MINT,
-          'USDC',
-        );
+      // if (pollingStatus?.ok) {
+      //   const amount = pollingStatus.data.orderStruct.takeOffer.amount;
+      //   if (Number(amount) < 5000000) {
+      //     throw new Error(
+      //       `Received ${amount} USDC on Arbitrum, below HyperLiquid’s 5 USDC minimum deposit requirement`,
+      //     );
+      //   }
+      //   const formattedAmount = formatUnits(BigInt(amount), 6);
+      //   await evmWalletService.transfer(
+      //     wallet?.ethereumAddress ?? '',
+      //     ARBITRUM_HYPERCORE_BRIDGE,
+      //     formattedAmount,
+      //     HYPERLIQUID_USDC_MINT,
+      //     'USDC',
+      //   );
 
-        if (targetChain === ChainType.HYPERCORE_SPOT) {
-          await collectHyperliquidBalance({
-            walletAddress: wallet?.ethereumAddress ?? '',
-            direction: 'toSpot',
-            amount: formattedAmount,
-          });
-        }
+      //   if (targetChain === ChainType.HYPERCORE_SPOT) {
+      //     await collectHyperliquidBalance({
+      //       walletAddress: wallet?.ethereumAddress ?? '',
+      //       direction: 'toSpot',
+      //       amount: formattedAmount,
+      //     });
+      //   }
 
-        setDepositStatus({
-          status: DepositStatus.COMPLETED,
-          token: selectedToken?.symbol ?? '',
-          amount: formattedAmount,
-        });
-      }
+      //   setDepositStatus({
+      //     status: DepositStatus.COMPLETED,
+      //     token: selectedToken?.symbol ?? '',
+      //     amount: formattedAmount,
+      //   });
+      // }
     }
   };
 
-  const startPollingStatus = (orderId: string) => {
-    return new Promise<{ ok: boolean; data: DlnOrder }>((resolve) => {
-      const poll = async () => {
-        try {
-          const res = await getDlnOrderDetail(orderId);
+  // const startPollingStatus = (orderId: string) => {
+  //   return new Promise<{ ok: boolean; data: DlnOrder }>((resolve) => {
+  //     const poll = async () => {
+  //       try {
+  //         const res = await getDlnOrderDetail(orderId);
 
-          console.log('DLN order status poll', res);
-          const status = res.status;
-          if (
-            status === 'Fulfilled' ||
-            status === 'ClaimedUnlock' ||
-            status === 'SentUnlock'
-          ) {
-            clearInterval(timer);
-            resolve({ ok: true, data: res });
-          }
+  //         console.log('DLN order status poll', res);
+  //         const status = res.status;
+  //         if (
+  //           status === 'Fulfilled' ||
+  //           status === 'ClaimedUnlock' ||
+  //           status === 'SentUnlock'
+  //         ) {
+  //           clearInterval(timer);
+  //           resolve({ ok: true, data: res });
+  //         }
 
-          if (
-            status === 'OrderCancelled' ||
-            status === 'SentOrderCancel' ||
-            status === 'None'
-          ) {
-            clearInterval(timer);
-            resolve({ ok: false, data: res });
-          }
-        } catch (e) {
-          console.error('poll error', e);
-        }
-      };
+  //         if (
+  //           status === 'OrderCancelled' ||
+  //           status === 'SentOrderCancel' ||
+  //           status === 'None'
+  //         ) {
+  //           clearInterval(timer);
+  //           resolve({ ok: false, data: res });
+  //         }
+  //       } catch (e) {
+  //         console.error('poll error', e);
+  //       }
+  //     };
 
-      // immediate first check
-      poll();
-      const timer = setInterval(poll, 2000);
-    });
-  };
+  //     // immediate first check
+  //     poll();
+  //     const timer = setInterval(poll, 2000);
+  //   });
+  // };
 
   return { buildQuoteAndSend };
 }

@@ -30,7 +30,7 @@ export function useSubscribeToLineChange() {
   const isProcessingRef = useRef(false);
   const pendingEventsRef = useRef<Array<CustomEvent<TVShowLineEvent>>>([]);
 
-  // 处理事件队列的函数
+  // Function to process event queue
   const processEventQueue = useCallback(async () => {
     if (isProcessingRef.current) {
       return;
@@ -108,10 +108,10 @@ export function useSubscribeToLineChange() {
     const listener = (event: CustomEvent<TVShowLineEvent>) => {
       eventListRef.current.push(event.detail);
 
-      // 将事件添加到队列中
+      // Add event to queue
       pendingEventsRef.current.push(event);
 
-      // 开始处理队列
+      // Start processing queue
       processEventQueue();
     };
     window.addEventListener(TVShowLineEvent.type, listener as EventListener);

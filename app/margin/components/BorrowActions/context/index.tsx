@@ -15,6 +15,7 @@ import {
   BorrowActionsType,
   BorrowActionsContextType,
   defaultContextValues,
+  COLLATERALS_TOKENS_MAP,
 } from './types';
 import { useButtonStatus } from './useButtonStatus';
 import { useCalculator } from './useCalculator';
@@ -50,15 +51,14 @@ export const BorrowActionsProvider: FC<{
   }, [selectedBorrowTokenId, tokenList]);
   const collateralsTokens = useMemo(() => {
     return tokenList.filter((token) => {
-      if (token.isHyperPerpsUSDC || token.isHyperSpotUSDC) {
+      if (token.isHyperSpotUSDC) {
         return true;
       }
-      if (
-        generalInfo?.supported_collaterals.includes(
-          token.displaySymbol ?? token.symbol,
-        ) &&
-        token.chain === AccountTokenChain.HYPERCORE
-      ) {
+      const supportedCollateral = generalInfo?.supported_collaterals.find(
+        (collateral) =>
+          COLLATERALS_TOKENS_MAP[collateral] === token.displaySymbol,
+      );
+      if (supportedCollateral && token.chain === AccountTokenChain.HYPERCORE) {
         return true;
       }
       return false;
@@ -93,7 +93,7 @@ export const BorrowActionsProvider: FC<{
   });
 
   useEffect(() => {
-    const token = borrowableTokens.find((t) => t.isHyperPerpsUSDC);
+    const token = borrowableTokens.find((t) => t.isHyperSpotUSDC);
     if (token) {
       setSelectedBorrowTokenId((prev) => prev ?? token.id);
     }

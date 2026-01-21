@@ -488,22 +488,6 @@ export async function fetchLiquidityData(perpId: string): Promise<{
   };
 }
 
-interface Price {
-  delta: number;
-  usd_price: number;
-}
-
-interface TokenPrice {
-  price_15m: Price;
-  price_30m: Price;
-  price_4h: Price;
-  price_24h: Price;
-}
-
-export function fetchTokenPrice(perp_id: string) {
-  return request.get<TokenPrice>(`/api/perps/prices/${perp_id}`);
-}
-
 export interface CoinglassLiquidationData {
   y_axis: number[]; // Y-axis price levels
   liquidation_leverage_data: [number, number, number][]; // [X-axis index, Y-axis index, liquidation amount in USD]

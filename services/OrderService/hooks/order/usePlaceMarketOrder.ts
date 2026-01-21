@@ -94,7 +94,8 @@ export function usePlaceMarketOrder({
                 receiveToken,
                 values: form.getValues(),
                 tradeAction,
-                walletAddress: wallet.ethereumAddress!,
+                mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet.isUnifiedMode ?? false,
                 vaultAddress: !wallet.isHyperliquidMainEthereumAddress
                   ? wallet.ethereumAddress
                   : undefined,
@@ -122,8 +123,9 @@ export function usePlaceMarketOrder({
                 values: form.getValues(),
                 tradeAction,
                 slippagePercent: Number(currentPreset.spotSlippage),
-                walletAddress: wallet.ethereumAddress!,
-                vaultAddress: wallet.isHyperliquidSubAccountEthereumAddress
+                mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet.isUnifiedMode ?? false,
+                vaultAddress: !wallet.isHyperliquidMainEthereumAddress
                   ? wallet.ethereumAddress
                   : undefined,
                 t,

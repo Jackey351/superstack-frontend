@@ -102,16 +102,16 @@ export class HyperSwapV3Service {
     const tokenInInfo = await this.getTokenInfo(tokenIn);
     const tokenOutInfo = await this.getTokenInfo(tokenOut);
 
-    // 转换输入金额
+    // Convert input amount
     const amountInWei = viem.parseUnits(amountIn, tokenInInfo.decimals);
     const amountOutMinWei = viem.parseUnits(
       amountOutMinimum,
       tokenOutInfo.decimals,
     );
 
-    const swapDeadline = deadline || Math.floor(Date.now() / 1000) + 60 * 20; // 20分钟
+    const swapDeadline = deadline || Math.floor(Date.now() / 1000) + 60 * 20; // 20 minutes
 
-    // 准备交易请求
+    // Prepare transaction request
     const transactionRequest = await wallet.prepareTransactionRequest({
       to: SWAP_ROUTER_ADDRESS,
       data: viem.encodeFunctionData({
@@ -133,7 +133,7 @@ export class HyperSwapV3Service {
       value: BigInt(amountInWei),
     });
 
-    // 签名交易
+    // Sign transaction
     // const signature = await wallet.signTransaction(transactionRequest);
 
     return {
@@ -143,7 +143,7 @@ export class HyperSwapV3Service {
   }
 
   /**
-   * 计算基于百分比的最小输出数量（简单滑点保护）
+   * Calculate minimum output amount based on percentage (simple slippage protection)
    */
   calculateMinimumAmountOut(
     expectedAmount: string,
@@ -152,11 +152,11 @@ export class HyperSwapV3Service {
     const amount = parseFloat(expectedAmount);
     const slippageAmount = amount * (slippagePercent / 100);
     const minimumAmount = amount - slippageAmount;
-    return minimumAmount.toFixed(6); // 保留6位小数
+    return minimumAmount.toFixed(6); // Keep 6 decimal places
   }
 
   /**
-   * 发送已签名的交易
+   * Send signed transaction
    */
   async sendSignedTransaction(signature: `0x${string}`) {
     if (!this.wallet) {

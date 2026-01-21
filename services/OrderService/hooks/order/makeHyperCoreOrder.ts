@@ -1,4 +1,4 @@
-import { formatPerpsPrice } from '@/lib/perpsPriceFormatter';
+import { formatPerpsPrice, formatPerpsSize } from '@/lib/perpsPriceFormatter';
 import { OrderType, TradeAction, TokenView, TradeIntent } from '../../types';
 import BigNumber from 'bignumber.js';
 import { hyperliquidService } from '@/services/hyperliquid';
@@ -21,7 +21,8 @@ export async function makeHyperCoreOrder({
   tradeAction,
   slippagePercent,
   vaultAddress,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
   t,
   fee,
   userId,
@@ -32,7 +33,8 @@ export async function makeHyperCoreOrder({
   values: z.infer<typeof orderSchema>;
   tradeAction: TradeAction;
   slippagePercent: number;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
   vaultAddress: `0x${string}` | undefined;
   t: IntlFunc;
   fee: {
@@ -87,9 +89,20 @@ export async function makeHyperCoreOrder({
         : values.core.pay.priceInUSD;
     }
 
-    const size = isOpenPosition
+    let size = isOpenPosition
       ? values.core.receive.amountInNative
       : values.core.pay.amountInNative;
+
+    if (
+      isOpenPosition &&
+      orderType === OrderType.MARKET &&
+      BigNumber(size).times(price).isGreaterThan(payToken.balanceInUSD)
+    ) {
+      size = formatPerpsSize(
+        BigNumber(payToken.balanceInUSD).div(price),
+        token.sizeDecimals,
+      );
+    }
 
     if (Number(size) < Number(token.minimumOrderSizeInNative)) {
       throw new PlaceOrderError(
@@ -153,7 +166,8 @@ export async function makeHyperCoreOrder({
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress,
-      walletAddress,
+      mainAddressForSigner,
+      isUnifiedMode,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

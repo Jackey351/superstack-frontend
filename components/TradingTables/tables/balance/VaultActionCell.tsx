@@ -2,7 +2,7 @@ import VaultActionsModal from '@/app/vaults/components/VaultActions';
 import { VaultActionsType } from '@/app/vaults/components/VaultActions/context/types';
 import { Button } from '@/components/ui/button';
 import { VaultOrStakeItem } from '@/context/vault/useAllVaultPositions';
-import { ActiveWalletInfo } from '@/context/wallet';
+import { ActiveWalletInfo } from '@/context/wallet/types';
 import { useTranslations } from 'next-intl';
 
 export const VaultActionCell = ({

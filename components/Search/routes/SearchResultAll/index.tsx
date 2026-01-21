@@ -46,7 +46,6 @@ const SearchResultAll = () => {
   } = useHighlighted({
     spotsData: spotsDataLimited,
     perpsData: perpsDataLimited,
-    poolsData: [],
     vaultsData: [],
     stocksData: [],
     commoditiesData: [],

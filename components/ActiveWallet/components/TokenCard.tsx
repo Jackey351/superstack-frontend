@@ -1,9 +1,9 @@
+import DisplayNumber from '@/components/DisplayNumber';
 import Tooltip from '@/components/Tooltip';
-import { cn } from '@/lib/utils';
+import { cn, formatUSDValue } from '@/lib/utils';
 import { FC, ReactNode } from 'react';
 import { AccountTokenChain } from '../context/useAccountTokenList';
 import TokenIcon from './TokenIcon';
-import DisplayNumber, { formatNumber } from '@/components/DisplayNumber';
 
 interface TokenCardProps {
   chain: AccountTokenChain | string;
@@ -39,15 +39,11 @@ const TokenCard: FC<{
 }) => {
   const showAmount = (
     <span>
-      {formatNumber({
-        output: 'currency',
-        amount:
-          forWithdraw && token.withdrawable
-            ? token.withdrawable
-            : token.amountUSD,
-        decimalsCount: 2,
-        thousandSeparated: true,
-      })}
+      {formatUSDValue(
+        forWithdraw && token.withdrawable
+          ? Number(token.withdrawable)
+          : Number(token.amountUSD),
+      )}
     </span>
   );
 
@@ -73,8 +69,9 @@ const TokenCard: FC<{
                   ? token.withdrawable
                   : (token.displayAmount ?? 0)
               }
+              decimalsCount="all"
               className={cn(
-                'flex w-full items-center gap-1 text-right text-xs',
+                'flex w-full items-center gap-1 text-right text-sm',
                 'justify-start',
               )}
               suffix={` ${token.displaySymbol || token.symbol}`}

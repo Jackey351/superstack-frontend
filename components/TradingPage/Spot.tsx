@@ -10,7 +10,6 @@ import { SpotProvider } from './store/spot';
 // import PositionInfo from './components/TradePanel/components/PositionInfo';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { usePathname } from 'next/navigation';
-// import { SpotTableProvider } from '../TradingTables/context/SpotTradingTablesContext';
 // import SpotTradingTables from '../TradingTables/SpotTradingTables';
 import { TradingViewChartProvider } from '../TradingView/TVChart/context';
 import { SpotDataViewContainer } from './components/DataViewContainer/SpotDataViewContainer';

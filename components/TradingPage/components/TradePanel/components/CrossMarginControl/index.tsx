@@ -2,11 +2,11 @@ import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Switch } from '@/components/ui/switch';
-import { useCrossMargin } from '@/context/crossMargin';
-import { AccountMode } from 'superstack-wallet-sdk';
+// import { useCrossMargin } from '@/context/crossMargin';
+// import { AccountMode } from 'superstack-wallet-sdk';
 
 const CrossMarginControl = () => {
-  const { accountMode } = useCrossMargin();
+  // const { accountMode } = useCrossMargin();
   const {
     isAutoBorrow,
     setIsAutoBorrow,
@@ -16,9 +16,9 @@ const CrossMarginControl = () => {
   } = useOrderService();
   const t = useTranslations();
 
-  if (accountMode !== AccountMode.Unified) {
-    return null;
-  }
+  // if (accountMode !== AccountMode.Unified) {
+  return null;
+  // }
 
   return (
     <div className="flex flex-col gap-2.5">

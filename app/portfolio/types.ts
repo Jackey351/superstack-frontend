@@ -24,7 +24,6 @@ export type PortfolioData = {
   volumeViews?: Record<TimeRange, VolumeView>;
 };
 
-// export type PortfolioTab = 'spot' | 'perps' | 'cash';
 export type PortfolioTab = 'spot' | 'perps' | 'vaults';
 
 export const PerpsStartTimestampMap: Record<PortfolioRange, number> = {

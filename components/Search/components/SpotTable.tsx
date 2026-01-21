@@ -108,9 +108,6 @@ const SpotTable: FC<{
         skeleton: <DefaultSkeleton />,
         cell: (row: SearchSpotData) => {
           return (
-            // <div className="flex justify-end font-mono text-sm">
-            //   {numeral(row.volume24h).format('$0,0.[00]a').toUpperCase()}
-            // </div>
             <div className="flex flex-col items-end gap-1 font-mono text-sm">
               <DisplayNumber
                 prefix="$"
@@ -151,9 +148,6 @@ const SpotTable: FC<{
         skeleton: <DefaultSkeleton />,
         cell: (row: SearchSpotData) => {
           return (
-            // <div className="flex min-w-[90px] justify-end font-mono text-sm">
-            //   {numeral(row.marketCap).format('$0,0.[00]a').toUpperCase()}
-            // </div>
             <div className="flex flex-col items-end gap-1 font-mono text-sm">
               <DisplayNumber
                 prefix="$"
@@ -195,9 +189,6 @@ const SpotTable: FC<{
         skeleton: <DefaultSkeleton />,
         cell: (row: SearchSpotData) => {
           return (
-            // <div className="flex justify-end font-mono text-sm">
-            //   {numeral(row.liquidity).format('$0,0.[00]a').toUpperCase()}
-            // </div>
             <div className="flex flex-col items-end gap-1 font-mono text-sm">
               <DisplayNumber
                 prefix="$"
@@ -240,7 +231,11 @@ const SpotTable: FC<{
           return (
             <div className="flex items-center justify-end gap-2 font-mono text-[13px]">
               {row.tokenMint.slice(0, 4)}...{row.tokenMint.slice(-4)}
-              <CopyIcon value={row.tokenMint} className="text-slate-400" />
+              <CopyIcon
+                value={row.tokenMint}
+                className="text-slate-400"
+                toastMessage={`${row.tokenMint?.slice(0, 6)}...${row.tokenMint?.slice(-4)} copied`}
+              />
             </div>
           );
         },
@@ -258,6 +253,7 @@ const SpotTable: FC<{
                     <CopyIcon
                       value={row.tokenMint}
                       className="text-slate-400"
+                      toastMessage={`${row.tokenMint?.slice(0, 6)}...${row.tokenMint?.slice(-4)} copied`}
                     />
                   </div>
                 }

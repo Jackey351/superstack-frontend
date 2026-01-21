@@ -69,7 +69,9 @@ export const useButtonStatus = ({
         if (
           !repayQuote ||
           !isValidNumber(repayAmount) ||
-          isEmptyNumber(repayAmount)
+          isEmptyNumber(repayAmount) ||
+          BigNumber(repayAmount).isLessThanOrEqualTo(0) ||
+          BigNumber(repayQuote.redeem_amount ?? 0).isLessThanOrEqualTo(0)
         ) {
           disabled = true;
         } else if (

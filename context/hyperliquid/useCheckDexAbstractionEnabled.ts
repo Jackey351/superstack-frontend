@@ -32,7 +32,8 @@ export function useCheckDexAbstractionEnabled() {
           enabled: true,
         },
         {
-          walletAddress: wallet?.ethereumAddress,
+          mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+          isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
         },
       )
       .finally(() => {
@@ -42,5 +43,7 @@ export function useCheckDexAbstractionEnabled() {
     hasBalance,
     hyperliquidUserData?.userState.dexAbstractionEnabled,
     wallet?.ethereumAddress,
+    wallet?.ethereumMainAddress,
+    wallet?.isMainUnifiedMode,
   ]);
 }

@@ -159,16 +159,7 @@ const PerpsTable: FC<{
 
           return (
             <div className="flex flex-col items-end pt-1 font-mono text-sm">
-              <span>
-                {
-                  // formatNumber(row.dayNtlVlm, {
-                  //   output: 'currency',
-                  //   mantissa: 2,
-                  //   average: true,
-                  // })
-                  `$${formatNumber({ amount: row.dayNtlVlm })}`
-                }
-              </span>
+              <span>{`$${formatNumber({ amount: row.dayNtlVlm })}`}</span>
               {isValidNumber(changeRate) && (
                 <FlashingCell
                   value={changeRate}
@@ -248,16 +239,7 @@ const PerpsTable: FC<{
           );
           return (
             <div className="flex flex-col items-end pt-1 font-mono text-sm">
-              <span>
-                {
-                  // formatNumber(row.openInterestUsd, {
-                  //   output: 'currency',
-                  //   mantissa: 2,
-                  //   average: true,
-                  // })
-                  `$${formatNumber({ amount: row.openInterestUsd })}`
-                }
-              </span>
+              <span>{`$${formatNumber({ amount: row.openInterestUsd })}`}</span>
               {isValidNumber(changeRate) && (
                 <FlashingCell
                   value={changeRate}

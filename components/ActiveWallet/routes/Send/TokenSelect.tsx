@@ -13,11 +13,13 @@ import {
   useSelectTokenView,
   SelectTokenView,
 } from '@/components/WithdrawToModal/store';
+import { formatNumber } from '@/components/DisplayNumber';
 
 const TokenSelect: FC<{
   selectedToken: AccountToken | null;
   forWithdraw?: boolean;
-}> = ({ selectedToken, forWithdraw }) => {
+  hyperliquidWithdrawAllowance?: number;
+}> = ({ selectedToken, forWithdraw, hyperliquidWithdrawAllowance }) => {
   const { setStep } = useWithdrawStep();
   const [withdrawToType] = useWithdrawToType();
   const [, setSelectTokenView] = useSelectTokenView();
@@ -62,9 +64,25 @@ const TokenSelect: FC<{
               {selectedToken?.displaySymbol || selectedToken?.name}
             </span>
             <span className="text-xs text-slate-500">
-              {forWithdraw && selectedToken?.withdrawable
+              {hyperliquidWithdrawAllowance !== undefined &&
+              (forWithdraw && selectedToken?.withdrawable
                 ? selectedToken?.withdrawable
-                : selectedToken?.displayAmount}{' '}
+                : selectedToken?.displayAmount)
+                ? formatNumber({
+                    amount: Math.min(
+                      hyperliquidWithdrawAllowance,
+                      Number(
+                        forWithdraw && selectedToken?.withdrawable
+                          ? selectedToken?.withdrawable
+                          : selectedToken?.displayAmount,
+                      ),
+                    ),
+                    decimalsCount: 2,
+                    thousandSeparated: true,
+                  })
+                : forWithdraw && selectedToken?.withdrawable
+                  ? selectedToken?.withdrawable
+                  : selectedToken?.displayAmount}{' '}
               {symbol} available
             </span>
           </div>

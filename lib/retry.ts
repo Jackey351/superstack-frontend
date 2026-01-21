@@ -27,6 +27,6 @@ export async function retry<T>(
     }
   }
 
-  // 所有尝试用尽，抛出最后一次错误
+  // All attempts exhausted, throw the last error
   throw lastErr;
 }

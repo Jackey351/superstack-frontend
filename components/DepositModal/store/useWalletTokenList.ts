@@ -28,7 +28,6 @@ export const useWalletTokenList = ({
   const tokenList = useAtomValue(selectedTokenListAtom);
   const [selectedChain] = useSelectedChain();
   const [activeWalletAddress] = useActiveWalletAddress();
-
   const {
     solUsdcBalance,
     isLoading: isLoadingSolUsdcBalance,
@@ -59,7 +58,7 @@ export const useWalletTokenList = ({
       .map((token) => {
         let balance = '0';
         let decimals = undefined;
-        let address = '';
+        let address = token.address;
         if (token.id === 'solana-usdc' && selectedChain === token.chain) {
           balance = solUsdcBalance?.amount ?? '0';
           decimals = solUsdcBalance?.decimals ?? 0;
@@ -71,8 +70,8 @@ export const useWalletTokenList = ({
           const evmTokenBalance = evmTokenBalanceList?.find(
             (evmTokenBalance) =>
               evmTokenBalance?.address ===
-              ((token as { tokenAddress?: string }).tokenAddress ??
-                token.address),
+              (token.address ??
+                (token as { tokenAddress?: string }).tokenAddress),
           );
           if (evmTokenBalance && token.symbol === evmTokenBalance?.symbol) {
             balance = evmTokenBalance?.amount ?? '0';
@@ -86,16 +85,14 @@ export const useWalletTokenList = ({
             ];
 
           if (hyperEVMToken) {
-            const { address: _address, ..._rest } = hyperEVMToken;
-            address = _address;
-            rest = _rest;
+            rest = hyperEVMToken;
           }
         }
         return {
           id: token.id,
           type: token.type,
-          address: address,
           name: token.name ?? '',
+          address,
           symbol: token.symbol,
           decimals: decimals ?? 0,
           displayAmount: balance,

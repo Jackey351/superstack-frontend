@@ -18,20 +18,11 @@ import {
   userVaultEquitiesAtom,
 } from '@/context/vault/atom';
 import { activeWalletAtom } from '@/context/wallet';
-import { atom } from 'jotai';
-import { uniqBy } from 'lodash-es';
-import { AccountToken, AccountTokenChain } from './context/useAccountTokenList';
 import { LTVStatus } from '@/lib/ltvStatus';
+import { atom } from 'jotai';
+import { AccountToken } from './context/useAccountTokenList';
 
 export const tokenListAtom = atom<AccountToken[]>([]);
-
-export const cashListAtom = atom((get) =>
-  get(tokenListAtom).filter((token) => token.symbol === 'USDC'),
-);
-
-export const totalCashAccountValueAtom = atom((get) =>
-  get(cashListAtom).reduce((acc, token) => acc + Number(token.amountUSD), 0),
-);
 
 export const hyperPerpsUsdcAccountValueAtom = atom((get) => {
   const tokenList = get(tokenListAtom);
@@ -64,34 +55,6 @@ export const cryptoTokenListAtom = atom((get) => {
         token.address !== SOLANA_USDC_MINT &&
         token.address !== USDT_MINT &&
         Number(token.amount) > 0),
-  );
-});
-
-export const cashTokenListAtom = atom((get) => {
-  const tokenList = get(tokenListAtom);
-  return (
-    uniqBy(
-      tokenList.filter(
-        (token) =>
-          token.isHyperPerpsUSDC ||
-          token.isHyperSpotUSDC ||
-          token.isSolanaUSDC ||
-          token.isHYPE,
-      ),
-      'id',
-    ) || [
-      {
-        address: HYPERLIQUID_USDC_MINT,
-        name: 'USDC',
-        symbol: 'USDC',
-        decimals: 6,
-        displayAmount: '0',
-        amountUSD: '0',
-        amount: '0',
-        usdPrice: 0,
-        chain: AccountTokenChain.HYPERCORE,
-      },
-    ]
   );
 });
 

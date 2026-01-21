@@ -34,7 +34,7 @@ export function useSettings() {
 
   const updateSettings = useCallback(
     async (values: PartialDeep<Settings>) => {
-      // 立即更新本地 state
+      // Immediately update local state
       setSettings((prev) => {
         const newSettings = deepMerge<Settings>(prev, values);
         if (isEqual(newSettings, prev)) {
@@ -47,15 +47,15 @@ export function useSettings() {
         return;
       }
 
-      // 合并待发送的值
+      // Merge pending values to send
       pendingValuesRef.current = deepMerge(pendingValuesRef.current, values);
 
-      // 清除之前的 timeout
+      // Clear previous timeout
       if (updateTimeoutRef.current) {
         clearTimeout(updateTimeoutRef.current);
       }
 
-      // 设置新的 timeout，延迟执行请求
+      // Set new timeout, delay request execution
       updateTimeoutRef.current = setTimeout(() => {
         const valuesToSend = pendingValuesRef.current;
         pendingValuesRef.current = {};
@@ -99,7 +99,7 @@ export function useSettings() {
     }
   }, [status]);
 
-  // 组件卸载时清理 timeout
+  // Clean up timeout when component unmounts
   useEffect(() => {
     return () => {
       if (updateTimeoutRef.current) {

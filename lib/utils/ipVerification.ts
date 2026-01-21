@@ -16,7 +16,7 @@ interface VerifyTokenResponse {
 }
 
 /**
- * 从IP信息服务获取加密的token
+ * Get encrypted token from IP info service
  */
 export const fetchIpToken = async (
   ipInfoApiBaseUrl: string,
@@ -55,7 +55,7 @@ export const fetchIpToken = async (
 };
 
 /**
- * 验证IP token并检查地理限制
+ * Verify IP token and check geographic restrictions
  */
 export const verifyIpToken = async (
   token: string,
@@ -90,7 +90,7 @@ export const verifyIpToken = async (
 };
 
 /**
- * 完整的IP验证流程
+ * Complete IP verification process
  */
 export const performIpVerification = async (): Promise<{
   success: boolean;
@@ -99,18 +99,18 @@ export const performIpVerification = async (): Promise<{
   message?: string;
 }> => {
   try {
-    // 检查是否已有有效token
+    // Check if valid token already exists
     const existingToken = getIpTokenFromCookie();
 
     if (existingToken) {
-      // 验证现有token
+      // Verify existing token
       const result = await verifyIpToken(existingToken);
       if (!result.blocked) {
         return { success: true, blocked: false };
       }
     }
 
-    // 获取新token
+    // Get new token
     const ipInfoApiBaseUrl = process.env.NEXT_PUBLIC_IP_INFO_API_BASE_URL;
     const appId = process.env.NEXT_PUBLIC_APP_ID;
 
@@ -124,7 +124,7 @@ export const performIpVerification = async (): Promise<{
       throw new Error('Failed to obtain IP token');
     }
 
-    // 验证新token
+    // Verify new token
     const result = await verifyIpToken(token);
 
     return {

@@ -145,10 +145,6 @@ export interface CreateSubaccountResponse {
   account_value?: number;
 }
 
-export interface ListSubaccountsResponse {
-  subaccounts: Subaccount[];
-}
-
 export interface RefreshSubaccountsRequest {
   wallet_address: string;
 }
@@ -197,12 +193,6 @@ export interface GetAccountByIdsResponse {
   not_found_ids: string[];
   total_requested: number;
   total_found: number;
-}
-
-export interface GetAccountsResponse {
-  success: boolean;
-  count: number;
-  accounts: Account[];
 }
 
 // ============================================================================
@@ -426,13 +416,6 @@ export function createSubaccount(data: CreateSubaccountRequest) {
   );
 }
 
-export function listSubaccounts(walletAddress: string) {
-  return request.get<ListSubaccountsResponse>(`${baseURL}/api/v1/subaccounts`, {
-    params: { walletAddress },
-    rawResponse: true,
-  });
-}
-
 export function refreshSubaccounts(data: RefreshSubaccountsRequest) {
   return request.post<RefreshSubaccountsResponse>(
     `${baseURL}/api/v1/internal/subaccounts/refresh`,
@@ -455,12 +438,6 @@ export function getAccountByIds(data: GetAccountByIdsRequest) {
       rawResponse: true,
     },
   );
-}
-
-export function getAccounts() {
-  return request.post<GetAccountsResponse>(`${baseURL}/api/v1/get_accounts`, {
-    rawResponse: true,
-  });
 }
 
 export function getAssetsByIds(data: { account_ids: string[] }) {
@@ -595,6 +572,67 @@ export function requestSwtichAccountMode(data: {
 
 export function requestSignCrossMarginHyperliquidTransaction(params: unknown) {
   return request.post<ExchangeResponse>(`${baseURL}/api/v1/exchange`, {
+    data: params,
+    rawResponse: true,
+  });
+}
+
+export function fetchHyperliquidTradeAllowance(params: {
+  userId: string;
+  address: string;
+  isSpot: boolean;
+  asset: string;
+}) {
+  return request.post<{
+    asset: string;
+    /* in USDC Amount */
+    allowance: number;
+  }>(`${baseURL}/api/v1/trade_allowance`, {
+    data: params,
+    rawResponse: true,
+  });
+}
+
+export function fetchHyperliquidWithdrawAllowance(params: {
+  userId: string;
+  address: string;
+  isSpot: boolean;
+  asset: string;
+}) {
+  return request.post<{
+    asset: string;
+    /* in asset amount */
+    allowance: number;
+  }>(`${baseURL}/api/v1/withdraw_allowance`, {
+    data: params,
+    rawResponse: true,
+  });
+}
+
+export function fetchHyperliquidBatchWithdrawAllowance(params: {
+  userId: string;
+  requests: {
+    address: string;
+    isSpot: boolean;
+    asset: string;
+  }[];
+}) {
+  return request.post<{
+    success: boolean;
+    total: number;
+    succeeded: number;
+    failed: number;
+    results: {
+      address: string;
+      asset: string;
+      success: boolean;
+      error?: string;
+      data?: {
+        asset: string;
+        allowance: number;
+      };
+    }[];
+  }>(`${baseURL}/api/v1/batch_withdraw_allowance`, {
     data: params,
     rawResponse: true,
   });

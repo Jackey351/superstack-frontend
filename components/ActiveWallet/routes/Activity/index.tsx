@@ -11,8 +11,8 @@ const Activity = () => {
   }, []);
 
   return (
-    <div className="flex h-full w-full flex-1 flex-col gap-4 overflow-hidden pt-6">
-      <div className="relative flex items-center justify-center">
+    <div className="flex h-full w-full flex-1 flex-col gap-1 overflow-hidden">
+      <div className="border-white-200 relative flex h-14 items-center justify-center border-b">
         {t('Recent Activity')}
         <div
           className="absolute right-4 flex cursor-pointer items-center justify-center rounded-full bg-white/8 p-1.5 transition-colors duration-200 hover:bg-white/20 md:hidden"

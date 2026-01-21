@@ -7,7 +7,7 @@ import DisplayNumber from '@/components/DisplayNumber';
 import Tooltip from '@/components/Tooltip';
 import { useAllVaultPositions } from '@/context/vault/useAllVaultPositions';
 import { useActiveWallet } from '@/context/wallet';
-import { cn } from '@/lib/utils';
+import { cn, formatUSDValue } from '@/lib/utils';
 import StakingIcon from '@/public/validator.svg';
 import VaultIcon from '@/public/vault.svg';
 import dayjs from 'dayjs';
@@ -15,6 +15,7 @@ import { atom, useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useMemo } from 'react';
+import { AccountMode } from 'superstack-wallet-sdk';
 import { BasicNumberCell } from '../../cells/BasicNumber';
 import { BasicTextCell } from '../../cells/BasicText';
 import { TokenNameCell } from '../../cells/TokenName';
@@ -86,7 +87,8 @@ const useHyperUsdcPositionsData = (
               trigger={
                 <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
                   <DisplayNumber
-                    amount={item.availableAmountInNative ?? 0}
+                    decimalsCount="all"
+                    amount={usdcAvailableToWithdraw ?? 0}
                     className={cn(
                       'flex w-full items-center gap-1 text-right text-xs',
                       'justify-start',
@@ -99,6 +101,7 @@ const useHyperUsdcPositionsData = (
                 {t('available_to_withdraw_tooltip', {
                   amount: new Intl.NumberFormat('en-US', {
                     maximumFractionDigits: 10,
+                    roundingMode: 'trunc',
                   }).format(usdcAvailableToWithdraw),
                   symbol: 'USDC',
                 })}
@@ -118,6 +121,7 @@ const useHyperUsdcPositionsData = (
                 <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
                   <DisplayNumber
                     amount={item.availableAmountInNative ?? 0}
+                    decimalsCount="all"
                     className={cn(
                       'flex w-full items-center gap-1 text-right text-xs',
                       'justify-start',
@@ -134,14 +138,7 @@ const useHyperUsdcPositionsData = (
             </Tooltip>
           </div>
         ),
-      amountInUsd: (
-        <BasicNumberCell
-          amount={Number(item.amountInUsd ?? 0)}
-          prefix="$"
-          decimalsCount={2}
-          align="left"
-        />
-      ),
+      amountInUsd: formatUSDValue(Number(item.amountInUsd ?? 0)),
       pnl: <div className="text-slate-500">-</div>,
       actions: null,
     })) as PositionItem[];
@@ -183,7 +180,7 @@ const useSpotPositionsData = (
             trigger={
               <div className="cursor-pointer underline decoration-slate-500 decoration-dashed decoration-1 underline-offset-4">
                 <DisplayNumber
-                  amount={position.withdrawableAmountInNative ?? 0}
+                  amount={availableToWithdraw ?? 0}
                   className={cn(
                     'flex w-full items-center gap-1 text-right text-xs',
                     'justify-start',
@@ -196,6 +193,7 @@ const useSpotPositionsData = (
               {t('available_to_withdraw_tooltip', {
                 amount: new Intl.NumberFormat('en-US', {
                   maximumFractionDigits: 10,
+                  roundingMode: 'trunc',
                 }).format(availableToWithdraw),
                 symbol: position.displaySymbol,
               })}
@@ -208,14 +206,7 @@ const useSpotPositionsData = (
             align="left"
           />
         ),
-        amountInUsd: (
-          <BasicNumberCell
-            amount={position.amountInUsd ?? 0}
-            prefix="$"
-            decimalsCount={2}
-            align="left"
-          />
-        ),
+        amountInUsd: formatUSDValue(position.amountInUsd ?? 0),
         pnl: <SpotPnlCell row={position} />,
         actions: <SpotActionCell row={position} />,
       };
@@ -298,7 +289,7 @@ const useVaultPositionsData = () => {
             <div className="text-slate-500">-</div>
           ),
         amountInUsd: item.amountInUSD ? (
-          <BasicNumberCell amount={item.amountInUSD} prefix="$" align="left" />
+          formatUSDValue(item.amountInUSD)
         ) : (
           <div className="text-slate-500">-</div>
         ),
@@ -332,18 +323,21 @@ const useVaultPositionsData = () => {
 
 export const useBalanceTableData = () => {
   const { wallet } = useActiveWallet();
+  const isUnifiedMode = wallet?.accountMode === AccountMode.Unified;
   const { data: assetsData } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
+    enabled: isUnifiedMode,
   });
 
   const availableToWithdrawMap = useMemo(() => {
+    if (!isUnifiedMode) return {};
     const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
     const map: Record<string, number> = {};
     for (const c of collaterals) {
       map[c.symbol] = c.available_to_withdraw;
     }
     return map;
-  }, [assetsData]);
+  }, [assetsData, isUnifiedMode]);
 
   const spotBalanceData = useSpotPositionsData(availableToWithdrawMap);
   const vaultPositionsData = useVaultPositionsData();

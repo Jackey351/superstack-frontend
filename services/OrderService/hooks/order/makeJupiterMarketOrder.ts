@@ -99,7 +99,7 @@ export async function makeJupiterMarketOrder({
       console.log('[getQuote] releyParams: ', releyParams);
     }
 
-    // 如果 currentBaseToken 是 Solana USDC，则跳过 Jupiter 请求，直接使用 relay
+    // If currentBaseToken is Solana USDC, skip Jupiter request and use relay directly
     // const isSolanaUSDC = payToken.tokenMint === USDC_MINT;
 
     let jupiterQuote: QuoteResponse | null = null;
@@ -108,7 +108,7 @@ export async function makeJupiterMarketOrder({
     let relayError: AxiosError | Error | null = null;
 
     // if (isSolanaUSDC) {
-    //   // 只请求 relay
+    //   // Only request relay
     //   try {
     //     relayQuote = await fetchRelayQuote(releyParams);
     //   } catch (error) {
@@ -120,7 +120,7 @@ export async function makeJupiterMarketOrder({
     //           : new Error(String(error));
     //   }
     // } else {
-    // 同时请求 Jupiter 和 relay
+    // Request Jupiter and relay simultaneously
     const [jupiterQuoteResponse, relayQuoteResponse] = await Promise.allSettled(
       [jupiterService.getQuote(jupiterParams), fetchRelayQuote(releyParams)],
     );
@@ -138,7 +138,7 @@ export async function makeJupiterMarketOrder({
     }
     // }
 
-    // 如果指定使用 relay 且 relay 报错，则传递错误
+    // If relay is specified via URL param and relay has an error, pass the error
     if (!!searchParams.get('useRelay') && relayError) {
       const errorMessage =
         relayError instanceof AxiosError && relayError.response?.data?.message
@@ -150,7 +150,7 @@ export async function makeJupiterMarketOrder({
       throw new Error(`Quote failed. Please try again.`);
     }
 
-    // 如果都报错，则传递错误
+    // If both services have errors, throw an error
     if (jupiterError && relayError) {
       throw new Error(`Quote failed. Please try again.`);
     }
@@ -177,7 +177,7 @@ export async function makeJupiterMarketOrder({
 
     let useRelay = false;
 
-    // 如果 currentBaseToken 是 Solana USDC，则直接使用 relay
+    // If currentBaseToken is Solana USDC, use relay directly
     if (isOpenPosition) {
       useRelay =
         !!relayQuote &&

@@ -68,7 +68,8 @@ export function usePlaceTwapOrder({
                 receiveToken,
                 values: form.getValues(),
                 tradeAction,
-                walletAddress: wallet.ethereumAddress,
+                mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet.isUnifiedMode ?? false,
                 vaultAddress: !wallet.isHyperliquidMainEthereumAddress
                   ? wallet.ethereumAddress
                   : undefined,
@@ -121,6 +122,8 @@ export function usePlaceTwapOrder({
       tradeAction,
       wallet?.walletAPI,
       lighterAccountInfo?.account_index,
+      wallet?.ethereumMainAddress,
+      wallet?.isUnifiedMode,
     ],
   );
 

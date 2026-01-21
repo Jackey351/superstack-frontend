@@ -14,7 +14,8 @@ export async function makeHyperTwapOrder({
   receiveToken,
   values,
   tradeAction,
-  walletAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
   vaultAddress,
   t,
 }: {
@@ -22,7 +23,8 @@ export async function makeHyperTwapOrder({
   receiveToken: TokenView;
   values: z.infer<typeof orderSchema>;
   tradeAction: TradeAction;
-  walletAddress: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
   vaultAddress: Hex | undefined;
   t: IntlFunc;
 }) {
@@ -108,7 +110,8 @@ export async function makeHyperTwapOrder({
       },
       {
         vaultAddress,
-        walletAddress,
+        mainAddressForSigner,
+        isUnifiedMode,
       },
     );
     if (isDryRun || isDev) {

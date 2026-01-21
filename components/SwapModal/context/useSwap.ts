@@ -11,6 +11,7 @@ import { hyperliquidService } from '@/services/hyperliquid';
 import { processHyperliquidError } from '@/lib/processHyperliquidError';
 import { swapSchema } from './schema';
 import { z } from 'zod';
+import { AccountValue } from './useHandlers';
 
 type ChainFamily = 'hyper' | 'lighter';
 
@@ -22,6 +23,7 @@ interface HyperInternalSendParams {
   toChain: TokenChain;
   amountInNative: string;
   token: TransferableToken;
+  isFromAccountInUnifiedMode: boolean;
 }
 
 const mapChainToFamily = (chain: TokenChain): ChainFamily => {
@@ -53,11 +55,8 @@ export function useSwap({
   selectedToken,
   sourceChain,
   targetChain,
-  selectedFromAccountAddress,
-  selectedToAccountAddress,
-  selectedFromParentAccountAddress,
-  selectedToParentAccountAddress,
-  selectedTargetAccountName,
+  fromAccount,
+  toAccount,
   disabled,
   setIsLoading,
 }: {
@@ -65,11 +64,8 @@ export function useSwap({
   selectedToken: TransferableToken | null;
   sourceChain: TokenChain;
   targetChain: TokenChain;
-  selectedFromAccountAddress: string | undefined;
-  selectedToAccountAddress: string | undefined;
-  selectedFromParentAccountAddress: string | undefined;
-  selectedToParentAccountAddress: string | undefined;
-  selectedTargetAccountName: string;
+  fromAccount: AccountValue | undefined;
+  toAccount: AccountValue | undefined;
   disabled: boolean;
   setIsLoading: (isLoading: boolean) => void;
 }) {
@@ -85,6 +81,7 @@ export function useSwap({
       toChain,
       amountInNative,
       token,
+      isFromAccountInUnifiedMode,
     }: HyperInternalSendParams) => {
       const res = await hyperliquidService.orders?.sendAsset(
         {
@@ -97,7 +94,8 @@ export function useSwap({
             fromParentAddress === fromAddress ? undefined : fromAddress,
         },
         {
-          walletAddress: fromParentAddress,
+          mainAddressForSigner: fromParentAddress,
+          isUnifiedMode: isFromAccountInUnifiedMode,
         },
       );
       processHyperliquidError(res);
@@ -109,8 +107,8 @@ export function useSwap({
     if (
       disabled ||
       !selectedToken ||
-      !selectedFromAccountAddress ||
-      !selectedToAccountAddress ||
+      !fromAccount ||
+      !toAccount ||
       !sourceChain ||
       !targetChain
     ) {
@@ -122,10 +120,8 @@ export function useSwap({
     }
     const fromFamily = mapChainToFamily(sourceChain);
     const toFamily = mapChainToFamily(targetChain);
-    const fromParentAddress =
-      selectedFromParentAccountAddress ?? selectedFromAccountAddress;
-    const toParentAddress =
-      selectedToParentAccountAddress ?? selectedToAccountAddress;
+    const fromParentAddress = fromAccount.parentAddress;
+    const toParentAddress = toAccount.parentAddress;
 
     setIsLoading(true);
     try {
@@ -138,18 +134,19 @@ export function useSwap({
 
       if (fromFamily === 'hyper' && toFamily === 'hyper') {
         await sendWithinHyper({
-          fromAddress: selectedFromAccountAddress,
+          fromAddress: fromAccount.address,
           fromParentAddress: fromParentAddress,
-          toAddress: selectedToAccountAddress,
+          toAddress: toAccount.address,
           fromChain: sourceChain,
           toChain: targetChain,
           amountInNative,
           token: selectedToken,
+          isFromAccountInUnifiedMode: fromAccount.isUnifiedMode,
         });
       } else if (fromFamily === 'lighter' && toFamily === 'hyper') {
         const bridgeRes = await handleBridge({
           uiAmount: amountInNative,
-          sourceAddress: selectedFromAccountAddress,
+          sourceAddress: fromAccount.address,
           sourceNetwork: mapChainToBridgeNetwork(sourceChain),
           targetNetwork: mapChainToBridgeNetwork(targetChain),
           targetAddress: toParentAddress,
@@ -157,21 +154,23 @@ export function useSwap({
         await sendWithinHyper({
           fromAddress: toParentAddress,
           fromParentAddress: toParentAddress,
-          toAddress: selectedToAccountAddress,
+          toAddress: toAccount.address,
           fromChain: TokenChain.HyperCore,
           toChain: targetChain,
-          amountInNative,
-          token: { ...selectedToken, amountInNative: bridgeRes.paid },
+          amountInNative: bridgeRes.paid ?? '',
+          token: selectedToken,
+          isFromAccountInUnifiedMode: toAccount.isUnifiedMode,
         });
       } else if (fromFamily === 'hyper' && toFamily === 'lighter') {
         await sendWithinHyper({
-          fromAddress: selectedFromAccountAddress,
+          fromAddress: fromAccount.address,
           fromParentAddress: fromParentAddress,
           toAddress: fromParentAddress,
           fromChain: sourceChain,
           toChain: TokenChain.HyperCore,
           amountInNative,
           token: selectedToken,
+          isFromAccountInUnifiedMode: fromAccount.isUnifiedMode,
         });
         await handleBridge({
           uiAmount: amountInNative,
@@ -183,12 +182,25 @@ export function useSwap({
       } else {
         throw new Error('unsupported chain combination');
       }
+      let receiveTokenName = selectedToken.symbol;
+      if (
+        selectedToken.isHyperPerpsUSDC ||
+        selectedToken.isHyperSpotUSDC ||
+        selectedToken.isLighterPerpsUSDC
+      ) {
+        const mapChainToName: Record<string, string> = {
+          [TokenChain.HyperPerps]: ' (Perps)',
+          [TokenChain.HyperCore]: ' (Spot)',
+          [TokenChain.LighterPerps]: ' (Perps)',
+        };
+        receiveTokenName = 'USDC' + mapChainToName[targetChain];
+      }
       setSwapStatus({
         status: SwapStatus.COMPLETED,
         amount: amountInNative,
         payToken: selectedToken.name,
-        receiveToken: selectedToken.name,
-        targetAccountName: selectedTargetAccountName,
+        receiveToken: receiveTokenName,
+        targetAccountName: toAccount.name,
       });
       form.setValue('core.pay.amountInNative', '');
       form.setValue('core.pay.amountInUSD', '');
@@ -213,11 +225,8 @@ export function useSwap({
     disabled,
     form,
     handleBridge,
-    selectedFromAccountAddress,
-    selectedFromParentAccountAddress,
-    selectedToAccountAddress,
-    selectedToParentAccountAddress,
-    selectedTargetAccountName,
+    fromAccount,
+    toAccount,
     selectedToken,
     sendWithinHyper,
     sourceChain,

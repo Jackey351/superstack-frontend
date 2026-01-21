@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
       case 'buy-quote':
         const body = await request.json();
         body.apiKey = MOONPAY_API_KEY;
-        // 基本字段校验
+        // Basic field validation
         const requiredFields = [
           'currencyCode',
           'baseCurrencyCode',

@@ -288,7 +288,7 @@ export default function AddBankAccount() {
     return false;
   }, [errors, formData.account_type]);
 
-  // --- 新增：检查是否有未填写的必填字段 ---
+  // Check if there are unfilled required fields
   const hasUnfilledFields = useMemo(() => {
     // helper
     const isEmpty = (v: unknown) =>

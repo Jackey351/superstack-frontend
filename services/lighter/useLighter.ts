@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
- * Lighter Data Store - 主数据存储
- * 存储订单簿、交易、账户等市场数据
+ * Lighter Data Store - Main data storage
+ * Stores order book, trades, accounts and other market data
  */
 
 import { create } from 'zustand';
@@ -19,7 +19,7 @@ import { lighterService } from '.';
 
 // Types
 interface LighterDataState {
-  // 市场数据
+  // Market data
   orderBook: LighterOrderBook | null;
   perpsOrderBookMetas: Record<string, OrderBookDetail | undefined>;
   trades: LighterTrade[] | null;
@@ -28,17 +28,17 @@ interface LighterDataState {
   perpsMarketsStats: Record<string, LighterPerpsMarketStats>;
   spotMarketsStats: Record<string, LighterPerpsMarketStats>;
 
-  // 账户数据（按账户索引存储）
+  // Account data (stored by account index)
   accounts: Record<number, LighterAccountData>;
   accountList: AccountInfo[];
   solanaForwardAddress: string;
   evmForwardAddress: string;
   points: number;
 
-  // 区块高度
+  // Block height
   height: number;
 
-  // 当前账户索引
+  // Current account index
   accountIndex: number;
   isAuthenticated: boolean;
 
@@ -53,13 +53,13 @@ interface LighterDataState {
 }
 
 /**
- * Lighter 主数据 Store
- * 使用 immer 中间件支持直接修改状态
+ * Lighter Main Data Store
+ * Uses immer middleware to support direct state mutation
  */
 export const useLighter = create<LighterDataState>()(
   immer(
     (): LighterDataState => ({
-      // 市场数据初始值
+      // Market data initial values
       orderBook: null,
       perpsOrderBookMetas: {},
       trades: null,
@@ -68,17 +68,17 @@ export const useLighter = create<LighterDataState>()(
       perpsMarketsStats: {},
       spotMarketsStats: {},
 
-      // 账户数据
+      // Account data
       accounts: {},
       accountList: [],
       solanaForwardAddress: '',
       evmForwardAddress: '',
       points: 0,
 
-      // 区块高度
+      // Block height
       height: 0,
 
-      // 当前账户
+      // Current account
       accountIndex: -1,
       isAuthenticated: false,
       currentMarketId: -1,
@@ -95,7 +95,7 @@ export const useLighter = create<LighterDataState>()(
 );
 
 /**
- * 获取特定账户的数据
+ * Get data for a specific account
  */
 export function getAccountData(
   accountIndex: number,
@@ -104,14 +104,14 @@ export function getAccountData(
 }
 
 /**
- * 获取所有账户基础信息列表
+ * Get list of all account basic info
  */
 export function getAccountList(): AccountInfo[] {
   return useLighter.getState().accountList;
 }
 
 /**
- * 获取特定或当前账户基础信息
+ * Get basic info for specific or current account
  */
 export function getAccountInfo(accountIndex?: number): AccountInfo | undefined {
   if (!accountIndex) {
@@ -123,7 +123,7 @@ export function getAccountInfo(accountIndex?: number): AccountInfo | undefined {
 }
 
 /**
- * 获取主账户基础信息
+ * Get main account basic info
  */
 export function getMainAccountInfo(): AccountInfo | undefined {
   return useLighter
@@ -132,28 +132,28 @@ export function getMainAccountInfo(): AccountInfo | undefined {
 }
 
 /**
- * 获取当前账户索引
+ * Get current account index
  */
 export function getAccountIndex(): number {
   return useLighter.getState().accountIndex;
 }
 
 /**
- * 设置当前账户索引
+ * Set current account index
  */
 export function setAccountIndex(accountIndex: number) {
   useLighter.setState({ accountIndex });
 }
 
 /**
- * 获取Points信息
+ * Get Points info
  */
 export function getPoints(): number {
   return useLighter.getState().points;
 }
 
 /**
- * 获取当前认证账户的数据
+ * Get data for current authenticated account
  */
 export function getCurrentAccountData(): LighterAccountData | undefined {
   const state = useLighter.getState();
@@ -164,7 +164,7 @@ export function getCurrentAccountData(): LighterAccountData | undefined {
 }
 
 /**
- * 获取ForwardAddress
+ * Get ForwardAddress
  */
 export function getForwardAddress() {
   return {
@@ -174,7 +174,7 @@ export function getForwardAddress() {
 }
 
 /**
- * 初始化 Lighter 数据 - 获取订单簿详情
+ * Initialize Lighter data - get order book details
  */
 export async function initializeLighterData(): Promise<void> {
   // const lighterService = new LighterService();
@@ -209,7 +209,7 @@ export async function initializeLighterData(): Promise<void> {
 }
 
 /**
- * 初始化 Lighter forward 地址 - deposit
+ * Initialize Lighter forward address - deposit
  */
 export async function initializeLighterForwardAddress(
   params: Omit<CreateIntentAddressParams, 'chain_id'>,
@@ -254,7 +254,7 @@ export async function initializeLighterForwardAddress(
 }
 
 /**
- * 初始化 Lighter 账户 - 获取账户详情
+ * Initialize Lighter account - get account details
  */
 export async function initializeAccountInfo(
   address: string,
@@ -291,7 +291,7 @@ export async function initializeAccountInfo(
 }
 
 /**
- * 初始化 Lighter points - 获取referral分数
+ * Initialize Lighter points - get referral score
  */
 async function initializePoints(account_index: number): Promise<void> {
   try {
@@ -305,7 +305,7 @@ async function initializePoints(account_index: number): Promise<void> {
 }
 
 /**
- * 根据 symbol 查找Token详情（响应式 Hook）
+ * Find Token details by symbol (reactive Hook)
  */
 export function useLighterTokenDetailBySymbol(
   symbol: string,

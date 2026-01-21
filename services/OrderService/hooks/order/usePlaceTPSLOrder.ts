@@ -60,7 +60,8 @@ export function usePlaceTPSLOrder({
                   : 'spotSlippage'
               ],
             ),
-            walletAddress: wallet.ethereumAddress,
+            mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet.isUnifiedMode ?? false,
             vaultAddress: !wallet.isHyperliquidMainEthereumAddress
               ? wallet.ethereumAddress
               : undefined,
@@ -112,6 +113,8 @@ export function usePlaceTPSLOrder({
       perpsFee.taker,
       wallet?.walletAPI,
       lighterAccountInfo?.account_index,
+      wallet?.ethereumMainAddress,
+      wallet?.isUnifiedMode,
     ],
   );
 

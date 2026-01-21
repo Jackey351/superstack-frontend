@@ -21,6 +21,12 @@ import { getSupportedTokens } from '../Send/tokenSupport';
 import { useTranslations } from 'next-intl';
 import { useAtomValue } from 'jotai';
 import { cryptoTokenListAtom } from '../../atoms';
+import { fetchHyperliquidBatchWithdrawAllowance } from '@/api/crossMargin';
+import { useQuery } from '@tanstack/react-query';
+import { AccountMode } from 'superstack-wallet-sdk';
+import { useActiveWallet } from '@/context/wallet';
+import { formatNumber } from '@/components/DisplayNumber';
+import { useCrossMarginCollateral } from '@/components/TradingTables/tables/crossmargin/useCrossMarginCollateral';
 
 const SelectSend = () => {
   const [search, setSearch] = useState('');
@@ -34,6 +40,8 @@ const SelectSend = () => {
   const cryptoTokenList = useAtomValue(cryptoTokenListAtom);
   const { setStep } = useWithdrawStep();
   const [, setSelectTokenView] = useSelectTokenView();
+  const { wallet } = useActiveWallet();
+  const { data: collaterals } = useCrossMarginCollateral();
 
   const steps = useMemo(() => {
     switch (withdrawToType) {
@@ -98,8 +106,85 @@ const SelectSend = () => {
     return byNetwork;
   }, [tokenList, networkType, withdrawToType, cryptoTokenList]);
 
+  const { data: hyperliquidBatchWithdrawAllowance } = useQuery({
+    queryKey: [
+      'cross-margin-hyperliquid-batch-withdraw-allowance',
+      {
+        userId: wallet?.userId ?? '',
+        requests: filteredTokenList.map((token) => ({
+          address: wallet?.ethereumAddress ?? '',
+          asset:
+            token?.universeName?.replace('@', '') ??
+            (token?.symbol === 'USDC'
+              ? token?.isHyperPerpsUSDC
+                ? 'USDC'
+                : '0'
+              : ''),
+          isSpot:
+            token?.symbol === 'USDC'
+              ? token?.isHyperPerpsUSDC
+                ? false
+                : true
+              : true,
+        })),
+      },
+      wallet?.accountMode ?? AccountMode.Advanced,
+    ],
+    queryFn: ({ queryKey: [, params] }) =>
+      fetchHyperliquidBatchWithdrawAllowance(params),
+    enabled:
+      wallet?.accountMode === AccountMode.Unified &&
+      !!wallet?.userId &&
+      !!wallet?.ethereumAddress &&
+      !!(filteredTokenList.length > 0),
+  });
+
+  const finalTokenList = useMemo(() => {
+    if (!hyperliquidBatchWithdrawAllowance?.results) {
+      return filteredTokenList as (AccountToken & {
+        available: boolean;
+        allowance?: string;
+      })[];
+    }
+    const map: Record<string, number | undefined> = {};
+    hyperliquidBatchWithdrawAllowance?.results.forEach((item) => {
+      map[item.asset] = item.data?.allowance ?? undefined;
+    });
+    return filteredTokenList.map((token) => ({
+      ...token,
+      ...(collaterals.find((item) => item.symbol === token.symbol) && {
+        allowance: formatNumber({
+          amount: Math.min(
+            map?.[
+              token?.universeName
+                ? Number(token?.universeName?.replace('@', ''))
+                : token?.symbol === 'USDC'
+                  ? token?.isHyperPerpsUSDC
+                    ? 'USDC'
+                    : '0'
+                  : ''
+            ] ??
+              Number(token.withdrawable ? token.withdrawable : token.amountUSD),
+            Number(token.withdrawable ? token.withdrawable : token.amountUSD),
+          ),
+          decimalsCount: 2,
+          thousandSeparated: true,
+        }),
+      }),
+    })) as (AccountToken & {
+      available: boolean;
+      allowance: string;
+    })[];
+  }, [
+    collaterals,
+    filteredTokenList,
+    hyperliquidBatchWithdrawAllowance?.results,
+  ]);
+  // If you intend to return or use `map`, you may want to return it:
+  // return map;
+  // Otherwise, remove or adjust the body as needed.
   const searchTokenList = useMemo(() => {
-    return filteredTokenList.filter((token) => {
+    return finalTokenList.filter((token) => {
       if (search) {
         return (
           token.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -109,7 +194,7 @@ const SelectSend = () => {
       }
       return true;
     });
-  }, [filteredTokenList, search]);
+  }, [finalTokenList, search]);
   const autoSelectedRef = useRef(false);
 
   useEffect(() => {
@@ -215,12 +300,18 @@ const SelectSend = () => {
                   //   isFiatOrCoinbase && !isHyperliquidUSDC(token.address)
                   // }
                   forWithdraw={true}
+                  amountTooltip={
+                    token.allowance &&
+                    `${token.allowance} ${token.displaySymbol ?? token.symbol} ${t('available to trade for non-collateral assets or withdraw externally')}`
+                  }
                 />
               ))}
             {searchTokenList.filter((token) => !token.available).length > 0 && (
               <div className="w-full pl-5">
                 <div className="my-2 text-left text-sm text-slate-500">
-                  Tokens below are unavailable for {networkType} withdrawal
+                  {t('tokens_unavailable_tip', {
+                    networkType,
+                  })}
                 </div>
               </div>
             )}
@@ -233,6 +324,10 @@ const SelectSend = () => {
                   onClick={handleTokenClick(token)}
                   disabled={true}
                   forWithdraw={true}
+                  amountTooltip={
+                    token.allowance &&
+                    `${token.allowance} ${token.displaySymbol ?? token.symbol} ${t('available to trade for non-collateral assets or withdraw externally')}`
+                  }
                 />
               ))}
           </div>

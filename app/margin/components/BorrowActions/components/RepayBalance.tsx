@@ -12,17 +12,17 @@ const RepayBalance = () => {
 
   const rows = useMemo(() => {
     return [
-      {
-        label: 'USDC (Perps)',
-        icon: <USDCIcon className="size-4 flex-shrink-0 flex-grow-0 basis-4" />,
-        value: numbro(
-          collateralsTokens.find((token) => token.isHyperPerpsUSDC)
-            ?.amountUSD ?? '0',
-        ).format({
-          thousandSeparated: true,
-          output: 'currency',
-        }),
-      },
+      // {
+      //   label: 'USDC (Perps)',
+      //   icon: <USDCIcon className="size-4 flex-shrink-0 flex-grow-0 basis-4" />,
+      //   value: numbro(
+      //     collateralsTokens.find((token) => token.isHyperPerpsUSDC)
+      //       ?.amountUSD ?? '0',
+      //   ).format({
+      //     thousandSeparated: true,
+      //     output: 'currency',
+      //   }),
+      // },
       {
         label: 'USDC (Spot)',
         icon: <USDCIcon className="size-4 flex-shrink-0 flex-grow-0 basis-4" />,
@@ -35,7 +35,7 @@ const RepayBalance = () => {
         }),
       },
       {
-        label: t('Collaterals'),
+        label: t('Other collaterals'),
         icon: (
           <CollateralsIcon className="size-4 flex-shrink-0 flex-grow-0 basis-4" />
         ),
@@ -54,21 +54,21 @@ const RepayBalance = () => {
   }, [collateralsTokens, t]);
 
   return (
-    <div className="flex flex-col gap-2 border-t">
+    <div className="flex flex-col gap-2">
       <div className="text-xs text-slate-500">{t('Balance')}</div>
       <div className="flex flex-col gap-2">
         {rows.map((row) => (
           <div key={row.label} className="flex justify-between text-xs">
             <div className="flex items-center gap-2">
               {row.icon}
-              <div className="">{row.label}</div>
+              <div className="text-sm">{row.label}</div>
             </div>
-            <div className="">{row.value}</div>
+            <div className="text-sm">{row.value}</div>
           </div>
         ))}
       </div>
-      <div className="flex items-baseline gap-1">
-        <Info className="size-3 flex-shrink-0 flex-grow-0 translate-y-0.5 text-slate-500" />
+      <div className="flex items-baseline gap-1 pt-1">
+        <Info className="size-2.5 flex-shrink-0 flex-grow-0 translate-y-0.5 text-slate-500" />
         <span className="text-xs text-slate-500">{t('repay_order')}</span>
       </div>
     </div>

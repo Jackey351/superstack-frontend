@@ -1,7 +1,6 @@
 import PerpsTable from '../../components/PerpsTable';
 import SpotTable from '../../components/SpotTable';
 import { useHighlighted } from '../../context/useHighlighted';
-import { usePoolsData } from '../../context/usePoolsData';
 import { useSpotsData } from '../../context/useSpotsData';
 
 import {
@@ -75,7 +74,6 @@ const Home = () => {
 
   const vaultsData = useVaultOrStakeData();
   const isLoadingSpotsData = isLoadingHypercoreData && isLoadingSolanasData;
-  const { poolsData } = usePoolsData(4);
 
   const {
     mode,
@@ -96,7 +94,6 @@ const Home = () => {
   } = useHighlighted({
     spotsData,
     perpsData,
-    poolsData,
     vaultsData,
     stocksData,
     commoditiesData,

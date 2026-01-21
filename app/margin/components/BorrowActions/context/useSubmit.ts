@@ -50,15 +50,15 @@ export function useSubmit({
         intent_borrow_value: borrowAmount,
         destination: selectedBorrowToken?.isHyperSpotUSDC ? 'spot' : 'perps',
       });
-      dispatchEvent(new Event('corss-margin-refresh'));
       setIsOpen(false);
       form.reset();
       toast.success(t('Borrowed successfully'), {
         id: toastId,
       });
       setTimeout(() => {
+        dispatchEvent(new Event('corss-margin-refresh'));
         refetchAccount();
-      }, 1000);
+      }, 2000);
     } catch (error) {
       console.log('error: ', error);
       toast.error(
@@ -114,15 +114,16 @@ export function useSubmit({
       if (res.status !== 'success') {
         throw new Error(res.message);
       }
-      dispatchEvent(new Event('corss-margin-refresh'));
+
       setIsOpen(false);
       form.reset();
       toast.success(t('Repayed successfully'), {
         id: toastId,
       });
       setTimeout(() => {
+        dispatchEvent(new Event('corss-margin-refresh'));
         refetchAccount();
-      }, 1000);
+      }, 3000);
     } catch (error) {
       toast.error(
         String(

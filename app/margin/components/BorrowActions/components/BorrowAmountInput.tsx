@@ -42,7 +42,7 @@ const BorrowAmountInput = () => {
             <Button
               variant="blue"
               size="sm"
-              className="h-auto! px-1.5! py-0.5! text-xs"
+              className="h-auto! rounded-md px-1.5! py-0.5! text-[10px]"
               onClick={(e) => {
                 e.stopPropagation();
                 e.preventDefault();

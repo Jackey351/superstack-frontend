@@ -7,11 +7,7 @@ import {
   SelectTrigger,
 } from '@/components/ui/select';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
-import {
-  BaseToken,
-  TokenView,
-  TradeIntent,
-} from '@/services/OrderService/types';
+import { BaseToken, TokenView } from '@/services/OrderService/types';
 import { useTradingPageContext } from '@/components/TradingPage/context';
 import Balance from './Balance';
 import SolIcon from '@/components/SolIcon';
@@ -38,8 +34,7 @@ const BasePayTokenSelect = () => {
     TokenView[]
   >([]);
   const { setCurrentBaseTokenForOpenPosition } = useTradingPageContext();
-  const { payToken, tradingToken, tradeAction, baseTokenList } =
-    useOrderService();
+  const { payToken, tradingToken, baseTokenList } = useOrderService();
 
   useEffect(() => {
     if (!tradingToken.isTruelyResolved) {
@@ -76,9 +71,9 @@ const BasePayTokenSelect = () => {
     tradingToken.isTruelyResolved,
   ]);
 
-  if (tradeAction.intent === TradeIntent.Close) {
-    return <Balance />;
-  }
+  // if (tradeAction.intent === TradeIntent.Close) {
+  return <Balance />;
+  // }
 
   return (
     <div className="-mb-0.5 flex items-center justify-between">

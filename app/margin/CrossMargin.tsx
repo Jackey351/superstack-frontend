@@ -29,7 +29,7 @@ const CrossMargin: FC = () => {
       accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
       enabled: !!wallet?.ethereumAddress,
     });
-  const { accountMode, requestSwitchToUnified } = useCrossMargin();
+  const { requestSwitchToUnified } = useCrossMargin();
 
   return (
     <div
@@ -37,7 +37,8 @@ const CrossMargin: FC = () => {
         'mx-auto flex w-full flex-col',
         'p-4',
         'max-w-[1320px] flex-1',
-        'md:h-full',
+        'h-[150vh] overflow-hidden md:h-full',
+        'portfolio-height',
       )}
     >
       <div className="flex w-full items-center justify-between gap-3">
@@ -50,8 +51,9 @@ const CrossMargin: FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          {wallet?.isSuperstackRootEthereumAddress ? (
-            accountMode !== AccountMode.Unified ? (
+          {wallet?.isSuperstackRootEthereumAddress ||
+          wallet?.isSuperstackSubAccountEthereumAddress ? (
+            wallet?.accountMode !== AccountMode.Unified ? (
               <Button
                 className="h-9 px-4 font-medium"
                 onClick={requestSwitchToUnified}
@@ -90,8 +92,8 @@ const CrossMargin: FC = () => {
         account={accountData?.accounts?.[0]}
         isLoading={isLoadingAccount}
       />
-      <div className="flex flex-1 flex-col">
-        <div className="flex w-full flex-1 flex-col items-center">
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex w-full flex-1 flex-col items-center overflow-hidden">
           <CrossMarginTablesProvider
             loading={false}
             activeTab={activeSubTab}

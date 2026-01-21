@@ -12,7 +12,7 @@ import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
 import { useTradingPageContext } from '@/components/TradingPage/context';
 import { OrderType } from '@/services/OrderService/types';
 import { useCallback } from 'react';
-import { useCrossMargin } from '@/context/crossMargin';
+import { useActiveWallet } from '@/context/wallet';
 import { AccountMode } from 'superstack-wallet-sdk';
 import Tooltip from '@/components/Tooltip';
 
@@ -20,12 +20,12 @@ const OrderTypeTab = () => {
   const { tradingToken, tradeAction, active } = useOrderService();
   const { orderType, setOrderType } = useTradingPageContext();
   const t = useTranslations();
-  const { accountMode } = useCrossMargin();
+  const { wallet } = useActiveWallet();
   const [firstOrderType, secondOrderType, ...restOrderTypes] =
     tradingToken.availableOrderTypes[tradeAction.intent];
   const availableUnifiedModeOrderTypes =
     tradingToken.availableUnifiedModeOrderTypes[tradeAction.intent];
-  const isUnifiedMode = accountMode === AccountMode.Unified;
+  const isUnifiedMode = wallet?.accountMode === AccountMode.Unified;
 
   const handleSetOrderType = useCallback(
     (orderType: OrderType) => {
@@ -84,7 +84,7 @@ const OrderTypeTab = () => {
         );
         if (isOrderTypeDisabled(type)) {
           return (
-            <Tooltip key={index} trigger={button}>
+            <Tooltip key={index} trigger={button} side="bottom">
               {t('order_type_unavailable_in_unified_mode')}
             </Tooltip>
           );
@@ -118,7 +118,7 @@ const OrderTypeTab = () => {
               );
               if (isUnifiedMode) {
                 return (
-                  <Tooltip trigger={trigger}>
+                  <Tooltip trigger={trigger} side="bottom">
                     {t('order_type_unavailable_in_unified_mode')}
                   </Tooltip>
                 );

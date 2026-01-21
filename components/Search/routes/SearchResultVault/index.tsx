@@ -1,9 +1,7 @@
 import React from 'react';
 import { useSearchContext } from '../../context/useSearchContext';
-// import { ChevronLeft } from 'lucide-react';
 import SpotTable from '../../components/SpotTable';
 import PerpsTable from '../../components/PerpsTable';
-// import { useNavigate } from 'react-router';
 import { useHighlighted } from '../../context/useHighlighted';
 import TokenTableEmptyPlaceholder from '@/components/TokenTableEmptyPlaceholder';
 import { PerpsTableDataWithExtra } from '@/app/perps/hooks/usePerpsTableData';
@@ -11,8 +9,6 @@ import { PerpsSearchTableData } from '../../hooks/usePerpsSearchTableData';
 import SpotPerpsToggle from '@/components/SpotPerpsToggle';
 
 const SearchResultPerps = () => {
-  // const navigate = useNavigate();
-
   const { mode, searchResult, cryptoSubMode, setCryptoSubMode } =
     useSearchContext();
   const {
@@ -23,7 +19,6 @@ const SearchResultPerps = () => {
   } = useHighlighted({
     spotsData: searchResult.crypto.spotsData,
     perpsData: searchResult.crypto.perpsData,
-    poolsData: [],
     vaultsData: [],
     mode,
   });

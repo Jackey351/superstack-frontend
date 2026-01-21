@@ -2,10 +2,8 @@ import { FC, useMemo, useState } from 'react';
 import TradingTable from './components/TradingTable';
 import { useCrossMarginTablesContext } from './context/CrossMarginTablesContext';
 import { TradingTablesTabs } from './context/types';
-import { ViewAllModal } from './components/ViewAllModal';
+import { CrossMarginViewAllModal } from './components/CrossMarginViewAllModal';
 import { ViewAll } from './components/ViewAll';
-
-const MAX_ROWS = 30;
 
 export const CrossMarginTables: FC<{
   className?: string;
@@ -13,18 +11,6 @@ export const CrossMarginTables: FC<{
   const { activeTab, setActiveTab, data, loading, error, columns } =
     useCrossMarginTablesContext();
   const [isViewAllModalOpen, setIsViewAllModalOpen] = useState(false);
-
-  const displayData = useMemo(() => {
-    if (
-      [
-        TradingTablesTabs.OrderHistory,
-        TradingTablesTabs.InterestHistory,
-      ].includes(activeTab)
-    ) {
-      return data.slice(0, MAX_ROWS);
-    }
-    return data;
-  }, [data, activeTab]);
 
   const showViewAll = useMemo(() => {
     return (
@@ -45,7 +31,7 @@ export const CrossMarginTables: FC<{
         ]}
         activeTab={activeTab}
         setActiveTab={(tab) => setActiveTab(tab as TradingTablesTabs)}
-        data={displayData}
+        data={data}
         loading={loading}
         error={error}
         columns={columns}
@@ -57,15 +43,11 @@ export const CrossMarginTables: FC<{
           ) : null
         }
       />
-      <ViewAllModal
+      <CrossMarginViewAllModal
         isOpen={isViewAllModalOpen}
         onOpenChange={setIsViewAllModalOpen}
-        data={data}
         columns={columns}
         activeTab={activeTab}
-        loading={loading}
-        error={error}
-        onExport={() => {}}
       />
     </>
   );

@@ -33,7 +33,8 @@ export function useUpdateLeverage() {
             vaultAddress: !wallet?.isHyperliquidMainEthereumAddress
               ? wallet?.ethereumAddress
               : undefined,
-            walletAddress: wallet?.ethereumAddress ?? '',
+            mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
           },
         );
         if (resLeverage?.status !== 'ok') {
@@ -69,7 +70,13 @@ export function useUpdateLeverage() {
         }, 1000);
       }
     },
-    [t, wallet?.ethereumAddress, wallet?.isHyperliquidMainEthereumAddress],
+    [
+      t,
+      wallet?.ethereumAddress,
+      wallet?.isHyperliquidMainEthereumAddress,
+      wallet?.ethereumMainAddress,
+      wallet?.isMainUnifiedMode,
+    ],
   );
 
   return {

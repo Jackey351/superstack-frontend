@@ -37,7 +37,7 @@ export const calcPerpsScaleTradeOrders = (
     isPerps = true,
   } = params;
 
-  // 检查初始状态，如果参数无效则返回空数据
+  // Check initial state, return empty data if parameters are invalid
   if (
     !totalOrders ||
     !sizeSkew ||
@@ -58,7 +58,7 @@ export const calcPerpsScaleTradeOrders = (
     startInUSD.isEqualTo(endInUSD) ||
     leverage.isLessThanOrEqualTo(0)
   ) {
-    // 返回空数据而不是抛出错误
+    // Return empty data instead of throwing an error
     return {
       orders: [],
       startSize: new BigNumber(NaN),
@@ -68,10 +68,10 @@ export const calcPerpsScaleTradeOrders = (
     };
   }
 
-  // payAmountInUSD 是所有订单的总价值
-  // 我们需要通过迭代计算来找到正确的总 size，使得所有订单的总价值等于 payAmountInUSD
+  // payAmountInUSD is the total value of all orders
+  // We need to iterate to find the correct total size, so that the total value of all orders equals payAmountInUSD
 
-  // 首先计算价格点
+  // First calculate price points
   const priceStep = endInUSD.minus(startInUSD).dividedBy(totalOrders.minus(1));
   const prices: BigNumber[] = [];
   for (let i = 0; i < totalOrders.toNumber(); i++) {
@@ -79,75 +79,75 @@ export const calcPerpsScaleTradeOrders = (
     prices.push(price);
   }
 
-  // 计算权重
+  // Calculate weights
   const weights: BigNumber[] = [];
   for (let i = 0; i < totalOrders.toNumber(); i++) {
-    const t = new BigNumber(i).dividedBy(totalOrders.minus(1)); // 归一化的价格索引 [0, 1]
-    const weight = new BigNumber(1).plus(sizeSkew.minus(1).multipliedBy(t)); // 权重公式: 1 + (SizeSkew - 1) * t
+    const t = new BigNumber(i).dividedBy(totalOrders.minus(1)); // Normalized price index [0, 1]
+    const weight = new BigNumber(1).plus(sizeSkew.minus(1).multipliedBy(t)); // Weight formula: 1 + (SizeSkew - 1) * t
     weights.push(weight);
   }
 
-  // 计算总权重
+  // Calculate total weight
   const totalWeight = weights.reduce(
     (sum, weight) => sum.plus(weight),
     new BigNumber(0),
   );
 
-  // 计算加权平均价格
+  // Calculate weighted average price
   const weightedAvgPrice = prices
     .reduce((sum, price, i) => {
       return sum.plus(price.multipliedBy(weights[i]));
     }, new BigNumber(0))
     .dividedBy(totalWeight);
 
-  // 计算总的 size，使得总订单价值等于 payAmountInUSD
+  // Calculate total size so that total order value equals payAmountInUSD
   const totalSize = payAmountInUSD.dividedBy(weightedAvgPrice);
 
-  // 步骤4：分配订单大小
+  // Step 4: Allocate order sizes
   const orderSizes = weights.map((weight) =>
     totalSize.multipliedBy(weight).dividedBy(totalWeight),
   );
 
-  // 步骤5：根据 sizeDecimals 进行舍入
+  // Step 5: Round according to sizeDecimals
   const roundedSizes = orderSizes.map((orderSize) =>
     orderSize.decimalPlaces(sizeDecimals, BigNumber.ROUND_DOWN),
   );
 
-  // 步骤6：调整总量以匹配原始大小
+  // Step 6: Adjust total to match original size
   const currentTotal = roundedSizes.reduce(
     (sum, size) => sum.plus(size),
     new BigNumber(0),
   );
   if (!currentTotal.isEqualTo(totalSize)) {
     const diff = totalSize.minus(currentTotal);
-    // 将差值添加到最后一个订单（简单调整）
+    // Add the difference to the last order (simple adjustment)
     const lastIndex = roundedSizes.length - 1;
     roundedSizes[lastIndex] = roundedSizes[lastIndex]
       .plus(diff)
       .decimalPlaces(sizeDecimals, BigNumber.ROUND_DOWN);
   }
 
-  // 生成格式化的订单列表
+  // Generate formatted order list
   const orders = prices.map((price, i) => ({
     price: formatPerpsPrice(price, sizeDecimals, isPerps),
     size: formatPerpsSize(roundedSizes[i], sizeDecimals),
   }));
 
-  // 计算订单总价值（以 USD 计）
+  // Calculate total order value (in USD)
   const orderValue = orders.reduce((total, order) => {
     const orderPriceInUSD = new BigNumber(order.price);
     const orderSizeInNative = new BigNumber(order.size);
     return total.plus(orderPriceInUSD.multipliedBy(orderSizeInNative));
   }, new BigNumber(0));
 
-  // 计算所需保证金
-  // 对于 perps：保证金 = 总投资金额 / 杠杆 = payAmountInUSD / leverage
-  // 对于 spot：保证金 = 总投资金额 = payAmountInUSD
+  // Calculate required margin
+  // For perps: margin = total investment / leverage = payAmountInUSD / leverage
+  // For spot: margin = total investment = payAmountInUSD
   const marginRequired = isPerps
     ? payAmountInUSD.dividedBy(leverage)
     : payAmountInUSD;
 
-  // 计算开始和结束订单的大小
+  // Calculate start and end order sizes
   const startSize = roundedSizes[0];
   const endSize = roundedSizes[roundedSizes.length - 1];
 

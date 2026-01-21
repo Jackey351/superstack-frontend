@@ -3,12 +3,13 @@ import { hashTypedData } from 'viem';
 import { BridgeNetwork } from './useBridge';
 
 export async function buildBridgeEvmSignature(params: {
-  sourceAddress: string;
-  sourceNetwork: BridgeNetwork;
-  uiAmount: string;
-  targetNetwork: BridgeNetwork;
-  targetAddress: string;
+  srcAddress: string;
+  srcNetwork: BridgeNetwork;
+  srcAmount: string;
+  dstNetwork: BridgeNetwork;
+  dstAddress: string;
   deadline: number;
+  bridge?: string;
 }) {
   const hash = hashTypedData({
     domain: {
@@ -19,38 +20,49 @@ export async function buildBridgeEvmSignature(params: {
     },
     types: {
       Bridge: [
-        { name: 'userNetwork', type: 'string' },
-        { name: 'userAddress', type: 'string' },
-        { name: 'targetNetwork', type: 'string' },
-        { name: 'targetAddress', type: 'string' },
-        { name: 'amountIn', type: 'string' },
+        { name: 'srcNetwork', type: 'string' },
+        { name: 'srcAddress', type: 'string' },
+        { name: 'dstNetwork', type: 'string' },
+        { name: 'dstAddress', type: 'string' },
+        { name: 'srcAmount', type: 'string' },
         { name: 'deadline', type: 'uint256' },
       ],
+      BridgeWithProvider: [
+        { name: 'srcNetwork', type: 'string' },
+        { name: 'srcAddress', type: 'string' },
+        { name: 'dstNetwork', type: 'string' },
+        { name: 'dstAddress', type: 'string' },
+        { name: 'srcAmount', type: 'string' },
+        { name: 'deadline', type: 'uint256' },
+        { name: 'bridge', type: 'string' },
+      ],
     },
-    primaryType: 'Bridge',
+    primaryType: params.bridge ? 'BridgeWithProvider' : 'Bridge',
     message: {
-      userNetwork: params.sourceNetwork,
-      userAddress: params.sourceAddress.startsWith('0x')
-        ? params.sourceAddress.toLowerCase()
-        : params.sourceAddress,
-      targetNetwork: params.targetNetwork,
-      targetAddress: params.targetAddress.startsWith('0x')
-        ? params.targetAddress.toLowerCase()
-        : params.targetAddress,
-      amountIn: params.uiAmount,
+      srcNetwork: params.srcNetwork,
+      srcAddress: params.srcAddress.startsWith('0x')
+        ? params.srcAddress.toLowerCase()
+        : params.srcAddress,
+      dstNetwork: params.dstNetwork,
+      dstAddress: params.dstAddress.startsWith('0x')
+        ? params.dstAddress.toLowerCase()
+        : params.dstAddress,
+      srcAmount: params.srcAmount,
       deadline: BigInt(params.deadline),
+      ...(params.bridge && { bridge: params.bridge }),
     },
   });
   return bs58.encode(Buffer.from(hash.substring(2), 'hex')); // hash is 0x prefix hexstring. Remove 0x and encode to bs58;
 }
 
 export function getBridgeSignTypedData(params: {
-  sourceAddress: string;
-  sourceNetwork: BridgeNetwork;
-  uiAmount: string;
-  targetNetwork: BridgeNetwork;
-  targetAddress: string;
+  srcAddress: string;
+  srcNetwork: BridgeNetwork;
+  srcAmount: string;
+  dstNetwork: BridgeNetwork;
+  dstAddress: string;
   deadline: number;
+  bridge?: string;
 }) {
   return {
     domain: {
@@ -62,26 +74,36 @@ export function getBridgeSignTypedData(params: {
     },
     types: {
       Bridge: [
-        { name: 'userNetwork', type: 'string' },
-        { name: 'userAddress', type: 'string' },
-        { name: 'targetNetwork', type: 'string' },
-        { name: 'targetAddress', type: 'string' },
-        { name: 'amountIn', type: 'string' },
+        { name: 'srcNetwork', type: 'string' },
+        { name: 'srcAddress', type: 'string' },
+        { name: 'dstNetwork', type: 'string' },
+        { name: 'dstAddress', type: 'string' },
+        { name: 'srcAmount', type: 'string' },
         { name: 'deadline', type: 'uint256' },
       ],
+      BridgeWithProvider: [
+        { name: 'srcNetwork', type: 'string' },
+        { name: 'srcAddress', type: 'string' },
+        { name: 'dstNetwork', type: 'string' },
+        { name: 'dstAddress', type: 'string' },
+        { name: 'srcAmount', type: 'string' },
+        { name: 'deadline', type: 'uint256' },
+        { name: 'bridge', type: 'string' },
+      ],
     },
-    primaryType: 'Bridge',
+    primaryType: params.bridge ? 'BridgeWithProvider' : 'Bridge',
     message: {
-      userNetwork: params.sourceNetwork,
-      userAddress: params.sourceAddress.startsWith('0x')
-        ? params.sourceAddress.toLowerCase()
-        : params.sourceAddress,
-      targetNetwork: params.targetNetwork,
-      targetAddress: params.targetAddress.startsWith('0x')
-        ? params.targetAddress.toLowerCase()
-        : params.targetAddress,
-      amountIn: params.uiAmount,
+      srcNetwork: params.srcNetwork,
+      srcAddress: params.srcAddress.startsWith('0x')
+        ? params.srcAddress.toLowerCase()
+        : params.srcAddress,
+      dstNetwork: params.dstNetwork,
+      dstAddress: params.dstAddress.startsWith('0x')
+        ? params.dstAddress.toLowerCase()
+        : params.dstAddress,
+      srcAmount: params.srcAmount,
       deadline: params.deadline,
+      ...(params.bridge && { bridge: params.bridge }),
     },
   };
 }

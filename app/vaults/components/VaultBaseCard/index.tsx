@@ -8,6 +8,9 @@ import DisplayNumber from '@/components/DisplayNumber';
 import Link from 'next/link';
 import VaultActionsModal from '../VaultActions';
 import { useActiveWallet } from '@/context/wallet';
+import { AccountMode } from 'superstack-wallet-sdk';
+import Tooltip from '@/components/Tooltip';
+import { useTranslations } from 'next-intl';
 
 const VaultBaseCard: FC<{
   imageUrl?: string;
@@ -46,6 +49,7 @@ const VaultBaseCard: FC<{
   href,
   cardClickAction,
 }) => {
+  const t = useTranslations();
   const { wallet, connect } = useActiveWallet();
   const [vaultActionsModalOpen, setVaultActionsModalOpen] =
     useState<VaultActionsType | null>(null);
@@ -75,31 +79,48 @@ const VaultBaseCard: FC<{
         <div className="flex gap-2">
           {actions
             .filter((action) => action.visible)
-            .map((action) => (
-              <Button
-                key={action.type}
-                variant={action.arrow === 'up' ? 'secondary' : 'blue'}
-                className={cn(
-                  'size-7 px-0 py-0',
-                  action.arrow === 'up' ? 'text-slate-500' : '',
-                )}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  if (!wallet?.solanaAddress) {
-                    connect();
-                    return;
-                  }
-                  setVaultActionsModalOpen(action.type);
-                }}
-              >
-                {action.arrow === 'up' ? (
-                  <ArrowUp className="size-4" />
-                ) : (
-                  <ArrowDown className="size-4" />
-                )}
-              </Button>
-            ))}
+            .map((action) => {
+              const trigger = (
+                <Button
+                  key={action.type}
+                  variant={action.arrow === 'up' ? 'secondary' : 'blue'}
+                  className={cn(
+                    'size-7 px-0 py-0',
+                    action.arrow === 'up' ? 'text-slate-500' : '',
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    if (!wallet?.solanaAddress) {
+                      connect();
+                      return;
+                    }
+                    setVaultActionsModalOpen(action.type);
+                  }}
+                >
+                  {action.arrow === 'up' ? (
+                    <ArrowUp className="size-4" />
+                  ) : (
+                    <ArrowDown className="size-4" />
+                  )}
+                </Button>
+              );
+              if (
+                wallet?.accountMode === AccountMode.Unified &&
+                [
+                  VaultActionsType.Deposit,
+                  VaultActionsType.HyperbeatDeposit,
+                  VaultActionsType.Stake,
+                ].includes(action.type)
+              ) {
+                return (
+                  <Tooltip key={action.type} trigger={trigger} side="bottom">
+                    {t('order_type_unavailable_in_unified_mode')}
+                  </Tooltip>
+                );
+              }
+              return trigger;
+            })}
         </div>
       )}
     </div>

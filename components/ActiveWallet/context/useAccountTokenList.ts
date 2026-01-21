@@ -77,7 +77,7 @@ export function useAccountTokenList() {
         ];
       let rest;
       if (hyperEVMToken) {
-        const { address, ..._rest } = hyperEVMToken;
+        const { hypercoreAddress: address, ..._rest } = hyperEVMToken;
         rest = _rest;
       }
 
@@ -150,7 +150,7 @@ export function useAccountTokenList() {
       tokenId:
         hyperEVMTokenAddressMap[
           prev.symbol as keyof typeof hyperEVMTokenAddressMap
-        ]?.address,
+        ]?.hypercoreAddress,
       tokenAddress:
         hyperEVMTokenAddressMap[
           prev.symbol as keyof typeof hyperEVMTokenAddressMap
@@ -201,7 +201,7 @@ export function useAccountTokenList() {
       tokenId:
         hyperEVMTokenAddressMap[
           prev.symbol as keyof typeof hyperEVMTokenAddressMap
-        ]?.address,
+        ]?.hypercoreAddress,
       tokenAddress:
         hyperEVMTokenAddressMap[
           prev.symbol as keyof typeof hyperEVMTokenAddressMap

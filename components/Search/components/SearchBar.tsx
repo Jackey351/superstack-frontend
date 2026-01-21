@@ -1,5 +1,3 @@
-// import { Button } from '@/components/ui/button';
-// import { cn } from '@/lib/utils';
 import { Search } from 'lucide-react';
 import React, { FC } from 'react';
 import { useSearchContext } from '../context/useSearchContext';
@@ -7,12 +5,10 @@ import { useTranslations } from 'next-intl';
 import SearchHistory from '../routes/Home/SearchHistory';
 import { SearchMode } from '../context/useSearch';
 import { AnimatePresence, motion } from 'framer-motion';
-// import { useActiveWallet } from '@/context/wallet';
 import { truthy } from '@/lib/utils';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 
 const SearchBar: FC = () => {
-  // const { wallet } = useActiveWallet();
   const { query, setQuery, mode, setMode } = useSearchContext();
   const t = useTranslations();
 

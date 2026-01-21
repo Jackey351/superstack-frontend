@@ -8,7 +8,7 @@ import { useQueryAssetsByIds } from '@/app/margin/hooks/useQueryAssetsByIds';
 import { getMarginStatus } from '@/app/margin/utils';
 import DisplayNumber from '@/components/DisplayNumber';
 import { MarginStatusIcon } from '@/components/Footer/CrossMarginStatus';
-import { useCrossMargin } from '@/context/crossMargin';
+import Tooltip from '@/components/Tooltip';
 import { useActiveWallet } from '@/context/wallet';
 import PerpsIcon from '@/components/PerpsIcon';
 import {
@@ -172,26 +172,28 @@ const Home = () => {
   const lighterPerpsUsdcToken = useAtomValue(lighterPerpsUsdcAtom);
 
   const { wallet } = useActiveWallet();
-  const { accountMode } = useCrossMargin();
+  const isUnifiedMode = wallet?.accountMode === AccountMode.Unified;
   const { data: assetsData } = useQueryAssetsByIds({
     accountId: wallet?.ethereumAddress,
+    enabled: isUnifiedMode,
   });
   const { data: accountData } = useQueryAccountByIds({
     accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
-    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
+    enabled: !!wallet?.ethereumAddress && isUnifiedMode,
   });
   const marginStatus = getMarginStatus(
     accountData?.accounts?.[0]?.margin_level,
   );
 
   const availableToWithdrawMap = useMemo(() => {
+    if (!isUnifiedMode) return {};
     const collaterals = assetsData?.assets?.[0]?.collaterals ?? [];
     const map: Record<string, number> = {};
     for (const c of collaterals) {
       map[c.symbol] = c.available_to_withdraw;
     }
     return map;
-  }, [assetsData]);
+  }, [assetsData, isUnifiedMode]);
 
   const lighterState = useLighter();
 
@@ -388,8 +390,21 @@ const Home = () => {
             <div className="mt-4 mb-2 w-full">
               <div className="mb-1 flex items-center gap-1.5 px-4 text-sm text-slate-500">
                 <span>{t('spot_crypto')}</span>
-                {accountMode === AccountMode.Unified && (
-                  <MarginStatusIcon status={marginStatus} />
+                {isUnifiedMode && (
+                  <Tooltip
+                    trigger={
+                      <span>
+                        <MarginStatusIcon status={marginStatus} />
+                      </span>
+                    }
+                    side="top"
+                  >
+                    <span className="text-xs">
+                      Margin Level:{' '}
+                      {accountData?.accounts?.[0]?.margin_level?.toFixed(2) ??
+                        '-'}
+                    </span>
+                  </Tooltip>
                 )}
               </div>
               <div className="flex flex-col items-center gap-0">
@@ -419,9 +434,9 @@ const Home = () => {
                         amountTooltip={
                           availableToWithdraw !== undefined
                             ? t('available_to_withdraw_tooltip', {
-                                amount: new Intl.NumberFormat('en-US').format(
-                                  availableToWithdraw,
-                                ),
+                                amount: new Intl.NumberFormat('en-US', {
+                                  maximumFractionDigits: 10,
+                                }).format(availableToWithdraw),
                                 symbol: token.displaySymbol || token.symbol,
                               })
                             : undefined

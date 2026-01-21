@@ -89,7 +89,8 @@ export const useSubmit = () => {
                   .toNumber(),
               },
               {
-                walletAddress: wallet?.ethereumAddress ?? '',
+                mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
               },
             );
         } else {
@@ -102,7 +103,8 @@ export const useSubmit = () => {
                 amount: amountInNative,
               },
               {
-                walletAddress: wallet?.ethereumAddress ?? '',
+                mainAddressForSigner: wallet?.ethereumMainAddress ?? '',
+                isUnifiedMode: wallet?.isMainUnifiedMode ?? false,
               },
             );
         }

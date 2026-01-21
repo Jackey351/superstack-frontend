@@ -1,5 +1,4 @@
 import { BASE_TOKEN_LIGHTER_PERPS_USDC } from './baseTokenList';
-import { TokenChain } from '@/services/OrderService/types';
 import { TradeSide } from '@/services/OrderService/types';
 import { useMemo } from 'react';
 import { TokenView } from '@/services/OrderService/types';
@@ -15,20 +14,22 @@ import {
 import { pickBy } from 'lodash-es';
 import { USD_DECIMALS } from '@/constants';
 import BigNumber from 'bignumber.js';
+import { LighterPerpsTokenParams, TokenParams } from '../types';
 
-export function useLighterPerps(
-  token: {
-    symbol: string;
-    chain: TokenChain;
-  },
-  tradeSide: TradeSide,
-) {
+export function useLighterPerps(params: {
+  payToken: TokenParams;
+  receiveToken: TokenParams;
+  tradeSide: TradeSide;
+}) {
+  const tradingToken = (
+    'baseToken' in params.payToken ? params.receiveToken : params.payToken
+  ) as LighterPerpsTokenParams;
   const lighterState = useLighter();
 
   return useMemo<TokenView>(() => {
     let balance = BigNumber(0);
     const meta = Object.values(lighterState.perpsOrderBookMetas).find(
-      (meta) => meta?.symbol === token.symbol,
+      (meta) => meta?.symbol === tradingToken.symbol,
     );
     if (meta) {
       balance = BigNumber(
@@ -79,7 +80,7 @@ export function useLighterPerps(
             ),
           ),
           meta.market_id,
-          tradeSide === TradeSide.Short,
+          params.tradeSide === TradeSide.Short,
         ) ?? 0,
       );
     }
@@ -99,7 +100,7 @@ export function useLighterPerps(
     lighterState.accounts,
     lighterState.perpsMarketsStats,
     lighterState.perpsOrderBookMetas,
-    token.symbol,
-    tradeSide,
+    tradingToken.symbol,
+    params.tradeSide,
   ]);
 }

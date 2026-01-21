@@ -16,11 +16,8 @@ import { useActiveWallet } from '../wallet';
 import { questBorrowQuote, requestSwtichAccountMode } from '@/api/crossMargin';
 import { QuestBorrowQuoteResponse } from '@/api/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
-import { hyperliquidService } from '@/services/hyperliquid';
 
 interface CrossMarginContextType {
-  accountMode: AccountMode;
-  setAccountMode: (mode: AccountMode) => void;
   isCrossMarginEnabled: boolean;
   requestSwitchToUnified: () => void;
   requestSwitchToBasic: () => void;
@@ -30,8 +27,6 @@ interface CrossMarginContextType {
 }
 
 export const CrossMarginContext = createContext<CrossMarginContextType>({
-  accountMode: AccountMode.Advanced,
-  setAccountMode: () => {},
   isCrossMarginEnabled: true,
   requestSwitchToUnified: () => {},
   requestSwitchToBasic: () => {},
@@ -46,14 +41,12 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   const { wallet } = useActiveWallet();
   const t = useTranslations();
   const isCrossMarginEnabled = true;
-  const [accountMode, setAccountMode] = useState<AccountMode>(
-    AccountMode.Advanced,
-  );
   const [modalType, setModalType] = useState<AccountMode | null>(null);
   const {
     data: borrowQuote,
     isFetching: isFetchingBorrowQuote,
     error: borrowQuoteError,
+    refetch: refetchBorrowQuote,
   } = useQuery({
     queryKey: [
       'cross-margin-quest-borrow-quote',
@@ -64,7 +57,7 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
     queryFn: ({ queryKey: [, params] }) => {
       return questBorrowQuote(params);
     },
-    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
+    enabled: !!wallet?.ethereumAddress,
     refetchInterval: (query) => {
       const expiresAt = query.state.data?.expires_at;
       if (!expiresAt) return 30000;
@@ -95,7 +88,6 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
         userId: wallet?.userId ?? '',
       })
         .then(() => {
-          setAccountMode(modalType);
           setModalType(null);
           toast.success(
             modalType === AccountMode.Unified
@@ -121,26 +113,21 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
   }, []);
 
   useEffect(() => {
-    const accountMode =
-      wallet?.walletInfo?.account_info?.credit_account?.account_mode ??
-      AccountMode.Advanced;
-    const realAccountMode = wallet?.isSuperstackRootEthereumAddress
-      ? accountMode
-      : AccountMode.Advanced;
-    setAccountMode(realAccountMode);
-    hyperliquidService.orders.setIsUnifiedMode(
-      realAccountMode === AccountMode.Unified,
+    window.addEventListener(
+      'corss-margin-refresh',
+      refetchBorrowQuote as EventListener,
     );
-  }, [
-    wallet?.isSuperstackRootEthereumAddress,
-    wallet?.walletInfo?.account_info?.credit_account?.account_mode,
-  ]);
+    return () => {
+      window.removeEventListener(
+        'corss-margin-refresh',
+        refetchBorrowQuote as EventListener,
+      );
+    };
+  }, [refetchBorrowQuote]);
 
   return (
     <CrossMarginContext.Provider
       value={{
-        accountMode,
-        setAccountMode,
         isCrossMarginEnabled,
         requestSwitchToUnified,
         requestSwitchToBasic,

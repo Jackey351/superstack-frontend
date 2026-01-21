@@ -33,6 +33,7 @@ export function useButtonStatus({
   loadingText,
   loading,
   payBalanceAmount,
+  hyperliquidWithdrawAllowance,
 }: {
   type: 'deposit' | 'withdraw';
   selectedToken?: AccountToken | null;
@@ -41,6 +42,7 @@ export function useButtonStatus({
   loadingText: string;
   loading: boolean;
   payBalanceAmount: string;
+  hyperliquidWithdrawAllowance?: number;
 }) {
   const payAmountInNative = form.watch('core.pay.amountInNative');
   const receiveAmountInNative = form.watch('core.receive.amountInNative');
@@ -66,18 +68,24 @@ export function useButtonStatus({
     selectedToken?.chain !== ChainType.SOLANA;
 
   const isWithdrawToEVM =
-    (type === 'withdraw' &&
-      (networkType === NetworkType.ETHEREUM ||
-        networkType === NetworkType.ARBITRUM)) ||
-    networkType === NetworkType.BASE;
+    type === 'withdraw' &&
+    (networkType === NetworkType.ETHEREUM ||
+      networkType === NetworkType.ARBITRUM ||
+      networkType === NetworkType.BASE);
 
   const isWithdrawToHypercore =
     type === 'withdraw' &&
     networkType === NetworkType.HYPERLIQUID &&
     selectedToken?.chain !== ChainType.HYPERCORE;
 
+  const isWithdrawToArbitrum =
+    type === 'withdraw' && networkType === NetworkType.ARBITRUM;
+
   const isDepositFromHyperEVM =
     type === 'deposit' && selectedChain === ChainType.HYPEREVM;
+
+  const isDepositFromArbitrum =
+    type === 'deposit' && selectedChain === ChainType.ARBITRUM;
 
   const { solUsdcBalance } = useGetSolUsdcBalance(
     bridgeInfo?.master_address_solana ?? '',
@@ -229,7 +237,9 @@ export function useButtonStatus({
       receiveErrorMessage = t('Invalid Amount');
       buttonText = defaultButtonText;
     } else if (
-      finalPayAmountInNative.isGreaterThan(new BigNumber(payBalanceAmount))
+      finalPayAmountInNative.isGreaterThan(new BigNumber(payBalanceAmount)) ||
+      (hyperliquidWithdrawAllowance !== undefined &&
+        finalPayAmountInNative.isGreaterThan(hyperliquidWithdrawAllowance))
     ) {
       disabled = true;
       payErrorMessage = t('Insufficient balance');
@@ -238,8 +248,15 @@ export function useButtonStatus({
       (networkType !== NetworkType.HYPEREVM &&
         networkType !== NetworkType.HYPERLIQUID &&
         !isDepositFromHyperEVM &&
-        finalPayAmountInNative.isLessThanOrEqualTo(
-          isWithdrawToSolana || isWithdrawToEVM ? 2.5 : 7,
+        finalPayAmountInNative.isLessThan(
+          // 2.5,
+          isWithdrawToArbitrum
+            ? 2
+            : isWithdrawToSolana || isWithdrawToEVM
+              ? 2.5
+              : isDepositFromArbitrum
+                ? 5
+                : 7,
         )) ||
       finalPayAmountInNative.isZero()
     ) {
@@ -251,6 +268,14 @@ export function useButtonStatus({
       payErrorMessage = t('Amount Too Large');
       buttonText = t('Amount Too Large');
     }
+    // else if (
+    //   hyperliquidWithdrawAllowance &&
+    //   finalPayAmountInNative.isGreaterThan(hyperliquidWithdrawAllowance)
+    // ) {
+    //   disabled = true;
+    //   payErrorMessage = t('Exceed Maximum Limit');
+    //   buttonText = t('Exceed Maximum Limit');
+    // }
     // else if (isBridgeBalanceInsufficient) {
     //   disabled = true;
     //   payErrorMessage = t('Currently Unavailable');
@@ -274,9 +299,12 @@ export function useButtonStatus({
     payBalanceAmount,
     networkType,
     isDepositFromHyperEVM,
-    isWithdrawToSolana,
-    isWithdrawToEVM,
+    isDepositFromArbitrum,
+    isWithdrawToArbitrum,
+    hyperliquidWithdrawAllowance,
     loadingText,
+    isWithdrawToEVM,
+    isWithdrawToSolana,
     t,
   ]);
   // status.disabled = false;

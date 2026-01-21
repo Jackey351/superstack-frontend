@@ -52,14 +52,23 @@ const AccountName = () => {
     }, 150);
   };
 
-  const handleClick = () => {
+  const handleClick = (e: React.MouseEvent) => {
     if (isMobile) {
       setIsPopoverOpen(!isPopoverOpen);
+    } else {
+      e.preventDefault();
     }
   };
 
+  const handleOpenChange = (open: boolean) => {
+    if (!isMobile && !open) {
+      return;
+    }
+    setIsPopoverOpen(open);
+  };
+
   return (
-    <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
+    <Popover open={isPopoverOpen} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <IconCopy
           className={`size-4 cursor-pointer transition-colors duration-200 ${
@@ -95,6 +104,7 @@ const AccountName = () => {
                   displayText={`${i.address?.slice(0, 4)}...${i.address?.slice(-4)}`}
                   textClassName="text-slate-500 transition-colors group-hover:text-slate-50"
                   className="text-slate-500 transition-colors group-hover:text-slate-50"
+                  toastMessage={`${i.address?.slice(0, 6)}...${i.address?.slice(-4)} copied`}
                 />
               </div>
             </div>

@@ -78,10 +78,10 @@ const BaseDepthChart: FC<{
     const dataMax = Math.max(...allData.map((item) => item.price));
 
     // Dynamic zoom percentages for ±10% display within ±75% axis range
-    const axisMin = markLinePosition * 0.25; // 当前价格 -75%
-    const axisMax = markLinePosition * 1.75; // 当前价格 +75%
-    const zoomMin = markLinePosition * 0.9; // 当前价格 -10%
-    const zoomMax = markLinePosition * 1.1; // 当前价格 +10%
+    const axisMin = markLinePosition * 0.25; // Current price -75%
+    const axisMax = markLinePosition * 1.75; // Current price +75%
+    const zoomMin = markLinePosition * 0.9; // Current price -10%
+    const zoomMax = markLinePosition * 1.1; // Current price +10%
 
     // Calculate default zoom percentages
     const defaultStartPercent =
@@ -97,8 +97,8 @@ const BaseDepthChart: FC<{
     const _maxPrice = dataMax;
 
     // Use ±75% range for data expansion
-    const expandedMin = markLinePosition * 0.25; // 当前价格 -75%
-    const expandedMax = markLinePosition * 1.75; // 当前价格 +75%
+    const expandedMin = markLinePosition * 0.25; // Current price -75%
+    const expandedMax = markLinePosition * 1.75; // Current price +75%
 
     // record boundary points
     const boundaryPoints = new Set<string>();
@@ -257,8 +257,8 @@ const BaseDepthChart: FC<{
       xAxis: [
         {
           type: 'value',
-          min: markLinePosition * 0.25, // 当前价格 -75%
-          max: markLinePosition * 1.75, // 当前价格 +75%
+          min: markLinePosition * 0.25, // Current price -75%
+          max: markLinePosition * 1.75, // Current price +75%
           boundaryGap: false,
           axisLine: { show: false },
           axisTick: { show: false },

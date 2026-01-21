@@ -166,28 +166,48 @@ export const HLP_VAULT_ADDRESS = isHyperliquidTestnet()
   ? '0xa15099a30bbf2e68942d6f4c43d70d04faeab0a0'
   : '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303';
 
-export const HYPERLIQUID_EXTRA_DEX_MAP = {
-  hyperliquid: {
-    name: '',
-    index: 0,
-  },
-  xyz: {
-    name: isHyperliquidTestnet() ? 'z' : 'xyz',
-    index: isHyperliquidTestnet() ? 41 : 1,
-  },
-  Ventuals: {
-    name: isHyperliquidTestnet() ? 'venone' : 'vntl',
-    index: isHyperliquidTestnet() ? 16 : 3,
-  },
-  felix: {
-    name: isHyperliquidTestnet() ? 'flxn' : 'flx',
-    index: isHyperliquidTestnet() ? 78 : 2,
-  },
-  Hyena: {
-    name: isHyperliquidTestnet() ? 'hyna' : 'hyna',
-    index: isHyperliquidTestnet() ? 118 : 4,
-  },
-};
+export const HYPERLIQUID_EXTRA_DEX_MAP: Record<
+  string,
+  { name: string; index: number }
+> = (() => {
+  const map = {
+    hyperliquid: {
+      name: '',
+      index: 0,
+    },
+    xyz: {
+      name: isHyperliquidTestnet() ? 'z' : 'xyz',
+      index: isHyperliquidTestnet() ? 41 : 1,
+    },
+    Ventuals: {
+      name: isHyperliquidTestnet() ? 'venone' : 'vntl',
+      index: isHyperliquidTestnet() ? 16 : 3,
+    },
+    felix: {
+      name: isHyperliquidTestnet() ? 'flxn' : 'flx',
+      index: isHyperliquidTestnet() ? 78 : 2,
+    },
+    Hyena: {
+      name: isHyperliquidTestnet() ? 'hyna' : 'hyna',
+      index: isHyperliquidTestnet() ? 118 : 4,
+    },
+    'Markets by Kinetiq': {
+      name: isHyperliquidTestnet() ? 'km' : 'km',
+      index: isHyperliquidTestnet() ? -1 : 5,
+    },
+    ABCDEx: {
+      name: isHyperliquidTestnet() ? 'abcd' : 'abcd',
+      index: isHyperliquidTestnet() ? -1 : 6,
+    },
+    dreamcash: {
+      name: isHyperliquidTestnet() ? 'cash' : 'cash',
+      index: isHyperliquidTestnet() ? -1 : 5,
+    },
+  };
+  return Object.fromEntries(
+    Object.entries(map).filter(([_, value]) => value.index !== -1),
+  );
+})();
 
 export const HYPERLIQUID_NO_FEE_USER_ID_LIST = [
   'fb6676f2-46aa-4347-80f7-0a8e81fcc81f',

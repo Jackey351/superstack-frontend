@@ -1,13 +1,10 @@
 import React from 'react';
 import { useSearchContext } from '../../context/useSearchContext';
-// import { ChevronLeft } from 'lucide-react';
-// import { useNavigate } from 'react-router';
 import { useHighlighted } from '../../context/useHighlighted';
 import TokenTableEmptyPlaceholder from '@/components/TokenTableEmptyPlaceholder';
 import VaultTable from '../../components/VaultTable';
 
 const SearchResultVault = () => {
-  // const navigate = useNavigate();
   const { searchResult } = useSearchContext();
   const {
     highlightedRowIndex,
@@ -17,7 +14,6 @@ const SearchResultVault = () => {
   } = useHighlighted({
     spotsData: [],
     perpsData: [],
-    poolsData: [],
     vaultsData: searchResult.vaults.vaultsData,
   });
 
@@ -28,12 +24,6 @@ const SearchResultVault = () => {
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       <div className="flex h-full flex-col">
-        {/* <div className="flex items-center gap-2 px-3">
-          <div onClick={() => navigate('/search/all')}>
-            <ChevronLeft className="size-4 cursor-pointer text-slate-500 hover:text-slate-50" />
-          </div>
-          <span>Vaults</span>
-        </div> */}
         <VaultTable
           vaultsData={searchResult.vaults.vaultsData}
           isLoading={false}

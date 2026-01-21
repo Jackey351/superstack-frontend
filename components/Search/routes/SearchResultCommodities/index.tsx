@@ -19,7 +19,6 @@ const SearchResultCommodities = () => {
   } = useHighlighted({
     spotsData: searchResult.commodities.commoditiesSpotsData || [],
     perpsData: [],
-    poolsData: [],
     vaultsData: [],
     commoditiesData: searchResult.commodities.commoditiesData,
   });

@@ -6,22 +6,23 @@ import { swapSchema } from './schema';
 import { z } from 'zod';
 import { TransferableToken } from './useTokenList';
 import { TokenChain } from '@/services/OrderService/types';
+import { AccountValue } from './useHandlers';
 
 export function useButtonStatus({
   form,
   selectedToken,
   sourceChain,
-  selectedFromAccountAddress,
-  selectedToAccountAddress,
   targetChain,
+  fromAccount,
+  toAccount,
   isLoading,
 }: {
   form: UseFormReturn<z.infer<typeof swapSchema>>;
   selectedToken: TransferableToken | null;
   sourceChain: TokenChain;
-  selectedFromAccountAddress: string | undefined;
-  selectedToAccountAddress: string | undefined;
   targetChain: TokenChain;
+  fromAccount: AccountValue | undefined;
+  toAccount: AccountValue | undefined;
   isLoading: boolean;
 }) {
   const t = useTranslations();
@@ -32,15 +33,16 @@ export function useButtonStatus({
   let payInputHasError = false;
   let buttonText = t('Transfer');
 
-  if (isEmptyNumber(payAmountInNative)) {
-    payInputHasError = false;
-    disabled = true;
-  } else if (!isValidNumber(payAmountInNative)) {
+  if (
+    isEmptyNumber(payAmountInNative) ||
+    !isValidNumber(payAmountInNative) ||
+    BigNumber(payAmountInNative).isLessThanOrEqualTo(0)
+  ) {
     payInputHasError = false;
     disabled = true;
   } else if (
     BigNumber(payAmountInNative).isGreaterThan(
-      new BigNumber(selectedToken?.amountInNative ?? '0'),
+      new BigNumber(selectedToken?.withdrawableAmountInNative ?? '0'),
     )
   ) {
     disabled = true;
@@ -48,12 +50,11 @@ export function useButtonStatus({
     buttonText = t('Insufficient balance');
   } else if (
     !selectedToken ||
-    !selectedFromAccountAddress ||
-    !selectedToAccountAddress ||
+    !fromAccount ||
+    !toAccount ||
     !sourceChain ||
     !targetChain ||
-    (selectedFromAccountAddress === selectedToAccountAddress &&
-      sourceChain === targetChain)
+    (fromAccount.address === toAccount.address && sourceChain === targetChain)
   ) {
     disabled = true;
   } else if (isLoading) {

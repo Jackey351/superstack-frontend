@@ -4,13 +4,9 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import SearchBar from './components/SearchBar';
 import { SearchProvider } from './context';
 import Home from './routes/Home';
-import Perps from './routes/Perps';
-import Pools from './routes/Pools';
 import SearchResultAll from './routes/SearchResultAll';
 import SearchResultVault from './routes/SearchResultPerps';
-import SearchResultPools from './routes/SearchResultPools';
 import SearchResultSpots from './routes/SearchResultSpots';
-import Spots from './routes/Spots';
 import SearchResultPerps from './routes/SearchResultVault';
 import KeyboardShortcutBadge from '@/components/KeyboardShortcutBadge';
 import SearchResultStocks from './routes/SearchResultStocks';
@@ -33,12 +29,8 @@ const Content: FC<{
           </DialogHeader>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/trending/tokens" element={<Spots />} />
-            <Route path="/trending/pools" element={<Pools />} />
-            <Route path="/trending/perps" element={<Perps />} />
             <Route path="/search/all" element={<SearchResultAll />} />
             <Route path="/search/tokens" element={<SearchResultSpots />} />
-            <Route path="/search/pools" element={<SearchResultPools />} />
             <Route path="/search/perps" element={<SearchResultPerps />} />
             <Route path="/search/vaults" element={<SearchResultVault />} />
             <Route path="/search/stocks" element={<SearchResultStocks />} />

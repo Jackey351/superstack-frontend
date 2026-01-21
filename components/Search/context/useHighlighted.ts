@@ -1,4 +1,4 @@
-import { SearchPoolsData, SearchSpotData } from '@/api/markets';
+import { SearchSpotData } from '@/api/markets';
 import { WatchListType } from '@/api/watchList';
 import { useRouter } from 'next/navigation';
 import {
@@ -32,7 +32,6 @@ const getTabOrder = (hasVaults: boolean): SearchMode[] => {
 export function useHighlighted({
   spotsData,
   perpsData,
-  poolsData,
   vaultsData,
   stocksData,
   commoditiesData,
@@ -42,7 +41,6 @@ export function useHighlighted({
 }: {
   spotsData: SearchSpotData[];
   perpsData: PerpsSearchTableData[];
-  poolsData: SearchPoolsData[];
   vaultsData: VaultOrStakeSearchTableData[];
   stocksData?: PerpsSearchTableData[];
   commoditiesData?: PerpsSearchTableData[];
@@ -52,7 +50,7 @@ export function useHighlighted({
 }) {
   const router = useRouter();
   const { onClose } = useSearchContext();
-  const { updateWatchlist, tokenWatchlist, poolWatchlist, perpsWatchlist } =
+  const { updateWatchlist, tokenWatchlist, perpsWatchlist } =
     useContext(WatchlistContext);
   const { cryptoSubMode } = useSearchContext();
   const dataRows = useMemo(() => {
@@ -78,14 +76,11 @@ export function useHighlighted({
       }));
     } else if (mode === SearchMode.Forex) {
       return (forexData || []).map((i) => ({ type: 'forex', data: i }));
-    } else if (mode === SearchMode.Pools) {
-      return poolsData.map((i) => ({ type: 'pools', data: i }));
     } else if (mode === SearchMode.Vaults) {
       return vaultsData.map((i) => ({ type: 'vaults', data: i }));
     } else {
       return [
         ...spotsData.map((i) => ({ type: 'spot', data: i })),
-        ...poolsData.map((i) => ({ type: 'pools', data: i })),
         ...perpsData.map((i) => ({ type: 'perps', data: i })),
         ...(stocksData || []).map((i) => ({ type: 'stocks', data: i })),
         ...(commoditiesData || []).map((i) => ({
@@ -99,7 +94,6 @@ export function useHighlighted({
   }, [
     spotsData,
     perpsData,
-    poolsData,
     vaultsData,
     stocksData,
     commoditiesData,
@@ -127,16 +121,7 @@ export function useHighlighted({
   }, []);
 
   const handleHoverOnRow = useCallback(
-    (
-      _type:
-        | 'spot'
-        | 'pools'
-        | 'perps'
-        | 'vaults'
-        | 'stocks'
-        | 'commodities'
-        | 'forex',
-    ) =>
+    (_type: 'spot' | 'perps' | 'vaults' | 'stocks' | 'commodities' | 'forex') =>
       (index: number) => {
         if (isKeyboardNavRef.current) return;
         // In filled state, map section index to global index
@@ -220,10 +205,6 @@ export function useHighlighted({
                 ? `/hypercore/${data.pairName}`
                 : `/spot/${data.tokenMint}`,
             );
-          } else if (row.type === 'pools') {
-            router.push(
-              `/spot/${(row.data as SearchPoolsData).tokenMint}?pool=${(row.data as SearchPoolsData).address}`,
-            );
           } else if (row.type === 'perps') {
             router.push(`/perps/${(row.data as PerpsSearchTableData).perpId}`);
           } else if (row.type === 'stocks') {
@@ -263,20 +244,6 @@ export function useHighlighted({
               name: data.name,
               symbol: data.symbol,
               imageUrl: data.imageUrl,
-              chain: data.chain,
-            });
-          } else if (row.type === 'pools') {
-            const data = row.data as SearchPoolsData;
-            const isWatching = poolWatchlist.find(
-              (pool) => pool.address === data.address,
-            );
-            updateWatchlist({
-              is_add: !isWatching,
-              watch_type: WatchListType.SolanaPool,
-              watch_id: data.address ?? '',
-              name: data.name,
-              symbol: data.symbol,
-              imageUrl: data.imageUrl ?? undefined,
               chain: data.chain,
             });
           } else if (row.type === 'perps') {
@@ -342,7 +309,6 @@ export function useHighlighted({
     router,
     updateWatchlist,
     tokenWatchlist,
-    poolWatchlist,
     perpsWatchlist,
   ]);
 
@@ -354,12 +320,6 @@ export function useHighlighted({
           // In filled state, return the index within the spot section (0-4)
           return innerHighlightedRowIndex;
         }
-        return innerHighlightedRowIndex;
-      }
-      if (
-        highlightedType === 'pools' &&
-        typeof innerHighlightedRowIndex === 'number'
-      ) {
         return innerHighlightedRowIndex;
       }
       if (

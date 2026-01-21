@@ -15,26 +15,11 @@ import {
   fetchSpotsTrendData,
   searchSpotsData,
 } from './markets';
-import type {
-  fetchPerps,
-  fetchTokenPrice as fetchPerpsTokenPrice,
-} from './perps';
-import {
-  fetchCashAccountValue,
-  fetchCashBalance,
-  fetchCashSummary,
-  fetchSpotPNLStats,
-  PortfolioRange,
-} from './portfolio';
+import type { fetchPerps } from './perps';
+import { fetchSpotPNLStats, PortfolioRange } from './portfolio';
 import { PointsQueryParams } from './referral';
 import { fetchSettings } from './settings';
-import {
-  fetchDepthData,
-  fetchTokenPrice as fetchSpotTokenPrice,
-  fetchTokenMetadata,
-  fetchTokenPnLShareInfo,
-  fetchTradeAverageLine,
-} from './spotDetail';
+import { fetchTokenMetadata, fetchTradeAverageLine } from './spotDetail';
 import {
   fetchOpenOrders,
   fetchOrderHistory,
@@ -50,32 +35,28 @@ import { lighterService } from '@/services/lighter';
 import { fetchLighterProtocolVault, fetchLighterUserVault } from './lighter';
 import {
   getAccountByIds,
-  getAccounts,
   getAssetsByIds,
   getGeneralInfo,
   getInterestHistory,
   getOperationHistory,
-  listSubaccounts,
   questBorrowQuote,
   questRepayQuote,
+  fetchHyperliquidTradeAllowance,
+  fetchHyperliquidWithdrawAllowance,
+  fetchHyperliquidBatchWithdrawAllowance,
 } from './crossMargin';
+import { AccountMode } from 'superstack-wallet-sdk';
 
 declare module '@tanstack/react-query' {
   interface Register {
     queryKey:
-      | ['cash-account-value', Parameters<typeof fetchCashAccountValue>[0]]
-      | ['cash-summary', Parameters<typeof fetchCashSummary>[0]]
-      | ['cash-balance', Parameters<typeof fetchCashBalance>[0]]
       | ['spot-orderbook', string]
       | ['perps-orderbook', string]
       | ['perps-portfolio-stats', string, PortfolioRange]
       | ['spot-portfolio-stats', string, PortfolioRange]
       | ['vaults-portfolio-stats', string, PortfolioRange]
-      | ['vault-portfolio-stats', string, PortfolioRange]
-      | ['perps-books', string]
       | ['perps-liquidation', string]
       | ['coinglass-liquidation-heatmap', string, CoinglassHeatmapTimeRange]
-      | ['perps-token-price', Parameters<typeof fetchPerpsTokenPrice>[0]]
       | ['spot-markets-hypercore-data', Parameters<typeof fetchSpotsData>[0]]
       | [
           'spot-markets-hypercore-trend-data',
@@ -86,11 +67,8 @@ declare module '@tanstack/react-query' {
       | ['perps-markets-data']
       | ['perps-detail', Parameters<typeof fetchPerps>[0]]
       | ['hypercore-markets-data']
-      | ['search-spot-markets', string]
       | ['trench-data', TrenchDataParams]
-      | ['hyperliquid-account-info']
       | ['solana-balance', string]
-      | ['sol-price']
       | ['hype-balance', string]
       | ['solana-token-accounts', string | undefined | null]
       | ['token-metadata', Parameters<typeof fetchTokenMetadata>[0]]
@@ -101,8 +79,6 @@ declare module '@tanstack/react-query' {
       | ['spot-trades', Parameters<typeof fetchTrades>[0]]
       | ['spot-pnl-stats', Parameters<typeof fetchSpotPNLStats>[0]]
       | ['spot-search', Parameters<typeof searchSpotsData>[0]]
-      | ['spot-token-price', Parameters<typeof fetchSpotTokenPrice>[0]]
-      | ['token-pnl-share-info', Parameters<typeof fetchTokenPnLShareInfo>[0]]
       | [
           'hyper-user-portfolio',
           Parameters<typeof hyperliquidService.getUserPortfolio>[0],
@@ -120,7 +96,6 @@ declare module '@tanstack/react-query' {
           'perps-fills',
           Parameters<typeof hyperliquidService.getUserFillsByTime>[0],
         ]
-      | ['perps-funding-history', string]
       | ['watchlist', Parameters<typeof fetchWatchList>[0]]
       | ['settings', Parameters<typeof fetchSettings>[0]]
       | [
@@ -128,7 +103,6 @@ declare module '@tanstack/react-query' {
           Parameters<typeof hyperliquidService.getFundingRates>[0],
           TimeRange | undefined,
         ]
-      | ['spot-depth-chart', Parameters<typeof fetchDepthData>[0]]
       // CAUTION: due to the pagination of the activity, we need to use a different query key for the all activity(activity table)
       | ['activity', Parameters<typeof fetchActivity>[0]]
       | ['activity-deposit-withdraw', Parameters<typeof fetchActivity>[0]]
@@ -145,13 +119,11 @@ declare module '@tanstack/react-query' {
       | ['referral-network', string]
       | ['points-summary', string, PointsQueryParams]
       | ['telegram-info', string]
-      | ['solUsdcBalance', string]
       | ['pnlShareImageList', string]
       | ['noah-onboarding', string]
       | ['noah-customer', string]
       | ['noah-deposit', string, string]
       | ['bridge-KYCLinks', string]
-      | ['bridge-createKYCLinks', string, string, string]
       | ['bridge-deposit', string, string, string]
       | ['bridge-transferDetail', string]
       | ['bridge-externalAccounts', string]
@@ -160,11 +132,7 @@ declare module '@tanstack/react-query' {
       | ['quoteMoonpay', string, string]
       | ['quoteCoinbase', string, string]
       | ['api-keys']
-      | ['top-traders', string]
-      | ['holders', string]
       | ['user-funding', UserFundingParameters]
-      | ['custom-solana-token-accounts', string]
-      | ['deposit-withdraw-usd-value', string[]]
       | ['hyperliquid-fee', string]
       | ['vaults-list', Parameters<typeof fetchVaultList>[0]]
       | ['vaults-descriptions-list']
@@ -198,15 +166,10 @@ declare module '@tanstack/react-query' {
           Parameters<typeof hyperliquidService.infoClient.leadingVaults>[0],
         ]
       | [
-          'hyperliquid-max-builder-fee',
-          Parameters<typeof hyperliquidService.infoClient.maxBuilderFee>[0],
-        ]
-      | [
           'hyperunit-generate-address',
           Parameters<typeof hyperunitGenerateAddress>[0],
         ]
       | ['hyperunit-estimate-fee']
-      | ['layerzero-msg', string]
       | [
           'evm-token-balance',
           {
@@ -227,9 +190,7 @@ declare module '@tanstack/react-query' {
       | ['hyperbeat-vaults-infos']
       | ['hyperbeat-vault-info', string]
       | ['hyperbeat-vaults-tvl-infos']
-      | ['hyperbeat-vault-tvl-history', string, '1d' | '1h']
       | ['hyperbeat-vault-historical-tvl', string]
-      | ['hyperbeat-midas-vaults-apy-infos']
       | [
           'hyperbeat-dn-vaults-apy-infos',
           Parameters<typeof fetchHyperbeatDnVaultsApyInfos>[0],
@@ -238,7 +199,6 @@ declare module '@tanstack/react-query' {
           'hyperbeat-dn-allocations',
           Parameters<typeof fetchHyperbeatDnAllocations>[0],
         ]
-      | ['hyperbeat-vaults-balance', string]
       | ['hyperbeat-dnvault-totalSupply', string]
       | ['hyperbeat-vault-points', string]
       | ['hyperbeat-vault-yield-earned', string, string]
@@ -258,22 +218,9 @@ declare module '@tanstack/react-query' {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           any,
         ]
-      | [
-          'cross-margin-fetch-repay-qoute',
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          any,
-        ]
-      | [
-          'cross-margin-fetch-adjust-qoute',
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          any,
-        ]
       | ['cross-margin-history']
       | ['cross-margin-open-positions']
       // cross-margin service
-      | ['cross-margin-ping']
-      | ['cross-margin-health-check']
-      | ['cross-margin-status']
       | [
           'cross-margin-general-info',
           Parameters<typeof getGeneralInfo> | undefined,
@@ -286,8 +233,6 @@ declare module '@tanstack/react-query' {
           'cross-margin-quest-repay-quote',
           Parameters<typeof questRepayQuote>[0],
         ]
-      | ['cross-margin-subaccounts', Parameters<typeof listSubaccounts>[0]]
-      | ['cross-margin-accounts', Parameters<typeof getAccounts>]
       | ['cross-margin-accounts-by-ids', Parameters<typeof getAccountByIds>[0]]
       | ['cross-margin-assets-by-ids', Parameters<typeof getAssetsByIds>[0]]
       | [
@@ -297,6 +242,19 @@ declare module '@tanstack/react-query' {
       | [
           'cross-margin-operation-history',
           Parameters<typeof getOperationHistory>[0],
+        ]
+      | [
+          'cross-margin-hyperliquid-trade-allowance',
+          Parameters<typeof fetchHyperliquidTradeAllowance>[0],
+        ]
+      | [
+          'cross-margin-hyperliquid-withdraw-allowance',
+          Parameters<typeof fetchHyperliquidWithdrawAllowance>[0],
+        ]
+      | [
+          'cross-margin-hyperliquid-batch-withdraw-allowance',
+          Parameters<typeof fetchHyperliquidBatchWithdrawAllowance>[0],
+          AccountMode,
         ]
       | ['fetchMyWaitlist', string]
       | [

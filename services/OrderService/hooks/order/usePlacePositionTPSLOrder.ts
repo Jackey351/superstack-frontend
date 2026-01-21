@@ -63,7 +63,8 @@ export function usePlacePositionTPSLOrder({
             ),
             alreadyHasTPOrder: !!tpOrder,
             alreadyHasSLOrder: !!slOrder,
-            walletAddress: wallet.ethereumAddress,
+            mainAddressForSigner: wallet.ethereumMainAddress ?? '',
+            isUnifiedMode: wallet.isUnifiedMode ?? false,
             vaultAddress: !wallet.isHyperliquidMainEthereumAddress
               ? wallet.ethereumAddress
               : undefined,
@@ -97,6 +98,8 @@ export function usePlacePositionTPSLOrder({
       isExported,
       perpsFee,
       wallet?.isHyperliquidMainEthereumAddress,
+      wallet?.ethereumMainAddress,
+      wallet?.isUnifiedMode,
     ],
   );
 

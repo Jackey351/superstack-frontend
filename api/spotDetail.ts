@@ -76,48 +76,6 @@ export function fetchTokenMetadata({
   });
 }
 
-interface Price {
-  delta: number;
-  usd_price: number;
-}
-
-interface TokenPrice {
-  price_15m: Price;
-  price_30m: Price;
-  price_4h: Price;
-  price_24h: Price;
-}
-export function fetchTokenPrice({
-  tokenMint,
-  chain,
-  pair_name,
-}: {
-  tokenMint: string;
-  chain: string;
-  pair_name?: string;
-}) {
-  return request.get<TokenPrice>(`/api/token/prices/${tokenMint}`, {
-    params: { chain, ...(pair_name && { pair_name }) },
-  });
-}
-
-export interface TokenPnLShareInfo {
-  tokenMint: string;
-  name: string;
-  symbol: string;
-  imageUrl: string;
-  pnlUsd: number;
-  pnlPercentage: number;
-}
-export function fetchTokenPnLShareInfo(params: {
-  wallet_address: string;
-  token_mint: string;
-}) {
-  return request.get<TokenPnLShareInfo>(`/api/pnl/share`, {
-    params,
-  });
-}
-
 export interface CandleData {
   chain: 'Solana';
   close_timestamp_seconds: number;
@@ -160,22 +118,6 @@ export function fetchCandleData(params: {
   }>(`/api/candle/snapshot/v1`, {
     params,
   });
-}
-
-export interface DepthData {
-  priceUsd: number;
-  priceNative: number;
-  marketCapUsd: number;
-  marketCapNative: number;
-  liquidityUsd: number;
-}
-export function fetchDepthData(params: { pool_address: string }) {
-  return request.get<{ data: DepthData[] }>(
-    `/api/depth/${params.pool_address}`,
-    {
-      params,
-    },
-  );
 }
 
 export interface TradeAverageLine {

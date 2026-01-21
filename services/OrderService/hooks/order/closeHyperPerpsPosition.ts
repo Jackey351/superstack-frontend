@@ -17,7 +17,6 @@ export async function closeHyperPerpsPosition(params: {
   size: string;
   limitPriceInUSD: string;
   type: 'limit' | 'market';
-  walletAddress: string;
   vaultAddress: Hex | undefined;
   slippagePercent: number;
   shouldPlaceLongOrder: boolean;
@@ -28,6 +27,8 @@ export async function closeHyperPerpsPosition(params: {
     taker: number;
   };
   userId: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   try {
     const searchParams = new URLSearchParams(window.location.search);
@@ -116,7 +117,8 @@ export async function closeHyperPerpsPosition(params: {
 
     const res = await hyperliquidService.orders.placeOrder(placeOrderParams, {
       vaultAddress: params.vaultAddress,
-      walletAddress: params.walletAddress,
+      mainAddressForSigner: params.mainAddressForSigner,
+      isUnifiedMode: params.isUnifiedMode,
     });
     if (isDryRun || isDev) {
       console.log('[PlaceOrder Res] ', res);

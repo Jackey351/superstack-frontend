@@ -6,11 +6,15 @@ export async function collectHyperliquidBalance({
   direction,
   amount,
   subAccountAddress,
+  mainAddressForSigner,
+  isUnifiedMode,
 }: {
   walletAddress: string;
   direction: 'toPerps' | 'toSpot';
   amount: string;
   subAccountAddress?: string;
+  mainAddressForSigner: string;
+  isUnifiedMode: boolean;
 }) {
   if (direction === 'toPerps') {
     return hyperliquidService.orders?.sendAsset(
@@ -23,7 +27,8 @@ export async function collectHyperliquidBalance({
         fromSubAccount: subAccountAddress,
       },
       {
-        walletAddress,
+        mainAddressForSigner,
+        isUnifiedMode,
       },
     );
   } else {
@@ -37,7 +42,8 @@ export async function collectHyperliquidBalance({
         fromSubAccount: subAccountAddress,
       },
       {
-        walletAddress,
+        mainAddressForSigner,
+        isUnifiedMode,
       },
     );
   }

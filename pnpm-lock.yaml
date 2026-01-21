@@ -178,6 +178,9 @@ importers:
       bignumber.js:
         specifier: ^9.3.1
         version: 9.3.1
+      blo:
+        specifier: ^2.0.0
+        version: 2.0.0
       bs58:
         specifier: ^6.0.0
         version: 6.0.0
@@ -362,8 +365,8 @@ importers:
         specifier: ^2.0.7
         version: 2.0.7(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       superstack-wallet-sdk:
-        specifier: 0.6.4
-        version: 0.6.4(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(typescript@5.9.2)(utf-8-validate@5.0.10)(zod@4.1.5)
+        specifier: 0.6.5
+        version: 0.6.5(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(typescript@5.9.2)(utf-8-validate@5.0.10)(zod@4.1.5)
       tailwind-merge:
         specifier: ^3.3.1
         version: 3.3.1
@@ -5337,6 +5340,9 @@ packages:
   blakejs@1.2.1:
     resolution: {integrity: sha512-QXUSXI3QVc/gJME0dBpXrag1kbzOqCjCX8/b54ntNyW6sjtoqxqRk3LTmXzaJoh71zMsDCjM+47jS7XiwN/+fQ==}
 
+  blo@2.0.0:
+    resolution: {integrity: sha512-VUUr1+vWisNSaHVswkbPbk1+GhygClKILkGchae7nsyuJ4ZVz5l1hEW4eR5F/ly/asM5vzigYGXjPnvrd//CVg==}
+
   bn.js@4.12.2:
     resolution: {integrity: sha512-n4DSx829VRTRByMRGdjQ9iqsN0Bh4OolPsFnaZBLcbi8iXcB+kJ9s7EnRt4wILZNV3kPLHkRVfOc/HvhC3ovDw==}
 
@@ -8908,8 +8914,8 @@ packages:
     resolution: {integrity: sha512-WZzIx3rC1CvbMDloLsVw0lkZVKJWbrkJ0k1ghKFmcnPrW1+jWbgTkTEWVtD9lMdmI4jZEz40+naBxl1dCUhXXw==}
     engines: {node: '>=14.16'}
 
-  superstack-wallet-sdk@0.6.4:
-    resolution: {integrity: sha512-dS5M+F3gsUOytqXAVTirZutjZcTjQViAEQf3vHXp4HBCc/biztdYW0W5gcr3+XsTrPa1WrsQIy5K+zE6NImNQA==}
+  superstack-wallet-sdk@0.6.5:
+    resolution: {integrity: sha512-5WG3IIdattqzFg9lrPbhRXDwtv2j2Au8Vck+PDgcH1LQcWHSlgBB3ExjKjBBiD7McFpn2COIsdg+DFfMmyG2KA==}
     peerDependencies:
       '@solana/web3.js': ^1.73.0
       react: '>=16.8.0'
@@ -17290,6 +17296,8 @@ snapshots:
 
   blakejs@1.2.1: {}
 
+  blo@2.0.0: {}
+
   bn.js@4.12.2: {}
 
   bn.js@5.2.2: {}
@@ -21443,7 +21451,7 @@ snapshots:
       function-timeout: 0.1.1
       time-span: 5.1.0
 
-  superstack-wallet-sdk@0.6.4(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(typescript@5.9.2)(utf-8-validate@5.0.10)(zod@4.1.5):
+  superstack-wallet-sdk@0.6.5(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(typescript@5.9.2)(utf-8-validate@5.0.10)(zod@4.1.5):
     dependencies:
       '@solana/wallet-adapter-base': 0.9.27(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10))
       '@solana/web3.js': 1.98.4(bufferutil@4.0.9)(typescript@5.9.2)(utf-8-validate@5.0.10)

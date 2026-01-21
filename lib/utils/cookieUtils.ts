@@ -1,22 +1,22 @@
 import { IP_TOKEN_NAME } from '@/constants';
 
 /**
- * 获取IP Token的cookie配置
+ * Get IP Token cookie configuration
  */
 export const getIpTokenCookieOptions = () => ({
   path: '/',
-  expires: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24小时
-  httpOnly: false, // 允许JavaScript访问，以便前端验证
-  secure: process.env.NODE_ENV === 'production', // 生产环境使用HTTPS
-  sameSite: 'lax' as const, // 防止CSRF攻击
+  expires: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
+  httpOnly: false, // Allow JavaScript access for frontend verification
+  secure: process.env.NODE_ENV === 'production', // Use HTTPS in production
+  sameSite: 'lax' as const, // Prevent CSRF attacks
 });
 
 /**
- * 从浏览器cookie中获取IP token
+ * Get IP token from browser cookie
  */
 export const getIpTokenFromCookie = (): string | undefined => {
   if (typeof document === 'undefined') {
-    return undefined; // 服务端环境
+    return undefined; // Server-side environment
   }
 
   const cookies = document.cookie.split('; ');

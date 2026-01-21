@@ -1,6 +1,5 @@
 import { useQueryAccountByIds } from '@/app/margin/hooks/useQueryAccountByIds';
 import { getMarginStatus, MarginStatus } from '@/app/margin/utils';
-import { useCrossMargin } from '@/context/crossMargin';
 import { useActiveWallet } from '@/context/wallet';
 import VaultIcon from '@/public/footer_vault.svg';
 import { useTranslations } from 'next-intl';
@@ -8,11 +7,18 @@ import numbro from 'numbro';
 import Tooltip from '../Tooltip';
 import { AccountMode } from 'superstack-wallet-sdk';
 
-export const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
+export const MarginStatusIcon = ({
+  status,
+  className,
+}: {
+  status: MarginStatus;
+  className?: string;
+}) => {
   if (!status) return null;
   if (status === 'safe')
     return (
       <svg
+        className={className}
         width="14"
         height="14"
         viewBox="0 0 14 14"
@@ -40,6 +46,7 @@ export const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
   if (status === 'warning')
     return (
       <svg
+        className={className}
         width="14"
         height="14"
         viewBox="0 0 14 14"
@@ -67,6 +74,7 @@ export const MarginStatusIcon = ({ status }: { status: MarginStatus }) => {
   if (status === 'at-risk')
     return (
       <svg
+        className={className}
         width="12"
         height="12"
         viewBox="0 0 12 12"
@@ -90,15 +98,15 @@ const formatUsd = (value: number | undefined) => {
 const CrossMarginStatus = () => {
   const { wallet } = useActiveWallet();
   const t = useTranslations();
-  const { accountMode } = useCrossMargin();
 
   const { data: accountData } = useQueryAccountByIds({
     accountIds: wallet?.ethereumAddress ? [wallet.ethereumAddress] : [],
-    enabled: !!wallet?.ethereumAddress && accountMode === AccountMode.Unified,
+    enabled:
+      !!wallet?.ethereumAddress && wallet?.accountMode === AccountMode.Unified,
   });
   const account = accountData?.accounts?.[0];
 
-  if (!AccountMode.Unified) return null;
+  if (wallet?.accountMode !== AccountMode.Unified) return null;
 
   return (
     <Tooltip
@@ -113,7 +121,7 @@ const CrossMarginStatus = () => {
     >
       <div className="flex items-center gap-1">
         <span>
-          {t('Available to Borrow')} / {t('Outstanding Borrow')}. ML:{' '}
+          {t('Available to Borrow')} / {t('Outstanding Borrow')}. Margin Level:{' '}
           {account?.margin_level?.toFixed(2) ?? '0.00'}
         </span>
       </div>

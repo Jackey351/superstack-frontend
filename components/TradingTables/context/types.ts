@@ -65,6 +65,7 @@ export interface ITradingTablesContext {
   twapCount: number;
   selectedRowIds: string[];
   setSelectedRowIds: (ids: string[]) => void;
+  totalCount?: number;
 }
 
 export const defaultTradingTablesContext: ITradingTablesContext = {
@@ -87,4 +88,5 @@ export const defaultTradingTablesContext: ITradingTablesContext = {
   twapCount: 0,
   selectedRowIds: [],
   setSelectedRowIds: () => {},
+  totalCount: 0,
 };

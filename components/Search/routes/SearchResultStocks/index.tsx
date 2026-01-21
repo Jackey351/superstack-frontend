@@ -17,7 +17,6 @@ const SearchResultStocks = () => {
   } = useHighlighted({
     spotsData: [],
     perpsData: [],
-    poolsData: [],
     vaultsData: [],
     stocksData: searchResult.stocks.stocksData,
   });

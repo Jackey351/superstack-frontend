@@ -23,8 +23,8 @@ const Transfer = () => {
           form={form}
           calculator={calculator}
           token={{
-            amountInNative: selectedToken?.amountInNative ?? '0',
-            amountInUSD: selectedToken?.amountInUSD ?? '0',
+            amountInNative: selectedToken?.withdrawableAmountInNative ?? '0',
+            amountInUSD: selectedToken?.withdrawableAmountInUSD ?? '0',
             displaySymbol: selectedToken?.symbol ?? '',
           }}
           disabled={disabled}

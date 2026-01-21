@@ -1,4 +1,4 @@
-import { SearchPoolsData, SearchSpotData } from '@/api/markets';
+import { SearchSpotData } from '@/api/markets';
 import { useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 import { createContext, FC, useCallback, useEffect, useState } from 'react';
@@ -23,7 +23,7 @@ const searchHistoryAtom = atomWithStorage<SearchHistory[]>(
 );
 
 export interface SearchHistory {
-  type: 'spot' | 'perps' | 'pool' | 'vault' | 'validator';
+  type: 'spot' | 'perps' | 'vault' | 'validator';
   image?: string;
   title: string;
   url: string;
@@ -70,10 +70,6 @@ export const SearchContext = createContext<{
       forexData: PerpsSearchTableData[];
       isLoadingForexData: boolean;
     };
-    pools: {
-      poolsData: SearchPoolsData[];
-      isLoadingPoolsData: boolean;
-    };
     vaults: {
       vaultsData: VaultOrStakeSearchTableData[];
       isLoadingVaultsData: boolean;
@@ -116,10 +112,6 @@ export const SearchContext = createContext<{
     forex: {
       forexData: [],
       isLoadingForexData: false,
-    },
-    pools: {
-      poolsData: [],
-      isLoadingPoolsData: false,
     },
     vaults: {
       vaultsData: [],

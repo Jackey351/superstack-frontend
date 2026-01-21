@@ -17,7 +17,6 @@ const SearchResultForex = () => {
   } = useHighlighted({
     spotsData: [],
     perpsData: [],
-    poolsData: [],
     vaultsData: [],
     forexData: searchResult.forex.forexData,
   });

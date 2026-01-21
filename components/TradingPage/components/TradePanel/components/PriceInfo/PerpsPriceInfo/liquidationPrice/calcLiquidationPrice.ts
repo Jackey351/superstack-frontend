@@ -10,7 +10,7 @@ import {
 } from '@nktkas/hyperliquid';
 import BigNumber from 'bignumber.js';
 
-// 类型定义
+// Type definitions
 interface MarginTier {
   lowerBound: number;
   upperBound?: number;
@@ -59,7 +59,7 @@ interface OrderBook {
   asks: BookOrder[];
 }
 
-// 辅助函数定义
+// Helper function definitions
 function _getOrderSide(_isBuyOrder: boolean): OrderSide {
   return _isBuyOrder
     ? {
@@ -74,7 +74,7 @@ function _getOrderSide(_isBuyOrder: boolean): OrderSide {
       };
 }
 
-// 这些函数在下面有更准确的对应版本，这里删除重复定义
+// These functions have more accurate versions below, duplicate definitions removed here
 
 function _calculateClearingPrice(
   _userLimitPx: number | null,
@@ -85,12 +85,12 @@ function _calculateClearingPrice(
   _slippagePercent: number,
   _szDecimals: number,
 ): ClearingResult {
-  // 根据订单方向选择订单簿的一边
+  // Select one side of the order book based on order direction
   const orders = _isBuyOrder ? _book.asks : _book.bids;
   let totalNotional = 0;
   let filledSize = 0;
 
-  // 计算默认价格（如果没有用户限价）
+  // Calculate default price (if no user limit price)
   const defaultPrice =
     _userLimitPx !== null && _userLimitPx !== undefined
       ? _userLimitPx
@@ -101,17 +101,17 @@ function _calculateClearingPrice(
           _szDecimals,
         );
 
-  // 遍历订单簿，计算清算价格
+  // Iterate through order book to calculate clearing price
   for (const order of orders) {
     const orderSize = order.sz;
     const orderPrice = order.px;
 
-    // 检查价格是否超出用户限价
+    // Check if price exceeds user limit price
     if (_isBuyOrder ? orderPrice > defaultPrice : orderPrice < defaultPrice) {
       break;
     }
 
-    // 如果这个订单能完全满足我们的需求
+    // If this order can fully satisfy our needs
     if (filledSize + orderSize >= _size) {
       const remainingSize = _size - filledSize;
       totalNotional += remainingSize * orderPrice;
@@ -121,12 +121,12 @@ function _calculateClearingPrice(
       };
     }
 
-    // 部分填充这个订单
+    // Partially fill this order
     filledSize += orderSize;
     totalNotional += orderSize * orderPrice;
   }
 
-  // 如果订单簿不够，用默认价格填充剩余部分
+  // If order book is insufficient, fill remaining with default price
   return {
     orderNtl: totalNotional + (_size - filledSize) * defaultPrice,
     clearingPx: defaultPrice,
@@ -143,11 +143,11 @@ function _calculateIsolatedLiquidationPrice(
   _totalPosition: number,
   _tiers: MarginTier[],
 ): number | null {
-  // 计算订单的名义价值
+  // Calculate the notional value of the order
   let orderNotional = _floatSide * _orderSize;
   let rawUsd = _leverage.rawUsd || 0;
 
-  // 处理反向仓位的情况
+  // Handle opposite position case
   if (_currentPosition !== 0 && orderNotional > 0 !== _currentPosition > 0) {
     const offsetAmount = Math.min(
       Math.abs(orderNotional),
@@ -155,7 +155,7 @@ function _calculateIsolatedLiquidationPrice(
     );
     const offsetDirection = orderNotional < 0 ? -offsetAmount : offsetAmount;
 
-    // 调整原始USD和订单名义价值
+    // Adjust raw USD and order notional value
     rawUsd -=
       (rawUsd + _markPx * _currentPosition) *
       (offsetAmount / Math.abs(_currentPosition));
@@ -164,19 +164,19 @@ function _calculateIsolatedLiquidationPrice(
     rawUsd -= _markPx * offsetDirection;
   }
 
-  // 处理同向仓位的情况 - 修复逻辑，使用 || 而不是 if
+  // Handle same direction position case - fix logic, use || instead of if
   if (!(_currentPosition !== 0 && orderNotional > 0 !== _currentPosition > 0)) {
     rawUsd += Math.abs(_markPx * orderNotional) / _leverage.value;
     _currentPosition += orderNotional;
     rawUsd -= _markPx * orderNotional;
   }
 
-  // 如果仓位为0，设置rawUsd为0
+  // If position is 0, set rawUsd to 0
   if (_currentPosition === 0) {
     rawUsd = 0;
   }
 
-  // 调用核心清算价格计算函数
+  // Call core liquidation price calculation function
   return _calculateLiquidationPriceCore({
     markPx: _markPx,
     floatSide: _totalPosition > 0 ? 1 : -1,
@@ -197,7 +197,7 @@ function _calculateCrossLiquidationPrice(
   _leverage: number,
   _tiers: MarginTier[],
 ): number | null {
-  // 直接调用核心清算价格计算函数
+  // Directly call core liquidation price calculation function
   return _calculateLiquidationPriceCore({
     markPx: _markPx,
     floatSide: _floatSide,
@@ -210,7 +210,7 @@ function _calculateCrossLiquidationPrice(
 }
 
 function _getAssetIndex(_coin: string, _universe: unknown[]): number {
-  // TODO: 实现逻辑
+  // TODO: Implement logic
   return 0;
 }
 
@@ -230,7 +230,7 @@ function _buildMarginTiers(
 
   let marginTableConfig: MarginTableConfig | undefined;
 
-  // 如果 marginTableId <= 50，使用简单的配置
+  // If marginTableId <= 50, use simple configuration
   if (_marginTableId <= 50) {
     marginTableConfig = {
       description: '',
@@ -242,7 +242,7 @@ function _buildMarginTiers(
       ],
     };
   } else {
-    // 否则从 meta.marginTables 中查找
+    // Otherwise look up from meta.marginTables
     const marginTableEntry = _marginTables?.find(
       (item) => item[0] === _marginTableId,
     );
@@ -254,12 +254,12 @@ function _buildMarginTiers(
   let maintenanceDeduction = 0;
   const tiers: MarginTier[] = [];
 
-  // 遍历保证金层级配置
+  // Iterate through margin tier configuration
   for (let i = 0; i < marginTableConfig.marginTiers.length; i++) {
     const currentTier = marginTableConfig.marginTiers[i];
     const nextTier = marginTableConfig.marginTiers[i + 1];
 
-    // 创建层级对象
+    // Create tier object
     tiers.push({
       lowerBound: Number(currentTier.lowerBound),
       upperBound:
@@ -270,7 +270,7 @@ function _buildMarginTiers(
       maintenanceDeduction: maintenanceDeduction,
     });
 
-    // 计算下一个层级的维护保证金扣除
+    // Calculate maintenance margin deduction for next tier
     if (nextTier) {
       maintenanceDeduction +=
         Number(nextTier.lowerBound) *
@@ -283,13 +283,13 @@ function _buildMarginTiers(
 }
 
 function _isValidCoin(_coin: string): boolean {
-  // TODO: 实现逻辑
+  // TODO: Implement logic
   return true;
 }
 
-// 这些函数在下面有更准确的对应版本，这里删除重复定义
+// These functions have more accurate versions below, duplicate definitions removed here
 
-// 原始代码中的其他重要函数
+// Other important functions from original code
 function _calculateMaintenanceMarginDeduction(
   _tier: MarginTier,
   _notional: number,
@@ -304,7 +304,7 @@ function _findMarginTierForNotional(
   _tiers: MarginTier[],
   _notional: number,
 ): MarginTier {
-  // 遍历所有保证金层级，找到匹配的层级
+  // Iterate through all margin tiers to find matching tier
   for (const tier of _tiers) {
     if (
       _notional >= tier.lowerBound &&
@@ -314,7 +314,7 @@ function _findMarginTierForNotional(
     }
   }
 
-  // 如果没有找到匹配的层级，返回默认层级并记录错误
+  // If no matching tier found, return default tier and log error
   console.error('unable to find margin tier', _tiers, _notional);
   return {
     lowerBound: 0,
@@ -340,13 +340,13 @@ function _calculateLiquidationPriceCore(
     tiers,
   } = _params;
 
-  // 如果绝对仓位为0，返回null
+  // If absolute position is 0, return null
   if (absPosition === 0) return null;
 
-  // 找到对应的保证金层级
+  // Find corresponding margin tier
   const marginTier = _findMarginTierForNotional(tiers, totalNtlPos);
 
-  // 计算账户价值，取最大值
+  // Calculate account value, take maximum
   const accountValue = Math.max(
     liveAccountValue,
     totalNtlPos / Math.min(leverage, marginTier.maxLeverage),
@@ -354,13 +354,13 @@ function _calculateLiquidationPriceCore(
 
   let liquidationPrice = null;
 
-  // 遍历所有保证金层级，计算清算价格
+  // Iterate through all margin tiers to calculate liquidation price
   for (const tier of tiers) {
-    // 计算杠杆调整因子
+    // Calculate leverage adjustment factor
     const leverageAdjustment =
       1 - floatSide / _calculateMaxLeverageMultiplier(tier.maxLeverage);
 
-    // 计算清算价格
+    // Calculate liquidation price
     const price =
       markPx -
       (floatSide *
@@ -369,13 +369,13 @@ function _calculateLiquidationPriceCore(
         absPosition /
         leverageAdjustment;
 
-    // 检查价格是否有效
+    // Check if price is valid
     if (price <= 0 || price > 1e15) continue;
 
-    // 计算该价格下的名义价值
+    // Calculate notional value at this price
     const notionalAtPrice = price * absPosition;
 
-    // 检查是否在当前层级范围内
+    // Check if within current tier range
     if (
       notionalAtPrice >= tier.lowerBound &&
       (tier.upperBound === undefined || notionalAtPrice < tier.upperBound)
@@ -394,29 +394,29 @@ function _calculateAdjustedPriceWithSlippage(
   _slippagePercent: number,
   _szDecimals: number,
 ): number {
-  // 获取订单方向的浮动方向
+  // Get float direction based on order direction
   const { floatSide } = _getOrderSide(_isBuyOrder);
 
-  // 确定滑点百分比，如果没有提供则使用默认值
+  // Determine slippage percentage, use default if not provided
   let slippage =
     _slippagePercent !== null && _slippagePercent !== undefined
       ? _slippagePercent / 100
       : 0.08;
 
-  // 如果是卖单，限制最大滑点为 0.7
+  // If sell order, limit max slippage to 0.7
   if (!_isBuyOrder) {
     slippage = Math.min(slippage, 0.7);
   }
 
-  // 计算调整后的价格
+  // Calculate adjusted price
   const adjustedPrice = _midPrice * (1 + floatSide * slippage);
 
-  // 使用精度函数进行向下取整
+  // Round down using precision function
   return _roundToPrecision(adjustedPrice, _szDecimals);
 }
 
 function _roundToPrecision(_value: number, _szDecimals: number): number {
-  // 对应原始代码中的 Ne 函数
+  // Corresponds to Ne function in original code
   return Number(formatPerpsPrice(BigNumber(_value), _szDecimals, true));
 }
 
@@ -425,12 +425,12 @@ function _calculateDecimalPlacesForValue(
   _szDecimals: number,
   _isReduceOnly: boolean,
 ): number {
-  // TODO: 实现逻辑 - 对应原始代码中的 De 函数
+  // TODO: Implement logic - corresponds to De function in original code
   return 0;
 }
 
 function _getMaxDecimalPlaces(_isReduceOnly: boolean): number {
-  // TODO: 实现逻辑 - 对应原始代码中的 Me 函数
+  // TODO: Implement logic - corresponds to Me function in original code
   return 0;
 }
 
@@ -438,7 +438,7 @@ function _formatLiquidationPrice(
   _price: number | null,
   _szDecimals: number,
 ): string {
-  // TODO: 实现逻辑 - 对应原始代码中的 ft 函数
+  // TODO: Implement logic - corresponds to ft function in original code
   return 'N/A';
 }
 
@@ -446,7 +446,7 @@ function _formatNumberWithDecimals(
   _value: number,
   _szDecimals: number,
 ): string {
-  // TODO: 实现逻辑 - 对应原始代码中的 Be 函数
+  // TODO: Implement logic - corresponds to Be function in original code
   return '';
 }
 
@@ -455,17 +455,17 @@ function _formatNumberWithLocale(
   _decimals: number,
   _useCompact: boolean = false,
 ): string {
-  // TODO: 实现逻辑 - 对应原始代码中的 Ue 函数
+  // TODO: Implement logic - corresponds to Ue function in original code
   return '';
 }
 
 function _isInvalidNumber(_value: unknown): boolean {
-  // TODO: 实现逻辑 - 对应原始代码中的 We 函数
+  // TODO: Implement logic - corresponds to We function in original code
   return false;
 }
 
 function _getSzDecimals(_coin: string, _universe: unknown[]): number {
-  // TODO: 实现逻辑 - 对应原始代码中的 le 函数
+  // TODO: Implement logic - corresponds to le function in original code
   return 0;
 }
 
@@ -482,13 +482,13 @@ function _buildOrderBook(bookLevels: {
   };
 
   (['bids', 'asks'] as const).forEach((side) => {
-    // 遍历所有订单簿层级
+    // Iterate through all order book levels
     for (const { px: price, sz: size } of bookLevels[side]) {
-      // 累加数量和名义价值
+      // Accumulate size and notional value
       cumulativeSize += Number(size);
       cumulativeNotional += Number(price) * Number(size);
 
-      // 创建订单对象
+      // Create order object
       const order: BookOrder = {
         px: Number(price),
         sz: Number(size),
@@ -503,7 +503,7 @@ function _buildOrderBook(bookLevels: {
   return orderBook;
 }
 
-// 主函数
+// Main function
 function calculateLiquidationPrice({
   token,
   clearinghouseState,
@@ -538,18 +538,18 @@ function calculateLiquidationPrice({
   isReduceOnly: boolean;
   slippagePercent: number;
 }) {
-  // 解构 webData 中的数据
+  // Destructure data from webData
   const { assetPositions } = clearinghouseState;
 
-  // 获取当前仓位
+  // Get current position
   const currentPosition = _getCurrentPosition(token.symbol, assetPositions);
 
-  // 构建保证金层级
+  // Build margin tiers
   const marginTiers = _buildMarginTiers(marginTableId, marginTables);
 
   const midPrice = assetCtx?.midPx;
 
-  // 检查必要数据是否存在
+  // Check if required data exists
   if (
     !isValidNumber(size) ||
     midPrice === undefined ||
@@ -572,40 +572,40 @@ function calculateLiquidationPrice({
     return null;
   }
 
-  // 获取当前仓位大小
+  // Get current position size
   const currentPositionSize = Number(currentPosition?.szi ?? 0);
 
-  // 获取账户价值
+  // Get account value
   const accountValue =
     clearinghouseState?.crossMarginSummary?.accountValue ?? 0;
 
-  // 获取维护保证金使用量
+  // Get maintenance margin used
   const maintenanceMarginUsed =
     clearinghouseState?.crossMaintenanceMarginUsed ?? 0;
 
-  // 获取订单方向的浮动方向
+  // Get float direction based on order direction
   const { floatSide } = _getOrderSide(isBuyOrder);
 
-  // 计算实际订单大小（考虑仅减仓的情况）
+  // Calculate actual order size (considering reduce-only case)
   const actualOrderSize = isReduceOnly
     ? currentPositionSize * floatSide >= 0
       ? 0
       : Math.min(Math.abs(currentPositionSize), Number(size))
     : Number(size);
 
-  // 计算总仓位
+  // Calculate total position
   const totalPosition = currentPositionSize + floatSide * actualOrderSize;
   const absTotalPosition = Math.abs(totalPosition);
 
-  // 获取标记价格
+  // Get mark price
   let markPrice = Number(assetCtx?.markPx ?? 0);
 
-  // 如果有用户限价且价格条件满足，使用用户限价
+  // If user limit price exists and price condition is met, use user limit price
   if (userLimitPx !== null && userLimitPx > markPrice !== isBuyOrder) {
     markPrice = userLimitPx;
   }
 
-  // 计算账户价值（考虑维护保证金）
+  // Calculate account value (considering maintenance margin)
   const liveAccountValue =
     Number(accountValue) -
     Number(maintenanceMarginUsed) +
@@ -617,10 +617,10 @@ function calculateLiquidationPrice({
       Math.abs(currentPositionSize) * markPrice,
     );
 
-  // 获取数量精度
+  // Get size decimals
   const szDecimals = token.sizeDecimals;
 
-  // 计算清算价格和订单名义价值
+  // Calculate clearing price and order notional value
   const { clearingPx } = _calculateClearingPrice(
     userLimitPx,
     Number(midPrice),
@@ -631,13 +631,13 @@ function calculateLiquidationPrice({
     szDecimals,
   );
 
-  // 计算总名义价值
+  // Calculate total notional value
   const totalNotional = clearingPx * absTotalPosition;
 
-  // 获取总仓位的浮动方向
+  // Get float direction based on total position
   const { floatSide: totalFloatSide } = _getOrderSide(totalPosition > 0);
 
-  // 根据保证金类型计算清算价格
+  // Calculate liquidation price based on margin type
   let liquidationPrice: number | null;
 
   if (leverage.type === LeverageType.ISOLATED) {
@@ -663,7 +663,7 @@ function calculateLiquidationPrice({
     );
   }
 
-  // 格式化清算价格
+  // Format liquidation price
   // const formattedLiquidationPrice = _formatLiquidationPrice(
   //   liquidationPrice,
   //   szDecimals,
@@ -672,7 +672,7 @@ function calculateLiquidationPrice({
   return {
     estimatedLiquidationPx: liquidationPrice,
     // explanation:
-    //   formattedLiquidationPrice === 'N/A' ? '清算价格计算失败' : undefined,
+    //   formattedLiquidationPrice === 'N/A' ? 'Liquidation price calculation failed' : undefined,
   };
 }
 

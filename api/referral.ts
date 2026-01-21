@@ -22,7 +22,7 @@ export interface ReferralNetworkItem {
   parent_wallet: string;
   child_wallet: string;
   level: number;
-  created_at: number; // 10位时间戳
+  created_at: number; // 10-digit timestamp
 }
 
 export interface ClaimRewardResponse {

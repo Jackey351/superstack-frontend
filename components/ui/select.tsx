@@ -180,7 +180,7 @@ function SelectScrollUpButton({
       )}
       {...props}
     >
-      <ChevronUpIcon className="size-4" />
+      <ChevronUpIcon className="size-3 text-slate-500" />
     </SelectPrimitive.ScrollUpButton>
   );
 }
@@ -198,7 +198,7 @@ function SelectScrollDownButton({
       )}
       {...props}
     >
-      <ChevronDownIcon className="size-4" />
+      <ChevronDownIcon className="size-3 text-slate-500" />
     </SelectPrimitive.ScrollDownButton>
   );
 }

@@ -1,46 +1,88 @@
-import { cn } from '@/lib/utils';
+import { cn, formatUSDValue } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { Account } from '@/api/crossMargin';
 import { getMarginStatus, MarginStatus } from '../utils';
 import { useCrossMargin } from '@/context/crossMargin';
 import { DefaultSkeleton } from '@/components/Skeleton/DefaultSkeleton';
+import Tooltip from '@/components/Tooltip';
+import { MarginStatusIcon } from '@/components/Footer/CrossMarginStatus';
+import { useQueryAssetsByIds } from '../hooks/useQueryAssetsByIds';
+import { useActiveWallet } from '@/context/wallet';
 
 const MarginBadge = ({ status }: { status: MarginStatus }) => {
+  const t = useTranslations();
   if (!status) return null;
 
   const config = {
     safe: {
-      label: 'Safe',
-      className: 'bg-[#00D304]/10 text-[#00D304]',
+      label: t('Safe'),
+      className: 'bg-green-500/10 text-green-500 border-green-500/4 border',
     },
     warning: {
-      label: 'Warning',
-      className: 'bg-[#D3CC00]/10 text-[#D3CC00]',
+      label: t('Warning'),
+      className: 'bg-[#FFBF00]/10 text-[#FFBF00] border-[#FFBF00]/4 border',
     },
     'at-risk': {
-      label: 'At Risk',
-      className: 'bg-[#D33800]/10 text-[#D33800]',
+      label: t('At Risk'),
+      className: 'bg-red-500/10 text-red-500 border-red-500/4 border',
     },
   };
 
   const { label, className } = config[status];
 
   return (
-    <span
-      className={cn(
-        'flex h-6 items-center justify-center rounded-[8px] px-2 text-xs',
-        className,
-      )}
+    <Tooltip
+      trigger={
+        <span
+          className={cn(
+            'flex h-6 items-center justify-center rounded-lg px-2 text-xs',
+            className,
+          )}
+        >
+          {label}
+        </span>
+      }
+      side="top"
+      contentClassName="max-w-[240px] p-3 rounded-xl"
     >
-      {label}
-    </span>
+      <div className="flex flex-col gap-2 text-xs">
+        <span>{t('margin_level_tooltip')}</span>
+        <div className="bg-white-100 h-px" />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              <MarginStatusIcon status="safe" className="w-4" />
+              <span className="text-slate-50">{t('Safe')}</span>
+            </div>
+            <span className="text-slate-50">{'>'} 1.20</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              <MarginStatusIcon status="warning" className="w-4" />
+              <span className="text-slate-50">{t('Warning')}</span>
+            </div>
+            <span className="text-slate-50">1.10 – 1.20</span>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5">
+              <MarginStatusIcon status="at-risk" className="w-4" />
+              <span className="text-slate-50">{t('At Risk')}</span>
+            </div>
+            <span className="text-slate-50">1.00 – 1.10</span>
+          </div>
+        </div>
+      </div>
+    </Tooltip>
   );
 };
 
-const formatUsdc = (value: string | number | undefined) => {
+const formatUsdc = (
+  value: string | number | undefined,
+  maxDecimals: number = 2,
+) => {
   if (value === undefined) return '0.00 USDC';
   const numValue = typeof value === 'string' ? parseFloat(value) : value;
-  return `${new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numValue)} USDC`;
+  return `${new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: maxDecimals }).format(numValue)} USDC`;
 };
 
 const formatNumber = (value: number | undefined) => {
@@ -59,13 +101,42 @@ export const AccountDetails = ({
   isLoading: boolean;
 }) => {
   const { borrowQuote } = useCrossMargin();
+  const { wallet } = useActiveWallet();
   const t = useTranslations();
+
+  const { data: assetsData, isLoading: isLoadingAssets } = useQueryAssetsByIds({
+    accountId: wallet?.ethereumAddress,
+  });
+
+  const totalCollateralValue = formatUSDValue(
+    assetsData?.assets?.[0]?.collaterals?.reduce(
+      (sum, collateral) => sum + (collateral.value ?? 0),
+      0,
+    ) ?? 0,
+  );
   const availableToBorrow = formatUsdc(borrowQuote?.max_borrowable_amount);
   const outstandingBorrow = formatUsdc(account?.outstanding_borrow);
   const marginLevel = formatNumber(account?.margin_level);
-  const interestPaid = formatUsdc(account?.interest_paid);
+
+  const isLoadingCollateral = isLoading || isLoadingAssets;
 
   const statItems = [
+    {
+      label: t('Total Collateral Value'),
+      renderValue: () =>
+        isLoadingCollateral ? (
+          <DefaultSkeleton className="h-6" />
+        ) : (
+          <div
+            className={cn(
+              'text-xl',
+              totalCollateralValue === '0.00 USDC' && 'text-slate-500',
+            )}
+          >
+            {totalCollateralValue}
+          </div>
+        ),
+    },
     {
       label: t('Available to Borrow'),
       renderValue: () =>
@@ -114,22 +185,6 @@ export const AccountDetails = ({
               {marginLevel}
             </div>
             <MarginBadge status={getMarginStatus(account?.margin_level)} />
-          </div>
-        ),
-    },
-    {
-      label: t('Interest Paid'),
-      renderValue: () =>
-        isLoading ? (
-          <DefaultSkeleton className="h-6" />
-        ) : (
-          <div
-            className={cn(
-              'text-xl',
-              interestPaid === '0.00 USDC' && 'text-slate-500',
-            )}
-          >
-            {interestPaid}
           </div>
         ),
     },

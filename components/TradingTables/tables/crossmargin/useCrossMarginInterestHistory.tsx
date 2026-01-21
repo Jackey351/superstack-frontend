@@ -8,9 +8,21 @@ import { TokenNameCell } from '../../cells/TokenName';
 
 type TableRow = InterestHistoryResponse['data'][number];
 
-export function useCrossMarginInterestHistory() {
+export function useCrossMarginInterestHistory({
+  limit,
+  offset,
+  enabled = true,
+}: {
+  limit?: number;
+  offset?: number;
+  enabled?: boolean;
+} = {}) {
   const t = useTranslations();
-  const { data, isLoading, refetch } = useQueryInterestHistory();
+  const { data, isLoading, refetch } = useQueryInterestHistory({
+    limit,
+    offset,
+    enabled,
+  });
 
   const records = useMemo(() => data?.data ?? [], [data]);
 
@@ -66,5 +78,7 @@ export function useCrossMarginInterestHistory() {
     columns,
     data: records,
     loading: isLoading,
+    totalCount: data?.count ?? 0,
+    refetch,
   };
 }

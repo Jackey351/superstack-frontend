@@ -2,11 +2,14 @@ import React, { FC, useCallback } from 'react';
 import TokenCard from '../../ActiveWallet/components/TokenCard';
 // import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { SwapModalStep, useSwapContext } from '@/components/SwapModal/context';
+import { useSwapContext } from '@/components/SwapModal/context';
+import { SwapModalStep } from '../context/types';
 import { TransferableToken } from '../context/useTokenList';
 import { TokenChain } from '@/services/OrderService/types';
+import { useTranslations } from 'next-intl';
 
 const TokenSelect: FC = () => {
+  const t = useTranslations();
   // const [search, setSearch] = useState('');
   const {
     transferableTokenList,
@@ -72,6 +75,10 @@ const TokenSelect: FC = () => {
                 imageUrl: token.imageUrl,
               }}
               onClick={handleTokenClick(token)}
+              amountTooltip={
+                token.withdrawableAmountInNative !== token.amountInNative &&
+                `${token.withdrawableAmountInNative} ${token.symbol} ${t('available to trade for non-collateral assets or withdraw externally')}`
+              }
             />
           ))}
           {transferableTokenList.disabled.length > 0 && (

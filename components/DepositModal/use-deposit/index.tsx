@@ -45,7 +45,7 @@ import {
 } from '@/services/lighter';
 import { retry } from '@/lib/retry';
 import useDepositWithDebridge from './useDepositWithDebridge';
-import { useGas } from '@/services/evm/hooks/useGas';
+// import { useGas } from '@/services/evm/hooks/useGas';
 import { useActiveWallet } from '@/context/wallet';
 import { useDepositHyperEvmToken } from './depositHyperEvmToken';
 // import { evmWalletService } from '@/services/evm';
@@ -72,7 +72,7 @@ export function useDeposit() {
   const accountInfo = getAccountInfo();
   const ethereumAddress = receiptWallet?.ethereumAddress;
   const solanaAddress = receiptWallet?.solanaAddress;
-  const handleGas = useGas();
+  // const handleGas = useGas();
 
   const [isFreshHyperliquidAccount, setIsFreshHyperliquidAccount] =
     useState(false);
@@ -91,13 +91,17 @@ export function useDeposit() {
   const handleBridge = useBridge();
   const { buildQuoteAndSend } = useDepositWithDebridge();
   const t = useTranslations();
+
   // const ethForwardAddress =
   //   walletInfo?.wallets.find(
   //     (item) => item.network === 'Ethereum' && item.wallet_set === 'Forward-0',
   //   )?.address ?? '';
 
-  const evmForward1Address = receiptWallet?.forwardEthereumAddress;
-  const forward1SolanaAddress = receiptWallet?.forwardSolanaAddress;
+  // const evmForward1Address = receiptWallet?.forwardEthereumAddress;
+  // const forward1SolanaAddress = receiptWallet?.forwardSolanaAddress;
+
+  const evmForward1Address = receiptWallet?.forward1EthereumAddress;
+  const forward1SolanaAddress = receiptWallet?.forward1SolanaAddress;
 
   const { data: tokenSelectionList, refetch: refetchTokenBalance } =
     useWalletTokenList();
@@ -310,7 +314,7 @@ export function useDeposit() {
       selectedToken?.usdPrice?.toString() ?? '1',
     ); // or can not deposit again;
 
-    // Reset deposit status
+    // // Reset deposit status
     const timeout = setTimeout(() => {
       setDepositStatus({
         status: DepositStatus.IDLE,
@@ -429,6 +433,8 @@ export function useDeposit() {
                 walletAddress: receiptWallet.ethereumAddress!,
                 direction: 'toSpot',
                 amount: value.core.pay.amountInUSD,
+                mainAddressForSigner: receiptWallet.ethereumMainAddress!,
+                isUnifiedMode: receiptWallet.isMainUnifiedMode!,
               });
             }
           }
@@ -495,7 +501,7 @@ export function useDeposit() {
                 toChainName,
               });
             } else {
-              await handleGas();
+              // await handleGas();
               // await evmWalletService.transfer(
               //   ARBITRUM_HYPERCORE_BRIDGE,
               //   '5',
@@ -503,7 +509,7 @@ export function useDeposit() {
               //   'USDC',
               // );
               // return;
-              await buildQuoteAndSend({
+              const txId = await buildQuoteAndSend({
                 toAddress: receiptWallet.ethereumAddress!,
                 amountInNativeDecimals: value.core.pay.amountInNativeDecimals,
                 sourceChain: selectedChain,
@@ -525,6 +531,25 @@ export function useDeposit() {
                     toChainName,
                   });
                 },
+              });
+
+              const res = await handleBridge({
+                uiAmount: value.core.pay.amountInNative,
+                sourceNetwork: 'arb_usdc',
+                sourceAddress: receiptWallet.ethereumAddress!,
+                targetNetwork: 'hypercore',
+                targetAddress: receiptWallet.ethereumAddress!,
+                depositTxHash: txId,
+                bridge: 'hyperliquid_deposit',
+              });
+
+              setDepositStatus({
+                status: DepositStatus.COMPLETED,
+                currentStep: 3,
+                totalSteps,
+                toChainName,
+                token: selectedToken?.symbol ?? '',
+                amount: res.received,
               });
             }
           }
@@ -692,8 +717,8 @@ export function useDeposit() {
           //   HYPERLIQUID_USDC_MINT,
           //   'USDC',
           // );
-          await handleGas();
-          await buildQuoteAndSend({
+          // await handleGas();
+          const txId = await buildQuoteAndSend({
             toAddress: receiptWallet.ethereumAddress!,
             amountInNativeDecimals: value.core.pay.amountInNativeDecimals,
             sourceChain: selectedChain,
@@ -715,6 +740,25 @@ export function useDeposit() {
                 toChainName,
               });
             },
+          });
+
+          const res = await handleBridge({
+            uiAmount: value.core.pay.amountInNative,
+            sourceNetwork: 'arb_usdc',
+            sourceAddress: receiptWallet.ethereumAddress!,
+            targetNetwork: 'hypercore',
+            targetAddress: receiptWallet.ethereumAddress!,
+            depositTxHash: txId,
+            bridge: 'hyperliquid_deposit',
+          });
+
+          setDepositStatus({
+            status: DepositStatus.COMPLETED,
+            currentStep: 3,
+            totalSteps,
+            toChainName,
+            token: selectedToken?.symbol ?? '',
+            amount: res.received,
           });
         }
       }

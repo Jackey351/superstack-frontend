@@ -7,6 +7,7 @@ import Tooltip from '@/components/Tooltip';
 import { useActiveWallet } from '@/context/wallet';
 import {
   cn,
+  formatUSDValue,
   getCollateralDisplaySymbol,
   getCollateralSymbol,
 } from '@/lib/utils';
@@ -20,6 +21,9 @@ const SYMBOL_TO_PAIR_NAME: Record<string, string> = {
   UETH: 'UETH_USDC',
   USOL: 'USOL_USDC',
   HYPE: 'HYPE_USDC',
+  USDE: 'USDE_USDC',
+  USDH: 'USDH_USDC',
+  USDT0: 'USDT0_USDC',
 };
 
 type CollateralRow =
@@ -79,18 +83,21 @@ export const useCrossMarginCollateral = () => {
         headerClassName: 'w-1/4',
         cell: (row: CollateralRow) => {
           const pairName = SYMBOL_TO_PAIR_NAME[row.symbol];
-          const displayName = getCollateralDisplaySymbol(row.symbol);
+          const displaySymbol = getCollateralDisplaySymbol(row.symbol);
+
           const content = (
             <div className="inline-flex items-center gap-2">
-              <PerpsIcon className="size-5 rounded-full" coin={displayName} />
-              <span className="font-sans text-sm">{displayName}</span>
+              <PerpsIcon className="size-5 rounded-full" coin={displaySymbol} />
+              <span className="font-sans text-sm">
+                {displaySymbol === 'USDC' ? 'USDC (Spot)' : displaySymbol}
+              </span>
             </div>
           );
           if (pairName) {
             return (
               <Link
                 href={`/hypercore/${pairName}`}
-                className="inline-flex"
+                className="inline-flex w-full cursor-pointer"
                 onClick={(e) => e.stopPropagation()}
               >
                 {content}
@@ -114,14 +121,7 @@ export const useCrossMarginCollateral = () => {
       {
         header: t('Value'),
         headerClassName: 'w-1/4',
-        cell: (row: CollateralRow) => (
-          <BasicNumberCell
-            amount={Number(row.value)}
-            prefix="$"
-            decimalsCount={2}
-            align="left"
-          />
-        ),
+        cell: (row: CollateralRow) => formatUSDValue(row.value),
       },
       {
         header: (
@@ -143,6 +143,7 @@ export const useCrossMarginCollateral = () => {
         cell: (row: CollateralRow) => (
           <DisplayNumber
             amount={row.available_to_withdraw ?? 0}
+            decimalsCount="all"
             className={cn(
               'flex w-full items-center gap-1 text-right text-xs',
               'justify-start',
