@@ -459,7 +459,7 @@ export function useSend(withdrawToType: WithdrawToType) {
 
                   // if (Number(value.core.pay.amountInNative) > 5500000) {
                   const res = await handleBridge({
-                    uiAmount: value.core.pay.amountInNative,
+                    uiAmount: String(Number(value.core.pay.amountInNative) - 1),
                     sourceAddress: wallet?.forward1EthereumAddress ?? '',
                     sourceNetwork: 'arb_usdc',
                     targetNetwork: 'solana_usdc',
@@ -665,7 +665,7 @@ export function useSend(withdrawToType: WithdrawToType) {
                 await watchBalance(balance);
 
                 const res = await handleBridge({
-                  uiAmount: value.core.pay.amountInNative,
+                  uiAmount: String(Number(value.core.pay.amountInNative) - 1),
                   sourceAddress: forwardAddress,
                   sourceNetwork: 'arb_usdc',
                   targetNetwork,
