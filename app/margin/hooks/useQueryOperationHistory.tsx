@@ -21,5 +21,6 @@ export const useQueryOperationHistory = ({
     ],
     queryFn: () => getOperationHistory({ address: address!, limit, offset }),
     enabled: enabled && !!address,
+    refetchInterval: 10000,
   });
 };

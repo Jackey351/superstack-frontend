@@ -16,6 +16,7 @@ export const useQueryCrossMarginHistory = ({
     // queryFn: () => wallet?.getCrossMarginHistory(),
     enabled:
       false && Boolean(enabled && wallet?.ethereumAddress && !IS_PROD_UAT_ENV),
+    refetchInterval: 10000,
   });
 
   useEffect(() => {

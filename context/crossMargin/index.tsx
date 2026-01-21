@@ -57,8 +57,7 @@ export const CrossMarginProvider: FC<{ children: React.ReactNode }> = ({
     queryFn: ({ queryKey: [, params] }) => {
       return questBorrowQuote(params);
     },
-    enabled:
-      !!wallet?.ethereumAddress && wallet?.accountMode === AccountMode.Unified,
+    enabled: !!wallet?.ethereumAddress,
     refetchInterval: (query) => {
       const expiresAt = query.state.data?.expires_at;
       if (!expiresAt) return 30000;
