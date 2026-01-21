@@ -936,7 +936,7 @@ export function useSend(withdrawToType: WithdrawToType) {
           tokenList.find((token) => isPerpsUSDC(token.address)) ?? tokenList[3],
         );
       } else {
-        // 避免选到的token和选中的链不一致
+        // Avoid selecting a token that doesn't match the selected chain
         // setSelectedToken(tokenList[0]);
       }
     } else if (tokenList.length > 0 && selectedToken) {

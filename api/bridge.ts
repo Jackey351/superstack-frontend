@@ -60,5 +60,5 @@ export function fetchBridgeInfo() {
 export function fetchEstimateBridgeTime() {
   return request.get<{
     eta: number;
-  }>(`${process.env.NEXT_PUBLIC_BRIDGE_BASE_URL}/bridge/eta`); // eta: 排队时间
+  }>(`${process.env.NEXT_PUBLIC_BRIDGE_BASE_URL}/bridge/eta`); // eta: Waiting time
 }

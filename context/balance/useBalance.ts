@@ -154,7 +154,7 @@ export function useBalance({
 
   //         console.log('createSolanaRpcSubscriptions connected');
 
-  //         // 连接成功
+  //         // Connection successful
 
   //         for await (const notification of accountNotifications) {
   //           const currentLamports = Number(notification.value.lamports);
@@ -173,7 +173,7 @@ export function useBalance({
   //           wallet?.solanaAddress &&
   //           !abortController.current.signal.aborted
   //         ) {
-  //           // 指数退避重连
+  //           // Exponential backoff reconnection
   //           const delay = reconnectDelay * Math.pow(2, attempt);
   //           setTimeout(() => {
   //             if (

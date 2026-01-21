@@ -40,7 +40,7 @@ import {
   createDefaultAddressSelector,
   createDefaultAuthorizationResultCache,
   createDefaultWalletNotFoundHandler,
-} from '@solana-mobile/wallet-adapter-mobile'; // 新导入 MWA
+} from '@solana-mobile/wallet-adapter-mobile'; // Newly imported MWA
 import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
 import { AnnouncementsProvider } from './announcements/components/context';
 import { LighterProvider } from '@/context/lighter';
@@ -87,16 +87,16 @@ const queryClient = new QueryClient({
 const solanaWallets = [
   new PhantomWalletAdapter(),
   new SolanaMobileWalletAdapter({
-    // 添加 MWA for mobile direct connect
+    // Add MWA for mobile direct connect
     addressSelector: createDefaultAddressSelector(),
     appIdentity: {
-      name: 'Superstack', // 自定义 app name，避免 "Unknown app"
-      uri: 'https://superstack.xyz', // 你的 dApp URL
-      icon: '../public/logo192x192.png', // 相对路径，解析为 full URL
+      name: 'Superstack', // Customize the app name to avoid displaying "Unknown app".
+      uri: 'https://superstack.xyz', // Your dApp URL
+      icon: '../public/logo192x192.png', // Relative path, resolved to a full URL.
     },
     authorizationResultCache: createDefaultAuthorizationResultCache(),
     cluster: 'mainnet-beta',
-    onWalletNotFound: createDefaultWalletNotFoundHandler(), // 处理未找到 wallet 时提示安装
+    onWalletNotFound: createDefaultWalletNotFoundHandler(), // Prompt the user to install the wallet if it is not found.
   }),
 ];
 

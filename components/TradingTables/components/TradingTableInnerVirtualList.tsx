@@ -282,7 +282,7 @@ export const TradingTableInnerVirtualList: FC<{
         }
       });
       // maxWidth += 24; // padding-x
-      // 设置最小宽度，避免列太窄
+      // Set minimum width to avoid columns being too narrow
       const minWidth =
         (containerRef.current?.clientWidth
           ? containerRef.current?.clientWidth - 10

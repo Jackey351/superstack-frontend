@@ -169,7 +169,7 @@ export const useDepositHyperEvmToken = () => {
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const signTypedDataWrapper = async (args: any) => {
-        // 获取当前活跃链 id（number）
+        // Get current active chain id (number)
         const activeChainId = await publicClient?.getChainId();
         const patched = {
           ...args,

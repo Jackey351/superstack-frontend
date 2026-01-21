@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       case 'onramp-quote':
         const body: OnrampQuoteRequestBody = await request.json();
 
-        // 基本字段校验
+        // Basic field validation
         const requiredFields = [
           'purchase_currency',
           'payment_amount',

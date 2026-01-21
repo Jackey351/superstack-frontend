@@ -1,8 +1,8 @@
 /**
- * Lighter Message Handler - 消息处理器
- * 处理所有 WebSocket 消息并更新数据 store
+ * Lighter Message Handler - Message Processor
+ * Handles all WebSocket messages and updates data store
  *
- * 此文件使用原始压缩代码风格，禁用部分 lint 规则
+ * This file uses original compressed code style, some lint rules disabled
  */
 
 /* eslint-disable @typescript-eslint/no-unused-expressions */
@@ -66,7 +66,7 @@ enum TradeType {
   Liquidation = 'liquidation',
 }
 
-// Global state variables - 对应原始代码的全局变量
+// Global state variables - Corresponding to original code's global variables
 let m3: number | null = null; // currentMarketId
 let ap: OrderBook = { asks: [], bids: [] }; // pendingOrderBook
 let Og: LighterTrade[] = []; // pendingTrades
@@ -81,7 +81,7 @@ let Jz: NodeJS.Timeout | null = null; // updateIntervalId
 const gE: Array<(tx: unknown) => void> = [];
 
 /**
- * 注册交易处理器
+ * Register transaction handler
  */
 export function registerTransactionHandler(
   handler: (tx: unknown) => void,
@@ -90,7 +90,7 @@ export function registerTransactionHandler(
 }
 
 /**
- * Zz - 合并订单簿价格层级（双指针算法）
+ * Zz - Merge order book price levels (two-pointer algorithm)
  */
 const Zz = (
   e: OrderBookLevel[],
@@ -127,7 +127,7 @@ const Zz = (
 };
 
 /**
- * y7 - 合并订单簿
+ * y7 - Merge order book
  */
 const y7 = (
   e: OrderBook,
@@ -139,20 +139,20 @@ const y7 = (
 });
 
 /**
- * Cc - 检查 perps 市场 ID 是否在白名单中
- * 暂时返回 true，不过滤任何市场
+ * Cc - Check if perps market ID is in whitelist
+ * Currently returns true, no filtering
  */
 const Cc = (_e: string, _t: number): boolean => true;
 
 /**
- * _2e - 检查 spot 市场 ID 是否在白名单中
- * 暂时返回 true，不过滤任何资产
+ * _2e - Check if spot market ID is in whitelist
+ * Currently returns true, no filtering
  */
 const _2e = (_e: string, _t: number): boolean => true;
 
 /**
- * B8 - 对象过滤函数
- * 过滤对象，只保留满足条件的键值对
+ * B8 - Object filter function
+ * Filters object, keeping only key-value pairs that satisfy condition
  */
 const B8 = <T extends Record<string, unknown>>(
   e: T | null | undefined,
@@ -169,19 +169,19 @@ const B8 = <T extends Record<string, unknown>>(
 };
 
 /**
- * Qh - 过滤 perps 数据（只保留支持的市场）
+ * Qh - Filter perps data (keep only supported markets)
  */
 const Qh = <T extends Record<string, unknown>>(e: T, t: string): T =>
   B8(e, (_n, r) => Cc(t, Number(r)));
 
 /**
- * HJ - 过滤 spot 数据（只保留支持的资产）
+ * HJ - Filter spot data (keep only supported assets)
  */
 const HJ = <T extends Record<string, unknown>>(e: T, t: string): T =>
   B8(e, (_n, r) => _2e(t, Number(r)));
 
 /**
- * v7 - 合并交易
+ * v7 - Merge trades
  */
 const v7 = (e: LighterTrade[], t: LighterTrade[] = []): LighterTrade[] =>
   [
@@ -192,13 +192,13 @@ const v7 = (e: LighterTrade[], t: LighterTrade[] = []): LighterTrade[] =>
   ].slice(0, 200);
 
 /**
- * b7 - 合并清算交易
+ * b7 - Merge liquidation trades
  */
 const b7 = (e: LighterTrade[], t: LighterTrade[] = []): LighterTrade[] =>
   [...e, ...t].slice(0, 200);
 
 /**
- * qJ - 合并 perps 统计数据
+ * qJ - Merge perps statistics data
  */
 const qJ = (
   e: Record<string, LighterPerpsMarketStats>,
@@ -209,7 +209,7 @@ const qJ = (
 });
 
 /**
- * WJ - 合并 spot 统计数据
+ * WJ - Merge spot statistics data
  */
 const WJ = (
   e: Record<string, LighterPerpsMarketStats>,
@@ -220,7 +220,7 @@ const WJ = (
 });
 
 /**
- * tY - 数组分区
+ * tY - Array partition
  */
 const tY = <T>(e: T[], t: (item: T) => boolean): [T[], T[]] => {
   const n: T[] = [];
@@ -236,7 +236,7 @@ const tY = <T>(e: T[], t: (item: T) => boolean): [T[], T[]] => {
 };
 
 /**
- * jF - 数组去重
+ * jF - Array deduplication
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const jF = <T extends Record<string, any>>(e: T[], t: string): T[] => {
@@ -253,7 +253,7 @@ const jF = <T extends Record<string, any>>(e: T[], t: string): T[] => {
 };
 
 /**
- * GJ - 更新账户订单
+ * GJ - Update account orders
  */
 const GJ = (e: AccountState, t: Record<string, LighterOrder[]>): void => {
   e.activeOrders ??= {};
@@ -285,7 +285,7 @@ const GJ = (e: AccountState, t: Record<string, LighterOrder[]>): void => {
 };
 
 /**
- * jke - 更新账户交易
+ * jke - Update account trades
  */
 const jke = (e: AccountState, t: Record<string, LighterTrade[]>): void => {
   e.trades ??= {};
@@ -306,7 +306,7 @@ const jke = (e: AccountState, t: Record<string, LighterTrade[]>): void => {
 };
 
 /**
- * Dke - 设置账户交易量
+ * Dke - Set account trading volume
  */
 const Dke = (
   e: AccountState,
@@ -322,7 +322,7 @@ const Dke = (
 };
 
 /**
- * Fke - 更新账户持仓
+ * Fke - Update account positions
  */
 const Fke = (
   e: AccountState,
@@ -355,7 +355,7 @@ const Fke = (
 };
 
 /**
- * Bke - 更新池份额
+ * Bke - Update pool shares
  */
 const Bke = (e: AccountState, t: PoolShare[]): void => {
   e.shares ??= [];
@@ -370,7 +370,7 @@ const Bke = (e: AccountState, t: PoolShare[]): void => {
 };
 
 /**
- * g3 - 启动批量更新机制
+ * g3 - Start batch update mechanism
  */
 const g3 = (): void => {
   Jz === null &&
@@ -408,7 +408,7 @@ const g3 = (): void => {
 };
 
 /**
- * zke - 订单簿订阅处理
+ * zke - Order book subscription handler
  */
 const zke = (e: Record<string, unknown>): void => {
   m6(e.channel as string, m3) ||
@@ -420,14 +420,14 @@ const zke = (e: Record<string, unknown>): void => {
 };
 
 /**
- * Uke - 订单簿更新处理
+ * Uke - Order book update handler
  */
 const Uke = (e: Record<string, unknown>): void => {
   m6(e.channel as string, m3) || (ap = y7(e.order_book as OrderBook, ap, true));
 };
 
 /**
- * Hke - 交易订阅处理
+ * Hke - Trade subscription handler
  */
 const Hke = (e: Record<string, unknown>): void => {
   m6(e.channel as string, m3) ||
@@ -442,7 +442,7 @@ const Hke = (e: Record<string, unknown>): void => {
 };
 
 /**
- * Vke - 交易更新处理
+ * Vke - Trade update handler
  */
 const Vke = (e: Record<string, unknown>): void => {
   m6(e.channel as string, m3) ||
@@ -454,7 +454,7 @@ const Vke = (e: Record<string, unknown>): void => {
 };
 
 /**
- * qke - 市场统计订阅处理
+ * qke - Market statistics subscription handler
  */
 const qke = (e: Record<string, unknown>, t?: string): void => {
   useLighter.setState((n) => {
@@ -467,7 +467,7 @@ const qke = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * Wke - 市场统计更新处理
+ * Wke - Market statistics update handler
  */
 const Wke = (e: Record<string, unknown>, t?: string): void => {
   ey = qJ(
@@ -479,7 +479,7 @@ const Wke = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * Gke - Spot 市场统计订阅处理
+ * Gke - Spot market statistics subscription handler
  */
 const Gke = (e: Record<string, unknown>, t?: string): void => {
   useLighter.setState((n) => {
@@ -492,7 +492,7 @@ const Gke = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * $ke - Spot 市场统计更新处理
+ * $ke - Spot market statistics update handler
  */
 const $ke = (e: Record<string, unknown>, t?: string): void => {
   ty = WJ(
@@ -504,7 +504,7 @@ const $ke = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * Kke - 账户交易订阅处理
+ * Kke - Account trades subscription handler
  */
 const Kke = (e: Record<string, unknown>): void => {
   const t = id(e.channel as string);
@@ -526,7 +526,7 @@ const Kke = (e: Record<string, unknown>): void => {
 };
 
 /**
- * Yke - 账户交易更新处理
+ * Yke - Account trades update handler
  */
 const Yke = (e: Record<string, unknown>, t?: string): void => {
   const n = id(e.channel as string);
@@ -542,7 +542,7 @@ const Yke = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * Xke - 账户持仓订阅处理
+ * Xke - Account positions subscription handler
  */
 const Xke = (e: Record<string, unknown>, t?: string): void => {
   const n = id(e.channel as string);
@@ -556,7 +556,7 @@ const Xke = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * Qke - 账户持仓更新处理
+ * Qke - Account positions update handler
  */
 const Qke = (e: Record<string, unknown>, t?: string): void => {
   const n = id(e.channel as string);
@@ -574,7 +574,7 @@ const Qke = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * Zke - 账户订单订阅处理
+ * Zke - Account orders subscription handler
  */
 const Zke = (e: Record<string, unknown>, t?: string): void => {
   const n = id(e.channel as string);
@@ -592,7 +592,7 @@ const Zke = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * Jke - 账户订单更新处理
+ * Jke - Account orders update handler
  */
 const Jke = (e: Record<string, unknown>, t?: string): void => {
   const n = id(e.channel as string);
@@ -608,7 +608,7 @@ const Jke = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * eAe - 用户统计订阅处理
+ * eAe - User statistics subscription handler
  */
 const eAe = (e: Record<string, unknown>): void => {
   const t = id(e.channel as string);
@@ -620,7 +620,7 @@ const eAe = (e: Record<string, unknown>): void => {
 };
 
 /**
- * tAe - 用户统计更新处理
+ * tAe - User statistics update handler
  */
 const tAe = (e: Record<string, unknown>): void => {
   const t = id(e.channel as string);
@@ -632,7 +632,7 @@ const tAe = (e: Record<string, unknown>): void => {
 };
 
 /**
- * nAe - 账户资产订阅处理
+ * nAe - Account assets subscription handler
  */
 const nAe = (e: Record<string, unknown>, t?: string): void => {
   const n = id(e.channel as string);
@@ -645,7 +645,7 @@ const nAe = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * rAe - 账户资产更新处理
+ * rAe - Account assets update handler
  */
 const rAe = (e: Record<string, unknown>, t?: string): void => {
   const n = id(e.channel as string);
@@ -662,14 +662,14 @@ const rAe = (e: Record<string, unknown>, t?: string): void => {
 };
 
 /**
- * iAe - 账户交易处理
+ * iAe - Account transaction handler
  */
 const iAe = (e: Record<string, unknown>): void => {
   (e.txs as unknown[]).forEach((t) => gE.forEach((n) => n(t)));
 };
 
 /**
- * sAe - 池信息订阅处理
+ * sAe - Pool info subscription handler
  */
 const sAe = (e: Record<string, unknown>): void => {
   const t = id(e.channel as string);
@@ -682,7 +682,7 @@ const sAe = (e: Record<string, unknown>): void => {
 };
 
 /**
- * aAe - 池信息更新处理
+ * aAe - Pool info update handler
  */
 const aAe = (e: Record<string, unknown>): void => {
   const t = id(e.channel as string);
@@ -690,7 +690,7 @@ const aAe = (e: Record<string, unknown>): void => {
 };
 
 /**
- * oAe - 高度订阅处理
+ * oAe - Height subscription handler
  */
 const oAe = (e: Record<string, unknown>): void => {
   _7 = e.height as number;
@@ -700,14 +700,14 @@ const oAe = (e: Record<string, unknown>): void => {
 };
 
 /**
- * lAe - 高度更新处理
+ * lAe - Height update handler
  */
 const lAe = (e: Record<string, unknown>): void => {
   _7 = e.height as number;
 };
 
 /**
- * cAe - 通知订阅处理
+ * cAe - Notification subscription handler
  */
 const cAe = (
   e: Record<string, unknown>,
@@ -717,7 +717,7 @@ const cAe = (
 };
 
 /**
- * uAe - 通知更新处理
+ * uAe - Notification update handler
  */
 const uAe = (
   e: Record<string, unknown>,
@@ -727,7 +727,7 @@ const uAe = (
 };
 
 /**
- * dAe - 重置市场数据
+ * dAe - Reset market data
  */
 const dAe = (e: number): void => {
   m3 = e;
@@ -745,7 +745,7 @@ const m6 = (e: string, t: number | null): boolean =>
   e.split(':')[1] !== 'all' && t !== Number(e.split(':')[1]);
 
 /**
- * id - 提取账户索引
+ * id - Extract account index
  */
 const id = (e: string): number => {
   const t = Number(e.split(':')[1]);
@@ -753,7 +753,7 @@ const id = (e: string): number => {
 };
 
 /**
- * Rke - 主消息路由器
+ * Rke - Main message router
  */
 const Rke = (
   e: WebSocketMessage,
@@ -820,7 +820,7 @@ const Rke = (
 };
 
 /**
- * 主消息路由器 - 对外接口
+ * Main message router - External interface
  */
 export function handleWebSocketMessage(
   message: WebSocketMessage,
@@ -831,7 +831,7 @@ export function handleWebSocketMessage(
 }
 
 /**
- * 重置市场数据 - 对外接口
+ * Reset market data - External interface
  */
 export function resetMarketData(marketId: number): void {
   dAe(marketId);

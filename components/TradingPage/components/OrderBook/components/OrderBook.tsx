@@ -94,7 +94,7 @@ const OrderBook: FC<{
 
       requestAnimationFrame(() => {
         container.scrollTop = scrollToY;
-        hasInitializedRef.current = true; // 标记已初始化
+        hasInitializedRef.current = true; // Mark as initialized
       });
     }
   }, [sortedAsks.length, sortedBids.length]);

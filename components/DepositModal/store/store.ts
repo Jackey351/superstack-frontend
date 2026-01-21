@@ -213,7 +213,7 @@ export const useResetDepositModal = () => {
   };
 };
 
-const EstimateHandleTime = 10; // 预估处理时间；
+const EstimateHandleTime = 10; // Estimated processing time
 export const estimateBridgeTimeAtom = atom<number>(0);
 export const useEstimateBridgeTime = () => {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);

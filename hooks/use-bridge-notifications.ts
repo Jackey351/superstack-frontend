@@ -27,7 +27,7 @@ interface BridgeNotificationMessage {
 
 const DEPOSIT_STATUS_CONFIRM_TIMEOUT = 5000;
 let _timeout: NodeJS.Timeout;
-// 只有 deposit 会有 websocket 消息推送，因为前端都是转到 forward-1 地址上自动 bridge；withdraw 需要前端主动bridge；
+// Only deposits will have websocket message push, because frontend transfers to forward-1 address for auto bridge; withdrawals require frontend to manually bridge;
 export function useBridgeNotifications() {
   const { wallet } = useActiveWallet();
   const userId = wallet?.userId;
@@ -105,7 +105,7 @@ export function useBridgeNotifications() {
             confirmedBridgeIdsRef.current.add(metadata.bridge.details.id);
           }
 
-          //根据 targetNetwork为 hypercore_spot， 做一下 await collectHyperliquidBalance('toSpot', payAmountInNative);
+          // If targetNetwork is hypercore_spot, execute await collectHyperliquidBalance('toSpot', payAmountInNative);
           if (targetChain === ChainType.HYPERCORE_SPOT) {
             if (
               metadata.bridge?.details?.id &&

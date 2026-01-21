@@ -152,7 +152,7 @@ export default function RewardsPage() {
   //   refetchSession,
   // ]);
 
-  // 修改 onTelegramAuth 回调，绑定成功后 refetch session
+  // Modify onTelegramAuth callback, refetch session after successful binding
 
   useEffect(() => {
     if (!reflinkData || isLoading || fetchReflinkLoading) {

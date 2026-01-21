@@ -56,7 +56,7 @@ export async function makeLighterScaleOrder({
     ) {
       throw new Error('Insufficient balance');
     }
-    // 计算加权平均价格，考虑大小倾斜
+    // Calculate weighted average price, considering size skew
     const totalOrders = BigNumber(values.hyperliquid.scale.totalOrders);
     const sizeSkew = BigNumber(values.hyperliquid.scale.sizeSkew);
     const startPrice = BigNumber(values.hyperliquid.scale.startInUSD);
@@ -90,7 +90,7 @@ export async function makeLighterScaleOrder({
       console.log('values: ', { ...values });
     }
 
-    // 直接生成订单并跟踪总价值
+    // Directly generate orders and track total value
     const orders: OrderParameters['orders'] = [];
 
     for (let i = 0; i < orderParams.length; i++) {

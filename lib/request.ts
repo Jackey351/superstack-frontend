@@ -31,45 +31,45 @@ export interface RequestConfig<R> extends AxiosRequestConfig {
 const instance = axios.create({});
 
 const xAccessTokenURLList = [
-  // Invite & Registration (邀请与注册)
+  // Invite & Registration
   '/api/invite',
   '/api/enter-without-invite',
   '/api/access-code/bind',
 
-  // Transaction Operations (交易操作)
+  // Transaction Operations
   '/api/transaction/send',
   '/api/record/transaction',
   '/api/transaction/relay/quote',
   '/api/transaction/relay/swap',
   '/api/hyperevm/transaction/send',
 
-  // Payment (支付)
+  // Payment
   '/api/moonpay/sign',
 
-  // User Settings (用户设置修改)
+  // User Settings
   '/api/watchlist',
   '/api/setting',
 
-  // Activity Recording (活动记录)
+  // Activity Recording
   '/api/record/activity',
 
-  // Rewards & Claims (奖励与领取)
+  // Rewards & Claims
   '/api/rewards/claim',
   '/api/referral/rewards/claim',
 
-  // Notifications (通知操作)
+  // Notifications
   '/api/notifications',
 
-  // Reflink & Referral (推荐链接与推荐操作)
+  // Reflink & Referral
   '/api/reflink',
 
-  // Telegram (Telegram操作)
+  // Telegram
   '/api/telegram/bind',
 
-  // PnL Share Images (盈亏分享图片操作)
+  // PnL Share Images
   '/api/pnl/share/images',
 
-  // Customer Wallet Info (客户钱包信息写入)
+  // Customer Wallet Info
   '/api/cwi',
 ];
 

@@ -67,12 +67,12 @@ export function useTPSLValuesChangeCallback(
       if (currentPayAmountInUSD.isZero()) {
         form.setValue('tpsl.tp.gainInUSD', '');
       }
-      // 计算相对于实际本金的盈利比例
+      // Calculate profit ratio relative to actual margin
       const actualMarginInUSD = currentPayAmountInUSD.dividedBy(
         tpslConfig.leverage,
       );
       const gainRatio = BigNumber(value).div(actualMarginInUSD).abs();
-      // 将本金盈利比例转换为价格变化比例
+      // Convert margin profit ratio to price change ratio
       const priceChangeRatio = gainRatio.div(tpslConfig.leverage);
       const values = getTPValuesByTakeProfitTriggerPriceInUSD({
         takeProfitTriggerPriceInUSD: tpslConfig.isLongOrder
@@ -102,7 +102,7 @@ export function useTPSLValuesChangeCallback(
       if (!isValidNumber(tpslConfig?.entryPriceInUSD)) {
         return;
       }
-      // 用户输入的是本金盈亏百分比，需要除以杠杆得到价格变化百分比
+      // User input is margin P&L percentage, divide by leverage to get price change percentage
       const priceChangePercent = BigNumber(value)
         .div(100)
         .div(tpslConfig.leverage);
@@ -149,12 +149,12 @@ export function useTPSLValuesChangeCallback(
       if (currentPayAmountInUSD.isZero()) {
         form.setValue('tpsl.sl.lossInUSD', '');
       }
-      // 计算相对于实际本金的亏损比例
+      // Calculate loss ratio relative to actual margin
       const actualMarginInUSD = currentPayAmountInUSD.dividedBy(
         tpslConfig.leverage,
       );
       const lossRatio = BigNumber(value).div(actualMarginInUSD).abs();
-      // 将本金亏损比例转换为价格变化比例
+      // Convert margin loss ratio to price change ratio
       const priceChangeRatio = lossRatio.div(tpslConfig.leverage);
       const values = getSLValuesByStopLossTriggerPriceInUSD({
         stopLossTriggerPriceInUSD: tpslConfig.isLongOrder
@@ -184,7 +184,7 @@ export function useTPSLValuesChangeCallback(
       if (!isValidNumber(tpslConfig?.entryPriceInUSD)) {
         return;
       }
-      // 用户输入的是本金盈亏百分比，需要除以杠杆得到价格变化百分比
+      // User input is margin P&L percentage, divide by leverage to get price change percentage
       const priceChangePercent = BigNumber(value)
         .div(100)
         .div(tpslConfig.leverage);

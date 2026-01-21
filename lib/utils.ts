@@ -386,18 +386,18 @@ export function isProbablyBtcAddress(addr: string): boolean {
   if (!addr) return false;
   const s = addr.trim();
 
-  // bech32: 必须全小写或全大写；字符集受限；长度一般 14–90
+  // bech32: must be all lowercase or all uppercase; character set is restricted; length typically 14-90
   if (/^(bc1|tb1)/i.test(s)) {
     const allLower = s === s.toLowerCase();
     const allUpper = s === s.toUpperCase();
-    if (!(allLower || allUpper)) return false; // 混合大小写直接判假
+    if (!(allLower || allUpper)) return false; // mixed case returns false
     const lower = s.toLowerCase();
-    // bech32 允许的字符（不含分隔符“1”），长度做个宽松限制
+    // bech32 allowed characters (excluding separator "1"), with relaxed length limit
     if (!/^(bc1|tb1)[02-9ac-hj-np-z]{6,87}$/.test(lower)) return false;
     return lower.length >= 14 && lower.length <= 90;
   }
 
-  // Base58: 典型长度 26–35；排除 0 O I l
+  // Base58: typical length 26-35; excludes 0 O I l
   if (/^[13mn2][1-9A-HJ-NP-Za-km-z]{25,34}$/.test(s)) return true;
 
   return false;
@@ -436,10 +436,10 @@ export const getStartTimestamp = (timeframe: TimeRange | string) => {
 };
 
 export const hexToRgb = (hex: string) => {
-  // 移除可能的前缀 #
+  // Remove possible # prefix
   hex = hex.replace(/^#/, '');
 
-  // 如果是 3 位的十六进制颜色（如 #09F），则扩展为 6 位
+  // If it's a 3-digit hex color (e.g. #09F), expand to 6 digits
   if (hex.length === 3) {
     hex = hex
       .split('')
@@ -449,7 +449,7 @@ export const hexToRgb = (hex: string) => {
       .join('');
   }
 
-  // 提取 RGB 值
+  // Extract RGB values
   const r = parseInt(hex.substr(0, 2), 16);
   const g = parseInt(hex.substr(2, 2), 16);
   const b = parseInt(hex.substr(4, 2), 16);

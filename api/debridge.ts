@@ -1,4 +1,4 @@
-// debridge.ts 或某个 service 文件
+// debridge.ts or some service file
 
 import { request } from '@/lib/request';
 

@@ -92,7 +92,7 @@ export const createTempContainerWithLogo = (
     mainContent.appendChild(logoDiv);
   }
 
-  // 添加到页面
+  // Add to page
   document.body.appendChild(tempContainer);
 
   return tempContainer;

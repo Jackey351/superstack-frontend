@@ -1,7 +1,7 @@
 /**
- * Lighter 清算价格计算
+ * Lighter Liquidation Price Calculation
  *
- * 清算价格是指当价格达到该水平时，账户的保证金不足以维持持仓，将被强制平仓。
+ * Liquidation price is the level at which the account's margin is insufficient to maintain the position, triggering forced liquidation.
  */
 
 import {
@@ -17,16 +17,16 @@ import {
 import { isNil } from 'lodash-es';
 
 /**
- * 核心清算价格计算函数
+ * Core liquidation price calculation function
  *
- * 公式：liqPrice = markPrice + (availableMargin - maintenanceMargin) / (position * (maintenanceMarginFraction - sign))
+ * Formula: liqPrice = markPrice + (availableMargin - maintenanceMargin) / (position * (maintenanceMarginFraction - sign))
  *
- * @param position 持仓对象
- * @param markPrice 当前标记价格
- * @param marketInfo 市场信息（包含维持保证金比例等）
- * @param availableMargin 可用保证金（全仓模式：账户价值，逐仓模式：分配保证金 + 未实现盈亏）
- * @param maintenanceMargin 维持保证金
- * @returns 清算价格，如果计算无效则返回 null
+ * @param position Position object
+ * @param markPrice Current mark price
+ * @param marketInfo Market info (contains maintenance margin fraction, etc.)
+ * @param availableMargin Available margin (cross mode: account value, isolated mode: allocated margin + unrealized PnL)
+ * @param maintenanceMargin Maintenance margin
+ * @returns Liquidation price, returns null if calculation is invalid
  */
 function calculateLiquidationPriceCore(
   position: LighterPosition,
@@ -36,17 +36,17 @@ function calculateLiquidationPriceCore(
   maintenanceMargin: number,
 ): string | null {
   const positionSize = Number(position.position);
-  const sign = position.sign; // 1 = 做多, -1 = 做空
+  const sign = position.sign; // 1 = long, -1 = short
   const maintenanceMarginFraction = convertMarginFractionToDecimal(
     marketInfo.maintenance_margin_fraction,
   );
 
-  // 清算价格计算公式
-  // 分母：position * (maintenanceMarginFraction - sign)
-  // 分子：availableMargin - maintenanceMargin
+  // Liquidation price calculation formula
+  // Denominator: position * (maintenanceMarginFraction - sign)
+  // Numerator: availableMargin - maintenanceMargin
   const denominator = positionSize * (maintenanceMarginFraction - sign);
 
-  // 如果分母为0或无效，返回null
+  // If denominator is 0 or invalid, return null
   if (denominator === 0 || !isFinite(denominator)) {
     return null;
   }
@@ -54,15 +54,15 @@ function calculateLiquidationPriceCore(
   const liqPrice =
     Number(markPrice) + (availableMargin - maintenanceMargin) / denominator;
 
-  // 验证清算价格的有效性
+  // Validate liquidation price
   if (isNaN(liqPrice) || !isFinite(liqPrice) || liqPrice < 0) {
     return null;
   }
 
-  // 边界检查：
-  // - 做多（sign === 1）：清算价格应该 <= 标记价格（价格下跌导致清算）
-  // - 做空（sign === -1）：清算价格应该 >= 标记价格（价格上涨导致清算）
-  // 如果计算结果不符合预期，返回标记价格
+  // Boundary check:
+  // - Long (sign === 1): liquidation price should be <= mark price (price drop causes liquidation)
+  // - Short (sign === -1): liquidation price should be >= mark price (price rise causes liquidation)
+  // If calculation result doesn't match expectation, return mark price
   if (
     (sign === 1 && liqPrice >= Number(markPrice)) ||
     (sign === -1 && liqPrice <= Number(markPrice))
@@ -74,14 +74,14 @@ function calculateLiquidationPriceCore(
 }
 
 /**
- * 计算清算价格（主函数）
+ * Calculate liquidation price (main function)
  *
- * @param position 持仓对象
- * @param markPrice 标记价格（对象，key为market_id）
- * @param marketInfos 市场信息（对象，key为market_id）
- * @param crossAccountValue 全仓账户价值（仅全仓模式需要）
- * @param crossMaintenanceMargin 全仓维持保证金（仅全仓模式需要）
- * @returns 清算价格，如果计算无效则返回 null
+ * @param position Position object
+ * @param markPrice Mark price (object, key is market_id)
+ * @param marketInfos Market info (object, key is market_id)
+ * @param crossAccountValue Cross margin account value (only needed for cross mode)
+ * @param crossMaintenanceMargin Cross margin maintenance margin (only needed for cross mode)
+ * @returns Liquidation price, returns null if calculation is invalid
  */
 export function calculateLighterLiquidationPrice(
   position: LighterPosition,
@@ -97,9 +97,9 @@ export function calculateLighterLiquidationPrice(
     return null;
   }
 
-  // 根据保证金模式选择不同的计算方式
+  // Choose different calculation method based on margin mode
   if (position.margin_mode === LighterMarginMode.CROSS) {
-    // 全仓模式：使用全仓账户价值和全仓维持保证金
+    // Cross mode: use cross margin account value and cross maintenance margin
     if (isNil(crossTotalAccountValue) || isNil(crossMaintenanceMarginReq)) {
       return null;
     }
@@ -112,7 +112,7 @@ export function calculateLighterLiquidationPrice(
       crossMaintenanceMarginReq,
     );
   } else {
-    // 逐仓模式：使用分配的保证金 + 未实现盈亏 作为可用保证金
+    // Isolated mode: use allocated margin + unrealized PnL as available margin
     const allocatedMargin = Number(position.allocated_margin);
     const unrealizedPnl = calculateLighterUnrealizedPnl(
       position,
@@ -120,7 +120,7 @@ export function calculateLighterLiquidationPrice(
     );
     const availableMargin = allocatedMargin + unrealizedPnl;
 
-    // 计算维持保证金
+    // Calculate maintenance margin
     const maintenanceMargin = calculateLighterInitialMarginReq(
       Math.abs(Number(position.position)),
       Number(markPrice),

@@ -1,4 +1,4 @@
-// TypeScript 类型定义
+// TypeScript type definitions
 type HistoryEntry = [number, string]; // [timestamp, value]
 
 interface PortfolioData {
@@ -7,41 +7,41 @@ interface PortfolioData {
 }
 
 /**
- * 计算投资组合的最大回撤
- * @param portfolioData 投资组合数据，包含PnL历史和账户价值历史
- * @param timeFilter 可选的时间过滤器，只计算指定时间之后的数据
- * @returns 最大回撤比例 (0-1之间的数值)
+ * Calculate maximum drawdown of portfolio
+ * @param portfolioData Portfolio data containing PnL history and account value history
+ * @param timeFilter Optional time filter, only calculate data after specified time
+ * @returns Maximum drawdown ratio (value between 0-1)
  */
 export function calculateMaxDrawdown(
   portfolioData: PortfolioData,
   timeFilter?: number,
 ): number {
-  let maxPnl: number = 0; // 历史最高盈亏值
-  let maxAccountValue: number = 0; // 对应的账户价值
-  let maxDrawdown: number = 0; // 最大回撤比例
+  let maxPnl: number = 0; // Historical highest PnL value
+  let maxAccountValue: number = 0; // Corresponding account value
+  let maxDrawdown: number = 0; // Maximum drawdown ratio
 
-  // 遍历 PnL 历史记录
+  // Iterate through PnL history records
   portfolioData.pnlHistory.forEach((pnlEntry: HistoryEntry, index: number) => {
     const [timestamp, currentPnl]: [number, string] = pnlEntry;
 
-    // 检查时间过滤条件
+    // Check time filter condition
     const isWithinTimeFilter: boolean = !(timeFilter && timeFilter > timestamp);
 
     if (isWithinTimeFilter) {
-      // 计算当前回撤比例
+      // Calculate current drawdown ratio
       const currentDrawdownRatio: number =
         maxAccountValue === 0
           ? 0
           : (maxPnl - Number(currentPnl)) / maxAccountValue;
 
-      // 更新最大回撤
+      // Update maximum drawdown
       maxDrawdown = Math.max(maxDrawdown, currentDrawdownRatio);
 
-      // 如果当前PnL创新高，更新记录
+      // If current PnL reaches new high, update record
       if (Number(currentPnl) >= maxPnl) {
         maxPnl = Number(currentPnl);
 
-        // 获取对应的账户价值
+        // Get corresponding account value
         const correspondingAccountValue: HistoryEntry | undefined =
           portfolioData.accountValueHistory[index];
 
@@ -54,6 +54,6 @@ export function calculateMaxDrawdown(
     }
   });
 
-  // 返回最大回撤比例
+  // Return maximum drawdown ratio
   return maxDrawdown;
 }

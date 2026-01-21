@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Token is required' }, { status: 400 });
     }
 
-    // 获取真实客户端IP
+    // Get real client IP
     const realIPs = getClientIP(request);
     if (Object.values(realIPs).every((ip) => ip === null || ip === undefined)) {
       return NextResponse.json(
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 解密并验证token
+    // Decrypt and verify token
     const ipInfoApiKey = process.env.IP_INFO_API_KEY;
     if (!ipInfoApiKey) {
       console.error('IP_INFO_API_KEY is not configured');
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     );
 
     console.log('decryptedData->', decryptedData);
-    // 验证IP匹配（生产环境）
+    // Verify IP match (production environment)
     if (process.env.NODE_ENV === 'production') {
       for (const value of Object.values(realIPs)) {
         if (!!value && value !== decryptedData.ip) {
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
             `IP mismatch: token=${decryptedData.ip}, real=${value}, realIPs=${JSON.stringify(realIPs)}`,
           );
           break;
-          // return NextResponse.json(  // 容易误判，暂时去掉
+          // return NextResponse.json(  // Easy to misjudge, temporarily removed
           //   { error: 'IP verification failed' },
           //   { status: 403 },
           // );
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 检查地理位置限制
+    // Check geographic restrictions
     const geoBlocked = checkGeo(decryptedData, ipBlockerGeoConfig);
     const vpnBlocked = checkVPN(decryptedData, ipBlockerVpnConfig);
 
@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
       return response;
     }
 
-    // 验证通过，设置cookie
+    // Verification passed, set cookie
     const response = NextResponse.json({
       blocked: false,
       message: 'Access granted',

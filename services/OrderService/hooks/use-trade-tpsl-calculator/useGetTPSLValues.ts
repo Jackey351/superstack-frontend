@@ -36,7 +36,7 @@ export function useGetTPSLValues(config: UseTradeTPSLCalculatorParams) {
       if (entryPriceInUSD.lte(0)) {
         return defaultValues;
       }
-      // 计算价格变化百分比
+      // Calculate price change percentage
       const priceChangePercent = BigNumber(
         Math.max(
           tpslConfig.isLongOrder
@@ -46,19 +46,19 @@ export function useGetTPSLValues(config: UseTradeTPSLCalculatorParams) {
         ),
       ).dividedBy(entryPriceInUSD);
 
-      // 计算实际的本金盈利金额
-      // payAmountInUSD 是总仓位大小，实际本金 = payAmountInUSD / leverage
+      // Calculate actual margin profit amount
+      // payAmountInUSD is the total position size, actual margin = payAmountInUSD / leverage
       const actualMarginInUSD = BigNumber(
         tpslConfig.payAmountInUSD ?? 0,
       ).dividedBy(tpslConfig.leverage);
 
-      // 计算杠杆放大后的盈利百分比
+      // Calculate leveraged profit percentage
       const leveragedGainPercent = priceChangePercent.times(
         tpslConfig.leverage,
       );
       const gainPriceInUSD = leveragedGainPercent.times(actualMarginInUSD);
 
-      // 计算本金盈利百分比（考虑杠杆）
+      // Calculate margin profit percentage (considering leverage)
       const gainPricePercent = leveragedGainPercent.times(100);
       if (!gainPricePercent.isFinite()) {
         return defaultValues;
@@ -123,7 +123,7 @@ export function useGetTPSLValues(config: UseTradeTPSLCalculatorParams) {
       if (entryPriceInUSD.lte(0)) {
         return defaultValues;
       }
-      // 计算价格变化百分比
+      // Calculate price change percentage
       const priceChangePercent = BigNumber(
         Math.max(
           tpslConfig.isLongOrder
@@ -133,19 +133,19 @@ export function useGetTPSLValues(config: UseTradeTPSLCalculatorParams) {
         ),
       ).dividedBy(entryPriceInUSD);
 
-      // 计算实际的本金亏损金额
-      // payAmountInUSD 是总仓位大小，实际本金 = payAmountInUSD / leverage
+      // Calculate actual margin loss amount
+      // payAmountInUSD is the total position size, actual margin = payAmountInUSD / leverage
       const actualMarginInUSD = BigNumber(
         tpslConfig.payAmountInUSD ?? 0,
       ).dividedBy(tpslConfig.leverage);
 
-      // 计算杠杆放大后的亏损百分比
+      // Calculate leveraged loss percentage
       const leveragedLossPercent = priceChangePercent.times(
         tpslConfig.leverage,
       );
       const diffPriceInUSD = leveragedLossPercent.times(actualMarginInUSD);
 
-      // 计算本金亏损百分比（考虑杠杆）
+      // Calculate margin loss percentage (considering leverage)
       const lossPricePercent = leveragedLossPercent.times(100);
       if (!lossPricePercent.isFinite()) {
         return defaultValues;
