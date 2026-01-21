@@ -68,18 +68,24 @@ export function useButtonStatus({
     selectedToken?.chain !== ChainType.SOLANA;
 
   const isWithdrawToEVM =
-    (type === 'withdraw' &&
-      (networkType === NetworkType.ETHEREUM ||
-        networkType === NetworkType.ARBITRUM)) ||
-    networkType === NetworkType.BASE;
+    type === 'withdraw' &&
+    (networkType === NetworkType.ETHEREUM ||
+      networkType === NetworkType.ARBITRUM ||
+      networkType === NetworkType.BASE);
 
   const isWithdrawToHypercore =
     type === 'withdraw' &&
     networkType === NetworkType.HYPERLIQUID &&
     selectedToken?.chain !== ChainType.HYPERCORE;
 
+  const isWithdrawToArbitrum =
+    type === 'withdraw' && networkType === NetworkType.ARBITRUM;
+
   const isDepositFromHyperEVM =
     type === 'deposit' && selectedChain === ChainType.HYPEREVM;
+
+  const isDepositFromArbitrum =
+    type === 'deposit' && selectedChain === ChainType.ARBITRUM;
 
   const { solUsdcBalance } = useGetSolUsdcBalance(
     bridgeInfo?.master_address_solana ?? '',
@@ -244,7 +250,13 @@ export function useButtonStatus({
         !isDepositFromHyperEVM &&
         finalPayAmountInNative.isLessThan(
           // 2.5,
-          isWithdrawToSolana || isWithdrawToEVM ? 2.5 : 7,
+          isWithdrawToArbitrum
+            ? 2
+            : isWithdrawToSolana || isWithdrawToEVM
+              ? 2.5
+              : isDepositFromArbitrum
+                ? 5
+                : 7,
         )) ||
       finalPayAmountInNative.isZero()
     ) {
@@ -287,6 +299,8 @@ export function useButtonStatus({
     payBalanceAmount,
     networkType,
     isDepositFromHyperEVM,
+    isDepositFromArbitrum,
+    isWithdrawToArbitrum,
     hyperliquidWithdrawAllowance,
     loadingText,
     isWithdrawToEVM,

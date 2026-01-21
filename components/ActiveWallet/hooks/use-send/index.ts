@@ -66,6 +66,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchHyperliquidWithdrawAllowance } from '@/api/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
 import { formatNumber } from '@/components/DisplayNumber';
+import { evmWalletService } from '@/services/evm';
 // import { Network, useWallet } from 'superstack-wallet-sdk';
 
 let timeout: NodeJS.Timeout | undefined;
@@ -654,16 +655,31 @@ export function useSend(withdrawToType: WithdrawToType) {
                 processHyperliquidError(hyperliquidResponse);
                 await watchBalance(balance);
 
-                const res = await handleBridge({
-                  uiAmount: value.core.pay.amountInNative,
-                  sourceAddress: wallet.ethereumAddress,
-                  sourceNetwork: 'arb_usdc',
-                  targetNetwork,
-                  targetAddress: toAddress,
-                  bridge: 'debridge_withdraw',
-                });
-                txId = res.transactionId;
-                finalReceivedAmount = res.received;
+                if (networkType === NetworkType.ARBITRUM) {
+                  finalReceivedAmount = String(
+                    Number(value.core.pay.amountInNative) - 1,
+                  );
+                  txId = await evmWalletService.transfer(
+                    wallet?.ethereumAddress ?? '',
+                    toAddress,
+                    finalReceivedAmount,
+                    HYPERLIQUID_USDC_MINT,
+                    'USDC',
+                  );
+                } else {
+                  const res = await handleBridge({
+                    uiAmount: value.core.pay.amountInNative,
+                    sourceAddress: wallet.ethereumAddress,
+                    sourceNetwork: 'arb_usdc',
+                    targetNetwork,
+                    targetAddress: toAddress,
+                    bridge: 'debridge_withdraw',
+                  });
+
+                  txId = res.transactionId;
+                  finalReceivedAmount = res.received;
+                }
+
                 chain = 'hyperliquid';
                 // } else {
                 //   // const exchangeClient = new ExchangeClient({
