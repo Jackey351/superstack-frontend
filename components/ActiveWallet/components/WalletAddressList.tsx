@@ -92,6 +92,8 @@ const WalletAddressList: FC<{ className?: string }> = ({ className }) => {
             {t(
               `address below and receive it in Superstack (${networkV2 === NetworkV2.Hypercore ? 'HyperCore' : 'Lighter network'})`,
             )}
+            {networkV2 === NetworkV2.Hypercore &&
+              `. ${t(`Minimum amount is 5 USDC`)}`}
           </div>
         </div>
       </div>

@@ -1173,5 +1173,6 @@
   "Exceed Maximum Limit": "최대 한도를 초과했습니다",
   "tokens_unavailable_tip": "아래 토큰은 {networkType} 네트워크에서 출금할 수 없습니다",
   "available to trade for non-collateral assets or withdraw externally": "비담보 자산 거래 또는 외부 출금에 사용 가능",
-  "margin_level_tooltip": "마진 수준 = 총 담보 가치 / (총 부채 + 미지급 이자)"
+  "margin_level_tooltip": "마진 수준 = 총 담보 가치 / (총 부채 + 미지급 이자)",
+  "Minimum amount is 5 USDC": "Minimum amount is 5 USDC"
 }

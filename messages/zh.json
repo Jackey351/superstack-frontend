@@ -1183,5 +1183,6 @@
   "Exceed Maximum Limit": "超过最大限额",
   "tokens_unavailable_tip": "以下代币无法在 {networkType} 网络上提现",
   "available to trade for non-collateral assets or withdraw externally": "可用于非抵押资产交易或外部提现",
-  "margin_level_tooltip": "保证金水平 = 总抵押资产价值 /（总负债 + 未结利息）"
+  "margin_level_tooltip": "保证金水平 = 总抵押资产价值 /（总负债 + 未结利息）",
+  "Minimum amount is 5 USDC": "Minimum amount is 5 USDC"
 }
