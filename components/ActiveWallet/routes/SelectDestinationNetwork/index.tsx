@@ -117,6 +117,11 @@ export const SelectDestinationNetwork = ({
       //   icon: <SolIcon className="size-4" />,
       // },
       {
+        id: NetworkType.ARBITRUM,
+        name: 'Arbitrum',
+        icon: <IconArbitrum className="size-4" />,
+      },
+      {
         id: NetworkType.HYPERLIQUID,
         name: 'HyperCore',
         icon: <HyperliquidIcon className="size-4" />,
@@ -144,11 +149,7 @@ export const SelectDestinationNetwork = ({
       //   name: 'Ethereum',
       //   icon: <IconEthereum className="size-4" />,
       // },
-      {
-        id: NetworkType.ARBITRUM,
-        name: 'Arbitrum',
-        icon: <IconArbitrum className="size-4" />,
-      },
+
       // {
       //   id: NetworkType.BASE,
       //   name: 'Base',
@@ -168,7 +169,7 @@ export const SelectDestinationNetwork = ({
     if (isExported) {
       setSelectNetworkType(NetworkType.HYPERLIQUID);
     } else {
-      setSelectNetworkType(NetworkType.HYPERLIQUID);
+      setSelectNetworkType(NetworkType.ARBITRUM);
       // setSelectNetworkType(NetworkType.SOLANA);
     }
   }, [isExported, setSelectNetworkType]);
