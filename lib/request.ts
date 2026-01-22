@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { requestSession } from '@/api/telegram';
-import { getBaseUrl } from '@/constants';
 import axios, {
   AxiosError,
   AxiosRequestConfig,
@@ -31,84 +30,69 @@ export interface RequestConfig<R> extends AxiosRequestConfig {
 
 const instance = axios.create({});
 
-const ACCESS_TOKEN_STORAGE_KEY = 'embedded_wallet_access_token';
+const xAccessTokenURLList = [
+  // Invite & Registration
+  '/api/invite',
+  '/api/enter-without-invite',
+  '/api/access-code/bind',
 
-const getStoredAccessToken = () => {
-  if (typeof window === 'undefined') {
-    return '';
-  }
-  return localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY) ?? '';
-};
+  // Transaction Operations
+  '/api/transaction/send',
+  '/api/record/transaction',
+  '/api/transaction/relay/quote',
+  '/api/transaction/relay/swap',
+  '/api/hyperevm/transaction/send',
 
-const setStoredAccessToken = (token?: string) => {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  if (token) {
-    localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, token);
-  } else {
-    localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
-  }
-};
+  // Payment
+  '/api/moonpay/sign',
 
-const isTokenExpired = (token?: string) => {
-  if (!token) {
-    return true;
-  }
-  try {
-    const decoded = jwtDecode(token);
-    if (!decoded?.exp) {
-      return true;
-    }
-    return Date.now() >= Number(`${decoded.exp}000`);
-  } catch {
-    return true;
-  }
-};
+  // User Settings
+  '/api/watchlist',
+  '/api/setting',
 
-const refreshAccessToken = async (token?: string) => {
-  const walletServiceBaseUrl = getBaseUrl().walletServiceBaseUrl;
-  if (!walletServiceBaseUrl) {
-    return '';
-  }
+  // Activity Recording
+  '/api/record/activity',
 
-  try {
-    const headers: Record<string, string> = {};
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-    const res = await axios.post(
-      `${walletServiceBaseUrl}/jwt/refresh`,
-      token ? { token } : undefined,
-      {
-        headers,
-        withCredentials: true,
-      },
-    );
-    return res?.data?.access_token ?? '';
-  } catch {
-    return '';
-  }
-};
+  // Rewards & Claims
+  '/api/rewards/claim',
+  '/api/referral/rewards/claim',
+
+  // Notifications
+  '/api/notifications',
+
+  // Reflink & Referral
+  '/api/reflink',
+
+  // Telegram
+  '/api/telegram/bind',
+
+  // PnL Share Images
+  '/api/pnl/share/images',
+
+  // Customer Wallet Info
+  '/api/cwi',
+];
 
 async function baseRequest<R = any>(url: string, config?: RequestConfig<R>) {
   const innerHeaders: Record<string, string> = {};
   if (!url.startsWith('http')) {
     innerHeaders['X-Wallet-Address'] = config?.xWalletAddress ?? walletAddress;
-    let finalAccessToken = config?.xAccessToken ?? getStoredAccessToken();
-    if (finalAccessToken && isTokenExpired(finalAccessToken)) {
-      const refreshed = await refreshAccessToken(finalAccessToken);
-      if (refreshed) {
-        finalAccessToken = refreshed;
-        setStoredAccessToken(finalAccessToken);
-      } else {
+    if (
+      xAccessTokenURLList.find((item) => url.includes(item)) &&
+      (config?.method === 'post' || config?.method === 'delete')
+    ) {
+      let finalAccessToken = localStorage.getItem(
+        'embedded_wallet_access_token',
+      )!;
+      const decoded = finalAccessToken
+        ? jwtDecode(finalAccessToken)
+        : undefined;
+      if (!decoded?.exp || Date.now() >= Number(`${decoded.exp}000`)) {
         const res = await requestSession();
         finalAccessToken = res?.access_token ?? '';
-        setStoredAccessToken(finalAccessToken);
+        localStorage.setItem('embedded_wallet_access_token', finalAccessToken);
       }
-    }
-    if (finalAccessToken) {
-      innerHeaders.Authorization = `Bearer ${finalAccessToken}`;
+      innerHeaders['x-access-token'] = config?.xAccessToken ?? finalAccessToken;
     }
   }
 
