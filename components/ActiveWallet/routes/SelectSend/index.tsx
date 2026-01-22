@@ -25,8 +25,8 @@ import { fetchHyperliquidBatchWithdrawAllowance } from '@/api/crossMargin';
 import { useQuery } from '@tanstack/react-query';
 import { AccountMode } from 'superstack-wallet-sdk';
 import { useActiveWallet } from '@/context/wallet';
-import { formatNumber } from '@/components/DisplayNumber';
 import { useCrossMarginCollateral } from '@/components/TradingTables/tables/crossmargin/useCrossMarginCollateral';
+import { BigNumber } from 'bignumber.js';
 
 const SelectSend = () => {
   const [search, setSearch] = useState('');
@@ -153,8 +153,8 @@ const SelectSend = () => {
     return filteredTokenList.map((token) => ({
       ...token,
       ...(collaterals.find((item) => item.symbol === token.symbol) && {
-        allowance: formatNumber({
-          amount: Math.min(
+        allowance: BigNumber(
+          Math.min(
             map?.[
               token?.universeName
                 ? Number(token?.universeName?.replace('@', ''))
@@ -167,9 +167,9 @@ const SelectSend = () => {
               Number(token.withdrawable ? token.withdrawable : token.amountUSD),
             Number(token.withdrawable ? token.withdrawable : token.amountUSD),
           ),
-          decimalsCount: 2,
-          thousandSeparated: true,
-        }),
+        )
+          .decimalPlaces(2, BigNumber.ROUND_DOWN)
+          .toString(),
       }),
     })) as (AccountToken & {
       available: boolean;

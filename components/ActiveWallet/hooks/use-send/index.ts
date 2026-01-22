@@ -65,8 +65,7 @@ import { ChainType } from '@/components/DepositModal/store';
 import { useQuery } from '@tanstack/react-query';
 import { fetchHyperliquidWithdrawAllowance } from '@/api/crossMargin';
 import { AccountMode } from 'superstack-wallet-sdk';
-import { formatNumber } from '@/components/DisplayNumber';
-// import { Network, useWallet } from 'superstack-wallet-sdk';
+import { BigNumber } from 'bignumber.js';
 
 let timeout: NodeJS.Timeout | undefined;
 
@@ -895,8 +894,8 @@ export function useSend(withdrawToType: WithdrawToType) {
 
   const handleClickMax = useCallback(() => {
     handleChangeAmount(
-      formatNumber({
-        amount: hyperliquidWithdrawAllowance?.allowance
+      BigNumber(
+        hyperliquidWithdrawAllowance?.allowance
           ? Math.min(
               hyperliquidWithdrawAllowance?.allowance,
               Number(
@@ -914,9 +913,9 @@ export function useSend(withdrawToType: WithdrawToType) {
                   ? (selectedToken?.amountUSD ?? '0')
                   : (selectedToken?.displayAmount ?? '0'),
             ),
-        decimalsCount: 2,
-        thousandSeparated: true,
-      }),
+      )
+        .decimalPlaces(2, BigNumber.ROUND_DOWN)
+        .toString(),
     );
   }, [
     currentEditing,
