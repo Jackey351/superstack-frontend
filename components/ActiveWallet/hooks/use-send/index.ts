@@ -647,13 +647,19 @@ export function useSend(withdrawToType: WithdrawToType) {
                 recordLighterWithdrawActivity(accountIndex);
               } else {
                 // if (Number(value.core.pay.amountInNative) > 5500000) {
-                const forwardAddress = (wallet?.forward1EthereumAddress ??
-                  '') as Address;
+                const forwardAddress = (
+                  networkType !== NetworkType.ARBITRUM
+                    ? (wallet?.forward1EthereumAddress ?? '')
+                    : toAddress
+                ) as Address;
                 const balance = await getBalance(false, forwardAddress);
                 const hyperliquidResponse =
-                  await hyperliquidService.orders?.withdraw3(
+                  await hyperliquidService.orders?.withdraw3?.(
                     {
-                      destination: forwardAddress,
+                      destination:
+                        networkType !== NetworkType.ARBITRUM
+                          ? forwardAddress
+                          : toAddress,
                       amount: value.core.pay.amountInNative,
                     },
                     {
@@ -662,23 +668,32 @@ export function useSend(withdrawToType: WithdrawToType) {
                     },
                   );
                 processHyperliquidError(hyperliquidResponse);
-                await watchBalance(balance);
+                await watchBalance(balance, false, forwardAddress);
 
-                const res = await handleBridge({
-                  uiAmount: String(Number(value.core.pay.amountInNative) - 1),
-                  sourceAddress: forwardAddress,
-                  sourceNetwork: 'arb_usdc',
-                  targetNetwork,
-                  targetAddress: toAddress,
-                  bridge:
-                    networkType === NetworkType.ARBITRUM
-                      ? 'transfer'
-                      : 'debridge_withdraw',
-                });
+                if (networkType !== NetworkType.ARBITRUM) {
+                  const res = await handleBridge({
+                    uiAmount: String(Number(value.core.pay.amountInNative) - 1),
+                    sourceAddress: forwardAddress,
+                    sourceNetwork: 'arb_usdc',
+                    targetNetwork,
+                    targetAddress: toAddress,
+                    bridge:
+                      // networkType === NetworkType.ARBITRUM
+                      //   ? 'transfer'
+                      //   :
+                      'debridge_withdraw',
+                  });
 
-                txId = res.transactionId;
-                finalReceivedAmount = res.receivable;
-                chain = 'hyperliquid';
+                  txId = res.transactionId;
+                  finalReceivedAmount = res.receivable;
+                  chain = 'hyperliquid';
+                } else {
+                  const amount = Number(value.core.pay.amountInNative) - 1;
+                  finalReceivedAmount = amount.toLocaleString(undefined, {
+                    useGrouping: false,
+                    maximumFractionDigits: 20,
+                  });
+                }
                 // } else {
                 //   // const exchangeClient = new ExchangeClient({
                 //   //   transport: new HttpTransport(),

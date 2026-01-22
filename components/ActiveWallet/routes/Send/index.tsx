@@ -60,7 +60,7 @@ import { useTranslations } from 'next-intl';
 import { HyperunitTip } from './HyperunitTip';
 import { WalletAddressInput } from './WalletAddressInput';
 import { useCWI } from '@/hooks/use-cwi';
-import { fetchBridgeInfo } from '@/api/bridge';
+// import { fetchBridgeInfo } from '@/api/bridge';
 // import { useIsBridgeBalanceInsufficientAtom } from '@/components/DepositModal/store';
 
 // import { useEstimateBridgeTime } from '@/components/DepositModal/store';
@@ -320,15 +320,17 @@ const Send = ({
       });
       // setTitle(undefined);
       // setMessage(undefined);
-      const bridgeInfo = await fetchBridgeInfo();
+      // const bridgeInfo = await fetchBridgeInfo();
       let toAddress;
       try {
         const res = await handleWithdraw({
           on_behalf_of: customerId!,
           source: {
-            payment_rail: 'solana',
+            payment_rail: 'arbitrum',
+            // payment_rail: 'solana',
             currency: 'usdc',
-            from_address: bridgeInfo.master_address_solana,
+            from_address: wallet.forward1EthereumAddress ?? '',
+            // from_address: bridgeInfo.master_address_solana,
           },
           destination: {
             payment_rail:

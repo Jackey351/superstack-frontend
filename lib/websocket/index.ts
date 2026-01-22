@@ -3,6 +3,15 @@ import { WebSocketTransport } from './websocket_transport';
 
 let wsTransport: WebSocketTransport | null = null;
 let activeSubscriptions = 0;
+let authPromise: Promise<boolean> | null = null;
+let isFirstConnection = true;
+let isAuthenticated = false;
+
+function getToken(): string | null {
+  return typeof window !== 'undefined'
+    ? localStorage.getItem('embedded_wallet_access_token')
+    : null;
+}
 
 export function getWsTransport() {
   if (
@@ -10,11 +19,122 @@ export function getWsTransport() {
     wsTransport?.socket.reconnectAbortController.signal.aborted
   ) {
     console.log('creating new ws transport');
+    const baseUrl = process.env.NEXT_PUBLIC_WS_API_BASE_URL!;
+    // Security: Don't pass token in URL - it gets logged everywhere
     wsTransport = new WebSocketTransport({
-      url: process.env.NEXT_PUBLIC_WS_API_BASE_URL!,
+      url: baseUrl,
     });
+
+    isFirstConnection = true;
+    isAuthenticated = false;
+
+    // Handle authentication on initial connection and reconnections
+    const handleOpen = () => {
+      const token = getToken();
+      if (token) {
+        if (isFirstConnection) {
+          console.log('[WebSocket] Authenticating on initial connection');
+          isFirstConnection = false;
+        } else {
+          console.log('[WebSocket] Re-authenticating after reconnection');
+        }
+        isAuthenticated = false;
+        authPromise = authenticateWebSocket(wsTransport!, token);
+      } else {
+        authPromise = null;
+        isAuthenticated = false;
+      }
+    };
+
+    // Handle socket close - reset authentication state
+    const handleClose = () => {
+      isAuthenticated = false;
+      authPromise = null;
+    };
+
+    // Listen for open events (fires on initial connection and every reconnection)
+    wsTransport.socket.addEventListener('open', handleOpen);
+    // Listen for close events to reset authentication state
+    wsTransport.socket.addEventListener('close', handleClose);
   }
   return wsTransport;
+}
+
+/**
+ * Wait for WebSocket authentication to complete.
+ * @returns true if authenticated successfully, false if auth failed or no token available.
+ */
+export async function waitForWsAuth(): Promise<boolean> {
+  if (authPromise) {
+    return await authPromise;
+  }
+  return isAuthenticated;
+}
+
+/**
+ * Check if the WebSocket is currently authenticated.
+ * This is a synchronous check of the current auth state.
+ */
+export function isWsAuthenticated(): boolean {
+  return isAuthenticated;
+}
+
+async function authenticateWebSocket(
+  transport: WebSocketTransport,
+  token: string,
+): Promise<boolean> {
+  try {
+
+
+    // Send authenticate message
+    const message = JSON.stringify({
+      type: 'authenticate',
+      token,
+    });
+    transport.socket.send(message);
+
+    // Wait for authenticated response
+    await waitForAuthResponse(transport);
+    console.log('[WebSocket] Authenticated successfully');
+    isAuthenticated = true;
+    return true;
+  } catch (err) {
+    console.error('[WebSocket] Authentication failed:', err);
+    isAuthenticated = false;
+    // Return false instead of throwing - allows unauthenticated access for public subscriptions
+    return false;
+  }
+}
+
+function waitForAuthResponse(transport: WebSocketTransport): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      transport.socket.removeEventListener('message', onMessage);
+      reject(new Error('Authentication timeout'));
+    }, 10000);
+
+    const onMessage = (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.message_type === 'authenticated') {
+          clearTimeout(timeout);
+          transport.socket.removeEventListener('message', onMessage);
+          resolve();
+        } else if (data.message_type === 'error') {
+          // Any error during auth wait is an auth error
+          clearTimeout(timeout);
+          transport.socket.removeEventListener('message', onMessage);
+          // Error format: {"message_type":"error","message":{"message":"..."}}
+          const errorMsg =
+            data.message?.message || data.message || 'Authentication failed';
+          reject(new Error(errorMsg));
+        }
+      } catch {
+        // Ignore non-JSON messages
+      }
+    };
+    transport.socket.addEventListener('message', onMessage);
+  });
 }
 
 function closeWsTransportIfIdle() {
