@@ -120,7 +120,8 @@ export const targetChainAtom = atom<ChainType>(ChainType.HYPERCORE); // default 
 export const useTargetChain = () => useAtom(targetChainAtom);
 
 // Chain selection
-export const selectedChainAtom = atom<ChainType>(ChainType.SOLANA);
+export const selectedChainAtom = atom<ChainType>(ChainType.ARBITRUM);
+// export const selectedChainAtom = atom<ChainType>(ChainType.SOLANA);
 export const useSelectedChain = () => useAtom(selectedChainAtom);
 
 export const hyperunitAddressAtom = atom<string>();

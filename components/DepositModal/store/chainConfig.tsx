@@ -163,6 +163,26 @@ export const TokenInfoList = [
 export const FromChainOptions = (
   [
     {
+      id: ChainType.ARBITRUM,
+      name: 'Arbitrum',
+      icon: <IconArbitrum className="size-4" />,
+      tokenList: [
+        {
+          id: 'arbitrum-usdc',
+          symbol: 'USDC',
+          type: 'hypercore' as const,
+          address: getEvmUsdcContractAddress(ChainType.ARBITRUM),
+        },
+        // {
+        //   id: 'arbitrum-usde',
+        //   symbol: 'USDE',
+        //   type: 'layerzero',
+        //   depositEtaString: '40s',
+        //   address: getEvmUsdeContractAddress(ChainType.ARBITRUM),
+        // },
+      ],
+    },
+    {
       id: ChainType.BITCOIN,
       name: 'Bitcoin',
       icon: <IconBitcoin className="size-4" />,
@@ -342,26 +362,7 @@ export const FromChainOptions = (
         // },
       ],
     },
-    {
-      id: ChainType.ARBITRUM,
-      name: 'Arbitrum',
-      icon: <IconArbitrum className="size-4" />,
-      tokenList: [
-        {
-          id: 'arbitrum-usdc',
-          symbol: 'USDC',
-          type: 'hypercore' as const,
-          address: getEvmUsdcContractAddress(ChainType.ARBITRUM),
-        },
-        // {
-        //   id: 'arbitrum-usde',
-        //   symbol: 'USDE',
-        //   type: 'layerzero',
-        //   depositEtaString: '40s',
-        //   address: getEvmUsdeContractAddress(ChainType.ARBITRUM),
-        // },
-      ],
-    },
+
     // {
     //   id: ChainType.BASE,
     //   name: 'Base',
