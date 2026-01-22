@@ -28,7 +28,7 @@ export function updateCWI(payload: CWIUpdatePayload, accessToken: string) {
   return request
     .post<CWIResponse>('/api/cwi', {
       data: payload,
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers: { 'x-access-token': accessToken },
     })
     .catch(() => undefined);
 }
