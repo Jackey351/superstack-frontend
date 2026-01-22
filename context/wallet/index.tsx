@@ -98,8 +98,27 @@ export const WalletProvider: FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     if (session?.access_token) {
       setAccessToken(session.access_token);
+      try {
+        localStorage.setItem(
+          'embedded_wallet_access_token',
+          session.access_token,
+        );
+      } catch {}
     }
   }, [session, setAccessToken]);
+
+  useEffect(() => {
+    const handler = () => {
+      try {
+        localStorage.removeItem('embedded_wallet_access_token');
+      } catch {}
+      setAccessToken(undefined);
+    };
+    window.addEventListener('session-expired', handler);
+    return () => {
+      window.removeEventListener('session-expired', handler);
+    };
+  }, [setAccessToken]);
 
   const {
     data: hyperliquidSubAccounts,
