@@ -653,7 +653,10 @@ export function useSend(withdrawToType: WithdrawToType) {
                 const hyperliquidResponse =
                   await hyperliquidService.orders?.withdraw3(
                     {
-                      destination: forwardAddress,
+                      destination:
+                        networkType !== NetworkType.ARBITRUM
+                          ? forwardAddress
+                          : toAddress,
                       amount: value.core.pay.amountInNative,
                     },
                     {
@@ -664,21 +667,24 @@ export function useSend(withdrawToType: WithdrawToType) {
                 processHyperliquidError(hyperliquidResponse);
                 await watchBalance(balance);
 
-                const res = await handleBridge({
-                  uiAmount: String(Number(value.core.pay.amountInNative) - 1),
-                  sourceAddress: forwardAddress,
-                  sourceNetwork: 'arb_usdc',
-                  targetNetwork,
-                  targetAddress: toAddress,
-                  bridge:
-                    networkType === NetworkType.ARBITRUM
-                      ? 'transfer'
-                      : 'debridge_withdraw',
-                });
+                if (networkType !== NetworkType.ARBITRUM) {
+                  const res = await handleBridge({
+                    uiAmount: String(Number(value.core.pay.amountInNative) - 1),
+                    sourceAddress: forwardAddress,
+                    sourceNetwork: 'arb_usdc',
+                    targetNetwork,
+                    targetAddress: toAddress,
+                    bridge:
+                      // networkType === NetworkType.ARBITRUM
+                      //   ? 'transfer'
+                      //   :
+                      'debridge_withdraw',
+                  });
 
-                txId = res.transactionId;
-                finalReceivedAmount = res.receivable;
-                chain = 'hyperliquid';
+                  txId = res.transactionId;
+                  finalReceivedAmount = res.receivable;
+                  chain = 'hyperliquid';
+                }
                 // } else {
                 //   // const exchangeClient = new ExchangeClient({
                 //   //   transport: new HttpTransport(),
