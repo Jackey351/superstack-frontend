@@ -98,7 +98,7 @@ export async function makeHyperPerpsOrder({
 
     if (
       isOpenPosition &&
-      orderType === OrderType.MARKET &&
+      (orderType === OrderType.MARKET || orderType === OrderType.LIMIT) &&
       BigNumber(size).times(price).isGreaterThan(payToken.balanceInUSD)
     ) {
       size = formatPerpsSize(

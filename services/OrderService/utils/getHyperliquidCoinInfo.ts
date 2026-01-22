@@ -270,9 +270,6 @@ export function getHyperliquidCoinInfo(
         const tokenImages = getDefaultStore().get(tokenImageAtom);
         const imageUrl =
           tokenImages[perpsMarketData.name] || tokenImages[displaySymbol];
-        if (!imageUrl) {
-          console.log('no image for', perpsMarketData.name, displaySymbol);
-        }
         return {
           id: `hyperperps_${perpsMarketData.name}`,
           isTruelyResolved: typeof activeAssetData?.leverage.value === 'number',

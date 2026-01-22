@@ -95,7 +95,7 @@ export async function makeHyperCoreOrder({
 
     if (
       isOpenPosition &&
-      orderType === OrderType.MARKET &&
+      (orderType === OrderType.MARKET || orderType === OrderType.LIMIT) &&
       BigNumber(size).times(price).isGreaterThan(payToken.balanceInUSD)
     ) {
       size = formatPerpsSize(

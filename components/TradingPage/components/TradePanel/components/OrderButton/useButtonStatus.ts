@@ -2,7 +2,11 @@ import { PERPS_MIN_ORDER_SIZE_IN_USD } from '@/constants';
 import { useActiveWallet } from '@/context/wallet';
 import { isValidNumber } from '@/lib/isValidNumber';
 import { useOrderService } from '@/services/OrderService/OrderServiceProvider';
-import { TokenChain, OrderType } from '@/services/OrderService/types';
+import {
+  TokenChain,
+  OrderType,
+  BaseToken,
+} from '@/services/OrderService/types';
 import { calcPerpsScaleTradeOrders } from '@/services/OrderService/utils/calcScaleTradeOrders';
 import BigNumber from 'bignumber.js';
 import { useTranslations } from 'next-intl';
@@ -14,6 +18,8 @@ export function useButtonStatus() {
   const {
     form,
     tradingToken,
+    payToken,
+    receiveToken,
     isOpenPosition,
     orderType,
     isLongOrder,
@@ -65,6 +71,17 @@ export function useButtonStatus() {
   }
 
   if (
+    (wallet?.accountMode === AccountMode.Unified &&
+      [BaseToken.HyperSpotUSDE, BaseToken.HyperSpotUSDH].includes(
+        payToken.id as BaseToken,
+      )) ||
+    [BaseToken.HyperSpotUSDE, BaseToken.HyperSpotUSDH].includes(
+      receiveToken.id as BaseToken,
+    )
+  ) {
+    disabled = true;
+    buttonText = 'Not available in Unified Mode';
+  } else if (
     wallet?.accountMode === AccountMode.Unified &&
     !tradingToken.availableUnifiedModeOrderTypes[tradeAction.intent].includes(
       orderType,
