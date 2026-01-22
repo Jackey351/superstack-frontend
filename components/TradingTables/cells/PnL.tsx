@@ -56,24 +56,21 @@ export const PnLCell: FC<{
           showSign
           showLTSign
         />
-        {data.pnlPercentage !== undefined &&
-          (isFinite(data.pnlPercentage) ? (
-            <DisplayNumber
-              amount={data.pnlPercentage}
-              prefix="("
-              suffix="%)"
-              colored
-              className={cn('text-right', {
-                'text-green-400': data.pnlPercentage > 0,
-                'text-slate-500': data.pnlPercentage === 0,
-                'text-red-400': data.pnlPercentage < 0,
-              })}
-              showSign
-              showLTSign
-            />
-          ) : (
-            <span className="text-green-400">(+∞%)</span>
-          ))}
+        {data.pnlPercentage !== undefined && isFinite(data.pnlPercentage) && (
+          <DisplayNumber
+            amount={data.pnlPercentage}
+            prefix="("
+            suffix="%)"
+            colored
+            className={cn('text-right', {
+              'text-green-400': data.pnlPercentage > 0,
+              'text-slate-500': data.pnlPercentage === 0,
+              'text-red-400': data.pnlPercentage < 0,
+            })}
+            showSign
+            showLTSign
+          />
+        )}
       </div>
       {shareable && (
         <ShareIcon

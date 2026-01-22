@@ -40,16 +40,18 @@ const Statistics: FC<{
             'text-red-400': totalDayUpnl < 0,
           })}
         />
-        <DisplayNumber
-          amount={totalPnlPercentage}
-          suffix="%"
-          showSign
-          colored
-          className={cn('rounded-md px-1 py-0.5', {
-            'bg-green-400/10 text-green-400': totalPnlPercentage >= 0,
-            'bg-red-400/10 text-red-400': totalPnlPercentage < 0,
-          })}
-        />
+        {isFinite(totalPnlPercentage) && (
+          <DisplayNumber
+            amount={totalPnlPercentage}
+            suffix="%"
+            showSign
+            colored
+            className={cn('rounded-md px-1 py-0.5', {
+              'bg-green-400/10 text-green-400': totalPnlPercentage >= 0,
+              'bg-red-400/10 text-red-400': totalPnlPercentage < 0,
+            })}
+          />
+        )}
       </div>
     </div>
   );

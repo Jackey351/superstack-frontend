@@ -180,30 +180,31 @@ export const BasePnlChart: FC<{
                     prefix="$"
                     showSign={true}
                   />
-                  {displayPercentage !== undefined && (
-                    <DisplayNumber
-                      className={cn(
-                        'flex items-center gap-1 font-mono text-[11px]',
-                        isZero && 'text-slate-500',
-                      )}
-                      trimMantissa={false}
-                      amount={displayPercentage * 100}
-                      suffix="%"
-                      colored
-                      prefix={
-                        <PolygonFilledIcon
-                          className={cn(
-                            'h-2 w-2',
-                            displayPercentage > 0
-                              ? 'text-green-400'
-                              : displayPercentage < 0
-                                ? 'rotate-180 text-red-400'
-                                : 'hidden',
-                          )}
-                        />
-                      }
-                    />
-                  )}
+                  {displayPercentage !== undefined &&
+                    isFinite(displayPercentage) && (
+                      <DisplayNumber
+                        className={cn(
+                          'flex items-center gap-1 font-mono text-[11px]',
+                          isZero && 'text-slate-500',
+                        )}
+                        trimMantissa={false}
+                        amount={displayPercentage * 100}
+                        suffix="%"
+                        colored
+                        prefix={
+                          <PolygonFilledIcon
+                            className={cn(
+                              'h-2 w-2',
+                              displayPercentage > 0
+                                ? 'text-green-400'
+                                : displayPercentage < 0
+                                  ? 'rotate-180 text-red-400'
+                                  : 'hidden',
+                            )}
+                          />
+                        }
+                      />
+                    )}
                 </div>
               )}
               {displayTime && (
