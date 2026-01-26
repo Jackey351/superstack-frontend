@@ -29,7 +29,11 @@ export interface RequestConfig<R> extends AxiosRequestConfig {
   xAccessToken?: string;
 }
 
-const instance = axios.create({});
+const instance = axios.create({
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
 
 const ACCESS_TOKEN_STORAGE_KEY = 'embedded_wallet_access_token';
 
